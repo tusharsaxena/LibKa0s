@@ -1,6 +1,6 @@
 # LibKa0s
 
-Built to the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards)**, v2.122.0,
+Built to the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards)**, v2.123.2,
 as a library repo. That is a scope of its own. What binds here is `library-stack-§7`'s applicability
 list, not the addon rule set, because there is no TOC, no player-facing README, no settings canvas and
 no install. [`CLAUDE.md`](CLAUDE.md) says which sections apply and which do not, and you should read it
@@ -10,7 +10,7 @@ before changing anything. [`DEPENDENCIES.md`](DEPENDENCIES.md) lists what to ins
 
 LibKa0s is a Ka0s-owned shared library. Ka0s WoW addons vendor it the way they vendor Ace3: each one
 copies it into its own `libs/` folder instead of depending on it at runtime. Every module is one
-LibStub major, and twenty-seven of them ship today:
+LibStub major, and twenty-eight of them ship today:
 
 - `LibKa0s-Core-1.0`: the small stateless seams every other module sits on. That means secret-safe
   stringification, the window skin and its close button, a prefixed chat printer,
@@ -63,6 +63,10 @@ LibStub major, and twenty-seven of them ship today:
   them when the host opts in, each closed by a timer that pauses under the pointer, by its close
   mark or by a right-click, placed by a drag the host allows in test mode. The host draws the
   content with one builder.
+- `LibKa0s-Feed-1.0` is the toast feed: a stack of short-lived rows, the newest at the anchor and
+  the oldest dropped when it is full, each entering, holding and fading on one clock, a repeat of
+  the same key merged into its row in place, and the whole feed frozen under the pointer. The host
+  fills each row from its payload with one function; the rows wear the owner's skin.
 - `LibKa0s-Callout-1.0` is the center-screen call-out: a countdown of up to 20 seconds timed on an
   `endsAt` the host's own clock shares, so the two never disagree, the stock call-outs (READY, GO,
   STOP and the rest) and the host's own texts, drawn in a look the player sets and spoken by a
@@ -170,7 +174,7 @@ addon must work with no other addon installed.
 
 ## The modules
 
-There are twenty-seven LibStub majors, and a host adopts each one independently. The full contract for
+There are twenty-eight LibStub majors, and a host adopts each one independently. The full contract for
 each (the descriptor, every public member, every row field) lives in [`docs/api/`](docs/api/), one
 document per shipped version. This section is the map and that directory is the reference. Nothing
 here restates a signature, because a second copy of a contract is a contract that drifts.
@@ -191,6 +195,7 @@ here restates a signature, because a second copy of a contract is a contract tha
 | `LibKa0s-Verdict-1.0` | The upgrade verdict engine, promoted from Ka0s Drop Watcher on the owner's ruling (R4 of DropWatcher#19's design) for its two consumers, Drop Watcher and Ka0s Item Search. The lib-level kernel is pure and names the client per call: `Evaluate(facts, candidate, opts)` (the verdict, its deltas and reasons), `Equippability`, `ItemVerdict`, `TrackDelta`, `SubClassKey`, `OffSpec`, the per-client `ClassData`, `TierTokens`, the constants `C`, the default client `Reads`, `Collect`, `ItemRead`, `Facts`, `Score` and `Gear`. `New(host)` answers an instance bound to one client (`"retail"` or `"forever"`) and the host's `config`, `L`, `reads`, events and `onChange`, with its own facts cache, gear snapshot, timers and pending scores: `Judge(link)` (`me, pending`), `JudgeFacts`, `Facts`, `Request`, `Snapshot`, `Candidate`, `ScoreFor`, `StandUp` (`StandUp{ lazy = true }` defers the first gear read to the first ask, quietly) and `StandDown`; `host.reads` names only the reads the host answers itself, every other read forwarding to `Reads` at each call. `Settings` is the Comparison section a host drops into its LibKa0s-Options-1.0 panel: `DEFAULTS`, `Rows(spec)`, `Section(ctx, O, spec, tab)`, `Tabs(O, spec)` and `WeightRange(v)` (the weight slider runs -5..20 and stretches to a stored weight beyond it), every write handed to the host's `spec.set`. | `Verdict.lua`, `VerdictConstants.lua`, `VerdictClassData.lua`, `VerdictTierTokens.lua`, `VerdictEvaluate.lua`, `VerdictReads.lua`, `VerdictCollect.lua`, `VerdictFacts.lua`, `VerdictScore.lua`, `VerdictGear.lua`, `VerdictSettings.lua` | [3.1.1.1.1.1.1.1.1.2.2](docs/api/Verdict/version-3.1.1.1.1.1.1.1.1.2.2-docs.md) |
 | `LibKa0s-Glow-1.0` | The stateless LibCustomGlow-1.0 driver. `Start(frame, style, knobs, key, frameLevel)` and `Stop(frame, style, key)` map one of four styles (`button`, `proc`, `pixel`, `autocast`) and its knob values to LibCustomGlow's positional arguments, with its two traps handled (`pixelLength` 0 means automatic; a boolean is false only when false). No defaults, no ranges, no lifecycle: the repaint gate, the proc burst and the triggers stay the host's. LibCustomGlow-1.0 is resolved at call time, and without it nothing is drawn. | `Glow.lua` | [2](docs/api/Glow/version-2-docs.md) |
 | `LibKa0s-Toast-1.0` | The alert-toast shell. `Toast:New(d)` answers a toast that shows one payload at a time, or with `d.stack` up to that many stacked `"DOWN"` or `"UP"` from the saved point (`SetStack` for a host's settings rows), and queues the rest (the oldest dropped past a cap), closes after the host's duration with the countdown paused under the pointer, closes on its close mark or a right-click, and can be dragged only while the host's `draggable` says so, its position kept in the host's profile through `getPosition` / `setPosition` in UIParent's units. Scale and an optional alert sound come from the host; the frame is frame-layering's T5 alert tier. The content is the host's: `d.build(frame, payload)` is the one presentation argument. `Clear` is the stand-down, `Hold` / `Release` a host's combat hold, `Preview` test mode's placement. It needs only Core's `ApplySkin` and `MakeCloseButton`, so it runs beside the v1.77.0 payload. | `Toast.lua` | [4](docs/api/Toast/version-4-docs.md) |
+| `LibKa0s-Feed-1.0` | The toast feed, promoted with one consumer (Loot History #38) on the owner's ruling. `Feed:New(d)` answers a feed of up to ten rows on screen, the newest at the anchor of one of nine slots and growing up or down from it, the oldest dropped past the player's cap. One unparented clock, armed only while a row needs it, drives each row's enter (a fade or a slide), hold, fade, optional countdown bar, merge pulse and smooth slide, so the bar and the fade never drift. A push under a live key within the merge window folds into that row in place (`d.merge`), restarting its hold. Hover freezes the feed (`motion.pin`), a right-click dismisses, `SetClickThrough` lets the pointer through, `SetLocked(false)` docks a Widgets drag handle whose drop becomes a nudge from the slot (`onMoved`), and `SetStrip` docks the test or sim strip. Pushes wait while frozen or held (`Hold` / `Release`, a host's combat hold) and drain the newest `shown`. The look is `d.style` over the owner's skin, part by part, with a plain look without one. The content is the host's: `d.content(spec, payload, key)` fills a reused flat row spec. `Clear` is the stand-down, `Preview` test mode's rows. | `Feed.lua`, `FeedModel.lua`, `FeedRow.lua`, `FeedInput.lua` | [1.1.1.1](docs/api/Feed/version-1.1.1.1-docs.md) |
 | `LibKa0s-Callout-1.0` | The center-screen call-out. `Callout:New(d)` answers an instance that keeps its settings in the host's `db`. `Countdown{ endsAt, from, finish, onTick, onDone }` counts down up to 20 s, the number read as `math.ceil(endsAt - GetTime())` on the frame, so a host clock reading the same `endsAt` flips on the same frame; `Show(keyOrSpec, opts)` shows one of the 23 stock call-outs, a number, or a custom text with an optional host sound file. The look (font, size, outline, shadow, per-kind colors, a glow behind the text as AuraMaster's, with its intensity, thickness, offsets and a custom, class or skin color, animation, a saved position moved with unlock-to-move) and the sound (one of eight bundled voice packs, an arena announcer by default, the client's text to speech, or none) are the player's settings. `CalloutSettings.lua` builds the settings over the host's Options instance or plain frames: one Callout tab, a Preview block (test buttons that play the real call-out, with no sample line from 4.5) over Look and Sound side tabs with no stock texts (`SettingsTab`, the documented shape), or the Look, Sound and Texts tabs with a live sample line (`BuildSettings`, `SettingsTabs`). From 4.5 the look's defaults are the owner's: Oxanium SemiBold, a 1 px shadow and a black 1 px glow. From 5.6 the descriptor's `onClose` and `onSettings` give the drag strip its close mark and what its settings mark opens, and the look follows the skin (the Skin font, its outline, glow color and shadow, numbers in its HUD text color and the meaning kinds in its `sem.*` colors until the player picks one), the text drawn through the owner's `S.HudFont`; `FollowKeys` names what a host's one-time step moves and `MoveToSkin` moves it. For a Ka0s host (`architecture-§5`), `SchemaRows(prefix)` answers every setting as a schema row the host registers in its own schema (`{ texts = false }`, from 3.4, leaves out the stock texts' rows, the one tab's shape, and then the host's seam refuses a stock text's or a mute's write), and with the descriptor's `path` and `set` every write, a drag's saved point included, goes through the host's write seam. No SavedVariables of its own, no secret value; `Suspend` / `Resume` stand it down. | `Callout.lua`, `CalloutRoute.lua`, `CalloutSound.lua`, `CalloutSettings.lua` | [6.1.1.6](docs/api/Callout/version-6.1.1.6-docs.md) |
 | `LibKa0s-WaypointArrow-1.0` | The waypoint arrow. `WaypointArrow:New(d)` answers an instance that owns no settings: `SetTarget{ mapID, x, y }` (or world yards, or `SetProvider(fn)`) points it, measured against the player's place and facing while shown; `Clear` hides it. Five looks (Flat, Ridge, Raised the default, Faceted, On the ground, the last an angle sheet), a far-to-near color fade (the skin's accent and good color, or the host's two), the distance text in the player's font on any side of the arrow (or hidden), in the skin's HUD text color and shadow by default (`fontColorFromSkin`, `fontShadowFromSkin`; a class color first), with the target's name under it and the distance in yards or compact, scale, x and y offsets and a lock (a drag writes the offsets back through the host's `set`), a right-click menu (Clear waypoint, Share in chat, Show on map, Lock, Reset position, and the host's own items), a sample for test mode. `SettingsRows(opts)` answers path schema rows on the host's own paths, the Font and Position blocks composed by the host's Options instance when it passes one. | `WaypointArrow.lua`, `WaypointArrowSettings.lua`, `media/waypoint/` | [3.3](docs/api/WaypointArrow/version-3.3-docs.md) |
 | `LibKa0s-Charts-1.0` | The Insights chart renderers. `Charts:New(content, host)` answers a context whose pooled bars, stacked bars, range bars, strips, list panels, legends, stat cards and dividers draw into `content`, every hover stating its value. One host table carries the pool, the colors, the fonts, the tooltip and the drawing seams, each optional: `host.owner` takes them from that owner's skin, and a skin switch repaints the free list as well as the active one. The rows and the layout pass are the host's. | `Charts.lua`, `ChartsRender.lua` | [3.2](docs/api/Charts/version-3.2-docs.md) |
@@ -307,7 +312,7 @@ somebody eventually runs without the pipeline.
 `testkit/` holds the registry, the assertions, the source loader and the universal half of the
 WoW-API mock. The whole collection shares it, and each addon vendors it as `tests/_kit/`. It is not a
 LibStub major and it never ships, but it does carry a plain revision integer, `Kit.VERSION` (exposed
-to suites as `KIT_VERSION`), so a consumer can say which copy it holds; v1.120.0 carries revision
+to suites as `KIT_VERSION`), so a consumer can say which copy it holds; v1.121.0 carries revision
 67. Its full surface is in
 [`docs/api/testkit/`](docs/api/testkit/), indexed alongside the majors, and
 [`testkit/README.md`](./testkit/README.md) covers what it is and the vendoring discipline.
@@ -346,7 +351,7 @@ forgotten once already, with both repos' suites green the whole time.
 
 Re-vendoring is **whole-folder**, never file by file, with two carve-outs: `media/icons/` and
 `media/sounds/` ship only the icons and voice packs the consumer declares (see *Installing* above). Every major except Core and Tooltip (Env, Compat, Role, Lifecycle,
-Bus, Schema, Pool, Item, ForeverDB, Verdict, Glow, Toast, Callout, Charts, Media, Skin, Widgets, DebugLog, Slash, Launcher, Options, IconBrowser, Perf and Sim) resolves
+Bus, Schema, Pool, Item, ForeverDB, Verdict, Glow, Toast, Feed, Callout, Charts, Media, Skin, Widgets, DebugLog, Slash, Launcher, Options, IconBrowser, Perf and Sim) resolves
 `LibKa0s-Core-1.0` before it calls `NewLibrary`, and returns outright if Core is missing or below the
 minor it needs. A consumer that copied a new `Perf.lua` over an old `Core.lua` gets no probe at all,
 not a half-updated one, and the host's setup stub then says "perf is not installed". That is the
@@ -386,6 +391,11 @@ LibKa0s/            -- the only folder that ships; vendor this into <Addon>/libs
   Glow.lua           -- LibKa0s-Glow-1.0, MINOR at the top of the file; needs Core (LibCustomGlow-1.0
                         is the host's, resolved at call time)
   Toast.lua          -- LibKa0s-Toast-1.0, MINOR at the top of the file; needs Core
+  Feed.lua           -- LibKa0s-Feed-1.0, MINOR at the top of the file; needs Core (Skin, Widgets
+                        and LibSharedMedia-3.0 at call time, each optional)
+  FeedModel.lua      -- the feed's pure model (layout, motion, merge), same module, MODEL_MINOR of its own
+  FeedRow.lua        -- the feed's rows and their paint, same module, ROW_MINOR of its own
+  FeedInput.lua      -- the feed's pointer, drag handle and strip, same module, INPUT_MINOR of its own
   Callout.lua        -- LibKa0s-Callout-1.0, MINOR at the top of the file; needs Core (Media, Skin,
                         Widgets and LibSharedMedia-3.0 at call time, each optional)
   CalloutRoute.lua   -- the call-out's write route and setting verbs, same module, ROUTE_MINOR of its own

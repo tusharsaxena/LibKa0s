@@ -102,6 +102,16 @@ local MAJORS = {
     primary = "Toast",
   },
   {
+    major = "LibKa0s-Feed-1.0",
+    files = { "Feed", "FeedModel", "FeedRow", "FeedInput" },
+    primary = "Feed",
+    paired = {
+      { file = "FeedModel", minorField = "__modelMinor", probeField = "__modelShellMinor" },
+      { file = "FeedRow", minorField = "__rowMinor", probeField = "__rowShellMinor" },
+      { file = "FeedInput", minorField = "__inputMinor", probeField = "__inputShellMinor" },
+    },
+  },
+  {
     major = "LibKa0s-Callout-1.0",
     files = { "Callout", "CalloutRoute", "CalloutSound", "CalloutSettings" },
     primary = "Callout",

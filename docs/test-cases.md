@@ -1110,6 +1110,116 @@ Total.
 - toast stack: Clear takes the whole stack down
 - toast stack: without the stack field (or with 1) it is the v1 toast: one frame, one at a time
 
+### test_feed.lua (25)
+
+- feed: the major loads at minor 1 and reports its four files
+- feed: the published defaults are the design's numbers
+- feed: without Core, or with a Core under minor 20, the major is absent
+- feed: the three secondaries are paired on the shell's minor
+- feed: the secondaries load to nothing without the shell
+- feed: New raises without d.content, naming it
+- feed: a method called on something that is not an instance raises
+- feed: every instance member is on a new feed, copied from the shell's method table
+- feed: Stats answers its full shape on a new feed
+- feed: nothing is built until the first push, which builds the container and answers new
+- feed: the newest row sits at the anchor for both grows, the older ones stacked away from it
+- feed: past the shown cap the oldest row drops over DROP_FADE and is then released
+- feed: Visible answers false for a key-less row, and a key-less push never merges
+- feed: content answering false skips the payload and answers false
+- feed: content raising reaches geterrorhandler, skips the payload and the feed runs on
+- feed: Get answers the live payload; Update repaints in place without moving or pulsing
+- feed: Repaint re-runs content for one row; Dismiss drops it
+- feed: RepaintAll re-runs content for every live row
+- feed: Clear stands the feed down and leaves it reusable
+- feed: while held pushes queue, merge in the waiting list, cap at maxQueue and drain the newest shown
+- feed: Preview shows sticky preview rows; ClearPreview drops only those
+- feed: Stats answers its full shape at every stage
+- feed: the frames made stay constant over 200 pushes once the pools are warm
+- feed: Refresh re-reads the getters and re-anchors the container
+- feed: __Step ticks a built feed whether the clock is armed or not
+
+### test_feed_model.lua (22)
+
+- feed model: an empty descriptor snapshots every published default
+- feed model: garbage values fall back to the defaults, and unknown keys are ignored
+- feed model: good values are kept, clamped where the contract clamps
+- feed model: each group is a value or a getter, and a getter that raises answers nothing
+- feed model: SlotOffset adds each slot's inset, inward from the screen edge
+- feed model: NudgeFromRect round-trips SlotOffset for every slot, both grows and two scales
+- feed model: NudgeFromRect clamps to plus or minus NUDGE_MAX
+- feed model: RowHeight never goes under rowHeight, and sums the filled lines
+- feed model: Layout stacks mixed heights with the gap, newest at 0
+- feed model: the fade enter eases out over enterTime
+- feed model: the four slides start a full width or height away, at full alpha
+- feed model: an enter of none is no enter at all
+- feed model: hold draws the exact bar, then the fade, then done
+- feed model: a drop fades from the alpha it had over DROP_FADE, whatever pauses
+- feed model: a sticky entry stops at the end of its enter and draws no bar
+- feed model: paused stops t, but not the pulse
+- feed model: a merge inside the window restarts the hold without replaying the enter
+- feed model: no merge outside the window, with mergeWindow 0, or into a dropping entry
+- feed model: a merge into a waiting entry takes only the payload and the time
+- feed model: a raising reducer keeps the newer payload and hands back its error
+- feed model: a reducer answering nil keeps the newer payload
+- feed model: Drain presents only the newest n, oldest first, and frees the rest
+
+### test_feed_style.lua (20)
+
+- feed style: the container is HIGH, not toplevel, clamped and mouse-off; rows sit above it
+- feed style: overlapping rows and peer feeds sit in distinct level bands (frame-layering-§3)
+- feed style: from the skin the fill is S.Shell with noTopBar and noBands, recorded
+- feed style: each bgType override draws the row's own fill over a keepEdge Shell record
+- feed style: a Refresh from the skin's fill to an override hides the skin's fill
+- feed style: BarBorder is called with the style's triple and its companion
+- feed style: the border color is tint, then class, then the skin's, then the custom color
+- feed style: every string goes through S.HudFont and none through a bare SetFont
+- feed style: the text color is the spec's, then the class's, then the skin's, then the custom
+- feed style: the icon is cropped at 0.07 through S.IconBorder with hud on
+- feed style: the glow is the highlight's color, then the skin's glow, then the custom, in ADD
+- feed style: a skin switch repaints the live rows through content
+- feed style: the degraded look draws without Skin, an unregistered owner or a Core facade
+- feed style: the countdown bar follows the hold, flat white without a skin
+- feed style: a Refresh that turns timerBar off hides every live row's bar, a merge after included
+- feed style: a row's height and line steps count the size the skin draws, not the stored one
+- feed style: the plain look draws the stored fill and edge and measures the client's fonts
+- feed style: the bar's texture and color follow the skin each on its own companion
+- feed style: a gradient fill and an LSM border reuse their objects across repaints
+- feed style: every row string is built from a template, so the first paint's SetText has a font
+
+### test_feed_motion.lua (12)
+
+- feed motion: the clock arms on the first push and is nil once every row has gone
+- feed motion: a feed showing only sticky rows sleeps once their enter is done
+- feed motion: a frozen feed sleeps with no pulse, and a merge's pulse wakes it until it ends
+- feed motion: one tick advances at most MAX_DT, so a hitch never skips a row's life
+- feed motion: a merge inside the window calls d.merge, restarts the hold, pulses and moves to index 1
+- feed motion: without d.merge the newer payload replaces the older one
+- feed motion: a merge while the row is entering keeps the enter running
+- feed motion: past the merge window, or with mergeWindow 0, the same key is a new row
+- feed motion: a dropping row is never merged into; the push is a new row
+- feed motion: smooth reposition reaches targetY over SLIDE_TIME, calling SetPoint only while it moves
+- feed motion: with smooth off a row snaps to its new Y
+- feed motion: settle calls content once at paintedAt + settle and never again
+
+### test_feed_input.lua (16)
+
+- feed input: with pin, hovering any row freezes the feed: time, Y, queued pushes, merge in place
+- feed input: the freeze is derived, so dismissing the hovered row ends it
+- feed input: a hovered row dropped by Update, Repaint or a merge's content skip ends the freeze
+- feed input: ClearPreview, or a Preview over a hovered preview row, ends the freeze it held
+- feed input: the shown cap dropping a hovered row ends the freeze, and so does Refresh turning pin off
+- feed input: onEnter and onLeave reach the host once each, a dropped hovered row included
+- feed input: without pin only the hovered row pauses; the rest run on
+- feed input: a right-click dismisses with rightDismiss on and reaches onClick with it off
+- feed input: onClick receives (payload, button, key) for every other click while locked
+- feed input: a left click while unlocked is a drag's and never reaches onClick
+- feed input: SetClickThrough turns the mouse off on live and later rows, ends hover and freeze, drains
+- feed input: SetLocked(false) docks a DragHandle with the host's label on the far edge
+- feed input: an unlock is refused in combat and answers true without Widgets
+- feed input: a drag stop calls onMoved(x, y) with the nudge for the slot and re-anchors
+- feed input: SetStrip docks the host's strip through Widgets' HUD docking, clear of the handle
+- feed input: a strip sits on the top edge growing down too, and flips under it near the screen's top
+
 ### test_callout.lua (52)
 
 - callout: the major loads at minor 6 and reports its primary file
@@ -6390,6 +6500,11 @@ Total.
 | test_glow.lua | 15 |
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
+| test_feed.lua | 25 |
+| test_feed_model.lua | 22 |
+| test_feed_style.lua | 20 |
+| test_feed_motion.lua | 12 |
+| test_feed_input.lua | 16 |
 | test_callout.lua | 52 |
 | test_callout_look.lua | 32 |
 | test_callout_voice.lua | 30 |
@@ -6604,4 +6719,4 @@ Total.
 | test_skin_switch.lua | 19 |
 | test_client_globals.lua | 3 |
 | Skipped | 3 |
-| **Total** | **5578** |
+| **Total** | **5673** |
