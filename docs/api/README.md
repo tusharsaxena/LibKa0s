@@ -244,7 +244,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [1.3.2.2](./Feed/version-1.3.2.2-docs.md) | `Feed.lua` 1 · **`FeedModel.lua` 3** · **`FeedRow.lua` 2** · `FeedInput.lua` 2 (the countdown bar's look as style keys: `barHeight` 1..12, `barPosition` bottom or top, `barFrom` left or right, `barDirection` drain or fill, `barTrack` with `barTrackColor` and its skin companion; Loot History feedback F25) | unreleased | **Current** |
+| [1.3.3.2](./Feed/version-1.3.3.2-docs.md) | `Feed.lua` 1 · `FeedModel.lua` 3 · **`FeedRow.lua` 3** · `FeedInput.lua` 2 (a part's own text style, `<part>Style` `{ size, font, outline, shadow }` through one cached font object per look; `<part>Parts` and `<part>Sep`, dropped from the end to fit the line; Loot History feedback F17) | unreleased | **Current** |
+| [1.3.2.2](./Feed/version-1.3.2.2-docs.md) | `Feed.lua` 1 · **`FeedModel.lua` 3** · **`FeedRow.lua` 2** · `FeedInput.lua` 2 (the countdown bar's look as style keys: `barHeight` 1..12, `barPosition` bottom or top, `barFrom` left or right, `barDirection` drain or fill, `barTrack` with `barTrackColor` and its skin companion; Loot History feedback F25) | unreleased (superseded before v1.122.0) | Superseded |
 | [1.2.1.2](./Feed/version-1.2.1.2-docs.md) | `Feed.lua` 1 · **`FeedModel.lua` 2** · `FeedRow.lua` 1 · **`FeedInput.lua` 2** (a drop goes to the nearest slot and `onMoved(x, y, slot)` names it, so a far drop no longer snaps back; the drag handle under the stack growing up and over it growing down, as wide as the toasts; `onAnchorClick(button)`; Loot History feedback F10/F11) | unreleased (superseded before v1.122.0) | Superseded |
 | [1.1.1.1](./Feed/version-1.1.1.1-docs.md) | **`Feed.lua` 1** · **`FeedModel.lua` 1** · **`FeedRow.lua` 1** · **`FeedInput.lua` 1** (new: the toast feed, Loot History #38, owner ruling X1/D24) | v1.121.0 | Superseded |
 

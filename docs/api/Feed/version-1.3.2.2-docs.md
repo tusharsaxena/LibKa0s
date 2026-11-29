@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor 1 · `FeedModel.lua` minor **3** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **2** (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 2 (paired on `Feed.lua`'s minor) |
 | Shipped in | unreleased (the release after v1.121.0) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [1.2.1.2](./version-1.2.1.2-docs.md) (unreleased) |
-| Superseded by | — |
+| Superseded by | [1.3.3.2](./version-1.3.3.2-docs.md) (unreleased) — a part's own text style, and parts that drop from the end to fit their line |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 1, FeedModel = 3, FeedRow = 2, FeedInput = 2 }` |
@@ -511,3 +511,10 @@ secondaries are paired on the shell's minor (`lib.__modelMinor` / `lib.__modelSh
 secondary re-attaches whenever the winning shell's minor is not the one it attached to. A host that
 vendors the four files alone ahead of a full re-vendor lists them in its TOC after `LibKa0s.xml` and
 records that as a temporary deviation.
+
+## Moving to 1.3.3.2
+
+Nothing is owed. The spec's new fields (`titleStyle`, `countStyle`, `prefixStyle`, `badgeStyle`,
+`subStyle` and a line's `leftStyle` / `rightStyle`; `titleParts`, `countParts`, `subParts` and a
+line's `leftParts` / `rightParts`, each with its `<name>Sep`) are optional, and a row that sets none
+draws what this version draws. A host that wants them sets them in `content`.

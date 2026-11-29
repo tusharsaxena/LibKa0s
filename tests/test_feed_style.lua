@@ -636,3 +636,203 @@ test("feed style: every row string is built from a template, so the first paint'
     end
   end
 end)
+
+-- == per-part text style (Loot History feedback F17) ===========================================
+
+--- The font object `fs` wears.
+local function objectOf(fs) return fs.__fontObject end
+
+test("feed style: a part without a style wears the row's font object; a styled part its own", function()
+  local feed, m = skinned()
+  feed:Push("a", { title = "A", count = "x2", sub = "s" })
+  feed:Push("b", { title = "B", count = "x3", sub = "t", subStyle = { size = 16 } })
+  local ra, rb = F.row(feed, "A"), F.row(feed, "B")
+  assertTrue(objectOf(stringTitled(rb, "B")) == objectOf(stringTitled(ra, "A")),
+    "an unstyled title shares the row's object, byte for byte")
+  assertTrue(objectOf(stringTitled(rb, "x3")) == objectOf(stringTitled(ra, "x2")), "so does an unstyled count")
+  assertTrue(objectOf(stringTitled(rb, "t")) ~= objectOf(stringTitled(ra, "s")), "the styled sub wears another")
+  assertTrue(objectOf(stringTitled(rb, "t")) ~= nil)
+  assertNil(stringTitled(rb, "t").__font, "and still no SetFont of its own")
+  assertEqual(select(2, objectOf(stringTitled(rb, "t")):GetFont()), 16, "at the style's size")
+  assertEqual(#m.__errors, 0)
+end)
+
+test("feed style: two parts with one style share one cached font object, across repaints", function()
+  local feed, m = skinned()
+  local style = { size = 15, outline = "THICKOUTLINE" }
+  feed:Push("a", { title = "A", titleStyle = style, sub = "s", subStyle = { size = 15, outline = "THICKOUTLINE" },
+    count = "x2" })
+  local r = row(feed)
+  local title, sub, count = stringTitled(r, "A"), stringTitled(r, "s"), stringTitled(r, "x2")
+  assertTrue(objectOf(title) == objectOf(sub), "one resolved look, one object")
+  assertTrue(objectOf(title) ~= objectOf(count), "an unstyled part keeps the row's")
+  local path, size, flags = objectOf(title):GetFont()
+  assertTrue(path ~= nil)
+  assertEqual(size, 15)
+  assertEqual(flags, "THICKOUTLINE", "the style's outline")
+  local made = #m.__fontsMade
+  for _ = 1, 3 do assertTrue(feed:Repaint("a")) end
+  assertEqual(#m.__fontsMade, made, "no font object made on a repaint")
+end)
+
+test("feed style: a part style's font, outline and shadow draw; garbage is ignored and the size clamps", function()
+  local feed, m = skinned()
+  local LSM = m.LibStub:NewLibrary("LibSharedMedia-3.0", 1)
+  LSM.Fetch = function(_, kind, key) if kind == "font" and key == "Mono" then return "Fonts\\mono.ttf" end end
+  feed:Push("a", { title = "A", titleStyle = { font = "Mono", outline = "NONE", shadow = false },
+    count = "x2", countStyle = { size = 100 }, prefix = "p", prefixStyle = { size = 2 },
+    sub = "s", subStyle = { size = "big", outline = "WAVY", shadow = "yes", font = 7 } })
+  local r = row(feed)
+  local path, _, flags = objectOf(stringTitled(r, "A")):GetFont()
+  assertEqual(path, "Fonts\\mono.ttf", "the LSM face")
+  assertEqual(flags, "", "NONE draws no outline")
+  assertEqual(objectOf(stringTitled(r, "A")).shadow[1], 0, "shadow false: no offset")
+  assertEqual(select(2, objectOf(stringTitled(r, "x2")):GetFont()), 24, "clamped to 24")
+  assertEqual(select(2, objectOf(stringTitled(r, "p")):GetFont()), 8, "clamped to 8")
+  feed:Push("b", { title = "B", sub = "t" })
+  assertTrue(objectOf(stringTitled(r, "s")) == objectOf(stringTitled(F.row(feed, "B"), "t")),
+    "a style of garbage is no style")
+  assertEqual(#m.__errors, 0)
+end)
+
+test("feed style: a styled size moves the measured height and the line steps", function()
+  local feed, m, _, S = skinned()
+  local Feed = m.LibStub(F.MAJOR)
+  feed:Push("a", { title = "A", sub = "s", lines = { { left = "l1" } } })
+  local plain = row(feed).__h
+  feed:Push("b", { title = "B", sub = "t", lines = { { left = "l2", leftStyle = { size = 20 } } },
+    countStyle = { size = 24 }, count = "x2" })
+  local r = F.row(feed, "B")
+  local pad, big, small = Feed.PADDING, S.HudFontSize(12, true), S.HudFontSize(10, true)
+  local count, left = S.HudFontSize(24, true), S.HudFontSize(20, true)
+  assertTrue(r.__h > plain, "taller than the unstyled row")
+  assertEqual(r.__h, math.max(Feed.ROW_HEIGHT, pad * 2 + math.max(big, count) + 2 + left + 2 + small + 2),
+    "the title line at its largest string, the styled line at its size")
+  assertEqual(select(5, stringTitled(r, "l2"):GetPoint()), -pad - (math.max(big, count) + 2),
+    "the line steps under the taller title line")
+  assertEqual(select(5, stringTitled(r, "t"):GetPoint()), -pad - (math.max(big, count) + 2) - (left + 2),
+    "the sub steps under the taller line")
+  assertEqual(plain, math.max(Feed.ROW_HEIGHT, pad * 2 + big + 2 + 2 * (small + 2)), "unstyled: as before")
+end)
+
+test("feed style: a part that loses its style on the next paint goes back to the row's font object", function()
+  local box = { style = { size = 22 } }
+  local feed, m = skinned({ content = function(spec)
+    spec.title, spec.sub, spec.subStyle = "A", "s", box.style
+  end })
+  feed:Push("a", { })
+  local r = row(feed)
+  local styled, h1 = objectOf(stringTitled(r, "s")), r.__h
+  box.style = nil
+  assertTrue(feed:Repaint("a"))
+  feed:Push("b", { })
+  local rb = F.rows(feed)[1]
+  assertTrue(rb ~= r, "the second row")
+  assertTrue(objectOf(stringTitled(r, "s")) == objectOf(stringTitled(rb, "s")), "back to the row's object")
+  assertTrue(objectOf(stringTitled(r, "s")) ~= styled, "the style is gone")
+  local Feed = m.LibStub(F.MAJOR)
+  local S = m.LibStub("LibKa0s-Skin-1.0"):For(OWNER)
+  assertEqual(select(2, objectOf(stringTitled(r, "s")):GetFont()), S.HudFontSize(10, true), "fontSize2 again")
+  assertTrue(r.__h < h1, "and the row's height back")
+  assertEqual(r.__h, math.max(Feed.ROW_HEIGHT, Feed.PADDING * 2 + S.HudFontSize(12, true) + 2
+    + S.HudFontSize(10, true) + 2))
+end)
+
+test("feed style: the plain look ignores part styles and does not raise", function()
+  local feed, m, _, Feed = F.feed({ content = copyContent })
+  feed:Push("a", { title = "A", titleStyle = { size = 24, font = "Mono", outline = "OUTLINE", shadow = true },
+    sub = "s", subStyle = { size = 20 }, lines = { { left = "l", leftStyle = { size = 20 } } },
+    badge = "9", badgeStyle = { size = 9 } })
+  local r = row(feed)
+  assertEqual(stringTitled(r, "A").__fontObject, "GameFontHighlight", "the client's template")
+  assertEqual(stringTitled(r, "s").__fontObject, "GameFontHighlightSmall")
+  assertNil(stringTitled(r, "A").__font, "no SetFont of its own")
+  local model = Feed.__model
+  local t, s = model.FONT_SIZE, model.FONT_SIZE2
+  local function size(name, fallback)
+    local o = rawget(_G, name)
+    if type(o) == "table" and o.GetFont then return select(2, o:GetFont()) or fallback end
+    return fallback
+  end
+  t, s = size("GameFontHighlight", t), size("GameFontHighlightSmall", s)
+  assertEqual(r.__h, math.max(Feed.ROW_HEIGHT, Feed.PADDING * 2 + t + 2 + 2 * (s + 2)), "the templates' sizes")
+  assertEqual(#m.__errors, 0)
+end)
+
+-- == overflow: drop pieces from the end (Loot History feedback F17) ============================
+
+--- Every string of `frame` answers a width of `per` px for each byte of its text.
+local function measured(frame, per)
+  for _, fs in ipairs(regions(frame, "FontString")) do
+    rawset(fs, "GetUnboundedStringWidth", function(self) return #(self:GetText() or "") * per end)
+  end
+end
+
+local A8, B8, C8 = ("a"):rep(8), ("b"):rep(8), ("c"):rep(8)
+local A6, B6 = ("a"):rep(6), ("b"):rep(6)
+
+--- A plain feed 200 px wide (188 inside, no icon); `payload` pushed under "a".
+local function partsFeed(payload)
+  local feed, m, _, Feed = F.feed({ content = copyContent, layout = { width = 200 }, motion = { smooth = false } })
+  feed:Push("a", payload)
+  return feed, m, Feed
+end
+
+test("feed style: parts compose with their separator; an unmeasurable width shows every piece", function()
+  local feed, m = partsFeed({ titleParts = { A8, B8, C8 }, titleSep = "++", sub = "s",
+    lines = { { leftParts = { "x", "y" }, leftSep = " / ", right = "r" } } })
+  local r = row(feed)
+  assertTrue(stringTitled(r, A8 .. "++" .. B8 .. "++" .. C8) ~= nil, "widths answer 0: everything fits")
+  assertTrue(stringTitled(r, "x / y") ~= nil, "a line part composes too")
+  assertEqual(#m.__errors, 0)
+end)
+
+test("feed style: pieces drop from the end until the text fits the width the line leaves it", function()
+  local feed = partsFeed({ titleParts = { A8, B8, C8 }, titleSep = "++" })
+  local r = row(feed)
+  measured(r, 10)
+  assertTrue(feed:Repaint("a"))
+  local title = stringTitled(r, A8 .. "++" .. B8)
+  assertTrue(title ~= nil, "280 px is over 188: the last piece drops, 180 fits")
+  assertEqual(title.__w, nil, "a fitting text stays unbounded")
+end)
+
+test("feed style: the other strings on the line take their width first", function()
+  local feed = partsFeed({ titleParts = { A8, B8, C8 }, titleSep = "++", count = "x2",
+    lines = { { leftParts = { A6, B6 }, leftSep = "++", right = ("9"):rep(5) },
+              { leftParts = { A6, B6 }, leftSep = "++", right = "9" } } })
+  local r = row(feed)
+  measured(r, 10)
+  assertTrue(feed:Repaint("a"))
+  assertTrue(stringTitled(r, A8) ~= nil, "188 - the count's 20 and its gap leaves 164 for 280: one piece")
+  assertTrue(stringTitled(r, A6) ~= nil, "188 - a right part of 50 and its gap leaves 134 for 140: one piece")
+  assertTrue(stringTitled(r, A6 .. "++" .. B6) ~= nil, "188 - a right part of 10 and its gap leaves 174: both")
+end)
+
+test("feed style: the first piece is never dropped, and an overflowing one is bounded to ellipsize", function()
+  local long = ("w"):rep(30)
+  local feed = partsFeed({ titleParts = { long, B8 }, titleSep = "++", subParts = { long, "z" } })
+  local r = row(feed)
+  measured(r, 10)
+  assertTrue(feed:Repaint("a"))
+  local title = stringTitled(r, long)
+  assertTrue(title ~= nil, "the first piece stays")
+  assertEqual(title.__w, 188, "bounded to the width it has, so the client truncates it")
+  assertEqual(stringTitled(r, long .. "++" .. B8), nil)
+end)
+
+test("feed style: a pooled string bounded by one payload is unbounded for the next", function()
+  local box = { p = { titleParts = { ("w"):rep(30), B8 } } }
+  local feed = F.feed({ content = function(spec) copyContent(spec, box.p) end, layout = { width = 200 },
+    motion = { smooth = false } })
+  feed:Push("a", {})
+  local r = row(feed)
+  measured(r, 10)
+  assertTrue(feed:Repaint("a"))
+  local title = stringTitled(r, ("w"):rep(30))
+  assertEqual(title.__w, 188)
+  box.p = { title = "short" }
+  assertTrue(feed:Repaint("a"))
+  assertEqual(title:GetText(), "short")
+  assertEqual(title.__w, 0, "the bound is let go")
+end)
