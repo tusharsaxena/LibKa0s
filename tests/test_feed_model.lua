@@ -196,6 +196,69 @@ test("feed model: NudgeFromRect clamps to plus or minus NUDGE_MAX", function()
   assertEqual(x, -N); assertEqual(y, -N)
 end)
 
+-- PlaceFromRect (FeedModel minor 2, Loot History feedback F10): the slot a dropped rect is nearest.
+
+test("feed model: PlaceFromRect takes a drop far from the slot to the nearest slot, unclamped (the snap-back)", function()
+  local M, Feed = model()
+  -- The repro: a feed at BOTTOMRIGHT dropped at the screen's left. From its own slot the nudge
+  -- clamps to (-600, 280) and the feed redraws with its right edge at 1300, not at 420.
+  local cx = M.NudgeFromRect("BOTTOMRIGHT", "UP", 100, 300, 420, 348, 1920, 1080)
+  assertEqual(cx, -Feed.NUDGE_MAX, "the old path clamps")
+  local slot, x, y = M.PlaceFromRect("UP", 100, 300, 420, 348, 1920, 1080)
+  -- BOTTOMLEFT's anchor (20, 20) is 80, 280 from the rect's grow origin (100, 300); LEFT's (20, 540)
+  -- is 80, 240 away, so LEFT is nearest.
+  assertEqual(slot, "LEFT")
+  assertEqual(x, 80); assertEqual(y, -240)
+  local _, ox, oy = M.SlotOffset(slot, x, y)
+  local l, b, r, t = rectFor(slot, "UP", ox, oy, 320, 48, 1920, 1080)
+  assertEqual(l, 100); assertEqual(b, 300); assertEqual(r, 420); assertEqual(t, 348)
+end)
+
+test("feed model: PlaceFromRect keeps a rect at its slot for every slot and both grows", function()
+  local M, Feed = model()
+  for _, slot in ipairs(Feed.SLOTS) do
+    for _, grow in ipairs({ "UP", "DOWN" }) do
+      local _, ox, oy = M.SlotOffset(slot, 0, 0)
+      local l, b, r, t = rectFor(slot, grow, ox, oy, 320, 160, 1920, 1080)
+      local s, x, y = M.PlaceFromRect(grow, l, b, r, t, 1920, 1080)
+      local tag = slot .. "/" .. grow
+      assertEqual(s, slot, tag)
+      assertNear(x, 0, tag .. " x"); assertNear(y, 0, tag .. " y")
+    end
+  end
+end)
+
+test("feed model: PlaceFromRect redraws every drop on a 1920 x 1080 screen where it was dropped", function()
+  local M = model()
+  local W, H, w, h = 1920, 1080, 320, 160
+  for _, grow in ipairs({ "UP", "DOWN" }) do
+    for l = 0, W - w, 80 do
+      for b = 0, H - h, 60 do
+        local slot, x, y = M.PlaceFromRect(grow, l, b, l + w, b + h, W, H)
+        local _, ox, oy = M.SlotOffset(slot, x, y)
+        local rl, rb, rr, rt = rectFor(slot, grow, ox, oy, w, h, W, H)
+        local tag = grow .. " " .. l .. "," .. b .. " -> " .. slot
+        assertNear(rl, l, tag .. " left"); assertNear(rb, b, tag .. " bottom")
+        assertNear(rr, l + w, tag .. " right"); assertNear(rt, b + h, tag .. " top")
+      end
+    end
+  end
+end)
+
+test("feed model: PlaceFromRect breaks a tie in SLOTS order", function()
+  local M = model()
+  -- Growing up, a rect whose bottom-left is (20, 280) is 260 from both BOTTOMLEFT (20, 20) and
+  -- LEFT (20, 540); LEFT comes first in lib.SLOTS.
+  local slot, x, y = M.PlaceFromRect("UP", 20, 280, 340, 328, 1920, 1080)
+  assertEqual(slot, "LEFT")
+  assertEqual(x, 0); assertEqual(y, -260)
+  -- Growing down, a rect whose top-left is (20, 800) is 260 from LEFT (20, 540) and TOPLEFT
+  -- (20, 1060); TOPLEFT comes first.
+  slot, x, y = M.PlaceFromRect("DOWN", 20, 752, 340, 800, 1920, 1080)
+  assertEqual(slot, "TOPLEFT")
+  assertEqual(x, 0); assertEqual(y, -260)
+end)
+
 -- == heights and layout =======================================================================
 
 test("feed model: RowHeight never goes under rowHeight, and sums the filled lines", function()

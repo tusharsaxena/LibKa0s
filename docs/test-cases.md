@@ -1112,7 +1112,7 @@ Total.
 
 ### test_feed.lua (25)
 
-- feed: the major loads at minor 1 and reports its four files
+- feed: the major loads at shell minor 1 and reports its four files
 - feed: the published defaults are the design's numbers
 - feed: without Core, or with a Core under minor 20, the major is absent
 - feed: the three secondaries are paired on the shell's minor
@@ -1138,7 +1138,7 @@ Total.
 - feed: Refresh re-reads the getters and re-anchors the container
 - feed: __Step ticks a built feed whether the clock is armed or not
 
-### test_feed_model.lua (22)
+### test_feed_model.lua (26)
 
 - feed model: an empty descriptor snapshots every published default
 - feed model: garbage values fall back to the defaults, and unknown keys are ignored
@@ -1147,6 +1147,10 @@ Total.
 - feed model: SlotOffset adds each slot's inset, inward from the screen edge
 - feed model: NudgeFromRect round-trips SlotOffset for every slot, both grows and two scales
 - feed model: NudgeFromRect clamps to plus or minus NUDGE_MAX
+- feed model: PlaceFromRect takes a drop far from the slot to the nearest slot, unclamped (the snap-back)
+- feed model: PlaceFromRect keeps a rect at its slot for every slot and both grows
+- feed model: PlaceFromRect redraws every drop on a 1920 x 1080 screen where it was dropped
+- feed model: PlaceFromRect breaks a tie in SLOTS order
 - feed model: RowHeight never goes under rowHeight, and sums the filled lines
 - feed model: Layout stacks mixed heights with the gap, newest at 0
 - feed model: the fade enter eases out over enterTime
@@ -1201,7 +1205,7 @@ Total.
 - feed motion: with smooth off a row snaps to its new Y
 - feed motion: settle calls content once at paintedAt + settle and never again
 
-### test_feed_input.lua (16)
+### test_feed_input.lua (21)
 
 - feed input: with pin, hovering any row freezes the feed: time, Y, queued pushes, merge in place
 - feed input: the freeze is derived, so dismissing the hovered row ends it
@@ -1214,10 +1218,15 @@ Total.
 - feed input: onClick receives (payload, button, key) for every other click while locked
 - feed input: a left click while unlocked is a drag's and never reaches onClick
 - feed input: SetClickThrough turns the mouse off on live and later rows, ends hover and freeze, drains
-- feed input: SetLocked(false) docks a DragHandle with the host's label on the far edge
+- feed input: SetLocked(false) docks a DragHandle with the host's label on the side the stack grows away from
+- feed input: the drag handle is as wide as the toasts, and follows a width a Refresh changes
+- feed input: onAnchorClick(button) answers the handle's right-click and its settings mark
+- feed input: without onAnchorClick the handle's clicks are the drag handle's own
 - feed input: an unlock is refused in combat and answers true without Widgets
-- feed input: a drag stop calls onMoved(x, y) with the nudge for the slot and re-anchors
+- feed input: a drag stop calls onMoved(x, y, slot) with the nudge for the nearest slot and re-anchors
+- feed input: a drop far from the slot redraws where it was dropped, from the nearest slot (the snap-back)
 - feed input: SetStrip docks the host's strip through Widgets' HUD docking, clear of the handle
+- feed input: a strip never overlaps the drag handle, whichever way the stack grows
 - feed input: a strip sits on the top edge growing down too, and flips under it near the screen's top
 
 ### test_callout.lua (52)
@@ -6501,10 +6510,10 @@ Total.
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
 | test_feed.lua | 25 |
-| test_feed_model.lua | 22 |
+| test_feed_model.lua | 26 |
 | test_feed_style.lua | 20 |
 | test_feed_motion.lua | 12 |
-| test_feed_input.lua | 16 |
+| test_feed_input.lua | 21 |
 | test_callout.lua | 52 |
 | test_callout_look.lua | 32 |
 | test_callout_voice.lua | 30 |
@@ -6719,4 +6728,4 @@ Total.
 | test_skin_switch.lua | 19 |
 | test_client_globals.lua | 3 |
 | Skipped | 3 |
-| **Total** | **5673** |
+| **Total** | **5682** |

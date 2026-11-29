@@ -244,7 +244,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [1.1.1.1](./Feed/version-1.1.1.1-docs.md) | **`Feed.lua` 1** · **`FeedModel.lua` 1** · **`FeedRow.lua` 1** · **`FeedInput.lua` 1** (new: the toast feed, Loot History #38, owner ruling X1/D24) | v1.121.0 | **Current** |
+| [1.2.1.2](./Feed/version-1.2.1.2-docs.md) | `Feed.lua` 1 · **`FeedModel.lua` 2** · `FeedRow.lua` 1 · **`FeedInput.lua` 2** (a drop goes to the nearest slot and `onMoved(x, y, slot)` names it, so a far drop no longer snaps back; the drag handle under the stack growing up and over it growing down, as wide as the toasts; `onAnchorClick(button)`; Loot History feedback F10/F11) | unreleased | **Current** |
+| [1.1.1.1](./Feed/version-1.1.1.1-docs.md) | **`Feed.lua` 1** · **`FeedModel.lua` 1** · **`FeedRow.lua` 1** · **`FeedInput.lua` 1** (new: the toast feed, Loot History #38, owner ruling X1/D24) | v1.121.0 | Superseded |
 
 ### `LibKa0s-Callout-1.0`
 

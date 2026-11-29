@@ -10,6 +10,19 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.122.0 — unreleased
+
+Opened 2026-11-29, on `feat/2026-11-29-lh-feedback`: Ka0s Loot History's feedback round, items F10 and F11 (the feed's drag). The version is provisional until the release.
+
+Versions in this block: `LibKa0s-Feed-1.0` key **1.2.1.2** (FeedModel minor 2, FeedInput minor 2; Feed minor 1 and FeedRow minor 1 unchanged); every other file at its v1.121.0 minor, and the test kit at revision **67** (unchanged). No `NEEDS_*` floor rises.
+
+### The feed's drag (Loot History feedback F10, F11)
+
+- **FeedModel minor 2** ([docs](docs/api/Feed/version-1.2.1.2-docs.md)): `PlaceFromRect(grow, left, bottom, right, top, W, H)` answers `slot, x, y`: of the nine `SLOTS`, the slot whose anchor point (the screen point plus its `SLOT_INSET`, the point `NudgeFromRect` measures from) is nearest the rect's grow origin for that slot, a tie going to the first in `SLOTS` order, and `NudgeFromRect` from it. `NudgeFromRect` is unchanged. Internal (`lib.__model`), so the member manifest does not move.
+- **FeedInput minor 2** ([docs](docs/api/Feed/version-1.2.1.2-docs.md)): a drag stop places the feed through `PlaceFromRect` (F10), so a drop more than `NUDGE_MAX` from the current slot no longer snaps back: a feed at `BOTTOMRIGHT` dropped at 100, 300, 420, 348 on a 1920 x 1080 UIParent clamped to the nudge (-600, 280) and redrew with its right edge at 1300; it now lands at `LEFT`, nudge (80, -240), on the rect it was dropped on. The snapshot keeps the slot with the nudge, and the host hears `onMoved(x, y, slot)`, the slot a new third argument, always passed; a host saves all three. The drag handle (F11) docks on the edge the stack grows away from, under it growing up and over it growing down (it was the far edge), and is as wide as the toasts, `layout.width`, through its own `ApplyWidth` with that floor, re-applied when a `Refresh` changes the width. The new optional `d.onAnchorClick(button)` is the handle's `onRightClick` (`"RightButton"`) and `onSettings` (`"LeftButton"`), called under `pcall` through the shell's host call; without it the handle's clicks are its own, as before. The strips still dock on the container's top edge with the handle as `clear`, so they never overlap it either way. Beside an older model without `PlaceFromRect` the input falls back to the nudge from the current slot.
+- Tests: `tests/test_feed_model.lua` gains four cases (the repro and its redraw, a rect at each slot keeping it for both grows, every drop on a 1920 x 1080 grid redrawn where it was dropped, a tie in `SLOTS` order); `tests/test_feed_input.lua` re-points the handle's dock (under the stack growing up, over it growing down) and the drag case (`onMoved`'s slot) and gains five cases (the handle's width and its re-fit on `Refresh`, `onAnchorClick` on the strip and the settings mark with a raising callback, the handle's own clicks without it, the snap-back repro redrawn on the dropped rect and read back after `Refresh`, with a two-argument host beside it, and a strip outside the handle growing up, flipped, and growing down); `tests/test_feed.lua` re-pins FeedModel 2 and FeedInput 2.
+- Documentation: `docs/api/Feed/version-1.2.1.2-docs.md` and `docs/api/Feed/members-1.2.1.2.json` (1.1.1.1 superseded, with its *Moving to 1.2.1.2*), `docs/api/README.md`'s Feed rows, and the file headers of `LibKa0s/FeedModel.lua` and `LibKa0s/FeedInput.lua` (THE DRAG).
+
 ## v1.121.0 — 2026-11-29
 
 Opened 2026-11-27, on `feat/2026-11-27-feed`: Ka0s Loot History #38 (its plan `docs/superpowers/plans/2026-11-27-tooltip-toasts-farm.md`, task M3.0), items L1 to L8 of the design `docs/superpowers/specs/2026-11-27-libka0s-feed-design.md`. Opened as v1.119.0; v1.119.0 and v1.120.0 shipped from `master` first, so it merges `master` and releases as v1.121.0. Built to WowAddonStandards v2.123.2.

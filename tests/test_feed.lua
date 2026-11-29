@@ -14,14 +14,14 @@ local MAJOR = F.MAJOR
 
 -- == load and construction ====================================================================
 
-test("feed: the major loads at minor 1 and reports its four files", function()
+test("feed: the major loads at shell minor 1 and reports its four files", function()
   local _, Feed = F.env()
   assertEqual(Feed.MAJOR, MAJOR)
   assertEqual(Feed.MINOR, 1)
   assertEqual(Feed.MODULES.Feed, 1)
-  assertEqual(Feed.MODULES.FeedModel, 1)
+  assertEqual(Feed.MODULES.FeedModel, 2)
   assertEqual(Feed.MODULES.FeedRow, 1)
-  assertEqual(Feed.MODULES.FeedInput, 1)
+  assertEqual(Feed.MODULES.FeedInput, 2)
   assertEqual(T.feed, T.mocks.LibStub(MAJOR), "the runner's whole-payload load carries it too")
 end)
 
@@ -51,17 +51,17 @@ end)
 
 test("feed: the three secondaries are paired on the shell's minor", function()
   local m, Feed = F.env()
-  assertEqual(Feed.__modelMinor, 1)
+  assertEqual(Feed.__modelMinor, 2)
   assertEqual(Feed.__modelShellMinor, Feed.MINOR, "the model attached to the live shell")
   assertEqual(Feed.__rowMinor, 1)
   assertEqual(Feed.__rowShellMinor, Feed.MINOR, "the rows attached to the live shell")
-  assertEqual(Feed.__inputMinor, 1)
+  assertEqual(Feed.__inputMinor, 2)
   assertEqual(Feed.__inputShellMinor, Feed.MINOR, "the input attached to the live shell")
   assertEqual(type(Feed.__model), "table")
   assertEqual(type(Feed.__row), "table")
   assertEqual(type(Feed.__input), "table")
   assertEqual(type(Feed.__shell), "table", "the shell's steps the input calls back into")
-  for _, name in ipairs({ "Snapshot", "SlotOffset", "NudgeFromRect", "RowHeight", "Layout", "Advance",
+  for _, name in ipairs({ "Snapshot", "SlotOffset", "NudgeFromRect", "PlaceFromRect", "RowHeight", "Layout", "Advance",
     "Merge", "Drain" }) do
     assertEqual(type(Feed.__model[name]), "function", "__model." .. name)
   end
