@@ -9,16 +9,16 @@
 |---|---|
 | Major | `LibKa0s-DebugLog-1.0` |
 | Files and minors | `DebugLog.lua` minor **23** · `DebugLogDiagnostics.lua` minor **13** · `DebugLogGates.lua` minor **1** · `DebugLogWindow.lua` minor **5** |
-| Shipped in | unreleased (v1.119.0) |
-| Status | **Current** |
-| Supersedes | [version 23.12.1.5](./version-23.12.1.5-docs.md) (shipped in v1.114.0) — the identity header did not name `LibKa0s-Feed-1.0`. |
-| Superseded by | — |
+| Shipped in | v1.119.0 – v1.120.0 |
+| Status | Superseded |
+| Supersedes | [version 23.12.1.5](./version-23.12.1.5-docs.md) (shipped in v1.114.0) — the identity header did not name `LibKa0s-Verdict-1.0`. |
+| Superseded by | [version 23.14.1.5](./version-23.14.1.5-docs.md) (shipped in v1.121.0) — the identity header names `LibKa0s-Feed-1.0`. |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Widgets-1.0` minor ≥ 7 (`NEEDS_WIDGETS = 7`) |
 | Confirm in-game | `LibStub("LibKa0s-DebugLog-1.0").MODULES` → `{ DebugLog = 23, DebugLogDiagnostics = 13, DebugLogGates = 1, DebugLogWindow = 5 }` |
 
-## What changed at this version: the identity header names Feed (Loot History #38)
+## What changed at this version: the identity header names Verdict (DropWatcher#19)
 
-**No member change.** `DebugLogDiagnostics.lua` moves to minor **13** (the other three files unchanged, so the key moves 23.12.1.5 → 23.13.1.5). The new `LibKa0s-Feed-1.0` (`Feed`, [its document](../Feed/version-1.1.1.1-docs.md)), the toast feed built for Ka0s Loot History #38, joins the report's `LibKa0s running:` line, in `tests/majors.lua` order, directly after `Toast`: `Core`, `Tooltip`, `Env`, `Compat`, `Role`, `Lifecycle`, `Bus`, `Schema`, `Pool`, `Item`, `ForeverDB`, `Glow`, `Toast`, `Feed`, `Callout`, `WaypointArrow`, `Charts`, `Media`, `Skin`, `Widgets`, `DebugLog`, `Slash`, `Launcher`, `Options`, `IconBrowser`, `Perf`, `Sim`. A major absent from the client is still skipped, so a host whose winning copy has no Feed major prints the line it printed.
+**No member change.** `DebugLogDiagnostics.lua` moves to minor **13** (the other three files unchanged, so the key moves 23.12.1.5 → 23.13.1.5). The new `LibKa0s-Verdict-1.0` (`Verdict`, [its document](../Verdict/version-1.1.1.1.1-docs.md)), the upgrade verdict engine promoted from Ka0s Drop Watcher for it and Ka0s Item Search (DropWatcher#19), joins the report's `LibKa0s running:` line, in `tests/majors.lua` order, directly after `ForeverDB`: `Core`, `Tooltip`, `Env`, `Compat`, `Role`, `Lifecycle`, `Bus`, `Schema`, `Pool`, `Item`, `ForeverDB`, `Verdict`, `Glow`, `Toast`, `Callout`, `WaypointArrow`, `Charts`, `Media`, `Skin`, `Widgets`, `DebugLog`, `Slash`, `Launcher`, `Options`, `IconBrowser`, `Perf`, `Sim`. A major absent from the client is still skipped, so a host whose winning copy has no Verdict major prints the line it printed.
 
 ## What changed at version 23.12.1.5: the identity header names ForeverDB and prints its line (LibKa0s#105)
 
@@ -1039,7 +1039,7 @@ The API is **additive-only**: a member or descriptor field may be added in a lat
 removed or repurposed, so a host written against minor 1 keeps working unmodified here.
 
 Version 23.13.1.5 adds no member and changes one thing a host can observe: a report's
-`LibKa0s running:` line also lists the four Feed files when that major runs in the client. A host
+`LibKa0s running:` line also lists the Verdict files when that major runs in the client. A host
 suite that pins `DebugLogDiagnostics 12` re-pins it at 13.
 
 Version 23.12.1.5 adds no member and changes one thing a host can observe: a report's
@@ -1127,3 +1127,7 @@ does not permit. Re-vendor the whole folder and the floor is unobservable.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws the debug console its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to version 23.14.1.5
+
+`DebugLogDiagnostics.lua` moves to 14 (Loot History #38): the report's `LibKa0s running:` line names the new `LibKa0s-Feed-1.0`, directly after Toast. No member change. A host suite that pins `DebugLogDiagnostics 13` re-pins it at 14. See [version 23.14.1.5](./version-23.14.1.5-docs.md).
