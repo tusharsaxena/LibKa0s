@@ -115,6 +115,30 @@ test("feed model: good values are kept, clamped where the contract clamps", func
   assertEqual(M.Snapshot({ motion = { enter = "none", enterTime = 2 } }).motion.enterTime, 0)
 end)
 
+test("feed model: the countdown bar's look keys default to the old look, clamp and fall back (F25)", function()
+  local M = model()
+  local s = M.Snapshot({}).style
+  assertEqual(s.barHeight, 2, "the old BAR_HEIGHT")
+  assertEqual(s.barPosition, "bottom"); assertEqual(s.barDirection, "drain"); assertEqual(s.barFrom, "left")
+  assertFalse(s.barTrack); assertTrue(s.barTrackColorFromSkin == true, "the track follows the skin")
+  assertEqual(table.concat(s.barTrackColor, ","), table.concat(M.BAR_TRACK_COLOR, ","))
+  assertEqual(table.concat(M.BAR_TRACK_COLOR, ","), "0,0,0,0.5", "a dim neutral, the skins' own bar.bg")
+  local function h(v) return M.Snapshot({ style = { barHeight = v } }).style.barHeight end
+  assertEqual(h(0), 1, "0 clamps to 1"); assertEqual(h(99), 12, "99 clamps to 12")
+  assertEqual(h("tall"), 2, "garbage is the default"); assertEqual(h(0 / 0), 2); assertEqual(h(math.huge), 2)
+  assertEqual(h(5), 5)
+  local g = M.Snapshot({ style = { barPosition = "middle", barDirection = 1, barFrom = "up", barTrack = "yes",
+    barTrackColor = { "x" }, barTrackColorFromSkin = 0 } }).style
+  assertEqual(g.barPosition, "bottom"); assertEqual(g.barDirection, "drain"); assertEqual(g.barFrom, "left")
+  assertFalse(g.barTrack); assertTrue(g.barTrackColorFromSkin)
+  assertEqual(table.concat(g.barTrackColor, ","), "0,0,0,0.5")
+  local k = M.Snapshot({ style = { barPosition = "top", barDirection = "fill", barFrom = "right", barTrack = true,
+    barTrackColor = { 0.1, 0.2, 0.3, 0.4 }, barTrackColorFromSkin = false } }).style
+  assertEqual(k.barPosition, "top"); assertEqual(k.barDirection, "fill"); assertEqual(k.barFrom, "right")
+  assertTrue(k.barTrack); assertFalse(k.barTrackColorFromSkin)
+  assertEqual(table.concat(k.barTrackColor, ","), "0.1,0.2,0.3,0.4")
+end)
+
 test("feed model: each group is a value or a getter, and a getter that raises answers nothing", function()
   local M = model()
   local n = 0

@@ -1138,11 +1138,12 @@ Total.
 - feed: Refresh re-reads the getters and re-anchors the container
 - feed: __Step ticks a built feed whether the clock is armed or not
 
-### test_feed_model.lua (26)
+### test_feed_model.lua (27)
 
 - feed model: an empty descriptor snapshots every published default
 - feed model: garbage values fall back to the defaults, and unknown keys are ignored
 - feed model: good values are kept, clamped where the contract clamps
+- feed model: the countdown bar's look keys default to the old look, clamp and fall back (F25)
 - feed model: each group is a value or a getter, and a getter that raises answers nothing
 - feed model: SlotOffset adds each slot's inset, inward from the screen edge
 - feed model: NudgeFromRect round-trips SlotOffset for every slot, both grows and two scales
@@ -1167,7 +1168,7 @@ Total.
 - feed model: a reducer answering nil keeps the newer payload
 - feed model: Drain presents only the newest n, oldest first, and frees the rest
 
-### test_feed_style.lua (20)
+### test_feed_style.lua (28)
 
 - feed style: the container is HIGH, not toplevel, clamped and mouse-off; rows sit above it
 - feed style: overlapping rows and peer feeds sit in distinct level bands (frame-layering-§3)
@@ -1183,6 +1184,14 @@ Total.
 - feed style: a skin switch repaints the live rows through content
 - feed style: the degraded look draws without Skin, an unregistered owner or a Core facade
 - feed style: the countdown bar follows the hold, flat white without a skin
+- feed style: an untouched bar draws as before: the foot, from the left, 2 px, draining, no track
+- feed style: barPosition top runs the bar along the row's top inner edge, the row unmoved
+- feed style: barFrom right anchors the bar at the right edge, at the foot or the top
+- feed style: barDirection fill draws 1 - frac, growing from empty over the hold
+- feed style: barHeight sizes the bar, clamped to 1..12
+- feed style: barTrack draws a full-width track under the bar, shown and hidden with it
+- feed style: the track follows the skin's bar.bg unless its companion is off
+- feed style: a Refresh that only flips the bar's direction re-sizes it, the clock unmoved
 - feed style: a Refresh that turns timerBar off hides every live row's bar, a merge after included
 - feed style: a row's height and line steps count the size the skin draws, not the stored one
 - feed style: the plain look draws the stored fill and edge and measures the client's fonts
@@ -6510,8 +6519,8 @@ Total.
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
 | test_feed.lua | 25 |
-| test_feed_model.lua | 26 |
-| test_feed_style.lua | 20 |
+| test_feed_model.lua | 27 |
+| test_feed_style.lua | 28 |
 | test_feed_motion.lua | 12 |
 | test_feed_input.lua | 21 |
 | test_callout.lua | 52 |
@@ -6728,4 +6737,4 @@ Total.
 | test_skin_switch.lua | 19 |
 | test_client_globals.lua | 3 |
 | Skipped | 3 |
-| **Total** | **5682** |
+| **Total** | **5691** |

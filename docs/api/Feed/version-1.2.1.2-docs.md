@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor 1 · `FeedModel.lua` minor **2** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor 1 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor **2** (paired on `Feed.lua`'s minor) |
 | Shipped in | unreleased (the release after v1.121.0) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [1.1.1.1](./version-1.1.1.1-docs.md) |
-| Superseded by | — |
+| Superseded by | [1.3.2.2](./version-1.3.2.2-docs.md) (unreleased) — the countdown bar's height, edge, side, direction and track become style keys |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 1, FeedModel = 2, FeedRow = 1, FeedInput = 2 }` |
@@ -479,3 +479,11 @@ secondaries are paired on the shell's minor (`lib.__modelMinor` / `lib.__modelSh
 secondary re-attaches whenever the winning shell's minor is not the one it attached to. A host that
 vendors the four files alone ahead of a full re-vendor lists them in its TOC after `LibKa0s.xml` and
 records that as a temporary deviation.
+
+## Moving to 1.3.2.2
+
+Nothing is owed. The countdown bar's new `style` keys (`barHeight`, `barPosition`, `barFrom`,
+`barDirection`, `barTrack`, `barTrackColor` and its `barTrackColorFromSkin` companion) are optional,
+and each defaults to the bar this version draws: 2 px on the row's foot, anchored at the left,
+draining, with no track. A host that wants another look passes them through its style getter and
+calls `Refresh`.

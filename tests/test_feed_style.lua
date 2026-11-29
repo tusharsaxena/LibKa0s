@@ -385,6 +385,146 @@ test("feed style: the countdown bar follows the hold, flat white without a skin"
   assertTrue(math.abs(bar.__w - math.floor(full * 0.5 + 0.5)) <= 1, "half the hold left, half the width")
 end)
 
+-- == the countdown bar's look (Loot History feedback F25) ======================================
+
+--- The row's bar (ARTWORK, not the track's sublevel) and its track (ARTWORK -1), or nil.
+local function barParts(frame)
+  local bar, track
+  for _, t in ipairs(regions(frame, "Texture", "ARTWORK")) do
+    if select(2, t:GetDrawLayer()) == -1 then track = track or t else bar = bar or t end
+  end
+  return bar, track
+end
+
+--- A plain feed whose style is `style` (a table the case may swap: the descriptor reads it through a
+--- getter), one row pushed and stepped until `left` of its hold is left (0.6 by default, so neither
+--- direction's width sits on a rounding edge).
+local function barFeed(style, left)
+  local box = { style = style or {} }
+  local feed, m, _, Feed = F.feed({ content = copyContent, style = function() return box.style end,
+    motion = { timerBar = true, smooth = false } })
+  feed:Push("a", { title = "A" })
+  for _ = 1, 10 do F.step(feed, Feed.ENTER_TIME / 10) end
+  F.settle(feed, Feed.HOLD * (1 - (left or 0.6)))
+  return feed, m, Feed, box
+end
+
+local function point(region)
+  local p, rel, relPoint, x, y = region:GetPoint(1)
+  return table.concat({ tostring(p), tostring(relPoint), tostring(x), tostring(y) }, " "), rel
+end
+
+local function inner(Feed) return Feed.WIDTH - 2 end
+
+test("feed style: an untouched bar draws as before: the foot, from the left, 2 px, draining, no track", function()
+  local feed, m, Feed = barFeed(nil, 0.6)
+  local r = row(feed)
+  local bar, track = barParts(r)
+  local p, rel = point(bar)
+  assertEqual(p, "BOTTOMLEFT BOTTOMLEFT 1 1", "anchored at the foot's edge inset")
+  assertTrue(rel == r, "on the row")
+  assertEqual(bar:GetNumPoints(), 1, "one point: the width is the bar's own")
+  assertEqual(bar.__h, 2, "BAR_HEIGHT")
+  assertEqual(bar.__w, math.floor(inner(Feed) * 0.6 + 0.5), "0.6 of the hold left, drained")
+  assertNil(track, "no track region is made for a host that asks for none")
+  assertEqual(#m.__errors, 0)
+end)
+
+test("feed style: barPosition top runs the bar along the row's top inner edge, the row unmoved", function()
+  local feedB = barFeed({})
+  local feedT = barFeed({ barPosition = "top" })
+  local bar = barParts(row(feedT))
+  assertEqual((point(bar)), "TOPLEFT TOPLEFT 1 -1", "the top edge inset")
+  assertEqual(row(feedT).__h, row(feedB).__h, "the row's height does not move with the bar")
+  assertEqual(bar.__w, barParts(row(feedB)).__w, "the same width")
+end)
+
+test("feed style: barFrom right anchors the bar at the right edge, at the foot or the top", function()
+  local bar = barParts(row(barFeed({ barFrom = "right" })))
+  assertEqual((point(bar)), "BOTTOMRIGHT BOTTOMRIGHT -1 1")
+  local top = barParts(row(barFeed({ barFrom = "right", barPosition = "top" })))
+  assertEqual((point(top)), "TOPRIGHT TOPRIGHT -1 -1")
+end)
+
+test("feed style: barDirection fill draws 1 - frac, growing from empty over the hold", function()
+  local feed, _, Feed = barFeed({ barDirection = "fill" }, 0.6)
+  local bar = barParts(row(feed))
+  assertEqual(bar.__w, math.floor(inner(Feed) * 0.4 + 0.5), "0.6 left: 0.4 filled")
+  F.settle(feed, Feed.HOLD * 0.4)
+  assertEqual(bar.__w, math.floor(inner(Feed) * 0.8 + 0.5), "0.2 left: 0.8 filled")
+  assertTrue(bar:IsShown())
+end)
+
+test("feed style: barHeight sizes the bar, clamped to 1..12", function()
+  assertEqual(barParts(row(barFeed({ barHeight = 6 }))).__h, 6)
+  assertEqual(barParts(row(barFeed({ barHeight = 0 }))).__h, 1)
+  assertEqual(barParts(row(barFeed({ barHeight = 99 }))).__h, 12)
+  assertEqual(barParts(row(barFeed({ barHeight = "thick" }))).__h, 2)
+end)
+
+test("feed style: barTrack draws a full-width track under the bar, shown and hidden with it", function()
+  local feed, m, Feed = barFeed({ barTrack = true, barHeight = 4, barFrom = "right" }, 0.6)
+  local r = row(feed)
+  local bar, track = barParts(r)
+  assertTrue(track ~= nil, "the track region")
+  assertTrue(track:IsShown() and bar:IsShown(), "shown with the bar")
+  assertEqual(track:GetNumPoints(), 2, "both inner edges: it spans the inner width")
+  local p1 = { track:GetPoint(1) }
+  local p2 = { track:GetPoint(2) }
+  assertEqual(table.concat({ p1[1], p1[4], p1[5] }, " "), "BOTTOMLEFT 1 1")
+  assertEqual(table.concat({ p2[1], p2[4], p2[5] }, " "), "BOTTOMRIGHT -1 1")
+  assertEqual(track.__h, 4, "at the bar's height")
+  assertEqual(rgba(track.__color), "0.00,0.00,0.00,0.50", "the default track color without a skin")
+  F.settle(feed, Feed.HOLD * 0.6 + 0.5)   -- into the fade: no bar
+  assertFalse(bar:IsShown(), "the fade draws no bar")
+  assertFalse(track:IsShown(), "and no track")
+  assertEqual(#m.__errors, 0)
+  -- A stored color, off the skin; a top track.
+  local feed2 = barFeed({ barTrack = true, barPosition = "top", barTrackColor = { 0.2, 0.4, 0.6, 1 } })
+  local _, track2 = barParts(row(feed2))
+  assertEqual(table.concat({ (track2:GetPoint(1)), (track2:GetPoint(2)) }, " "), "TOPLEFT TOPRIGHT")
+  assertEqual(rgba(track2.__color), "0.20,0.40,0.60,1.00", "barTrackColor when the skin answers none")
+end)
+
+test("feed style: the track follows the skin's bar.bg unless its companion is off", function()
+  local feed, _, Skin = skinned({ style = { barTrack = true }, motion = { timerBar = true, smooth = false } })
+  feed:Push("a", { title = "A" })
+  F.settle(feed, 1)
+  local _, track = barParts(row(feed))
+  assertEqual(rgba(track.__color), rgba(Skin:Token(OWNER, "bar.bg")), "the skin's bar.bg")
+  local feed2 = skinned({ style = { barTrack = true, barTrackColorFromSkin = false, barTrackColor = { 1, 0, 0, 1 } },
+    motion = { timerBar = true, smooth = false } })
+  feed2:Push("a", { title = "A" })
+  F.settle(feed2, 1)
+  local _, track2 = barParts(row(feed2))
+  assertEqual(rgba(track2.__color), "1.00,0.00,0.00,1.00", "the companion off: barTrackColor")
+end)
+
+test("feed style: a Refresh that only flips the bar's direction re-sizes it, the clock unmoved", function()
+  local feed, _, Feed, box = barFeed({}, 0.6)
+  local bar = barParts(row(feed))
+  assertEqual(bar.__w, math.floor(inner(Feed) * 0.6 + 0.5))
+  box.style = { barDirection = "fill" }
+  feed:Refresh()
+  F.step(feed, 0)
+  assertEqual(bar.__w, math.floor(inner(Feed) * 0.4 + 0.5), "the same frac, drawn filled")
+  box.style = { barDirection = "fill", barFrom = "right", barPosition = "top", barHeight = 7 }
+  feed:Refresh()
+  F.step(feed, 0)
+  assertEqual((point(bar)), "TOPRIGHT TOPRIGHT -1 -1", "re-anchored")
+  assertEqual(bar.__h, 7, "re-sized")
+  box.style = { barTrack = true }
+  feed:Refresh()
+  F.step(feed, 0)
+  local _, track = barParts(row(feed))
+  assertTrue(track ~= nil and track:IsShown(), "a track turned on by a Refresh shows at once")
+  assertEqual(bar.__w, math.floor(inner(Feed) * 0.6 + 0.5), "and the bar drains again")
+  box.style = {}
+  feed:Refresh()
+  F.step(feed, 0)
+  assertFalse(track:IsShown(), "a track turned off by a Refresh hides")
+end)
+
 test("feed style: a Refresh that turns timerBar off hides every live row's bar, a merge after included", function()
   local motion = { timerBar = true, smooth = false }
   local feed, _, _, Feed = F.feed({ content = copyContent, motion = function() return motion end })
