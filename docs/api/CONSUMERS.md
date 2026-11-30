@@ -122,6 +122,31 @@ Most of the 165 fall into four groups. The rows below give each export's own rea
 
 ## What moved since v1.66.0
 
+**v1.123.0, the IconBrowser census re-read by hand (2026-12-01), and the chooser row.** `LK-123` of
+Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125` (LibKa0s#123). The generated IconBrowser rows below
+predate Loot History's adoption, so the major was searched by name in the three sibling checkouts that reach it, each
+read at its `master` (`git grep`, `libs/` and `tests/` excluded), on 2026-12-01. Every host reaches it through one seam
+file that looks the major up (Quick Comms and Loot History `core/IconBrowserSetup.lua`, as `NS.IconBrowserLib` with a
+degradation stub; Outfitter Reborn `modules/IconBrowserSetup.lua`):
+
+| Member | Hosts at `master`, 2026-12-01 | Verdict |
+|---|---|---|
+| `New` | Quick Comms `settings/IconBrowser.lua:61`; Outfitter Reborn `modules/IconBrowserSetup.lua:138`; Loot History `settings/PanelTooltip.lua:193` | consumed (3) |
+| `IsGlyph` | Quick Comms `modules/Library.lua:270`; Outfitter Reborn `modules/IconBrowserSetup.lua:49`; Loot History `modules/HoldingsTip.lua:147`, `settings/PanelTooltip.lua:119` | consumed (3) |
+| `Tint` | Quick Comms `modules/Library.lua:298`; Outfitter Reborn `modules/IconBrowserSetup.lua:66`; Loot History `modules/HoldingsTip.lua:149`, `settings/PanelTooltip.lua:125` | consumed (3) |
+| `ValidColor` | Quick Comms `modules/Library.lua:288`; Outfitter Reborn `modules/IconBrowserSetup.lua:59`, `:66`; Loot History `modules/HoldingsTip.lua:149` | consumed (3) |
+| `ColorFrom` | Quick Comms `modules/Library.lua:305`; Loot History `settings/PanelTooltip.lua:400` | thin (2) |
+| browser `Open`, `Cancel` | all three seams (Quick Comms passes every browser method through `settings/IconBrowser.lua`'s `pass`) | consumed (3), instance members |
+| browser `StandDown`, `StandUp` | Outfitter Reborn `modules/IconBrowserSetup.lua`; Loot History `settings/PanelTooltip.lua:199`, `:230`, `:236` (Quick Comms cancels instead) | thin (2), instance members |
+| browser `IsOpen`, `Choose`, `Revalidate` | Quick Comms (`pass`, and `Revalidate` on its library change); `IsOpen` also Outfitter Reborn | thin, instance members |
+| `BUILTIN_TABS`, `GLYPH_LABELS`, `MacroIcons`, `SKIN_TOKENS`, `STRINGS`, `Sources`, `WOWHEAD_ICONS` | none | zero, kept as the rows below record |
+
+**New at v1.123.0, no host yet:** `Lease`, `Resolve`, `ValidFileId`, `FALLBACK_ICON` and `New`'s `spec.fileIdOnly`
+(IconBrowser 1.3.3), and the Options instance's `O.IconChooser` (OptionsIconChooser 1). Their verdict is *zero, planned at
+v1.123.0*: the three seams above are what `Lease` replaces, Quick Comms' `Ed.IconChooser` and Loot History's Tooltip
+page icon buttons what `O.IconChooser` replaces, Loot History's `C.TIP_ICON_FALLBACK` what `Resolve` replaces, and
+Consumable Master's macro icons the `fileIdOnly` candidate. They get rows at the next census.
+
 **v1.123.0, not in the census (2026-12-01), a new major for tooltip content.** `LibKa0s-TooltipBlock-1.0` is new
 (LibKa0s#124 part 1 and #116, `LK-124B` of Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125`;
 [the document](TooltipBlock/version-1-docs.md)): content in a tooltip someone else owns, one file. The lib-level reads

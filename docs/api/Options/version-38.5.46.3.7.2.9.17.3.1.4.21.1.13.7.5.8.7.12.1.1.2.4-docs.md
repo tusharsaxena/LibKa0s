@@ -10,10 +10,10 @@
 | Major | `LibKa0s-Options-1.0` |
 | Files and minors | `Options.lua` **38** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **46** · `OptionsFlow.lua` **3** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **17** · `OptionsTabbed.lua` **3** · `OptionsHeader.lua` **1** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **21** · `OptionsComposeMaster.lua` **1** · `OptionsScroll.lua` **13** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **7** · `OptionsSkinPicker.lua` **12** · `OptionsSkinPickerQueue.lua` **1** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **4** |
 | Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>` = `38.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4` |
-| Shipped in | v1.123.0 (unreleased) |
-| Status | **Current** |
+| Shipped in | never shipped (v1.123.0 moved on to `Options.lua` 39 before its tag, `LK-123`) |
+| Status | Superseded |
 | Supersedes | [version 38.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.1.4](./version-38.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.1.4-docs.md) (v1.109.0 – v1.122.0) — the same surface, with `shownWhen` taking only the single and `any` forms. |
-| Superseded by | — |
+| Superseded by | [39.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (unreleased) — `O.IconChooser`, the icon chooser row (`OptionsIconChooser.lua` 1, `Options.lua` 39) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `OptionsWidgets.lua` additionally requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 14.14.3.3. `OptionsRegistry.lua`, `OptionsIds.lua`, `OptionsIdList.lua` and `OptionsCombat.lua` declare no floor of their own, and neither do `OptionsDrawer.lua`, `OptionsKeybinds.lua` and `OptionsAppearance.lua` (which reads `LibKa0s-Skin-1.0` at call time, not as a floor). `O.IdList` uses `LibKa0s-Item-1.0`'s `LoadItem` when it is present, looked up at call time; it is not a floor, and without it an uncached item stays unnamed. `O.IdInput`'s pre-warm and name lookup use it too, and fall back to `C_Item.RequestLoadItemDataByID` with `C_Timer.After` without it; `OptionsNav.lua` requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 25.31.5.7.4.1. |
 | Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 38, OptionsRegistry = 5, OptionsWidgets = 46, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 17, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 7, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 1, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 4 }` |
 
@@ -4487,3 +4487,10 @@ it got.
 - `lib.SKIN_PICKER_STRINGS`: no consumer as of v1.83.0, kept because it holds the default strings a host overrides through `spec.strings`, never by name.
 - `AppearanceRows`: no consumer as of v1.83.0, kept because `AppearanceTab` calls it; a host takes the tab whole, and the hits are degradation stubs.
 - `KeybindRows`: no consumer as of v1.83.0, kept because `KeybindingsTab` calls it; a host takes the tab whole, and the hits are degradation stubs.
+
+## Moving to 39.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1
+
+`Options.lua` 38 -> 39 and `OptionsIconChooser.lua` 1, new (`LK-123`, LibKa0s#123, Ka0sAddonsCommonTasks
+`docs/2026-11-30-LIBKA0S_ISSUES_112_125/`): `O.IconChooser(ctx, spec[, parent])`, the icon chooser row
+promoted from Quick Comms. Nothing is owed; a host drawing its own chooser row can move onto it,
+feature-detected on `type(O.IconChooser) == "function"`.

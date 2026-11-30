@@ -29,7 +29,7 @@ local SKIN = { "Skin", "SkinOwnerTokens", "SkinDefs", "SkinDefsOthers", "SkinPai
 local OPTIONS = { "Options", "OptionsRegistry", "OptionsWidgets", "OptionsFlow", "OptionsIds", "OptionsIdSuggest",
   "OptionsIdList", "OptionsTabs", "OptionsTabbed", "OptionsHeader", "OptionsCombat", "OptionsCompose", "OptionsComposeMaster", "OptionsScroll", "OptionsNav",
   "OptionsDrawer", "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSkinPickerQueue", "OptionsSkinPickerRows",
-  "OptionsSwitch", "OptionsMedia" }
+  "OptionsSwitch", "OptionsMedia", "OptionsIconChooser" }
 
 -- The client's SettingsFrameTemplate as the window reads it (wow-ui-source@297d7aa:Interface/AddOns/
 -- Blizzard_Settings_Shared/Mainline/Blizzard_SettingsPanelTemplates.xml:4-29): a Bg frame, a
