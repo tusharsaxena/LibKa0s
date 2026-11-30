@@ -31,6 +31,8 @@
 -- descriptor's parentTitle), `spec.layers`, `spec.tabs`, `spec.hide`, `spec.fileIdOnly`, `spec.L`,
 -- `spec.db` (a profile change closes it), the instance's printer and combat lock. The first spec
 -- that builds a key's lease configures it; two choosers wanting different tabs pass different keys.
+-- The host's stand-down reaches those leases through O.IconChooserStandDown / StandUp (built or not:
+-- a lease built later starts down); O.IconChooserLease(key) answers one. A host lease is the host's.
 --
 -- IN COMBAT every write is refused (O.__combatRefused: the gray notice once a combat, one Cfg line),
 -- and so is opening the browser; the swatch is put back.
@@ -175,6 +177,7 @@ function lib.__iconChooserPickerOwner() return pickerOwner end
 function lib.__AttachIconChooser(O, d)
   local owner = type(d) == "table" and type(d.addonName) == "string" and d.addonName ~= "" and d.addonName or nil
   local leases = {}   -- browserKey -> the lease this instance built
+  local down = false  -- the host's stand-down (O.IconChooserStandDown), carried onto later leases
 
   local function schedule()
     if type(d.scheduleTimer) ~= "function" then return nil end
@@ -204,11 +207,28 @@ function lib.__AttachIconChooser(O, d)
       tabs = spec.tabs, hide = spec.hide, fileIdOnly = spec.fileIdOnly == true, L = spec.L, db = spec.db,
       print = O.__print, inCombat = lib.__IsCombatLocked, schedule = schedule(),
     })
+    if down then leases[key]:StandDown() end
     return leases[key]
   end
 
-  --- This instance's lease for `key` (default "icon"), nil before a chooser built it. For tests.
-  function O.__iconChooserLease(key) return leases[key or "icon"] end
+  --- This instance's lease for `key` (default "icon"), nil before a chooser built it.
+  function O.IconChooserLease(key) return leases[key or "icon"] end
+  O.__iconChooserLease = O.IconChooserLease   -- the tests' name, kept
+
+  --- The host's stand-down for every lease this instance built or will build: each browser closes
+  --- and Open is refused until IconChooserStandUp. A host passing its own spec.lease stands that
+  --- lease down itself; this touches only the instance's.
+  function O.IconChooserStandDown()
+    down = true
+    for _, l in pairs(leases) do l:StandDown() end
+  end
+
+  function O.IconChooserStandUp()
+    down = false
+    for _, l in pairs(leases) do l:StandUp() end
+  end
+
+  function O.IconChooserIsStoodDown() return down end
 
   local function makeLabel(spec)
     local label = O.AceGUI:Create("Label")

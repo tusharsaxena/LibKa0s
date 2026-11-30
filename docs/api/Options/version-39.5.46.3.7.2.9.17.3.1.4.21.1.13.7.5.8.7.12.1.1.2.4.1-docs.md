@@ -23,7 +23,8 @@ Two files move: `Options.lua` 38 -> **39** (one attach line, no member) and **`O
 minor 1**, new, the major's twenty-fourth file, loaded after `OptionsMedia.lua` and paired on the shell
 (`__chooserMinor`, `__chooserShellMinor`). Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`,
 item `LK-123`. The member manifest gains no lib-level name but `STRINGS`' new keys; the instance gains
-`IconChooser` (**IC1**).
+`IconChooser`, `IconChooserLease`, `IconChooserStandDown`, `IconChooserStandUp` and
+`IconChooserIsStoodDown` (**IC1**).
 
 - **`O.IconChooser(ctx, spec[, parent])`** (**IC1**): the row Quick Comms' `settings/Editors.lua`
   (`Ed.IconChooser`) drew, promoted because Loot History and Outfitter Reborn each built the same row
@@ -43,10 +44,11 @@ item `LK-123`. The member manifest gains no lib-level name but `STRINGS`' new ke
   Feature-detect with `type(O.IconChooser) == "function"` while an older copy can still win LibStub. A
   host whose tests load the Options files by name adds `OptionsIconChooser` after `OptionsMedia`.
 
-Cases: `tests/test_options_icon_chooser.lua` (eighteen: the row's parts, the default, a glyph and its
+Cases: `tests/test_options_icon_chooser.lua` (twenty: the row's parts, the default, a glyph and its
 swatch, nothing built or loaded at render, Choose and its repaint, the clear, the swatch's writes and
 its picker, combat before and during an open, the major absent, a disabled page, the FileDataID-only
-row, the host's lease, the words, a refresh and a released row, a raising read).
+row, the host's lease, the host's stand-down on the instance's lease and not on a host lease, the
+words, a refresh and a released row, a raising read).
 
 ## What changed at version 38.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4: `shownWhen.all`, the AND form (`LK-125`, LibKa0s#125)
 
@@ -2627,6 +2629,8 @@ Everything `lib:New(descriptor)` returns on the instance.
 | `ID_NAME_HINT` | **W16** | A table: the default name hint per named kind (`item`, `spell`, `currency`), a copy per instance, for a host's tooltip. See [`O.ID_NAME_HINT`](#oid_name_hint). |
 | `IdList(ctx, spec)` | W16 (entry `note`: **W17**; `columns`: **W24**) | An optional heading, the `IdInput` line, then one line per `spec.entries()` entry, or `columns` entries to a line from **W24** (at most two — AceGUI's label arithmetic, not a taste) — icon, name (an item's in its quality color), gray id, an optional `note` line under the name (**W17**, drawn only for a non-empty string), and Remove or a toggle checkbox. Redraws after an add or a remove through `ctx.rebuild`, else `RefreshAllPanels()`. Returns one line per entry drawn. |
 | `IconChooser(ctx, spec, parent)` | **IC1** | The icon chooser row: a label over the preview, *Choose icon...*, the clear back to the default and the glyph swatch, drawn into `parent` or as a wide row of the page; returns a handle. See [The icon chooser](#the-icon-chooser-optionsiconchooserlua-minor-1). |
+| `IconChooserLease(key)` | **IC1** | The instance's icon browser lease for `key` (default `"icon"`), nil before a chooser first opened it. |
+| `IconChooserStandDown()` / `IconChooserStandUp()` / `IconChooserIsStoodDown()` | **IC1** | The host's stand-down for every lease the instance built or will build: an open browser closes and opens are refused until stand-up. A host's own `spec.lease` is not touched. See [The icon chooser](#the-icon-chooser-optionsiconchooserlua-minor-1). |
 | `ColorPair(spec)` | **C1** (`spec.bind`: **C4**) | A color swatch and its *use class color* companion, as exactly two adjacent rows. See [The schema composers](#the-schema-composers). |
 | `FontGroup(spec)` | **C1** (`spec.bind`: **C4**) | The canonical six font rows, in the canonical order. Its `font` row's `values` is `O.LSMValues("font")` itself (**C3**). |
 | `BorderGroup(spec)` | **C1** (`spec.bind`: **C4**) | The canonical four border rows, optionally preceded by a *Show border* toggle. Its `borderStyle` row's `values` is `O.LSMValues("border")` itself (**C3**). |
@@ -3565,7 +3569,15 @@ O.IconChooser(ctx, {
 owner, the instance as helpers, `spec.title` (default `parentTitle`), `layers`, `tabs`, `hide`,
 `fileIdOnly`, `L`, `db`, the instance's printer and combat lock, and the descriptor's `scheduleTimer`.
 The first spec to build a key's lease configures it: two choosers wanting different tabs pass different
-keys. `O.__iconChooserLease(key)` answers it, for tests.
+keys. `O.IconChooserLease(key)` answers it (nil before the first open; `O.__iconChooserLease` is the same
+function, the tests' name).
+
+**The stand-down.** The instance's leases follow the host's lifecycle through
+`O.IconChooserStandDown()` and `O.IconChooserStandUp()` (call them from a Lifecycle hold or the host's
+STAND_DOWN list): every lease the instance built stands down (an open browser closes, `Open` answers
+`false`) and one built later starts down, until stand-up. `O.IconChooserIsStoodDown()` answers the
+state. A host that passes `spec.lease` calls that lease's own `StandDown` / `StandUp`; the instance's
+stand-down never touches it.
 
 **The handle**: `{ row, label, preview, choose, clear, swatch, reason, Open(), Clear(), SetColor(r, g, b),
 Paint(), icon, color, texture, tint, fellBack, glyph }`, also at `row.__iconChooser`. `Open`, `Clear` and

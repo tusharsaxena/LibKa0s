@@ -293,6 +293,40 @@ test("icon chooser: the host's own lease is opened with the stored pick and the 
   assertEqual(s.writes[1][1], 136250)
 end)
 
+test("icon chooser: the host's stand-down closes the instance's lease and refuses opens until stand-up", function()
+  local m, _, O = env()
+  spells(m, { 136243 })
+  local s = store(136243)
+  -- Stood down before any lease exists: the lease built on the first click starts down.
+  O.IconChooserStandDown()
+  assertTrue(O.IconChooserIsStoodDown())
+  local h = draw(O, s.spec)
+  assertFalse(h.Open(), "refused while stood down")
+  local lease = O.IconChooserLease()
+  assertTrue(lease ~= nil and lease:IsStoodDown(), "a lease built later starts down")
+  assertFalse(lease:Built(), "and builds no browser")
+  O.IconChooserStandUp()
+  assertTrue(h.Open(), "opens after stand-up")
+  assertTrue(lease:IsOpen())
+  -- Stood down while open: the browser closes and the row refuses again.
+  O.IconChooserStandDown()
+  assertFalse(lease:IsOpen(), "the open browser closes")
+  assertFalse(h.Open())
+  O.IconChooserStandUp()
+  assertTrue(h.Open())
+  assertTrue(rawequal(O.__iconChooserLease(), O.IconChooserLease()), "the tests' name answers the same lease")
+end)
+
+test("icon chooser: the instance's stand-down leaves a host's own lease alone", function()
+  local _, _, O = env()
+  local opened = 0
+  local lease = { Open = function() opened = opened + 1; return true end }
+  local h = draw(O, store(136243).spec, { lease = lease })
+  O.IconChooserStandDown()
+  assertTrue(h.Open(), "the host's lease is the host's to stand down")
+  assertEqual(opened, 1)
+end)
+
 test("icon chooser: the words come from spec.L by key, read with rawget, and spec.label", function()
   local _, _, O = env()
   local L = setmetatable({ CHOOSE = "Pick an icon...", CLEAR = 7 }, { __index = function(_, k) return k end })
