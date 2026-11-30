@@ -1112,7 +1112,7 @@ Total.
 
 ### test_feed.lua (25)
 
-- feed: the major loads at minor 1 and reports its four files
+- feed: the major loads at shell minor 1 and reports its four files
 - feed: the published defaults are the design's numbers
 - feed: without Core, or with a Core under minor 20, the major is absent
 - feed: the three secondaries are paired on the shell's minor
@@ -1138,15 +1138,20 @@ Total.
 - feed: Refresh re-reads the getters and re-anchors the container
 - feed: __Step ticks a built feed whether the clock is armed or not
 
-### test_feed_model.lua (22)
+### test_feed_model.lua (27)
 
 - feed model: an empty descriptor snapshots every published default
 - feed model: garbage values fall back to the defaults, and unknown keys are ignored
 - feed model: good values are kept, clamped where the contract clamps
+- feed model: the countdown bar's look keys default to the old look, clamp and fall back (F25)
 - feed model: each group is a value or a getter, and a getter that raises answers nothing
 - feed model: SlotOffset adds each slot's inset, inward from the screen edge
 - feed model: NudgeFromRect round-trips SlotOffset for every slot, both grows and two scales
 - feed model: NudgeFromRect clamps to plus or minus NUDGE_MAX
+- feed model: PlaceFromRect takes a drop far from the slot to the nearest slot, unclamped (the snap-back)
+- feed model: PlaceFromRect keeps a rect at its slot for every slot and both grows
+- feed model: PlaceFromRect redraws every drop on a 1920 x 1080 screen where it was dropped
+- feed model: PlaceFromRect breaks a tie in SLOTS order
 - feed model: RowHeight never goes under rowHeight, and sums the filled lines
 - feed model: Layout stacks mixed heights with the gap, newest at 0
 - feed model: the fade enter eases out over enterTime
@@ -1163,7 +1168,7 @@ Total.
 - feed model: a reducer answering nil keeps the newer payload
 - feed model: Drain presents only the newest n, oldest first, and frees the rest
 
-### test_feed_style.lua (20)
+### test_feed_style.lua (39)
 
 - feed style: the container is HIGH, not toplevel, clamped and mouse-off; rows sit above it
 - feed style: overlapping rows and peer feeds sit in distinct level bands (frame-layering-§3)
@@ -1179,12 +1184,31 @@ Total.
 - feed style: a skin switch repaints the live rows through content
 - feed style: the degraded look draws without Skin, an unregistered owner or a Core facade
 - feed style: the countdown bar follows the hold, flat white without a skin
+- feed style: an untouched bar draws as before: the foot, from the left, 2 px, draining, no track
+- feed style: barPosition top runs the bar along the row's top inner edge, the row unmoved
+- feed style: barFrom right anchors the bar at the right edge, at the foot or the top
+- feed style: barDirection fill draws 1 - frac, growing from empty over the hold
+- feed style: barHeight sizes the bar, clamped to 1..12
+- feed style: barTrack draws a full-width track under the bar, shown and hidden with it
+- feed style: the track follows the skin's bar.bg unless its companion is off
+- feed style: a Refresh that only flips the bar's direction re-sizes it, the clock unmoved
 - feed style: a Refresh that turns timerBar off hides every live row's bar, a merge after included
 - feed style: a row's height and line steps count the size the skin draws, not the stored one
 - feed style: the plain look draws the stored fill and edge and measures the client's fonts
 - feed style: the bar's texture and color follow the skin each on its own companion
 - feed style: a gradient fill and an LSM border reuse their objects across repaints
 - feed style: every row string is built from a template, so the first paint's SetText has a font
+- feed style: a part without a style wears the row's font object; a styled part its own
+- feed style: two parts with one style share one cached font object, across repaints
+- feed style: a part style's font, outline and shadow draw; garbage is ignored and the size clamps
+- feed style: a styled size moves the measured height and the line steps
+- feed style: a part that loses its style on the next paint goes back to the row's font object
+- feed style: the plain look ignores part styles and does not raise
+- feed style: parts compose with their separator; an unmeasurable width shows every piece
+- feed style: pieces drop from the end until the text fits the width the line leaves it
+- feed style: the other strings on the line take their width first
+- feed style: the first piece is never dropped, and an overflowing one is bounded to ellipsize
+- feed style: a pooled string bounded by one payload is unbounded for the next
 
 ### test_feed_motion.lua (12)
 
@@ -1201,7 +1225,7 @@ Total.
 - feed motion: with smooth off a row snaps to its new Y
 - feed motion: settle calls content once at paintedAt + settle and never again
 
-### test_feed_input.lua (16)
+### test_feed_input.lua (21)
 
 - feed input: with pin, hovering any row freezes the feed: time, Y, queued pushes, merge in place
 - feed input: the freeze is derived, so dismissing the hovered row ends it
@@ -1214,10 +1238,15 @@ Total.
 - feed input: onClick receives (payload, button, key) for every other click while locked
 - feed input: a left click while unlocked is a drag's and never reaches onClick
 - feed input: SetClickThrough turns the mouse off on live and later rows, ends hover and freeze, drains
-- feed input: SetLocked(false) docks a DragHandle with the host's label on the far edge
+- feed input: SetLocked(false) docks a DragHandle with the host's label on the side the stack grows away from
+- feed input: the drag handle is as wide as the toasts, and follows a width a Refresh changes
+- feed input: onAnchorClick(button) answers the handle's right-click and its settings mark
+- feed input: without onAnchorClick the handle's clicks are the drag handle's own
 - feed input: an unlock is refused in combat and answers true without Widgets
-- feed input: a drag stop calls onMoved(x, y) with the nudge for the slot and re-anchors
+- feed input: a drag stop calls onMoved(x, y, slot) with the nudge for the nearest slot and re-anchors
+- feed input: a drop far from the slot redraws where it was dropped, from the nearest slot (the snap-back)
 - feed input: SetStrip docks the host's strip through Widgets' HUD docking, clear of the handle
+- feed input: a strip never overlaps the drag handle, whichever way the stack grows
 - feed input: a strip sits on the top edge growing down too, and flips under it near the screen's top
 
 ### test_callout.lua (52)
@@ -6501,10 +6530,10 @@ Total.
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
 | test_feed.lua | 25 |
-| test_feed_model.lua | 22 |
-| test_feed_style.lua | 20 |
+| test_feed_model.lua | 27 |
+| test_feed_style.lua | 39 |
 | test_feed_motion.lua | 12 |
-| test_feed_input.lua | 16 |
+| test_feed_input.lua | 21 |
 | test_callout.lua | 52 |
 | test_callout_look.lua | 32 |
 | test_callout_voice.lua | 30 |
@@ -6719,4 +6748,4 @@ Total.
 | test_skin_switch.lua | 19 |
 | test_client_globals.lua | 3 |
 | Skipped | 3 |
-| **Total** | **5673** |
+| **Total** | **5702** |

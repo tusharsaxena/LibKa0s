@@ -115,6 +115,30 @@ test("feed model: good values are kept, clamped where the contract clamps", func
   assertEqual(M.Snapshot({ motion = { enter = "none", enterTime = 2 } }).motion.enterTime, 0)
 end)
 
+test("feed model: the countdown bar's look keys default to the old look, clamp and fall back (F25)", function()
+  local M = model()
+  local s = M.Snapshot({}).style
+  assertEqual(s.barHeight, 2, "the old BAR_HEIGHT")
+  assertEqual(s.barPosition, "bottom"); assertEqual(s.barDirection, "drain"); assertEqual(s.barFrom, "left")
+  assertFalse(s.barTrack); assertTrue(s.barTrackColorFromSkin == true, "the track follows the skin")
+  assertEqual(table.concat(s.barTrackColor, ","), table.concat(M.BAR_TRACK_COLOR, ","))
+  assertEqual(table.concat(M.BAR_TRACK_COLOR, ","), "0,0,0,0.5", "a dim neutral, the skins' own bar.bg")
+  local function h(v) return M.Snapshot({ style = { barHeight = v } }).style.barHeight end
+  assertEqual(h(0), 1, "0 clamps to 1"); assertEqual(h(99), 12, "99 clamps to 12")
+  assertEqual(h("tall"), 2, "garbage is the default"); assertEqual(h(0 / 0), 2); assertEqual(h(math.huge), 2)
+  assertEqual(h(5), 5)
+  local g = M.Snapshot({ style = { barPosition = "middle", barDirection = 1, barFrom = "up", barTrack = "yes",
+    barTrackColor = { "x" }, barTrackColorFromSkin = 0 } }).style
+  assertEqual(g.barPosition, "bottom"); assertEqual(g.barDirection, "drain"); assertEqual(g.barFrom, "left")
+  assertFalse(g.barTrack); assertTrue(g.barTrackColorFromSkin)
+  assertEqual(table.concat(g.barTrackColor, ","), "0,0,0,0.5")
+  local k = M.Snapshot({ style = { barPosition = "top", barDirection = "fill", barFrom = "right", barTrack = true,
+    barTrackColor = { 0.1, 0.2, 0.3, 0.4 }, barTrackColorFromSkin = false } }).style
+  assertEqual(k.barPosition, "top"); assertEqual(k.barDirection, "fill"); assertEqual(k.barFrom, "right")
+  assertTrue(k.barTrack); assertFalse(k.barTrackColorFromSkin)
+  assertEqual(table.concat(k.barTrackColor, ","), "0.1,0.2,0.3,0.4")
+end)
+
 test("feed model: each group is a value or a getter, and a getter that raises answers nothing", function()
   local M = model()
   local n = 0
@@ -194,6 +218,69 @@ test("feed model: NudgeFromRect clamps to plus or minus NUDGE_MAX", function()
   assertEqual(x, N); assertEqual(y, N)
   x, y = M.NudgeFromRect("TOPRIGHT", "DOWN", -900, -900, -580, -700, 1920, 1080)
   assertEqual(x, -N); assertEqual(y, -N)
+end)
+
+-- PlaceFromRect (FeedModel minor 2, Loot History feedback F10): the slot a dropped rect is nearest.
+
+test("feed model: PlaceFromRect takes a drop far from the slot to the nearest slot, unclamped (the snap-back)", function()
+  local M, Feed = model()
+  -- The repro: a feed at BOTTOMRIGHT dropped at the screen's left. From its own slot the nudge
+  -- clamps to (-600, 280) and the feed redraws with its right edge at 1300, not at 420.
+  local cx = M.NudgeFromRect("BOTTOMRIGHT", "UP", 100, 300, 420, 348, 1920, 1080)
+  assertEqual(cx, -Feed.NUDGE_MAX, "the old path clamps")
+  local slot, x, y = M.PlaceFromRect("UP", 100, 300, 420, 348, 1920, 1080)
+  -- BOTTOMLEFT's anchor (20, 20) is 80, 280 from the rect's grow origin (100, 300); LEFT's (20, 540)
+  -- is 80, 240 away, so LEFT is nearest.
+  assertEqual(slot, "LEFT")
+  assertEqual(x, 80); assertEqual(y, -240)
+  local _, ox, oy = M.SlotOffset(slot, x, y)
+  local l, b, r, t = rectFor(slot, "UP", ox, oy, 320, 48, 1920, 1080)
+  assertEqual(l, 100); assertEqual(b, 300); assertEqual(r, 420); assertEqual(t, 348)
+end)
+
+test("feed model: PlaceFromRect keeps a rect at its slot for every slot and both grows", function()
+  local M, Feed = model()
+  for _, slot in ipairs(Feed.SLOTS) do
+    for _, grow in ipairs({ "UP", "DOWN" }) do
+      local _, ox, oy = M.SlotOffset(slot, 0, 0)
+      local l, b, r, t = rectFor(slot, grow, ox, oy, 320, 160, 1920, 1080)
+      local s, x, y = M.PlaceFromRect(grow, l, b, r, t, 1920, 1080)
+      local tag = slot .. "/" .. grow
+      assertEqual(s, slot, tag)
+      assertNear(x, 0, tag .. " x"); assertNear(y, 0, tag .. " y")
+    end
+  end
+end)
+
+test("feed model: PlaceFromRect redraws every drop on a 1920 x 1080 screen where it was dropped", function()
+  local M = model()
+  local W, H, w, h = 1920, 1080, 320, 160
+  for _, grow in ipairs({ "UP", "DOWN" }) do
+    for l = 0, W - w, 80 do
+      for b = 0, H - h, 60 do
+        local slot, x, y = M.PlaceFromRect(grow, l, b, l + w, b + h, W, H)
+        local _, ox, oy = M.SlotOffset(slot, x, y)
+        local rl, rb, rr, rt = rectFor(slot, grow, ox, oy, w, h, W, H)
+        local tag = grow .. " " .. l .. "," .. b .. " -> " .. slot
+        assertNear(rl, l, tag .. " left"); assertNear(rb, b, tag .. " bottom")
+        assertNear(rr, l + w, tag .. " right"); assertNear(rt, b + h, tag .. " top")
+      end
+    end
+  end
+end)
+
+test("feed model: PlaceFromRect breaks a tie in SLOTS order", function()
+  local M = model()
+  -- Growing up, a rect whose bottom-left is (20, 280) is 260 from both BOTTOMLEFT (20, 20) and
+  -- LEFT (20, 540); LEFT comes first in lib.SLOTS.
+  local slot, x, y = M.PlaceFromRect("UP", 20, 280, 340, 328, 1920, 1080)
+  assertEqual(slot, "LEFT")
+  assertEqual(x, 0); assertEqual(y, -260)
+  -- Growing down, a rect whose top-left is (20, 800) is 260 from LEFT (20, 540) and TOPLEFT
+  -- (20, 1060); TOPLEFT comes first.
+  slot, x, y = M.PlaceFromRect("DOWN", 20, 752, 340, 800, 1920, 1080)
+  assertEqual(slot, "TOPLEFT")
+  assertEqual(x, 0); assertEqual(y, -260)
 end)
 
 -- == heights and layout =======================================================================

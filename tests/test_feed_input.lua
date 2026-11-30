@@ -255,7 +255,7 @@ end)
 
 -- == the drag handle ==========================================================================
 
-test("feed input: SetLocked(false) docks a DragHandle with the host's label on the far edge", function()
+test("feed input: SetLocked(false) docks a DragHandle with the host's label on the side the stack grows away from", function()
   local feed = F.feed({ strings = { HANDLE = "Move toasts", HANDLE_TIP = "Drag to move." }, layout = { grow = "UP" } },
     { widgets = true })
   assertFalse(feed:SetLocked(false), "unlocked")
@@ -269,14 +269,67 @@ test("feed input: SetLocked(false) docks a DragHandle with the host's label on t
   assertTrue(h:IsShown())
   assertEqual(h.label:GetText(), "Move toasts", "the host's label")
   local p = h.__point
-  assertEqual(p[1], "BOTTOM"); assertTrue(p[2] == c); assertEqual(p[3], "TOP", "over the stack growing up")
+  -- FeedInput minor 2 (Loot History feedback F11): the handle sits where the stack does not grow.
+  assertEqual(p[1], "TOP"); assertTrue(p[2] == c); assertEqual(p[3], "BOTTOM", "under the stack growing up")
+  assertEqual(p[4], 0); assertEqual(p[5], -2, "CHROME_GAP clear of it")
   assertTrue(feed:SetLocked(true))
   assertFalse(h:IsShown(), "locked: the handle hides")
   assertFalse(c.__movable)
   local down = F.feed({ strings = { HANDLE = "Move" }, layout = { grow = "DOWN" } }, { widgets = true })
   down:SetLocked(false)
   local hp = handleOf(down).__point
-  assertEqual(hp[1], "TOP"); assertEqual(hp[3], "BOTTOM", "under the stack growing down")
+  assertEqual(hp[1], "BOTTOM"); assertTrue(hp[2] == down:Frame()); assertEqual(hp[3], "TOP", "over the stack growing down")
+  assertEqual(hp[4], 0); assertEqual(hp[5], 2, "CHROME_GAP clear of it")
+end)
+
+test("feed input: the drag handle is as wide as the toasts, and follows a width a Refresh changes", function()
+  local layout = { width = 400 }
+  local feed, _, _, Feed = F.feed({ strings = { HANDLE = "Move" }, layout = function() return layout end },
+    { widgets = true })
+  feed:SetLocked(false)
+  local h = handleOf(feed)
+  assertEqual(h.__w, 400, "the layout's width, through the handle's own ApplyWidth")
+  assertEqual(rawget(h, "__fitFloor"), 400, "floored there, so a skin repaint re-fits to it")
+  layout = { width = 250 }
+  feed:Refresh()
+  assertEqual(h.__w, 250, "a Refresh with a new width re-fits the handle")
+  local plain = F.feed({ strings = { HANDLE = "Move" } }, { widgets = true })
+  plain:SetLocked(false)
+  assertEqual(handleOf(plain).__w, Feed.WIDTH, "the default toast width")
+end)
+
+test("feed input: onAnchorClick(button) answers the handle's right-click and its settings mark", function()
+  local clicks = {}
+  local feed, m = F.feed({ strings = { HANDLE = "Move" }, owner = "LootHistory",
+    onAnchorClick = function(button) clicks[#clicks + 1] = button end }, { widgets = true })
+  local opened = 0
+  m.LibStub("LibKa0s-Core-1.0").OpenSettings = function() opened = opened + 1 end
+  feed:SetLocked(false)
+  local h = handleOf(feed)
+  h:__fire("OnClick", "RightButton")
+  assertEqual(table.concat(clicks, ","), "RightButton", "the strip's right-click")
+  assertTrue(h.settings ~= nil, "the strip carries the settings mark")
+  h.settings:__fire("OnClick", "LeftButton")
+  h.settings:__fire("OnClick", "RightButton")
+  assertEqual(table.concat(clicks, ","), "RightButton,LeftButton,RightButton", "and the settings mark's clicks")
+  assertEqual(opened, 0, "the owner's registered opener is not called over the host's callback")
+  local raising, rm = F.feed({ strings = { HANDLE = "Move" }, onAnchorClick = function() error("host boom") end },
+    { widgets = true })
+  raising:SetLocked(false)
+  handleOf(raising):__fire("OnClick", "RightButton")
+  assertEqual(#rm.__errors, 1, "a raising onAnchorClick reaches geterrorhandler")
+  assertFalse(raising:IsLocked(), "and the feed runs on")
+end)
+
+test("feed input: without onAnchorClick the handle's clicks are the drag handle's own", function()
+  local feed, m = F.feed({ strings = { HANDLE = "Move" }, owner = "LootHistory" }, { widgets = true })
+  local opened = {}
+  m.LibStub("LibKa0s-Core-1.0").OpenSettings = function(owner) opened[#opened + 1] = owner end
+  feed:SetLocked(false)
+  local h = handleOf(feed)
+  h:__fire("OnClick", "RightButton")
+  h.settings:__fire("OnClick", "LeftButton")
+  assertEqual(table.concat(opened, ","), "LootHistory,LootHistory", "the owner's registered opener, as before")
 end)
 
 test("feed input: an unlock is refused in combat and answers true without Widgets", function()
@@ -306,11 +359,11 @@ local function geometry(m, c, rect, scale)
   m.UIParent:__setGeom(1920, 1080)
 end
 
-test("feed input: a drag stop calls onMoved(x, y) with the nudge for the slot and re-anchors", function()
+test("feed input: a drag stop calls onMoved(x, y, slot) with the nudge for the nearest slot and re-anchors", function()
   local moves = {}
   local feed, m, _, Feed = F.feed({ strings = { HANDLE = "Move" },
     layout = { slot = "BOTTOMRIGHT", grow = "UP", scale = 2 },
-    onMoved = function(x, y) moves[#moves + 1] = { x, y } end }, { widgets = true })
+    onMoved = function(x, y, slot) moves[#moves + 1] = { x, y, slot } end }, { widgets = true })
   push(feed, "a")
   feed:SetLocked(false)
   local c, h = feed:Frame(), handleOf(feed)
@@ -324,6 +377,7 @@ test("feed input: a drag stop calls onMoved(x, y) with the nudge for the slot an
   local I = Feed.SLOT_INSET
   local x, y = 1820 - 1920 + I, 100 - 0 - I
   assertEqual(moves[1][1], x); assertEqual(moves[1][2], y)
+  assertEqual(moves[1][3], "BOTTOMRIGHT", "a drop near the slot keeps it")
   local p = c.__point
   assertEqual(p[1], "BOTTOMRIGHT"); assertTrue(p[2] == m.UIParent); assertEqual(p[3], "BOTTOMRIGHT")
   assertEqual(p[4], (x - I) / 2, "re-anchored from the slot, the nudge over the scale")
@@ -338,6 +392,45 @@ test("feed input: a drag stop calls onMoved(x, y) with the nudge for the slot an
   assertEqual(#moves, 2, "and saved it")
   h:__fire("OnDragStart")
   assertFalse(c.__moving, "locked: the handle no longer drags")
+end)
+
+test("feed input: a drop far from the slot redraws where it was dropped, from the nearest slot (the snap-back)", function()
+  local moves = {}
+  local layout = { slot = "BOTTOMRIGHT", grow = "UP" }
+  local feed, m = F.feed({ strings = { HANDLE = "Move" }, layout = function() return layout end,
+    onMoved = function(x, y, slot)
+      moves[#moves + 1] = { x, y, slot }
+      layout = { slot = slot, x = x, y = y, grow = "UP" }   -- the host saves all three
+    end }, { widgets = true })
+  push(feed, "a")
+  feed:SetLocked(false)
+  local c, h = feed:Frame(), handleOf(feed)
+  -- Dropped at the screen's left: 600+ units from BOTTOMRIGHT, which clamped the nudge to
+  -- (-600, 280) and redrew the right edge at 1300.
+  geometry(m, c, { 100, 300, 420, 348 }, 1)
+  h:__fire("OnDragStart"); h:__fire("OnDragStop")
+  assertEqual(#moves, 1)
+  assertEqual(moves[1][3], "LEFT", "LEFT's anchor is nearer than BOTTOMLEFT's")
+  assertEqual(moves[1][1], 80); assertEqual(moves[1][2], -240)
+  local function assertRedrawn(tag)
+    local p = c.__point
+    assertEqual(p[1], "BOTTOMLEFT", tag); assertTrue(p[2] == m.UIParent, tag); assertEqual(p[3], "LEFT", tag)
+    -- UIParent's LEFT is (0, 540): the redrawn rect is the dropped one.
+    local left, bottom = 0 + p[4], 540 + p[5]
+    assertEqual(left, 100, tag .. " left"); assertEqual(bottom, 300, tag .. " bottom")
+    assertEqual(left + c.__w, 420, tag .. " right"); assertEqual(bottom + c.__h, 348, tag .. " top")
+  end
+  assertRedrawn("at the drop")
+  feed:Refresh()
+  assertRedrawn("after the host's saved layout is read back")
+  -- A host that takes two arguments still works: the slot is a third, always passed.
+  local two = {}
+  local old = F.feed({ strings = { HANDLE = "Move" }, onMoved = function(x, y) two[#two + 1] = { x, y } end },
+    { widgets = true })
+  old:SetLocked(false)
+  geometry(F.mocks(old), old:Frame(), { 1500, 100, 1820, 148 }, 1)
+  handleOf(old):__fire("OnDragStart"); handleOf(old):__fire("OnDragStop")
+  assertEqual(#two, 1); assertEqual(two[1][1], -80); assertEqual(two[1][2], 80)
 end)
 
 -- == the strip ================================================================================
@@ -378,6 +471,50 @@ test("feed input: SetStrip docks the host's strip through Widgets' HUD docking, 
   bare:SetStrip("test", "x")
   push(bare, "a")
   assertEqual(next(stripsOf(bare)), nil, "no Widgets: no strip, and no error")
+end)
+
+--- Answer `top` and `bottom` (UIParent units, effective scale 1) from frame `f`.
+local function edges(f, top, bottom)
+  rawset(f, "GetTop", function() return top end)
+  rawset(f, "GetBottom", function() return bottom end)
+  rawset(f, "GetEffectiveScale", function() return 1 end)
+end
+
+test("feed input: a strip never overlaps the drag handle, whichever way the stack grows", function()
+  -- Growing down, the handle is over the stack: the strip on the top edge stacks beyond it.
+  local down, m = F.feed({ layout = { grow = "DOWN" }, strings = { HANDLE = "Move" } }, { widgets = true })
+  down:SetStrip("sim", "Simulation")
+  push(down, "a")
+  down:SetLocked(false)
+  local c, h, strip = down:Frame(), handleOf(down), stripsOf(down).sim
+  rawset(m.UIParent, "GetTop", function() return 1080 end)
+  rawset(m.UIParent, "GetEffectiveScale", function() return 1 end)
+  edges(c, 500, 452); edges(h, 520, 502)
+  rawset(strip, "GetEffectiveScale", function() return 1 end)
+  down:Refresh()
+  assertEqual(strip.__point[1], "BOTTOMRIGHT"); assertEqual(strip.__point[3], "TOPRIGHT", "on the top edge")
+  assertEqual(strip.__point[5], 2 + 20, "CHROME_GAP beyond the handle's reach over the top")
+  assertTrue(500 + strip.__point[5] > 520, "the strip's bottom is above the handle's top")
+  -- Growing up, the handle is under the stack: the top edge is clear, and a flip clears the handle.
+  local up, m2 = F.feed({ layout = { grow = "UP" }, strings = { HANDLE = "Move" } }, { widgets = true })
+  up:SetStrip("sim", "Simulation")
+  push(up, "a")
+  up:SetLocked(false)
+  local c2, h2, strip2 = up:Frame(), handleOf(up), stripsOf(up).sim
+  rawset(m2.UIParent, "GetTop", function() return 1080 end)
+  rawset(m2.UIParent, "GetEffectiveScale", function() return 1 end)
+  edges(c2, 500, 452); edges(h2, 450, 432)
+  rawset(strip2, "GetEffectiveScale", function() return 1 end)
+  rawset(strip2, "GetHeight", function() return 18 end)
+  up:Refresh()
+  assertEqual(strip2.__point[3], "TOPRIGHT", "on the top edge")
+  assertEqual(strip2.__point[5], 2, "nothing to clear over the top")
+  edges(c2, 1078, 1030); edges(h2, 1028, 1010)
+  up:Refresh()
+  assertTrue(strip2:IsFlipped(), "the top edge would leave the screen")
+  assertEqual(strip2.__point[1], "TOPRIGHT"); assertEqual(strip2.__point[3], "BOTTOMRIGHT", "under the bottom edge")
+  assertEqual(strip2.__point[5], -(2 + 20), "CHROME_GAP beyond the handle's reach under the bottom")
+  assertTrue(1030 + strip2.__point[5] < 1010, "the strip's top is below the handle's bottom")
 end)
 
 test("feed input: a strip sits on the top edge growing down too, and flips under it near the screen's top", function()
