@@ -31,8 +31,10 @@ One file moves: `OptionsSwitch.lua` 1 -> **2** (`LK-125` of Ka0sAddonsCommonTask
   *Custom text* box, shown only while the preset is Custom **and** the style is Window.
 - **`any` and `all` nest** (**SW2**). A clause of either list may itself be an `{ any = ... }` or
   `{ all = ... }` node, to any depth: `{ all = { A, { any = { B, C } } } }` reads A and (B or C), and
-  every path anywhere in the tree is watched. A tree deeper than sixteen levels (a cycle, in
-  practice) reads as no switch, so the row is drawn.
+  every path anywhere in the tree is watched. The walk stops at sixteen levels (a cycle, in
+  practice): the part of the tree past the cap is **left out like a malformed clause**, so its formed
+  siblings still decide (`{ all = { A, loop } }` holds exactly while A does), and a tree with nothing
+  formed above the cap switches nothing, so the row is drawn.
 - **Malformed clauses, as `any` treats them.** A clause that is not a table, or a node naming no
   `path` and no list, holds for nothing, is never watched, and is **left out** of an `all` rather
   than failing it (the formed clauses decide). An `all` with no well-formed clause switches nothing,

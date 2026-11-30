@@ -548,6 +548,26 @@ test("switched all: a cyclic shownWhen neither hangs nor loses its row", functio
   assertEqual(drawn(O, ctx), "Tooltip,Preset,Loop,Cyclic", "too deep reads as no switch")
 end)
 
+test("switched all: the part past the depth cap is left out, its formed siblings still decide", function()
+  -- the documented cap rule: a cyclic clause beside a formed one is skipped like a malformed clause
+  local loop = { all = {} }
+  loop.all[1] = loop
+  local function rows()
+    return {
+      { path = PRESET, group = "Tooltip", type = "string", label = "Preset",
+        values = { custom = "Custom", compact = "Compact" }, sorting = { "custom", "compact" } },
+      { path = "c", group = "Tooltip", subgroup = "Loop", type = "bool", label = "Cyclic",
+        shownWhen = { all = { { path = PRESET, equals = "compact" }, loop } } },
+    }
+  end
+  local O, _, ctx = ledgerBench("custom", "window")
+  assertTrue(pcall(O.RenderRows, ctx, rows()), "the render survived")
+  assertEqual(drawn(O, ctx), "Tooltip,Preset", "the formed sibling fails: dropped")
+  O, _, ctx = ledgerBench("compact", "window")
+  assertTrue(pcall(O.RenderRows, ctx, rows()), "the second render survived")
+  assertEqual(drawn(O, ctx), "Tooltip,Preset,Loop,Cyclic", "the formed sibling holds: drawn")
+end)
+
 test("switched all: with both any and all on one node, both must hold", function()
   -- the documented rule for a node that carries both lists (minor 2): they AND together
   local O, _, ctx = ledgerBench("custom", "classic")

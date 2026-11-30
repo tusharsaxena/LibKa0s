@@ -65,8 +65,10 @@ lib.MODULES.OptionsSwitch = SWITCH_MINOR
 -- malformed rule as `any`: a clause that is no table, or a node naming no path and no list, holds
 -- for nothing and is skipped -- in an `all` it is left out rather than failing the rest -- and a
 -- list with no well-formed clause switches nothing. A node carrying both lists holds while both
--- do; with either present, its own `path` is ignored. A tree nested past MAX_DEPTH (a cycle, in
--- practice) reads as no switch: the row is drawn, never lost.
+-- do; with either present, its own `path` is ignored. The walk stops at MAX_DEPTH levels (a cycle,
+-- in practice): the part of the tree past the cap is left out like a malformed clause, so its formed
+-- siblings still decide, and a tree with nothing formed above the cap switches nothing -- the row is
+-- drawn, never lost.
 
 local MAX_DEPTH = 16
 
