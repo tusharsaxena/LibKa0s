@@ -922,6 +922,13 @@ function Browser:ScrollTo(row)
   if self.request then setOffset(self, row) end
 end
 
+--- True while the browser's combat read (`spec.inCombat`, else the client's lockdown) says combat.
+local function choosingInCombat(self)
+  local inCombat = self.spec.inCombat
+  if type(inCombat) == "function" then return inCombat() and true or false end
+  return (InCombatLockdown and InCombatLockdown()) and true or false
+end
+
 --- Choose the selection: the opener gets the icon and, for a glyph, the color (nil for any other
 --- icon, or white), and the browser closes. Refused in combat and with nothing selected, and on a
 --- FileDataID-only browser (minor 3) when the selection is not a plain FileDataID; an opener whose
@@ -930,8 +937,7 @@ end
 function Browser:Choose()
   local req = self.request
   if not req then return false, "notOpen" end
-  local inCombat = self.spec.inCombat
-  if (type(inCombat) == "function" and inCombat()) or (type(inCombat) ~= "function" and InCombatLockdown and InCombatLockdown()) then
+  if choosingInCombat(self) then
     if type(self.spec.print) == "function" then self.spec.print(CHAT_GRAY .. text(self, "COMBAT") .. "|r") end
     return false, "combat"
   end

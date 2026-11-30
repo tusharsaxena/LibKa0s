@@ -744,6 +744,25 @@ local function paintRole(rec, size, base)
   return obj
 end
 
+-- A font string LineFont may draw: a table that both sets and reads its font object.
+local function fontable(fs)
+  return type(fs) == "table" and type(fs.SetFontObject) == "function"
+    and type(fs.GetFontObject) == "function"
+end
+
+-- Record `fs` (first touched since the clear) and its own object `base` on `tip`'s held list, so the
+-- clear (or RestoreFonts) puts it back.
+local function holdString(b, tip, fs, base)
+  local st = b.held[tip]
+  if not st then
+    st = { n = 0, at = {}, fs = {}, obj = {} }
+    b.held[tip] = st
+  end
+  local k = st.n + 1
+  st.n = k
+  st.at[fs], st.fs[k], st.obj[k] = k, fs, base
+end
+
 --- Draw font string `fs` (a line the block wrote on `tip`; LeftLine / RightLine) in the block's font
 --- object for `role` at `size` points (a number, or fn(ownSize) -> size, from the size of the object
 --- the string came in), in that object's face, flags, shadow and justification. Never SetFont on the
@@ -753,9 +772,7 @@ end
 --- explicit font). One size per role at a time: the role's object is shared by every tooltip.
 --- @return boolean  drawn in the role font
 function B:LineFont(tip, fs, role, size)
-  if not (writable(tip) and type(fs) == "table") then return false end
-  if type(fs.SetFontObject) ~= "function" or type(fs.GetFontObject) ~= "function" then return false end
-  role = role or "body"
+  if not (writable(tip) and fontable(fs)) then return false end
   local st = self.held[tip]
   local k = st and st.at[fs]
   local base
@@ -763,21 +780,10 @@ function B:LineFont(tip, fs, role, size)
   if not base then return false end
   local px = targetSize(size, base)
   if not px then return false end
-  if not k then
-    local _, own = plainFont(fs)
-    if own == px then return false end
-  end
-  local obj = paintRole(roleOf(self, role), px, base)
+  if not k and select(2, plainFont(fs)) == px then return false end
+  local obj = paintRole(roleOf(self, role or "body"), px, base)
   if not obj then return false end
-  if not k then
-    if not st then
-      st = { n = 0, at = {}, fs = {}, obj = {} }
-      self.held[tip] = st
-    end
-    k = st.n + 1
-    st.n = k
-    st.at[fs], st.fs[k], st.obj[k] = k, fs, base
-  end
+  if not k then holdString(self, tip, fs, base) end
   if fs:GetFontObject() ~= obj then fs:SetFontObject(obj) end
   watch(tip)
   return true
@@ -825,6 +831,20 @@ staleHung = function(st)
   markStale(st)
 end
 
+local NO_OPTS = {}
+
+-- Anchor `region` on `fs` at Hang's point, relPoint and offsets, only when one of them moved.
+local function anchorHung(st, region, fs, opts)
+  local point = opts.point or "LEFT"
+  local relPoint = opts.relPoint or point
+  local x, y = tonumber(opts.x) or 0, tonumber(opts.y) or 0
+  if st.to[region] == fs and st.pt[region] == point and st.rp[region] == relPoint
+    and st.x[region] == x and st.y[region] == y then return end
+  if type(region.ClearAllPoints) == "function" then region:ClearAllPoints() end
+  region:SetPoint(point, fs, relPoint, x, y)
+  st.to[region], st.pt[region], st.rp[region], st.x[region], st.y[region] = fs, point, relPoint, x, y
+end
+
 --- Hang `region` (a texture, font string or frame of the host's own) on `tip`'s line `n`: its
 --- `opts.point` (default "LEFT") on the line's left font string's `opts.relPoint` (default the same
 --- point), offset `opts.x`, `opts.y`; `opts.side = "right"` hangs it from the right font string.
@@ -833,23 +853,16 @@ end
 --- @return boolean  hung
 function B:Hang(tip, n, region, opts)
   if not (writable(tip) and type(region) == "table") then return false end
+  if type(opts) ~= "table" then opts = NO_OPTS end
   local fs
-  if opts and opts.side == "right" then fs = lib.RightLine(tip, n) else fs = lib.LeftLine(tip, n) end
+  if opts.side == "right" then fs = lib.RightLine(tip, n) else fs = lib.LeftLine(tip, n) end
   if not fs then return false end
   local st = hungOf(self, tip)
   if not st.index[region] then
     st.n = st.n + 1
     st.list[st.n], st.index[region] = region, st.n
   end
-  local point = opts and opts.point or "LEFT"
-  local relPoint = opts and opts.relPoint or point
-  local x, y = opts and tonumber(opts.x) or 0, opts and tonumber(opts.y) or 0
-  if st.to[region] ~= fs or st.pt[region] ~= point or st.rp[region] ~= relPoint
-    or st.x[region] ~= x or st.y[region] ~= y then
-    if type(region.ClearAllPoints) == "function" then region:ClearAllPoints() end
-    region:SetPoint(point, fs, relPoint, x, y)
-    st.to[region], st.pt[region], st.rp[region], st.x[region], st.y[region] = fs, point, relPoint, x, y
-  end
+  anchorHung(st, region, fs, opts)
   st.claimed[region], st.line = true, n
   if type(region.Show) == "function" then region:Show() end
   watch(tip)

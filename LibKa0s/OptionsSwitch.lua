@@ -72,33 +72,46 @@ lib.MODULES.OptionsSwitch = SWITCH_MINOR
 
 local MAX_DEPTH = 16
 
+local judge
+
+--- An `any` list's verdict: true while one formed clause holds, false when every formed one fails,
+--- nil when none is formed.
+local function judgeAny(list, leaf, depth)
+  local verdict
+  for _, child in ipairs(list) do
+    local v = judge(child, leaf, depth + 1)
+    if v ~= nil then verdict = verdict or v end
+  end
+  return verdict
+end
+
+--- An `all` list's verdict: true while every formed clause holds, false when one fails, nil when
+--- none is formed.
+local function judgeAll(list, leaf, depth)
+  local allHolds
+  for _, child in ipairs(list) do
+    local v = judge(child, leaf, depth + 1)
+    if v ~= nil then allHolds = (allHolds ~= false) and v end
+  end
+  return allHolds
+end
+
 --- The verdict of one `shownWhen` node: true (holds), false (fails) or nil (malformed -- no switch
 --- at all). `leaf(clause)` judges a single `{ path, equals }`.
-local function judge(node, leaf, depth)
+judge = function(node, leaf, depth)
   if type(node) ~= "table" or depth > MAX_DEPTH then return nil end
   local any, all = node.any, node.all
-  if type(any) ~= "table" and type(all) ~= "table" then
+  local hasAny, hasAll = type(any) == "table", type(all) == "table"
+  if not hasAny and not hasAll then
     if node.path == nil then return nil end
     return leaf(node)
   end
-  local verdict
-  if type(any) == "table" then
-    for _, child in ipairs(any) do
-      local v = judge(child, leaf, depth + 1)
-      if v ~= nil then verdict = verdict or v end
-    end
-  end
-  if type(all) == "table" then
-    local allHolds
-    for _, child in ipairs(all) do
-      local v = judge(child, leaf, depth + 1)
-      if v ~= nil then allHolds = (allHolds ~= false) and v end
-    end
-    if allHolds ~= nil then
-      if verdict == nil then verdict = allHolds else verdict = verdict and allHolds end
-    end
-  end
-  return verdict
+  local verdict, allHolds
+  if hasAny then verdict = judgeAny(any, leaf, depth) end
+  if hasAll then allHolds = judgeAll(all, leaf, depth) end
+  if allHolds == nil then return verdict end
+  if verdict == nil then return allHolds end
+  return verdict and allHolds
 end
 
 --- Every selector path a `shownWhen` tree names, added to `into` (created on the first one).

@@ -627,28 +627,38 @@ end
 --- `skin` (a registered skin owner whose `gtip.*` colors the lines), `group` and `place` (PlaceOr's
 --- group and opts), `follow` (FollowGrowth after placing, by `owner` when given, else `el`).
 --- @return string|nil  what PlaceOr answered, or nil with nothing shown (no title and no line)
-function lib.ShowLines(el, title, lines, kind, opts)
-  if type(opts) ~= "table" then opts = nil end
-  local tip = (opts and opts.tip) or GameTooltip
+-- The title line, in `gtip.title`: SetText where the tooltip has it, else a first AddLine.
+local function addTitle(tip, title, skin)
+  local r, g, b = tokenRGB(skin, "gtip.title")
+  if type(tip.SetText) == "function" then tip:SetText(tostring(title), r, g, b, 1, true)
+  else tip:AddLine(tostring(title), r, g, b, true) end
+end
+
+-- The tooltip ShowLines may fill: opts.tip or GameTooltip, a table with AddLine, never forbidden.
+local function linesTip(opts)
+  local tip = opts.tip or GameTooltip
   if type(tip) ~= "table" or type(tip.AddLine) ~= "function" or forbidden(tip) then return nil end
+  return tip
+end
+
+local NO_OPTS = {}
+
+function lib.ShowLines(el, title, lines, kind, opts)
+  if type(opts) ~= "table" then opts = NO_OPTS end
+  local tip = linesTip(opts)
+  if not tip then return nil end
   if type(lines) ~= "table" then lines = nil end
   local hasTitle = title ~= nil and title ~= ""
   if not hasTitle and not (lines and lines[1] ~= nil) then return nil end
-  local skin = opts and opts.skin
+  local skin = opts.skin
   lib.Own(tip, el, opts)
-  if hasTitle then
-    local r, g, b = tokenRGB(skin, "gtip.title")
-    if type(tip.SetText) == "function" then tip:SetText(tostring(title), r, g, b, 1, true)
-    else tip:AddLine(tostring(title), r, g, b, true) end
-  end
-  if lines then
-    for i = 1, #lines do addLine(tip, lines[i], skin) end
-  end
+  if hasTitle then addTitle(tip, title, skin) end
+  for i = 1, lines and #lines or 0 do addLine(tip, lines[i], skin) end
   if type(tip.Show) == "function" then tip:Show() end
-  local side = lib.PlaceOr(tip, el, kind, opts and opts.group, opts and opts.place)
+  local side = lib.PlaceOr(tip, el, kind, opts.group, opts.place)
   -- follow by the frame that owns the tooltip (opts.owner when given): __regrow checks ownership,
   -- and Replace re-runs the remembered PlaceOr(el, ...) whatever is followed
-  if opts and opts.follow then lib.FollowGrowth(tip, (opts and opts.owner) or el) end
+  if opts.follow then lib.FollowGrowth(tip, opts.owner or el) end
   return side
 end
 

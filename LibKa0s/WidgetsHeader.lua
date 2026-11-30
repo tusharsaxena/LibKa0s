@@ -137,21 +137,27 @@ end
 --- it is a registered skin owner, else Ka0s Default's colors. A badged mark (minor 3) lights its
 --- square instead and keeps the mark in `win.bg` on it. The skin repaint calls this at rest, so the
 --- badge is read, never painted over.
+--- The token and the Ka0s Default color a mark wears: lit (under the pointer, unbadged), on its
+--- badge (`win.bg`), or at rest (`icon.tint`).
+local function markLook(lit, badged)
+  if lit then return "text.link", HOT end
+  if badged then return "win.bg", INK end
+  return "icon.tint", REST
+end
+
 local function paint(b, hot)
   local Skin = lib.__skinOf and lib.__skinOf(b.__owner)
   local badged = b.__badge ~= nil
   if badged then paintBadge(b, Skin, hot) end
-  local lit = hot and not badged
+  local token, fallback = markLook(hot and not badged, badged)
   if b.icon then
     if Skin then
-      local opts = lit and { token = "text.link" } or (badged and { token = "win.bg" }) or nil
-      return Skin:For(b.__owner).Mark(b.icon, opts)
+      -- At rest the facade's Mark paints its own `icon.tint`, so it is handed no token.
+      return Skin:For(b.__owner).Mark(b.icon, token ~= "icon.tint" and { token = token } or nil)
     end
-    local c = lit and HOT or (badged and INK) or REST
-    return b.icon:SetVertexColor(c[1], c[2], c[3])
+    return b.icon:SetVertexColor(fallback[1], fallback[2], fallback[3])
   end
-  local c = tokenOr(Skin, b.__owner, lit and "text.link" or (badged and "win.bg") or "icon.tint",
-    lit and HOT or (badged and INK) or REST)
+  local c = tokenOr(Skin, b.__owner, token, fallback)
   b.label:SetTextColor(c[1], c[2], c[3])
 end
 

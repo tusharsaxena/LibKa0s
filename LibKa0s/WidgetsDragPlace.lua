@@ -148,19 +148,27 @@ end
 --- origin: BOTTOM for a display growing up, TOP otherwise, LEFT / RIGHT / centered by the horizontal
 --- part (a display growing right keeps its left edge). `relPoint` is the same point of UIParent, so
 --- `x`, `y` are UIParent units from it. nil when an argument is not a finite number.
+-- The horizontal origin of a drop: the rect's edge (or center) and UIParent's same point, by the
+-- grow's horizontal part `h` ("LEFT", "RIGHT" or "" for centered).
+local function hOrigin(h, l, r, W)
+  if h == "LEFT" then return l, 0 end
+  if h == "RIGHT" then return r, W end
+  return (l + r) / 2, W / 2
+end
+
 function lib.DropRecord(left, bottom, right, top, W, H, grow)
   local args = { left, bottom, right, top, W, H }
   for i = 1, 6 do if not finite(args[i]) then return nil end end
   local g = type(read(grow)) == "string" and read(grow):upper() or ""
   local l, r = onScreen(left, right, W)
   local b, t = onScreen(bottom, top, H)
-  local v = g:find("UP", 1, true) and "BOTTOM" or "TOP"
+  local up = g:find("UP", 1, true) ~= nil
+  local v = up and "BOTTOM" or "TOP"
   local h = hpart(g)
-  local point = (h == "" and v) or (v .. h)
-  local ox = (h == "LEFT" and l) or (h == "RIGHT" and r) or (l + r) / 2
-  local ax = (h == "LEFT" and 0) or (h == "RIGHT" and W) or W / 2
-  local oy = v == "BOTTOM" and b or t
-  local ay = v == "BOTTOM" and 0 or H
+  local point = v .. h
+  local ox, ax = hOrigin(h, l, r, W)
+  local oy, ay = t, H
+  if up then oy, ay = b, 0 end
   return { point = point, relPoint = point, x = ox - ax, y = oy - ay }
 end
 
