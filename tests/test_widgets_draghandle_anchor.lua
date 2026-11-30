@@ -1,0 +1,521 @@
+-- tests/test_widgets_draghandle_anchor.lua — LibKa0s-Widgets-1.0: the unlock anchor (LibKa0s#120,
+-- LK-120 of Ka0sAddonsCommonTasks docs/2026-11-30-LIBKA0S_ISSUES_112_125, the owner's 2026-12-01
+-- rulings): WidgetsDragHandle minor 18's `spec.place` and `spec.openSettings`, Widgets minor 31's
+-- `dock = "anchor"` and WidgetsDragPlace minor 1 (the side, the width, the stack and its flip, the
+-- strip's right-click, the free drop and the opt-in snap).
+--
+-- Every case runs on tests/fixture_draghandle.lua's geometry bench. Edges (GetLeft, GetBottom,
+-- GetRight, GetTop) and the effective scale are given per frame by `at`, in UI units; the bench's
+-- catch-all answers any other capitalized key with the frame itself, which the library's guarded
+-- reads take for "does not read". UIParent stands in as a 1920 x 1080 screen at scale 1 unless a case
+-- says otherwise.
+
+local T = _G.LK_TEST
+local assertEqual = T.assertEqual
+local assertTrue  = T.assertTrue
+local assertFalse = T.assertFalse
+local assertNil   = T.assertNil
+local mocks       = T.mocks
+local W           = T.widgets
+
+local Bench        = dofile("tests/fixture_draghandle.lua")
+local test         = Bench.test
+local geomFrame    = Bench.geomFrame
+local stubMeasurer = Bench.stubMeasurer
+
+local D = W.DRAG_HANDLE
+
+--- Give `f` a rect (UI units) and an effective scale; answers `f`.
+local function at(f, left, bottom, right, top, scale)
+  rawset(f, "GetLeft", function() return left end)
+  rawset(f, "GetBottom", function() return bottom end)
+  rawset(f, "GetRight", function() return right end)
+  rawset(f, "GetTop", function() return top end)
+  rawset(f, "GetEffectiveScale", function() return scale or 1 end)
+  f.__w, f.__h = right - left, top - bottom
+  return f
+end
+
+--- The stand-in UIParent as a `w` x `h` screen at scale 1.
+local function screen(w, h)
+  at(mocks.UIParent, 0, 0, w or 1920, h or 1080, 1)
+end
+
+--- The mouse and the strata, recorded rather than swallowed by the catch-all.
+local function record(f)
+  rawset(f, "EnableMouse", function(self, v) self.__mouse = v and true or false end)
+  rawset(f, "SetFrameLevel", function(self, v) self.__level = v end)
+  rawset(f, "GetFrameLevel", function(self) return self.__level end)
+  return f
+end
+
+--- A display (the extent) at `rect` and a handle placed on it by `place` (merged over the defaults).
+local function anchor(place, over, rect)
+  screen()
+  stubMeasurer()
+  local ext = record(at(geomFrame(), unpack(rect or { 800, 400, 1100, 600 })))
+  local p = { extent = ext, grow = "DOWN" }
+  for k, v in pairs(place or {}) do p[k] = v end
+  local spec = { label = "Bar", moveFrame = ext, place = p }
+  for k, v in pairs(over or {}) do spec[k] = v end
+  local h = W.DragHandle(mocks.UIParent, spec)
+  return h, ext, spec
+end
+
+local function pt(f, i)
+  local p, rel, rp, x, y = f:GetPoint(i or 1)
+  return { p = p, rel = rel, rp = rp, x = x, y = y }
+end
+
+local function assertAt(f, p, rel, rp, y, label)
+  local got = pt(f)
+  assertEqual(got.p, p, label)
+  assertTrue(got.rel == rel, (label or "") .. ": the relative frame")
+  assertEqual(got.rp, rp, label)
+  assertEqual(got.x, 0, label)
+  assertEqual(got.y, y, label)
+end
+
+--- A test strip docked to `h` (`dock = "anchor"`), its mouse recorded from the start.
+local function strip(h)
+  local s = record(W.TestStrip(mocks.UIParent, { kind = "test", text = "TEST MODE" }))
+  return W.DockTestStrip(s, { dock = "anchor", handle = h })
+end
+
+-- ── the versions ─────────────────────────────────────────────────────────────────────────────
+
+test("anchor: WidgetsDragPlace is at minor 1, WidgetsDragHandle 18, Widgets 31", function()
+  assertEqual(W.MODULES.WidgetsDragPlace, 1)
+  assertEqual(W.MODULES.WidgetsDragHandle, 18)
+  assertEqual(W.MODULES.Widgets, 31)
+  assertEqual(W.__placeShellMinor, W.MINOR, "paired on the live shell")
+end)
+
+-- ── the side ─────────────────────────────────────────────────────────────────────────────────
+
+test("anchor: AnchorSide puts the anchor under a display growing up and on top of every other", function()
+  assertEqual(W.AnchorSide("UP"), "BOTTOM")
+  assertEqual(W.AnchorSide("DOWN"), "TOP")
+  for _, g in ipairs({ "LEFT", "RIGHT", "CENTER", "center", "", 42 }) do
+    assertEqual(W.AnchorSide(g), "TOP", tostring(g))
+  end
+  assertEqual(W.AnchorSide(nil), "TOP", "no growth: on top")
+end)
+
+test("anchor: a compound direction decides by its vertical part", function()
+  for _, g in ipairs({ "right_up", "rightUp", "UP_LEFT", "leftUp", "upright" }) do
+    assertEqual(W.AnchorSide(g), "BOTTOM", g)
+  end
+  for _, g in ipairs({ "right_down", "rightDown", "DOWN_LEFT", "leftdown" }) do
+    assertEqual(W.AnchorSide(g), "TOP", g)
+  end
+end)
+
+test("anchor: an explicit side wins, and a getter growth is read", function()
+  assertEqual(W.AnchorSide("UP", "TOP"), "TOP")
+  assertEqual(W.AnchorSide("DOWN", "bottom"), "BOTTOM")
+  assertEqual(W.AnchorSide("UP", "LEFT"), "BOTTOM", "a side that is not TOP or BOTTOM is ignored")
+  assertEqual(W.AnchorSide(function() return "UP" end), "BOTTOM")
+  assertEqual(W.AnchorSide(function() error("boom") end), "TOP", "a raising getter reads as no growth")
+end)
+
+test("anchor: Place sits on the side the display grows away from, GAP clear, centered", function()
+  local h, ext = anchor({ grow = "DOWN" })
+  assertEqual(h:Place(), "TOP")
+  assertAt(h, "BOTTOM", ext, "TOP", D.GAP, "growing down: on top")
+  assertEqual(h:Side(), "TOP")
+  local up, ext2 = anchor({ grow = "UP" })
+  assertEqual(up:Place(), "BOTTOM")
+  assertAt(up, "TOP", ext2, "BOTTOM", -D.GAP, "growing up: underneath")
+  assertFalse(up:IsFlipped())
+  assertTrue(up:Extent() == ext2)
+end)
+
+test("anchor: the growth is read again on every placement", function()
+  local grow = "DOWN"
+  local h, ext = anchor({ grow = function() return grow end })
+  h:Place()
+  assertAt(h, "BOTTOM", ext, "TOP", D.GAP)
+  grow = "rightUp"
+  h:Place()
+  assertAt(h, "TOP", ext, "BOTTOM", -D.GAP, "the host's setting changed")
+end)
+
+test("anchor: the look is today's: 18px tall, the label the host's name, unchanged", function()
+  local h = anchor()
+  assertEqual(h:GetHeight(), 18)
+  assertEqual(D.GAP, 2)
+  assertEqual(h.label:GetText(), "Bar", "no grow words appended (ruling Q2)")
+end)
+
+-- ── the width ────────────────────────────────────────────────────────────────────────────────
+
+test("anchor: the width is the extent's where it is wider than the label", function()
+  local h = anchor(nil, nil, { 800, 400, 1100, 600 })
+  h:Place()
+  assertEqual(h:GetWidth(), 300)
+end)
+
+test("anchor: the width is the label's where the extent is narrower (max rule)", function()
+  local h = anchor(nil, nil, { 800, 400, 840, 600 })
+  h:Place()
+  assertEqual(h:GetWidth(), h:Measure(), "never narrower than its own label and marks")
+  assertTrue(h:Measure() > 40)
+end)
+
+test("anchor: an extent whose width does not read gives the natural width", function()
+  local h, ext = anchor()
+  rawset(ext, "GetWidth", function() error("Can't measure restricted regions") end)
+  h:Place()
+  assertEqual(h:GetWidth(), h:Measure())
+end)
+
+test("anchor: an extent getter names the frame measured", function()
+  screen(); stubMeasurer()
+  local mover = at(geomFrame(), 800, 400, 820, 420)
+  local block = at(geomFrame(), 800, 400, 1200, 700)
+  local h = W.DragHandle(mocks.UIParent, { label = "Bar", moveFrame = mover,
+    place = { extent = function() return block end, grow = "DOWN" } })
+  h:Place()
+  assertEqual(h:GetWidth(), 400, "the whole block, not the one-element anchor")
+  assertAt(h, "BOTTOM", block, "TOP", D.GAP)
+end)
+
+test("anchor: a frame extent re-places on its size change, without a width re-fit in combat", function()
+  local h, ext = anchor()
+  h:Place()
+  ext.__w = 500
+  ext:__fire("OnSizeChanged")
+  assertEqual(h:GetWidth(), 500)
+  local saved = mocks.InCombatLockdown
+  mocks.InCombatLockdown = function() return true end
+  ext.__w = 700
+  ext:__fire("OnSizeChanged")
+  mocks.InCombatLockdown = saved
+  assertEqual(h:GetWidth(), 500, "combat: anchored, not re-measured")
+end)
+
+-- ── the strip and the flip ───────────────────────────────────────────────────────────────────
+
+test("anchor: the strip stacks beyond the handle on the same side, as wide as it", function()
+  local h, ext = anchor({ grow = "UP" })
+  local s = strip(h)
+  h:Show(); s:Show()
+  h:Place()
+  assertAt(h, "TOP", ext, "BOTTOM", -D.GAP, "the handle under the display")
+  assertAt(s, "TOP", ext, "BOTTOM", -(D.GAP + D.HEIGHT + D.GAP), "the strip under the handle")
+  assertEqual(s:GetWidth(), h:GetWidth())
+  assertFalse(s:IsFlipped())
+  local h2, ext2 = anchor({ grow = "DOWN" })
+  local s2 = strip(h2)
+  h2:Show(); s2:Show(); h2:Place()
+  assertAt(s2, "BOTTOM", ext2, "TOP", D.GAP + D.HEIGHT + D.GAP, "growing down: above the handle")
+end)
+
+test("anchor: with the handle hidden (locked) the strip takes the handle's slot", function()
+  local h, ext = anchor({ grow = "UP" })
+  local s = strip(h)
+  s:Show(); h:Hide()
+  h:Place()
+  assertAt(s, "TOP", ext, "BOTTOM", -D.GAP, "the handle's own slot")
+  h:Show(); h:__fire("OnShow")
+  assertAt(s, "TOP", ext, "BOTTOM", -(D.GAP + D.HEIGHT + D.GAP), "the handle's show re-places it")
+  h:Hide(); h:__fire("OnHide")
+  assertAt(s, "TOP", ext, "BOTTOM", -D.GAP, "and its hide")
+end)
+
+test("anchor: the strip never covers the display", function()
+  for _, grow in ipairs({ "UP", "DOWN" }) do
+    local h, ext = anchor({ grow = grow })
+    local s = strip(h)
+    h:Show(); s:Show(); h:Place()
+    local got = pt(s)
+    if grow == "UP" then
+      assertTrue(got.rp == "BOTTOM" and got.y < 0, grow)
+    else
+      assertTrue(got.rp == "TOP" and got.y > 0, grow)
+    end
+    assertTrue(got.rel == ext)
+  end
+end)
+
+test("anchor: the handle and the strip flip together off the top of the screen", function()
+  -- Growing down at the screen's top: 1070 + 2 + 18 + 2 + 18 reaches past 1080.
+  local h, ext = anchor({ grow = "DOWN" }, nil, { 800, 900, 1100, 1070 })
+  local s = strip(h)
+  h:Show(); s:Show()
+  assertEqual(h:Place(), "BOTTOM")
+  assertTrue(h:IsFlipped()); assertTrue(s:IsFlipped())
+  assertAt(h, "TOP", ext, "BOTTOM", -D.GAP, "the handle flipped under")
+  assertAt(s, "TOP", ext, "BOTTOM", -(D.GAP + D.HEIGHT + D.GAP), "the strip with it, still beyond it")
+end)
+
+test("anchor: the handle and the strip flip together off the bottom of the screen", function()
+  local h, ext = anchor({ grow = "UP" }, nil, { 800, 10, 1100, 200 })
+  local s = strip(h)
+  h:Show(); s:Show()
+  assertEqual(h:Place(), "TOP")
+  assertTrue(h:IsFlipped()); assertTrue(s:IsFlipped())
+  assertAt(h, "BOTTOM", ext, "TOP", D.GAP)
+  assertAt(s, "BOTTOM", ext, "TOP", D.GAP + D.HEIGHT + D.GAP)
+end)
+
+test("anchor: the flip counts what shows: the handle alone fits where handle and strip do not", function()
+  -- 1050 + 2 + 18 = 1070 fits; + 2 + 18 = 1090 does not.
+  local h = anchor({ grow = "DOWN" }, nil, { 800, 900, 1100, 1050 })
+  local s = strip(h)
+  h:Show(); s:Hide()
+  assertEqual(h:Place(), "TOP", "the handle alone fits")
+  s:Show()
+  assertEqual(h:Place(), "BOTTOM", "with the strip the stack flips")
+end)
+
+test("anchor: a screen edge that does not read means no flip", function()
+  local h = anchor({ grow = "DOWN" }, nil, { 800, 900, 1100, 1070 })
+  rawset(mocks.UIParent, "GetTop", function() error("restricted") end)
+  h:Show()
+  assertEqual(h:Place(), "TOP")
+  assertFalse(h:IsFlipped())
+end)
+
+test("anchor: the strip takes the handle's strata band and the display's chrome level", function()
+  local h, ext = anchor()
+  rawset(ext, "GetFrameLevel", function() return 10 end)
+  local s = strip(h)
+  h:Place()
+  assertEqual(s.__level, 15)
+end)
+
+-- ── the right-click ──────────────────────────────────────────────────────────────────────────
+
+test("anchor: one openSettings drives the gear, the handle's right-click and the strip's", function()
+  local seen = {}
+  local h = anchor(nil, { openSettings = function(button) seen[#seen + 1] = button end })
+  local s = strip(h)
+  h:Show(); h:Place()
+  h.settings:__fire("OnClick", "LeftButton")
+  h:__fire("OnClick", "RightButton")
+  s:__fire("OnMouseUp", "RightButton")
+  s:__fire("OnMouseUp", "LeftButton")
+  assertEqual(table.concat(seen, ","), "LeftButton,RightButton,RightButton", "the same function, three ways")
+end)
+
+test("anchor: openSettings wins over onRightClick, onSettings and a settings function", function()
+  local seen = {}
+  local h = anchor(nil, {
+    openSettings = function() seen[#seen + 1] = "open" end,
+    onRightClick = function() seen[#seen + 1] = "right" end,
+    onSettings = function() seen[#seen + 1] = "settings" end,
+  })
+  h:__fire("OnClick", "RightButton")
+  h.settings:__fire("OnClick", "LeftButton")
+  assertEqual(table.concat(seen, ","), "open,open")
+end)
+
+test("anchor: the strip takes the mouse only while the handle shows (unlocked)", function()
+  local opened = 0
+  local h = anchor(nil, { openSettings = function() opened = opened + 1 end })
+  local s = strip(h)
+  h:Hide(); s:Show(); h:Place()
+  assertFalse(s.__mouse, "locked: no mouse")
+  s:__fire("OnMouseUp", "RightButton")
+  assertEqual(opened, 0, "and no click")
+  h:Show(); h:Place()
+  assertTrue(s.__mouse, "unlocked: the mouse")
+  s:__fire("OnMouseUp", "RightButton")
+  assertEqual(opened, 1)
+end)
+
+test("anchor: a raising openSettings is reported, not raised", function()
+  local reported = 0
+  local saved = mocks.geterrorhandler
+  mocks.geterrorhandler = function() return function() reported = reported + 1 end end
+  local h = anchor(nil, { openSettings = function() error("boom") end })
+  h:__fire("OnClick", "RightButton")
+  mocks.geterrorhandler = saved
+  assertEqual(reported, 1)
+end)
+
+test("anchor: an anchor strip wires no test-mode menu of its own", function()
+  local s = W.TestStrip(mocks.UIParent, { dock = "anchor", handle = anchor(), onEnd = function() end })
+  assertTrue(s.IsFlipped ~= nil, "docked")
+  s:__fire("OnMouseUp", "RightButton")   -- the handle is hidden: nothing, and no ContextMenu
+end)
+
+-- ── the close mark ───────────────────────────────────────────────────────────────────────────
+
+test("anchor: the X is optional on a HUD anchor (ruling Q5)", function()
+  local h = anchor()
+  assertNil(h.close, "no onClose: no X")
+  assertTrue(h.settings ~= nil, "the gear stays")
+  local closed = 0
+  local h2 = anchor(nil, { onClose = function() closed = closed + 1 end })
+  assertTrue(h2.close ~= nil, "a host that passes one gets its X")
+  h2.close:__fire("OnClick", "LeftButton")
+  assertEqual(closed, 1)
+end)
+
+-- ── the free drop ────────────────────────────────────────────────────────────────────────────
+
+test("anchor: DropRecord keeps the grow origin as the saved point", function()
+  local r = W.DropRecord(100, 200, 400, 300, 1920, 1080, "UP")
+  assertEqual(r.point, "BOTTOM"); assertEqual(r.relPoint, "BOTTOM")
+  assertEqual(r.x, 250 - 960); assertEqual(r.y, 200)
+  r = W.DropRecord(100, 200, 400, 300, 1920, 1080, "DOWN")
+  assertEqual(r.point, "TOP"); assertEqual(r.x, 250 - 960); assertEqual(r.y, 300 - 1080)
+  r = W.DropRecord(100, 200, 400, 300, 1920, 1080, "right_down")
+  assertEqual(r.point, "TOPLEFT"); assertEqual(r.x, 100); assertEqual(r.y, 300 - 1080)
+  r = W.DropRecord(100, 200, 400, 300, 1920, 1080, "leftUp")
+  assertEqual(r.point, "BOTTOMRIGHT"); assertEqual(r.x, 400 - 1920); assertEqual(r.y, 200)
+  r = W.DropRecord(100, 200, 400, 300, 1920, 1080, nil)
+  assertEqual(r.point, "TOP", "no growth: the top center")
+end)
+
+test("anchor: DropRecord clamps only to the screen", function()
+  local r = W.DropRecord(1800, -50, 2100, 50, 1920, 1080, "UP")
+  assertEqual(r.point, "BOTTOM")
+  assertEqual(r.x, (1620 + 1920) / 2 - 960, "shifted back onto the right edge")
+  assertEqual(r.y, 0, "and onto the bottom")
+  r = W.DropRecord(2600, 100, 2900, 200, 4000, 1080, "UP")
+  assertEqual(r.x, 2750 - 2000, "a wide UIParent keeps a drop 2600 units out")
+  assertNil(W.DropRecord(0 / 0, 0, 1, 1, 1920, 1080), "a NaN reads nothing")
+  assertNil(W.DropRecord(0, 0, 1, 1, nil, 1080))
+end)
+
+test("anchor: a drag stop records the drop, re-anchors the frame to it and tells onDrop first", function()
+  local got, order = {}, {}
+  local h, ext, spec = anchor({ grow = "UP", onDrop = function(rec, hit)
+    got.rec, got.hit = rec, hit
+    order[#order + 1] = "drop"
+  end }, { onDragStop = function() order[#order + 1] = "stop" end })
+  at(ext, 300, 500, 600, 700)
+  h:__fire("OnDragStart")
+  assertTrue(ext.__moving)
+  h:__fire("OnDragStop")
+  assertEqual(table.concat(order, ","), "drop,stop")
+  assertEqual(got.rec.point, "BOTTOM"); assertEqual(got.rec.x, 450 - 960); assertEqual(got.rec.y, 500)
+  assertNil(got.hit, "no snap: no hit")
+  local p = pt(ext)
+  assertEqual(p.p, "BOTTOM"); assertTrue(p.rel == mocks.UIParent); assertEqual(p.rp, "BOTTOM")
+  assertEqual(p.x, 450 - 960); assertEqual(p.y, 500, "saved exactly where it was released")
+  assertTrue(spec ~= nil)
+end)
+
+test("anchor: a frame at another scale is anchored in its own units", function()
+  local got
+  local h, ext = anchor({ grow = "UP", onDrop = function(rec) got = rec end })
+  at(ext, 150, 250, 300, 350, 2)   -- 300..600 across, 500..700 up, in UIParent units
+  h:__fire("OnDragStart"); h:__fire("OnDragStop")
+  assertEqual(got.x, 450 - 960); assertEqual(got.y, 500)
+  local p = pt(ext)
+  assertEqual(p.x, (450 - 960) / 2); assertEqual(p.y, 250)
+end)
+
+test("anchor: without onDrop a drag stop records nothing and leaves the frame to the host", function()
+  local stops = 0
+  local h, ext = anchor(nil, { onDragStop = function() stops = stops + 1 end })
+  ext:ClearAllPoints()
+  h:__fire("OnDragStart"); h:__fire("OnDragStop")
+  assertEqual(stops, 1)
+  assertNil(ext:GetPoint(1), "the host's frame is not anchored by the library")
+end)
+
+test("anchor: a drop beside another frame stays where it was released without snap", function()
+  local got
+  local h, ext = anchor({ grow = "DOWN", onDrop = function(rec, hit) got = { rec = rec, hit = hit } end })
+  at(ext, 300, 500, 600, 700)
+  h:__fire("OnDragStart"); h:__fire("OnDragStop")
+  assertEqual(got.rec.y, 700 - 1080); assertNil(got.hit)
+end)
+
+-- ── the snap ─────────────────────────────────────────────────────────────────────────────────
+
+local function rect(l, b, r, t) return { left = l, bottom = b, right = r, top = t } end
+
+test("anchor: SnapNearest picks the nearest side within the radius, overlapping on the other axis", function()
+  local target = { key = "A", rect = rect(100, 100, 300, 300) }
+  local hit = W.SnapNearest(rect(120, 310, 280, 400), { target })
+  assertEqual(hit.key, "A"); assertEqual(hit.side, "top"); assertEqual(hit.dist, 10)
+  hit = W.SnapNearest(rect(310, 150, 400, 250), { target })
+  assertEqual(hit.side, "right")
+  assertNil(W.SnapNearest(rect(120, 330, 280, 400), { target }), "past the 24-unit radius")
+  assertNil(W.SnapNearest(rect(400, 310, 500, 400), { target }), "no overlap across")
+  hit = W.SnapNearest(rect(120, 330, 280, 400), { target }, 40)
+  assertEqual(hit.side, "top", "a host radius")
+end)
+
+test("anchor: SnapNearest breaks ties by target order, honors exclude and ignores bad rects", function()
+  local a = { key = "A", rect = rect(100, 100, 300, 300) }
+  local b = { key = "B", rect = rect(100, 100, 300, 300) }
+  assertEqual(W.SnapNearest(rect(120, 310, 280, 400), { a, b }).key, "A")
+  assertEqual(W.SnapNearest(rect(120, 310, 280, 400), { a, b }, nil, "A").key, "B")
+  assertNil(W.SnapNearest(rect(120, 310, 280, 400), { a, b }, nil, { A = true, B = true }))
+  assertNil(W.SnapNearest(rect(120, 310, 280, 400), { { key = "C", rect = { left = 1 } } }))
+  assertNil(W.SnapNearest(nil, { a }))
+end)
+
+test("anchor: SnapRect moves a rect flush to the hit side, keeping the other axis", function()
+  local t = rect(100, 100, 300, 300)
+  local r = W.SnapRect(rect(120, 310, 280, 400), { side = "top", rect = t })
+  assertEqual(r.bottom, 300); assertEqual(r.top, 390); assertEqual(r.left, 120)
+  r = W.SnapRect(rect(310, 150, 400, 250), { side = "right", rect = t })
+  assertEqual(r.left, 300); assertEqual(r.right, 390); assertEqual(r.bottom, 150)
+  r = W.SnapRect(rect(20, 150, 90, 250), { side = "left", rect = t })
+  assertEqual(r.right, 100)
+  r = W.SnapRect(rect(120, 20, 280, 95), { side = "bottom", rect = t })
+  assertEqual(r.top, 100)
+end)
+
+test("anchor: snap measures on the extent, never on the wider anchor", function()
+  -- The extent's top is 30 units under the target (out of reach); the anchor on top of it, 2 + 18
+  -- tall, comes within 10. Measured on the anchor this would snap; on the extent it does not.
+  local other = at(geomFrame(), 800, 630, 1100, 800)
+  local h = anchor({ grow = "DOWN", onDrop = function() end,
+    snap = { targets = function() return { { key = "other", frame = other } } end } },
+    nil, { 800, 400, 1100, 600 })
+  h:Show(); h:Place()
+  assertNil(W.__dragPlaceKit.tick(h), "30 units on the extent: no hit")
+  local near = at(geomFrame(), 800, 610, 1100, 800)
+  h.__place.snap.targets = function() return { { key = "near", frame = near } } end
+  local hit = W.__dragPlaceKit.tick(h)
+  assertEqual(hit and hit.key, "near", "10 units on the extent: a hit")
+end)
+
+test("anchor: a snap drag highlights the target and the drop lands flush, hit passed on", function()
+  local got
+  local h, ext = anchor({ grow = "DOWN", onDrop = function(rec, hit) got = { rec = rec, hit = hit } end,
+    snap = { targets = function() return { { key = "T", rect = rect(800, 620, 1100, 800) } } end } })
+  h:__fire("OnDragStart")
+  local hit = W.__dragPlaceKit.tick(h)
+  assertEqual(hit.side, "bottom", "the extent's top 20 under the target's bottom")
+  assertTrue(h.__snapHit == hit)
+  h:__fire("OnDragStop")
+  assertEqual(got.hit.key, "T")
+  assertEqual(got.rec.point, "TOP")
+  assertEqual(got.rec.y, 620 - 1080, "the extent's top moved flush to the target's bottom")
+  assertEqual(pt(ext).y, 620 - 1080)
+end)
+
+test("anchor: snap without onDrop is never read", function()
+  local h = anchor({ snap = { targets = function() error("never read") end } })
+  assertNil(W.__dragPlaceKit.tick(h))
+end)
+
+-- ── a handle that did not opt in ─────────────────────────────────────────────────────────────
+
+test("anchor: a DragHandle without spec.place is unchanged: no Place, nothing anchored at build", function()
+  screen(); stubMeasurer()
+  local h = W.DragHandle(mocks.UIParent, { label = "Bar", moveFrame = geomFrame() })
+  assertNil(rawget(h, "Place"))
+  assertNil(h:GetPoint(1), "the host owns every SetPoint")
+  assertEqual(h:GetWidth(), 0, "and the width")
+end)
+
+test("anchor: an anchor strip on a handle without a place spec sits directly above it", function()
+  screen(); stubMeasurer()
+  local h = W.DragHandle(mocks.UIParent, { label = "Bar", moveFrame = geomFrame() })
+  local s = strip(h)
+  local p1, p2 = pt(s, 1), pt(s, 2)
+  assertEqual(p1.p, "BOTTOMLEFT"); assertTrue(p1.rel == h); assertEqual(p1.y, D.GAP)
+  assertEqual(p2.p, "BOTTOMRIGHT")
+end)

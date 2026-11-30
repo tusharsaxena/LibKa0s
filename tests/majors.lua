@@ -170,7 +170,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Widgets-1.0",
-    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar" },
+    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace" },
     primary = "Widgets",
     paired = {
       { file = "WidgetsDropdown",   minorField = "__dropdownMinor", probeField = "__dropdownShellMinor" },
@@ -182,6 +182,7 @@ local MAJORS = {
       { file = "WidgetsCopyWindow", minorField = "__copyMinor", probeField = "__copyShellMinor" },
       { file = "WidgetsHeader", minorField = "__headerMinor", probeField = "__headerShellMinor" },
       { file = "WidgetsBar", minorField = "__barMinor", probeField = "__barShellMinor" },
+      { file = "WidgetsDragPlace", minorField = "__placeMinor", probeField = "__placeShellMinor" },
     },
   },
   {

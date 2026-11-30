@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor **2** · `FeedModel.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 2 (paired on `Feed.lua`'s minor) |
 | Shipped in | v1.123.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [1.3.3.2](./version-1.3.3.2-docs.md) (v1.122.0) — no callback when a row is freed: a host holding per-row state (a tooltip, a sound, a pin) inferred the end from `onLeave` and its own unhover path |
-| Superseded by | — |
+| Superseded by | [2.4.3.2](./version-2.4.3.2-docs.md) (unreleased) — a drop is never clamped to `NUDGE_MAX`: `NudgeFromRect` clamps only to the screen and the snapshot keeps a nudge up to `NUDGE_LIMIT` |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 2, FeedModel = 3, FeedRow = 3, FeedInput = 2 }` |
@@ -584,3 +584,10 @@ secondaries are paired on the shell's minor (`lib.__modelMinor` / `lib.__modelSh
 secondary re-attaches whenever the winning shell's minor is not the one it attached to. A host that
 vendors the four files alone ahead of a full re-vendor lists them in its TOC after `LibKa0s.xml` and
 records that as a temporary deviation.
+
+## Moving to 2.4.3.2
+
+`FeedModel.lua` 3 -> 4 (`LK-120`, LibKa0s#120, Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`):
+a drop's nudge is clamped only to the screen's span (`NudgeFromRect`) and the snapshot keeps `layout.x` and
+`layout.y` up to the new `NUDGE_LIMIT` (16384, published by `Feed.lua` 2), so a drop on a wide UIParent saves
+where it was released. `NUDGE_MAX` stays 600, the range of a host's nudge sliders. Nothing is owed.

@@ -19,7 +19,7 @@ test("feed: the major loads at shell minor 2 and reports its four files", functi
   assertEqual(Feed.MAJOR, MAJOR)
   assertEqual(Feed.MINOR, 2)
   assertEqual(Feed.MODULES.Feed, 2)
-  assertEqual(Feed.MODULES.FeedModel, 3)
+  assertEqual(Feed.MODULES.FeedModel, 4)
   assertEqual(Feed.MODULES.FeedRow, 3)
   assertEqual(Feed.MODULES.FeedInput, 2)
   assertEqual(T.feed, T.mocks.LibStub(MAJOR), "the runner's whole-payload load carries it too")
@@ -32,7 +32,7 @@ test("feed: the published defaults are the design's numbers", function()
     "TOPLEFT,TOP,TOPRIGHT,LEFT,CENTER,RIGHT,BOTTOMLEFT,BOTTOM,BOTTOMRIGHT")
   local want = {
     MAX_QUEUE = 10, SHOWN = 5, SHOWN_MAX = 10, WIDTH = 320, ROW_HEIGHT = 48, ICON_SIZE = 36,
-    PADDING = 6, GAP = 5, SLOT_INSET = 20, NUDGE_MAX = 600, ENTER_TIME = 0.25, HOLD = 5,
+    PADDING = 6, GAP = 5, SLOT_INSET = 20, NUDGE_MAX = 600, NUDGE_LIMIT = 16384, ENTER_TIME = 0.25, HOLD = 5,
     FADE_TIME = 1, MERGE_WINDOW = 3, PULSE_TIME = 0.6, SLIDE_TIME = 0.15, DROP_FADE = 0.2, MAX_DT = 0.1,
   }
   for k, v in pairs(want) do assertEqual(Feed[k], v, k) end
@@ -51,7 +51,7 @@ end)
 
 test("feed: the three secondaries are paired on the shell's minor", function()
   local m, Feed = F.env()
-  assertEqual(Feed.__modelMinor, 3)
+  assertEqual(Feed.__modelMinor, 4)
   assertEqual(Feed.__modelShellMinor, Feed.MINOR, "the model attached to the live shell")
   assertEqual(Feed.__rowMinor, 3)
   assertEqual(Feed.__rowShellMinor, Feed.MINOR, "the rows attached to the live shell")

@@ -63,6 +63,8 @@
 -- Minor 1 (LootHistory#38, tasks S1 to S3 of the Feed build): the skeleton, the engine, the input.
 -- Minor 2 (LibKa0s#118): `d.onClose(row, reason, payload, key)`, once per shown row as it is freed,
 -- the reason "fade", "drop", "dismiss" or "clear", so a host releases per-row state reliably.
+-- Still minor 2 (LK-120, LibKa0s#120): `lib.NUDGE_LIMIT`, the most a stored nudge holds; NUDGE_MAX is
+-- now only the sliders' range (FeedModel minor 4 lifts the drop clamp).
 --
 -- == DEPENDENCIES =============================================================================
 --
@@ -97,7 +99,8 @@ lib.ICON_SIZE = 36      -- px, clamped to the row's inner height
 lib.PADDING = 6         -- px inside a row
 lib.GAP = 5             -- px between rows
 lib.SLOT_INSET = 20     -- px from the screen edge a slot keeps
-lib.NUDGE_MAX = 600     -- UIParent units a nudge may move the feed from its slot, either way
+lib.NUDGE_MAX = 600     -- UIParent units a host's nudge sliders range over, either way
+lib.NUDGE_LIMIT = 16384 -- UIParent units a stored nudge (a drop's) may hold, either way (LK-120)
 lib.ENTER_TIME = 0.25   -- s, the enter
 lib.HOLD = 5            -- s at full alpha
 lib.FADE_TIME = 1       -- s, the fade

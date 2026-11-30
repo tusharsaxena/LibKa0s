@@ -97,7 +97,8 @@ test("feed model: good values are kept, clamped where the contract clamps", func
   })
   local L, m, s = cfg.layout, cfg.motion, cfg.style
   assertEqual(L.slot, "TOPLEFT")
-  assertEqual(L.x, Feed.NUDGE_MAX); assertEqual(L.y, -Feed.NUDGE_MAX)
+  -- FeedModel minor 4 (LK-120): a stored nudge past NUDGE_MAX (a drop's) is kept, up to NUDGE_LIMIT.
+  assertEqual(L.x, 900); assertEqual(L.y, -900)
   assertEqual(L.grow, "DOWN"); assertEqual(L.shown, Feed.SHOWN_MAX)
   assertEqual(L.width, 280); assertEqual(L.rowHeight, 40); assertEqual(L.padding, 4); assertEqual(L.gap, 0)
   assertEqual(L.iconSize, 32, "clamped to the row's inner height, 40 - 2 * 4")
@@ -211,13 +212,23 @@ test("feed model: NudgeFromRect round-trips SlotOffset for every slot, both grow
   end
 end)
 
-test("feed model: NudgeFromRect clamps to plus or minus NUDGE_MAX", function()
+test("feed model: NudgeFromRect clamps only to the screen, never to NUDGE_MAX (minor 4, LK-120)", function()
+  -- red under: FeedModel minor 3, which answered (600, 600) and (-600, -600).
   local M, Feed = model()
-  local N = Feed.NUDGE_MAX
+  local I = Feed.SLOT_INSET
   local x, y = M.NudgeFromRect("BOTTOMLEFT", "UP", 1500, 1000, 1820, 1100, 1920, 1080)
-  assertEqual(x, N); assertEqual(y, N)
+  assertEqual(x, 1500 - I); assertEqual(y, 1000 - I)
+  -- A rect far off the screen's bottom-left: the nudge is held to the screen's own span.
   x, y = M.NudgeFromRect("TOPRIGHT", "DOWN", -900, -900, -580, -700, 1920, 1080)
-  assertEqual(x, -N); assertEqual(y, -N)
+  assertEqual(x, -1920); assertEqual(y, -1080)
+end)
+
+test("feed model: the snapshot keeps a nudge up to NUDGE_LIMIT and clamps past it (minor 4)", function()
+  local M, Feed = model()
+  local L = M.Snapshot({ layout = { x = 2000, y = -1500 } }).layout
+  assertEqual(L.x, 2000); assertEqual(L.y, -1500)
+  L = M.Snapshot({ layout = { x = 1e9, y = -1e9 } }).layout
+  assertEqual(L.x, Feed.NUDGE_LIMIT); assertEqual(L.y, -Feed.NUDGE_LIMIT)
 end)
 
 -- PlaceFromRect (FeedModel minor 2, Loot History feedback F10): the slot a dropped rect is nearest.
@@ -226,8 +237,9 @@ test("feed model: PlaceFromRect takes a drop far from the slot to the nearest sl
   local M, Feed = model()
   -- The repro: a feed at BOTTOMRIGHT dropped at the screen's left. From its own slot the nudge
   -- clamps to (-600, 280) and the feed redraws with its right edge at 1300, not at 420.
+  -- From minor 4 the old path no longer clamps either: the nudge from BOTTOMRIGHT is the rect's own.
   local cx = M.NudgeFromRect("BOTTOMRIGHT", "UP", 100, 300, 420, 348, 1920, 1080)
-  assertEqual(cx, -Feed.NUDGE_MAX, "the old path clamps")
+  assertEqual(cx, 420 - 1920 + Feed.SLOT_INSET, "the old path keeps the drop")
   local slot, x, y = M.PlaceFromRect("UP", 100, 300, 420, 348, 1920, 1080)
   -- BOTTOMLEFT's anchor (20, 20) is 80, 280 from the rect's grow origin (100, 300); LEFT's (20, 540)
   -- is 80, 240 away, so LEFT is nearest.
