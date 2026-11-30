@@ -51,10 +51,12 @@
 -- mouse, and its right-click is the handle's own right-click: the host's single `openSettings` where
 -- it passed one (WidgetsDragHandle minor 18), so the gear, a right-click on the handle and a
 -- right-click on the strip open the same page. While the handle is hidden the strip takes no mouse.
+-- The handle's show and hide turn the mouse on and off, with or without a place spec.
 --
 -- WHEN IT PLACES. `handle:Place()` is the host's call and runs whenever it is called (after a
 -- programmatic move: a move fires no script). The library also places on the handle's show and
--- hide, on a frame extent's size change and after a free drop. A placement in combat anchors but
+-- hide, on a frame extent's size change, on a docked strip's show and hide (the stack closes up
+-- over a hidden strip) and after a free drop. A placement in combat anchors but
 -- does not re-measure the width (the handle is not a protected frame, but its re-fit follows THE SHOW
 -- rule of WidgetsDragHandle.lua).
 --
@@ -491,10 +493,30 @@ local function attach(h, spec)
   h.__placeDragStop = drop
 end
 
+--- Every strip still docked to `h` takes the mouse while `h` shows, and only then.
+local function refreshMouse(h)
+  for _, s in ipairs(stripsOf(h)) do
+    if s.__dock and s.__dock.handle == h then call(s, "EnableMouse", shown(h)) end
+  end
+end
+
 --- Dock `strip` to `d.handle` (Widgets.lua's DockTestStrip, `dock = "anchor"`): registered on the
---- handle, its right-click the handle's while the handle shows.
+--- handle, its right-click the handle's while the handle shows. The handle's show and hide (the
+--- unlock and the lock) turn the mouse of its strips on and off, place spec or none.
 local function dockStrip(strip, d)
   local h = d.handle
+  if not h.__placeMouseHooked and type(h.HookScript) == "function" then
+    h.__placeMouseHooked = true
+    h:HookScript("OnShow", refreshMouse)
+    h:HookScript("OnHide", refreshMouse)
+  end
+  local was = strip.__placeHandle
+  if type(was) == "table" and was ~= h and was.__placeStrips then
+    for i = #was.__placeStrips, 1, -1 do
+      if was.__placeStrips[i] == strip then table.remove(was.__placeStrips, i) end
+    end
+  end
+  strip.__placeHandle = h
   h.__placeStrips = h.__placeStrips or {}
   local known = false
   for _, s in ipairs(h.__placeStrips) do if s == strip then known = true end end

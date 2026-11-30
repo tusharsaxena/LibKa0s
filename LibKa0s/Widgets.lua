@@ -768,7 +768,8 @@ local function wireStrip(s)
   if s.__dockWired then return end
   s.__dockWired = true
   s:HookScript("OnShow", function(self) place(self); tellOffset(self) end)
-  s:HookScript("OnHide", tellOffset)
+  -- An anchor stack closes up over a hidden strip, its flip decided again (the others only tell).
+  s:HookScript("OnHide", function(self) if self.__dock.dock == "anchor" then place(self) end; tellOffset(self) end)
 end
 
 --- Dock `strip` (a `lib.TestStrip`) by `spec`: { dock = "title", titleBar, window, inset, onOffset },
