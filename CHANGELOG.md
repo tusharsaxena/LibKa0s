@@ -23,6 +23,13 @@ Versions in this block: the test kit at revision **68**; every other file at its
 - Tests: `tests/test_kit_toc_paths.lua` (nine cases over in-memory fixtures and this checkout); `tests/run.lua` wires the kit suite (its live case a skip here, its self-test run); `tests/test_kit_inventory.lua` pins revision 68 and the gate-rule row.
 - Documentation: `docs/api/testkit/version-68-docs.md` (67 superseded, with its *Moving to revision 68*), `docs/api/README.md`'s testkit rows, and `testkit/README.md` (two file rows, the load-failure list, a `test_toc_paths.lua` section, nine suites).
 
+### `Kit.keybindThroughTab` takes a trailing mock (LibKa0s#115, `LK-115`)
+
+- **Kit revision 68** ([docs](docs/api/testkit/version-68-docs.md), the same revision as LK-112, so no second bump): `bindings_xml.lua`'s `Kit.keybindThroughTab(row, slot, key, mods, mock)` presses through `mock` when given (its `setModifiers`, `__modifiers` and `LibStub`), on slot 1 and slot 2, in place of the mock `Kit.expose` recorded; without it every caller is unchanged, and a mock that is not a table fails naming `options-ui-§20`. Why: a case driving a fresh mock instance had to swap the kit's private `__exposedMock` field around the press (Ka0s Item Search audit IS-25, `tests/test_item_search_settings.lua`), and a kit revision that renamed the field would break it.
+- Consumers: nothing owed; Ka0s Item Search can pass its mock and drop the swap at its re-vendor.
+- Tests: `tests/test_kit_bindings.lua` gains three cases (both slots through a given mock, the exposed mock's `setModifiers` never called; no mock still through the exposed one; a non-table mock fails with nothing bound).
+- Documentation: `docs/api/testkit/version-68-docs.md` (a *What changed* section, the consumer note, the tests) and `testkit/README.md`'s `bindings_xml.lua` row.
+
 ## v1.122.0 — 2026-11-30
 
 Opened 2026-11-29, on `feat/2026-11-29-lh-feedback`: Ka0s Loot History's feedback round, items F10 and F11 (the feed's drag), F25 (the countdown bar's look) and F17 (a part's own text style and the overflow rule). The version is provisional until the release.

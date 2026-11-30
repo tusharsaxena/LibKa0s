@@ -19,8 +19,9 @@
 Everything revision 67 describes is unchanged here except what follows. Two files are added,
 `toc_paths.lua` (the check) and `test_toc_paths.lua` (the kit suite that runs it). `inventory.lua`'s
 gate-rule table gains the row `test_toc_paths = "toc-file-§5"`, `README.md` gains the two file rows
-and a section, and `framework.lua`'s `Kit.VERSION` is 68. No public member of any other file is
-added, removed or renamed. The item is LibKa0s#112 (Ka0s Drop Watcher audit DRW-12, U-3), `LK-112` of
+and a section, and `framework.lua`'s `Kit.VERSION` is 68. `bindings_xml.lua`'s
+`Kit.keybindThroughTab` takes an optional trailing `mock` (LibKa0s#115, `LK-115`). No other public
+member of any other file is added, removed or renamed. The item is LibKa0s#112 (Ka0s Drop Watcher audit DRW-12, U-3), `LK-112` of
 Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`, on the owner's ruling of
 2026-11-30: a stale path **fails** the suite, it is not a warning.
 
@@ -77,6 +78,22 @@ must see exactly that line fail while a live comment path passes.
 
 Only `collect`, `read` and `diskProbe` touch git or the disk.
 
+### `bindings_xml.lua`: `Kit.keybindThroughTab` takes a trailing mock
+
+`Kit.keybindThroughTab(row, slot, key, mods, mock)`. Given, `mock` is the table the press goes through,
+for `M.setModifiers`, `M.__modifiers` and `M.LibStub` (falling back to the global `LibStub`), in place of
+the mock `Kit.expose` recorded from the harness's `mocks` / `mock`. Slot 1 and slot 2 both take it.
+Without it, or with `nil`, the driver behaves exactly as at revision 67, so every existing caller is
+unchanged. Anything else (a string, a number) fails at the caller's line naming `options-ui-§20`
+("mock must be a table when given"). The item is LibKa0s#115 (Ka0s Item Search audit IS-25), `LK-115`:
+a case that drives a fresh mock instance had to swap the kit's private `__exposedMock` field around
+the press.
+
+```lua
+T.keybindThroughTab(rows[1], 1, "F8", nil, m)            -- through the case's own mock
+T.keybindThroughTab(rows[1], 2, "F9", { ctrl = true }, m) -- slot 2 too
+```
+
 ## What a consumer owes
 
 The whole-folder copy of `tests/_kit/`, as at every revision, and **one line** in its runner's suites
@@ -96,6 +113,10 @@ on 2026-11-30 across the roster's sibling checkouts, two TOCs carry one stale pa
 tense mention of the retired `modules/DebugLog.lua` (Ka0s Bank Ledger line 64, Ka0s Panel Master line
 77); every other roster TOC passes. A suite that pins `KIT_VERSION` at 67 re-pins it at 68.
 
+Nothing is owed for the trailing mock. A suite that swaps `__exposedMock` around
+`T.keybindThroughTab` (Ka0s Item Search, `tests/test_item_search_settings.lua`) can pass its mock as
+the fifth argument and drop the swap.
+
 ## Tests
 
 `tests/test_kit_toc_paths.lua` (nine cases) drives the check over in-memory fixtures: both slash
@@ -105,3 +126,8 @@ matching glob passing, an unmatched glob and an empty folder failing; a tracked 
 root TOCs only; the disk probe and reader; and this repository answering git with no root TOC.
 `tests/run.lua` wires `{ name = "test_toc_paths", dir = "tests/_kit/" }`, whose live case is a skip
 here (LibKa0s has no TOC). `tests/test_kit_inventory.lua` pins revision 68 and the new gate-rule row.
+
+`tests/test_kit_bindings.lua` gains three cases for the trailing mock: slot 1 and slot 2 pressed
+through a given mock, its `setModifiers` called and the exposed mock's never; without a mock the
+exposed one still used and the unused mock untouched; a mock that is not a table failing naming
+`options-ui-§20` with nothing bound.
