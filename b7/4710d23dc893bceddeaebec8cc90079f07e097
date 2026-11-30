@@ -1,0 +1,26 @@
+Independent review of LK-112 (workflow wf_73384f48-293), must-fix 0
+
+I found no real problems in LK-112. There is one commit, b74710d2 in /mnt/d/Profile/Users/Tushar/Documents/GIT/LibKa0s on feat/2026-11-30-libka0s-112-125.
+
+**Issue and owner ruling.** The commit meets both. The new kit suite testkit/test_toc_paths.lua, with its check in testkit/toc_paths.lua, reads every comment line of every root .toc (both `#` and `##`). It picks out each core, modules or settings path in either slash direction and fails each one that names neither a tracked file on disk nor a folder a tracked file sits in. Matching against tracked files ignores case, and a `*` glob passes if any tracked file matches. A stale path fails the suite; it is not a warning. Unreachable git, a missing io.popen or an unreadable TOC also fail, while a repo with no root TOC is a skip that states why. LibKa0s has no TOC, so the gate is wired in tests/run.lua (its live case skips there) and tests/test_kit_toc_paths.lua drives it over in-memory fixtures. Those nine cases cover:
+- both slash directions and trailing punctuation
+- placeholders, bare folders, other folders, file lines and a BOM, none of which are checked
+- the Drop Watcher shape failing on every line
+- a live file, live folder, case-only difference and matching glob passing
+- an unmatched glob and a folder with no files failing
+- a tracked file that is gone from disk failing
+- only root TOCs being read
+- an empty `git ls-files` answer failing
+
+**Release rules.** Kit.VERSION went from 67 to 68, once against v1.122.0. `diff -r testkit tests/_kit` shows the two are byte-identical. The gate-rule row `test_toc_paths = "toc-file-§5"` is in inventory.lua and pinned in tests/test_kit_inventory.lua. The testkit is not a shipped library payload, so majors.lua/xml needed no change. Documentation is updated: the CHANGELOG has a new v1.123.0 (unreleased) block, docs/api/testkit/version-68-docs.md is new (with its consumer wiring line and the optional `Kit.tocPaths = { root }`), version-67 is marked superseded with a "Moving to revision 68" note, and the docs/api/README.md row and testkit/README.md section are added. The 1500-line cap holds for the code files (toc_paths.lua is 191 lines), and the text is US English.
+
+**Gate results:**
+- `lua tests/run.lua`: 5712 passed, 0 failed, 4 skipped.
+- `KA0S_KIT_CLIENT=forever lua tests/run.lua`: same result.
+- `ka0s-bounded luacheck .`: 0 warnings / 0 errors in 434 files.
+
+**Check against the real addons.** I ran toc_paths.lua over every sibling repo that has a root TOC. Only two stale paths turned up, exactly as the CHANGELOG predicts: BankLedger.toc:64 and PanelMaster.toc:77. Both mention the retired modules/DebugLog.lua in past tense ("the way modules/DebugLog.lua did"). Those two addons will fail the gate when they re-vendor until the comment is reworded. That follows from the owner's ruling and is not a defect in this commit.
+
+**Minor edge cases, not filed.** None of these looks likely in real TOCs:
+- Folder names are matched in lower case only, so a comment naming `Core\X.lua` with a capital C is never checked.
+- A path with a hyphen word glued to it (for example `core/Foo.lua-based`) would be reported as stale.
