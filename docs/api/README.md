@@ -117,7 +117,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [20.1](./Core/version-20.1-docs.md) | **`Core.lua` 20** (`ClassColor` and `ResolveColor` take an optional `standIn`, resolved while the described unit does not exist; `FollowColor`, the class -> skin -> swatch ladder; `FB-LK-01`) · `CorePixel.lua` 1 | v1.112.0 | **Current** |
+| [20.2](./Core/version-20.2-docs.md) | `Core.lua` 20 · **`CorePixel.lua` 2** (`PixelSize(frame[, n])`, the public pixel-size read; `__PixelSize` kept as its alias; LibKa0s#117, `LK-117`) | v1.123.0 (unreleased) | **Current** |
+| [20.1](./Core/version-20.1-docs.md) | **`Core.lua` 20** (`ClassColor` and `ResolveColor` take an optional `standIn`, resolved while the described unit does not exist; `FollowColor`, the class -> skin -> swatch ladder; `FB-LK-01`) · `CorePixel.lua` 1 | v1.112.0 | Superseded |
 | [19.1](./Core/version-19.1-docs.md) | **`Core.lua` 19** (`ApplySkin`'s host `skin` table with `skinBands` and a registered owner draws that owner's window gradient and art under the host's own edge, live; LibKa0s#97, `SD-LK-97.16`) · `CorePixel.lua` 1 | v1.108.0 | Superseded |
 | [18.1](./Core/version-18.1-docs.md) | **`Core.lua` 18** (the settings-opener registry: `RegisterSettingsOpener`, `HasSettings`, `OpenSettings`; LibKa0s#86, `LK-86`) · `CorePixel.lua` 1 | v1.105.0 – v1.107.0 | Superseded |
 | [17.1](./Core/version-17.1-docs.md) | **`Core.lua` 17** (the pixel edges section moved out) · **`CorePixel.lua` 1** (new: that section, unchanged, `FU-L2`; no new member) | v1.91.0 – v1.104.0 | Superseded |

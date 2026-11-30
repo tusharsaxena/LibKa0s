@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-11-30, on `feat/2026-11-30-libka0s-112-125`: LibKa0s issues #112 to #125 (Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`). The version is provisional until the release.
 
-Versions in this block: the test kit at revision **68**; every other file at its v1.122.0 minor so far.
+Versions in this block: `LibKa0s-Core-1.0` key **20.2** (CorePixel minor 2; Core minor 20 unchanged); the test kit at revision **68**; every other file at its v1.122.0 minor so far.
 
 ### The TOC-comment path gate (LibKa0s#112, `LK-112`)
 
@@ -29,6 +29,13 @@ Versions in this block: the test kit at revision **68**; every other file at its
 - Consumers: nothing owed; Ka0s Item Search can pass its mock and drop the swap at its re-vendor.
 - Tests: `tests/test_kit_bindings.lua` gains three cases (both slots through a given mock, the exposed mock's `setModifiers` never called; no mock still through the exposed one; a non-table mock fails with nothing bound).
 - Documentation: `docs/api/testkit/version-68-docs.md` (a *What changed* section, the consumer note, the tests) and `testkit/README.md`'s `bindings_xml.lua` row.
+
+### A public pixel size (LibKa0s#117, `LK-117`)
+
+- **CorePixel minor 2** ([docs](docs/api/Core/version-20.2-docs.md)): `LibKa0s-Core-1.0` gains `PixelSize(frame[, n])`, `n` physical pixels (1 by default) in `frame`'s UI units, the value `__PixelSize` has answered since Core minor 16; a dot or a colon call answers the same. `__PixelSize` stays as an alias, the same function, so Widgets, the Skin major and the line chart read it unchanged. Why: Core had no public pixel-size read, so Ka0s Loot History's tooltip separator and Item Search reached through LibStub for the internal `__PixelSize`.
+- Consumers: nothing owed; a host reading `__PixelSize` may switch to `PixelSize` at its re-vendor, feature-detected while an older copy can still win LibStub.
+- Tests: `tests/test_core_pixel_size.lua` (four cases: the public member and its alias, the size, the colon call, the fallbacks), red under CorePixel 1.
+- Documentation: `docs/api/Core/version-20.2-docs.md` (20.1 superseded, with its *Moving to version 20.2*), `members-20.2.json`, and `docs/api/README.md`'s Core rows.
 
 ## v1.122.0 — 2026-11-30
 
