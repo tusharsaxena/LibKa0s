@@ -14,11 +14,11 @@ local MAJOR = F.MAJOR
 
 -- == load and construction ====================================================================
 
-test("feed: the major loads at shell minor 1 and reports its four files", function()
+test("feed: the major loads at shell minor 2 and reports its four files", function()
   local _, Feed = F.env()
   assertEqual(Feed.MAJOR, MAJOR)
-  assertEqual(Feed.MINOR, 1)
-  assertEqual(Feed.MODULES.Feed, 1)
+  assertEqual(Feed.MINOR, 2)
+  assertEqual(Feed.MODULES.Feed, 2)
   assertEqual(Feed.MODULES.FeedModel, 3)
   assertEqual(Feed.MODULES.FeedRow, 3)
   assertEqual(Feed.MODULES.FeedInput, 2)
@@ -80,16 +80,16 @@ test("feed: the three secondaries are paired on the shell's minor", function()
   assertTrue(Feed.__row == row, "the rows are not rebuilt")
   assertTrue(Feed.__input == input, "the input is not rebuilt")
   -- A shell at another minor makes the same secondaries attach again.
-  Feed.MINOR = 2
+  Feed.MINOR = 3
   Loader.load("LibKa0s/FeedModel.lua", nil, m)
   Loader.load("LibKa0s/FeedRow.lua", nil, m)
   Loader.load("LibKa0s/FeedInput.lua", nil, m)
   assertTrue(Feed.__model ~= model, "the model re-attaches to a newer shell")
   assertTrue(Feed.__row ~= row, "the rows re-attach to a newer shell")
   assertTrue(Feed.__input ~= input, "the input re-attaches to a newer shell")
-  assertEqual(Feed.__modelShellMinor, 2)
-  assertEqual(Feed.__rowShellMinor, 2)
-  assertEqual(Feed.__inputShellMinor, 2)
+  assertEqual(Feed.__modelShellMinor, 3)
+  assertEqual(Feed.__rowShellMinor, 3)
+  assertEqual(Feed.__inputShellMinor, 3)
 end)
 
 test("feed: the secondaries load to nothing without the shell", function()

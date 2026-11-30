@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-11-30, on `feat/2026-11-30-libka0s-112-125`: LibKa0s issues #112 to #125 (Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`). The version is provisional until the release.
 
-Versions in this block: `LibKa0s-Core-1.0` key **20.2** (CorePixel minor 2; Core minor 20 unchanged); the test kit at revision **68**; every other file at its v1.122.0 minor so far.
+Versions in this block: `LibKa0s-Core-1.0` key **20.2** (CorePixel minor 2; Core minor 20 unchanged); `LibKa0s-Feed-1.0` key **2.3.3.2** (Feed minor 2; FeedModel 3, FeedRow 3, FeedInput 2 unchanged); the test kit at revision **68**; every other file at its v1.122.0 minor so far.
 
 ### The TOC-comment path gate (LibKa0s#112, `LK-112`)
 
@@ -36,6 +36,13 @@ Versions in this block: `LibKa0s-Core-1.0` key **20.2** (CorePixel minor 2; Core
 - Consumers: nothing owed; a host reading `__PixelSize` may switch to `PixelSize` at its re-vendor, feature-detected while an older copy can still win LibStub.
 - Tests: `tests/test_core_pixel_size.lua` (four cases: the public member and its alias, the size, the colon call, the fallbacks), red under CorePixel 1.
 - Documentation: `docs/api/Core/version-20.2-docs.md` (20.1 superseded, with its *Moving to version 20.2*), `members-20.2.json`, and `docs/api/README.md`'s Core rows.
+
+### A Feed row tells the host when it closes (LibKa0s#118, `LK-118`)
+
+- **Feed minor 2** ([docs](docs/api/Feed/version-2.3.3.2-docs.md)): `LibKa0s-Feed-1.0` gains the optional descriptor field `d.onClose(row, reason, payload, key)`, under `pcall` like the other host callbacks, fired exactly once for every shown row as it is freed (after the `onLeave` a hovered row is owed, before the frame is reset). `reason` names the path that freed it: `"fade"` (its life ran out), `"drop"` (the end of the drop fade of a row the shown cap pushed out or whose content now skips it), `"dismiss"` (the end of the drop fade after `Dismiss` or the right-click) or `"clear"` (`Clear` or `ClearPreview`). A payload that never showed (a content skip on present, the waiting list) closes nothing. FeedModel, FeedRow and FeedInput are unchanged and re-attach to the new shell minor. Why: a host had no signal when a row was freed, so Ka0s Loot History's toast hover tooltip (D36) inferred the end from `onLeave` and its own unhover path, and could not release per-row state (tooltips, sounds, pins) reliably.
+- Consumers: nothing owed; Loot History can release its per-row tooltip state in `onClose` at its re-vendor, feature-detected while an older copy can still win LibStub (Feed minor 1 never calls it).
+- Tests: `tests/test_feed_close.lua` (nine cases: each reason, firing at the fade's end and before the release, exactly once, `onLeave` first, never for a payload that was not shown, a raising callback reported and the row still released, no callback unchanged); `tests/test_feed.lua` pins shell minor 2.
+- Documentation: `docs/api/Feed/version-2.3.3.2-docs.md` (1.3.3.2 superseded, with its *Moving to 2.3.3.2*; the *What is not here* row for a close-reason callback retired), `members-2.3.3.2.json`, and `docs/api/README.md`'s Feed rows.
 
 ## v1.122.0 — 2026-11-30
 
