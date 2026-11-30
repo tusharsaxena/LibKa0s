@@ -1,0 +1,19 @@
+Independent review of LK-114 (workflow wf_73384f48-293), must-fix 0
+
+LK-114 (2393a50d) does what issue #114 and the owner ruling ask (a badge state, not host adoption), with one real gap. The gate is green on both clients: lua tests/run.lua and the Forever run each report 5749 passed, 0 failed, 4 skipped, and ka0s-bounded luacheck reports 0 warnings / 0 errors in 437 files. WidgetsHeader.lua is 482 lines. Only WidgetsHeader changed in this commit, and its minor went up once, 2 to 3, against v1.122.0. The testkit is untouched and the commit adds no new library file, so there was no Kit.VERSION or majors work to check. The Widgets key 30.4.7.17.3.8.8.7.3.2 is correct, and the new API doc, members manifest, README rows, CHANGELOG entry and the old doc's Superseded status with its Moving section are all in place.
+
+The badge survives a skin repaint. paint() reads b.__badge on the __onSkin repaint and on the recorded S.Mark replay, because the mark's last recorded opts are win.bg. The tests check this across two switches and with a named token. The tokens (icon.tint for the square, win.bg for the mark, text.link under the pointer) match Character Ledger's Chrome.lua exactly, and all of CL's rest tokens are icon.tint, so no new token names were needed. The crop, the reversed-span flip and malformed-input handling are tested. The shown flag collapses the pitch, refills hb.offsets and hb.right in place, and the S.Header replay of the collapsed strip is tested. I found no nil, secret-value or client-guard problems, and no per-frame allocation (the per-paint opts tables are only built on hover).
+
+The gap: the crop can only be set when the button is built, and nothing changes the art later. Several of Character Ledger's block-header marks swap art or crop at runtime, so they still cannot become ordinary extras without reaching into private fields. That is reported below as should-fix.
+
+Fix round: I accepted the one should-fix and made it. HeaderButton now has `btn:SetArt(icon, texCoord)` and `btn:GetArt()`.
+- **`icon`:** nil keeps the current art.
+- **`texCoord`:** nil or malformed means the whole square, and the coordinates reset to 0,1,0,1 only if a crop was applied before.
+- **What it updates:** it records `__crop` and refits the art at once, to BADGE_ART while the mark is badged, so a later SetBadge sizes the new aspect.
+- **When it refuses:** it returns false and changes nothing when the owner's copy can't resolve the art name, or on a word or glyph mark.
+
+A new shared `applyCrop` helper is used by both `dress` and `SetArt`. The "has a crop been applied" flag lives on the button (`b.__cropped`), not on the texture.
+
+CL's turned detach mark is covered by a reversed crop through `SetArt(nil, {r, l, b, t})`, with no rotation API needed.
+
+The new test fails on the previous LK-114 commit and passes now. I updated the API doc's crop section, the CHANGELOG entry in the v1.123.0 block and the docs/api/README row. The members manifest lists only library-level members, not button methods, so it is unchanged. Files keep CRLF. Nothing was pushed, merged or tagged.
