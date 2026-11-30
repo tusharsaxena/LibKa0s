@@ -122,6 +122,19 @@ Most of the 165 fall into four groups. The rows below give each export's own rea
 
 ## What moved since v1.66.0
 
+**v1.123.0, not in the census (2026-12-01), a new major for tooltip content.** `LibKa0s-TooltipBlock-1.0` is new
+(LibKa0s#124 part 1 and #116, `LK-124B` of Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125`;
+[the document](TooltipBlock/version-1-docs.md)): content in a tooltip someone else owns, one file. The lib-level reads
+`HookType`, `UnhookType`, `ItemID`, `CurrencyID`, `Writable`, `IsComparison`, `ShownItemID`, `LeftLine`, `RightLine`,
+`NumLines` and the `RULE_*` defaults, and `NewBlock` with its block methods (`Guard`, `Mark`, `Marked`, `Unmark`,
+`AppendRows`, `Separator`, `Repaint`, `LineFont`, `RestoreFonts`, `Hang`, `MinWidth`, `ResetWidth`, `ReleaseAll`, `Color`
+and the diagnostics `RuleOf`, `Held`, `Hung`). None of it gets a row here yet. **No host calls it at the tag:** the owner
+re-vendors and adopts after the run. The candidates, from the issue: Ka0s Item Search and Ka0s Loot History for the
+whole block (each retires its own copy), OutfitterReborn for `HookType`, `Writable` and the mark, and Character Ledger,
+Multi Meters and Drop Watcher's tip grid for the font, hang and width helpers. `DebugLogDiagnostics.lua` minor 15 names
+the major in the report, no member change. The next census reads the block instances, which its `INSTANCE` table does
+not yet resolve.
+
 **v1.120.0, not in the census (2026-11-28), the verdict's follow-ups.** No member leaves and no major is new. `LibKa0s-Verdict-1.0`
 moves to key 3.1.1.1.1.1.1.1.1.2.2 ([the document](Verdict/version-3.1.1.1.1.1.1.1.1.2.2-docs.md)): `StandUp` takes
 `{ lazy = true }`, `Settings` gains `WeightRange` and the weight slider's `WEIGHT_MIN` / `WEIGHT_MAX` move to -5..20, and

@@ -10,7 +10,7 @@ before changing anything. [`DEPENDENCIES.md`](DEPENDENCIES.md) lists what to ins
 
 LibKa0s is a Ka0s-owned shared library. Ka0s WoW addons vendor it the way they vendor Ace3: each one
 copies it into its own `libs/` folder instead of depending on it at runtime. Every module is one
-LibStub major, and twenty-eight of them ship today:
+LibStub major, and twenty-nine of them ship today:
 
 - `LibKa0s-Core-1.0`: the small stateless seams every other module sits on. That means secret-safe
   stringification, the window skin and its close button, a prefixed chat printer,
@@ -21,6 +21,10 @@ LibStub major, and twenty-eight of them ship today:
   beside the window group for a body element, attached and centered for a chrome element, and toward
   the screen's center for a minimap button, 2 px (`TIP_GAP`) off what it is placed against. It reads
   the frames' geometry and writes one point; it depends on LibStub and nothing else.
+- `LibKa0s-TooltipBlock-1.0` writes content into a tooltip someone else owns: a block of lines under
+  every item or currency tooltip, its one-pixel separator, its line fonts and the frames hung on its
+  lines, kept across the client's rebuilds and put back when the tooltip clears. One post call per
+  data type, ever, dispatching to hooks a newer copy can swap.
 - `LibKa0s-Env-1.0` reads the handful of client facts every addon needs, and reads them one way: the
   TOC manifest, the player's map id and the player's zone labels.
 - `LibKa0s-Compat-1.0` holds the version-variant spell and spec readers that two or more addons had
@@ -174,7 +178,7 @@ addon must work with no other addon installed.
 
 ## The modules
 
-There are twenty-eight LibStub majors, and a host adopts each one independently. The full contract for
+There are twenty-nine LibStub majors, and a host adopts each one independently. The full contract for
 each (the descriptor, every public member, every row field) lives in [`docs/api/`](docs/api/), one
 document per shipped version. This section is the map and that directory is the reference. Nothing
 here restates a signature, because a second copy of a contract is a contract that drifts.
@@ -183,6 +187,7 @@ here restates a signature, because a second copy of a contract is a contract tha
 |---|---|---|---|
 | `LibKa0s-Core-1.0` | The secret-safe seam, the shared window skin, and the prefixed chat printer. It depends on LibStub and nothing else, and that is what keeps the rest adoptable by non-Ace addons. | `Core.lua`, `CorePixel.lua` | [20.1](docs/api/Core/version-20.1-docs.md) |
 | `LibKa0s-Tooltip-1.0` | Tooltip placement (WowAddonStandards standalone-windows, *Tooltip placement*). `PlaceBeside` (the body rule: beside the window group, right when it fits else left, top level with the element, a companion's tips on its side away from the main window), `PlaceAttached` (the chrome rule: centered above the element, below only when there is no room above), `PlaceLauncher` (toward the screen's center), `SetGroup` / `GroupOf` (window groups), `Replace`, `TIP_GAP = 2`, `AttachTitleTip` with `CLOSE_STRINGS` / `SetCloseTip` / `CloseTip` (every title-bar control's tooltip, the close's "Close"), and the wrappers every addon wrote: `PlaceOr` (place by kind, else attached above), `FollowGrowth` (re-place on growth while the element owns it), `HideFor`, `ShowLines`. No dependency, no frames, no events. | `Tooltip.lua` | [2](docs/api/Tooltip/version-2-docs.md) |
+| `LibKa0s-TooltipBlock-1.0` | Content in a tooltip someone else owns (LibKa0s#124, #116). The secret-safe reads (`HookType` with one trampoline per data type, `ItemID`, `CurrencyID`, `Writable`, `IsComparison`, `ShownItemID`, `LeftLine`/`RightLine`, `NumLines`), and `NewBlock`: a per-block re-entry `Guard`, a mark cleared by OnHide and OnTooltipCleared, `AppendRows` in `gtip.*` tokens, the anchored one-pixel `Separator` with its next-frame sweep and skin repaint, `LineFont`/`RestoreFonts` (font objects swapped, never `SetFont` on the client's strings), `Hang`, `MinWidth`/`ResetWidth` and `ReleaseAll`. Core and Skin read at call time. | `TooltipBlock.lua` | [1](docs/api/TooltipBlock/version-1-docs.md) |
 | `LibKa0s-Env-1.0` | The handful of client facts every Ka0s addon reads, read one way: the TOC manifest, the player's map id and the player's zone labels. It has no state, no frames and no events. | `Env.lua` | [2](docs/api/Env/version-2-docs.md) |
 | `LibKa0s-Compat-1.0` | The version-variant client readers that two or more Ka0s addons wrote the same way: `GetSpellInfo`, `GetSpellName`, `GetSpellTexture`, `GetSpellCooldown`, `GetSpecialization` and `GetSpecializationInfo`, each a ladder from the namespaced API down to the deprecated global. Add the secret-value seam every guard asks before it compares (`IsSecret`, `CanAccess`, `IsSafeKey`) and you have nine stateless functions, with no frames, no events and no addon framework. Minor 6 adds the client's container groups and bank readiness (`ContainerGroups`, `CanViewCharacterBank`, `NumPurchasedBankTabs`, `BankerKind`, `UnreadyBankContainers`), each id matched by `Enum.BagIndex` name per client. | `Compat.lua` | [6](docs/api/Compat/version-6-docs.md) |
 | `LibKa0s-Role-1.0` | The player's specialization and the role it plays. `Spec()`, `SpecsForClass(classFile)` (read from the client, so WoW Forever needs no seed), `Groups()` (WoW Forever's talent groups and the points in each), `Resolve(store)` (`role, source, detail`: the player's override, the group-assigned role, on Forever the talent group with the most points through a per-class seed, the spec API's role, then the last saved answer) and `SetOverride(store, role)`. Framework-free; the host passes its per-character store. | `Role.lua` | [1](docs/api/Role/version-1-docs.md) |
@@ -350,7 +355,7 @@ then **re-vendor every consumer**. That last step is the one that gets forgotten
 forgotten once already, with both repos' suites green the whole time.
 
 Re-vendoring is **whole-folder**, never file by file, with two carve-outs: `media/icons/` and
-`media/sounds/` ship only the icons and voice packs the consumer declares (see *Installing* above). Every major except Core and Tooltip (Env, Compat, Role, Lifecycle,
+`media/sounds/` ship only the icons and voice packs the consumer declares (see *Installing* above). Every major except Core, Tooltip and TooltipBlock (Env, Compat, Role, Lifecycle,
 Bus, Schema, Pool, Item, ForeverDB, Verdict, Glow, Toast, Feed, Callout, Charts, Media, Skin, Widgets, DebugLog, Slash, Launcher, Options, IconBrowser, Perf and Sim) resolves
 `LibKa0s-Core-1.0` before it calls `NewLibrary`, and returns outright if Core is missing or below the
 minor it needs. A consumer that copied a new `Perf.lua` over an old `Core.lua` gets no probe at all,
@@ -366,6 +371,7 @@ LibKa0s/            -- the only folder that ships; vendor this into <Addon>/libs
   Core.lua           -- LibKa0s-Core-1.0, MINOR at the top of the file
   CorePixel.lua      -- pixel edges, shared by Widgets and the Skin major, same module, PIXEL_MINOR of its own
   Tooltip.lua        -- LibKa0s-Tooltip-1.0, MINOR at the top of the file; needs nothing but LibStub
+  TooltipBlock.lua   -- LibKa0s-TooltipBlock-1.0, MINOR at the top of the file; needs nothing but LibStub
   Env.lua            -- LibKa0s-Env-1.0, MINOR at the top of the file; needs Core
   Compat.lua         -- LibKa0s-Compat-1.0, MINOR at the top of the file; needs Core
   Role.lua           -- LibKa0s-Role-1.0, MINOR at the top of the file; needs Core (Compat at call time)

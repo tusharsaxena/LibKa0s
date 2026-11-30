@@ -28,6 +28,11 @@ local MAJORS = {
     primary = "Tooltip",
   },
   {
+    major = "LibKa0s-TooltipBlock-1.0",
+    files = { "TooltipBlock" },
+    primary = "TooltipBlock",
+  },
+  {
     major = "LibKa0s-Env-1.0",
     files = { "Env" },
     primary = "Env",

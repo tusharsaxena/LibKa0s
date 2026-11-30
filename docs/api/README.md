@@ -59,6 +59,7 @@ the file you need:
 |---|---|---|
 | `LibKa0s-Core-1.0` | `<Core>.<CorePixel>` (one number through 16) | `LibStub("LibKa0s-Core-1.0").MODULES` |
 | `LibKa0s-Tooltip-1.0` | `<Tooltip>` | `LibStub("LibKa0s-Tooltip-1.0").MODULES` |
+| `LibKa0s-TooltipBlock-1.0` | `<TooltipBlock>` | `LibStub("LibKa0s-TooltipBlock-1.0").MODULES` |
 | `LibKa0s-Env-1.0` | `<Env>` | `LibStub("LibKa0s-Env-1.0").MODULES` |
 | `LibKa0s-Compat-1.0` | `<Compat>` | `LibStub("LibKa0s-Compat-1.0").MODULES` |
 | `LibKa0s-Role-1.0` | `<Role>` | `LibStub("LibKa0s-Role-1.0").MODULES` |
@@ -144,6 +145,12 @@ answers both "what does this version have?" and "when did I get it?".
 |---|---|---|---|
 | [2](./Tooltip/version-2-docs.md) | **`Tooltip.lua` 2** (`PlaceOr`, place by kind with the attach-above fallback, remembered for `Replace`; `FollowGrowth`, `Replace` on growth while the element owns the tooltip plus one next-frame pass, hooked once per tooltip; `HideFor`; `ShowLines`; LibKa0s#124 part 2, `LK-124A`) | v1.123.0 (unreleased) | **Current** |
 | [1](./Tooltip/version-1-docs.md) | **`Tooltip.lua` 1** (the new major: `TIP_GAP`, `Own`, `PlaceBeside`, `PlaceAttached`, `PlaceLauncher`, `SetGroup`, `GroupOf`, `Replace` and the pure `__solve*`; LibKa0s#92, plan row LK-92A; `AttachTitleTip`, `CLOSE_STRINGS`, `SetCloseTip` and `CloseTip`, smoke round 1's SR-L2) | v1.105.0 – v1.122.0 | Superseded |
+
+### `LibKa0s-TooltipBlock-1.0`
+
+| Version | Files | Shipped in | Status |
+|---|---|---|---|
+| [1](./TooltipBlock/version-1-docs.md) | **`TooltipBlock.lua` 1** (the new major: content in a tooltip someone else owns; the reads `HookType`, `UnhookType`, `ItemID`, `CurrencyID`, `Writable`, `IsComparison`, `ShownItemID`, `LeftLine`, `RightLine`, `NumLines`; `NewBlock` with `Guard`, `Mark`, `AppendRows`, `Separator`, `LineFont`, `RestoreFonts`, `Hang`, `MinWidth`, `ResetWidth`, `Repaint`, `ReleaseAll`; LibKa0s#124 part 1 and #116, `LK-124B`) | v1.123.0 (unreleased) | **Current** |
 
 ### `LibKa0s-Env-1.0`
 
@@ -398,7 +405,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [23.14.1.5](./DebugLog/version-23.14.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 14** (the identity header names Feed; Loot History #38) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.121.0 | **Current** |
+| [23.15.1.5](./DebugLog/version-23.15.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 15** (the identity header names TooltipBlock; LibKa0s#124, `LK-124B`) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.123.0 (unreleased) | **Current** |
+| [23.14.1.5](./DebugLog/version-23.14.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 14** (the identity header names Feed; Loot History #38) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.121.0 – v1.122.0 | Superseded |
 | [23.13.1.5](./DebugLog/version-23.13.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 13** (the identity header names Verdict; DropWatcher#19) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.119.0 – v1.120.0 | Superseded |
 | [23.12.1.5](./DebugLog/version-23.12.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 12** (the identity header names ForeverDB and prints its line; LibKa0s#105, `SF-LK-01`) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.114.0 – v1.118.0 | Superseded |
 | [23.11.1.5](./DebugLog/version-23.11.1.5-docs.md) | **`DebugLog.lua` 23** (the buffer's messages plain, the colored view kept in `__view`, `REPORT_WRITTEN`; the `onSettings` field, LibKa0s#86) · **`DebugLogDiagnostics.lua` 11** (`D:Report`, `D:Serialize`, `lib.Serialize`; LibKa0s#79, `LK-79`) · `DebugLogGates.lua` 1 · **`DebugLogWindow.lua` 5** (a skin switch's rebuild keeps each message's colors) | v1.105.0 – v1.113.0 | Superseded |
