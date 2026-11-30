@@ -142,7 +142,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [1](./Tooltip/version-1-docs.md) | **`Tooltip.lua` 1** (the new major: `TIP_GAP`, `Own`, `PlaceBeside`, `PlaceAttached`, `PlaceLauncher`, `SetGroup`, `GroupOf`, `Replace` and the pure `__solve*`; LibKa0s#92, plan row LK-92A; `AttachTitleTip`, `CLOSE_STRINGS`, `SetCloseTip` and `CloseTip`, smoke round 1's SR-L2) | v1.105.0 | **Current** |
+| [2](./Tooltip/version-2-docs.md) | **`Tooltip.lua` 2** (`PlaceOr`, place by kind with the attach-above fallback, remembered for `Replace`; `FollowGrowth`, `Replace` on growth while the element owns the tooltip plus one next-frame pass, hooked once per tooltip; `HideFor`; `ShowLines`; LibKa0s#124 part 2, `LK-124A`) | v1.123.0 (unreleased) | **Current** |
+| [1](./Tooltip/version-1-docs.md) | **`Tooltip.lua` 1** (the new major: `TIP_GAP`, `Own`, `PlaceBeside`, `PlaceAttached`, `PlaceLauncher`, `SetGroup`, `GroupOf`, `Replace` and the pure `__solve*`; LibKa0s#92, plan row LK-92A; `AttachTitleTip`, `CLOSE_STRINGS`, `SetCloseTip` and `CloseTip`, smoke round 1's SR-L2) | v1.105.0 – v1.122.0 | Superseded |
 
 ### `LibKa0s-Env-1.0`
 

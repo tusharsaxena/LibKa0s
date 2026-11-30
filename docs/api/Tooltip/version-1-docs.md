@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Tooltip-1.0` |
 | Files and minors | `Tooltip.lua` minor **1** |
 | Shipped in | v1.105.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | — (the first version of this major) |
-| Superseded by | — |
+| Superseded by | [version 2](./version-2-docs.md) |
 | Requires | LibStub only. No `NEEDS_*` floor: the major reads no other LibKa0s major |
 | Confirm in-game | `LibStub("LibKa0s-Tooltip-1.0").MODULES` → `{ Tooltip = 1 }` |
 
@@ -235,3 +235,7 @@ Nothing at the re-vendor of the tag that ships it beyond the re-vendor itself: a
 load library files by name adds `Tooltip.lua` after `CorePixel.lua`. Moving the host's own tooltip
 placements onto the placers is its adoption item under LibKa0s#92, which the standard's v2.113.0
 wording owes at adoption, not at the re-vendor.
+
+## Moving to version 2
+
+`Tooltip.lua` 1 -> 2 (`LK-124A`, LibKa0s#124 part 2, Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`): four new members, `PlaceOr`, `FollowGrowth`, `HideFor` and `ShowLines`, the helpers twelve addons each wrapped around the placers. Every version 1 member keeps its contract; `Replace` also re-runs a `PlaceOr` call. Nothing a host wrote against version 1 changes.
