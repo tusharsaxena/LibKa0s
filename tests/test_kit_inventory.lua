@@ -228,6 +228,7 @@ test("the rule each kit gate serves is written down", function()
   assertEqual(Kit.__kitGateRule.test_eol, "line-endings-§7")
   assertEqual(Kit.__kitGateRule.test_layout_cap, "layout-§1")
   assertEqual(Kit.__kitGateRule.test_lizard_sighted, "automated-tests-§3")
+  assertEqual(Kit.__kitGateRule.test_toc_paths, "toc-file-§5")
 end)
 
 -- documentation-§6 spells a citation `<section-file>-§<N>`, and a kit string is printed into a
@@ -337,9 +338,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 67", function()
-  assertEqual(Kit.VERSION, 67, "v1.120.0 ships revision 67: vendor_sync.lua registers a provenance tag the sibling cannot resolve as a skip carrying its reason, as testing-§11 says, while a resolved tag that differs still fails (LibKa0s#110, L3)")
-  assertEqual(T.KIT_VERSION, 67, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 68", function()
+  assertEqual(Kit.VERSION, 68, "v1.123.0 ships revision 68: test_toc_paths.lua fails a core/modules/settings path a root TOC's comment names when it does not exist (toc-file-§5, LibKa0s#112, LK-112)")
+  assertEqual(T.KIT_VERSION, 68, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────

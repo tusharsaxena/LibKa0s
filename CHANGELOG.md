@@ -10,6 +10,19 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.123.0 (unreleased)
+
+Opened 2026-11-30, on `feat/2026-11-30-libka0s-112-125`: LibKa0s issues #112 to #125 (Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`). The version is provisional until the release.
+
+Versions in this block: the test kit at revision **68**; every other file at its v1.122.0 minor so far.
+
+### The TOC-comment path gate (LibKa0s#112, `LK-112`)
+
+- **Kit revision 68** ([docs](docs/api/testkit/version-68-docs.md)): two new kit files, `toc_paths.lua` (the check) and `test_toc_paths.lua` (a kit suite, gate rule `toc-file-§5` in `inventory.lua`'s table). Every `core\`, `modules\` or `settings\` path, either slash direction, that a comment line (`#`, `##` included) of a root `.toc` names must resolve to a tracked file on disk, or a folder a tracked file sits in, compared case-insensitively; a `*` glob resolves when one tracked file matches. A stale path **fails** the suite (owner ruling, 2026-11-30). Why: nothing read TOC comments, so Ka0s Drop Watcher's TOC named the deleted `modules\Gear.lua` in three load-order comments for months (audit DRW-12, toc-file-§5). A repo with no root `.toc` (this one) is a skip carrying that reason; git unreachable or an unreadable TOC is a failure.
+- Consumers: one suites entry, `{ name = "test_toc_paths", dir = "tests/_kit/" }`, at the re-vendor (the inventory fails until it is declared); optional `Kit.tocPaths = { root = ... }`. Measured across the roster's checkouts on 2026-11-30: Ka0s Bank Ledger (`BankLedger.toc:64`) and Ka0s Panel Master (`PanelMaster.toc:77`) each name the retired `modules/DebugLog.lua` and will fail until the comment is corrected; every other TOC passes.
+- Tests: `tests/test_kit_toc_paths.lua` (nine cases over in-memory fixtures and this checkout); `tests/run.lua` wires the kit suite (its live case a skip here, its self-test run); `tests/test_kit_inventory.lua` pins revision 68 and the gate-rule row.
+- Documentation: `docs/api/testkit/version-68-docs.md` (67 superseded, with its *Moving to revision 68*), `docs/api/README.md`'s testkit rows, and `testkit/README.md` (two file rows, the load-failure list, a `test_toc_paths.lua` section, nine suites).
+
 ## v1.122.0 — 2026-11-30
 
 Opened 2026-11-29, on `feat/2026-11-29-lh-feedback`: Ka0s Loot History's feedback round, items F10 and F11 (the feed's drag), F25 (the countdown bar's look) and F17 (a part's own text style and the overflow rule). The version is provisional until the release.

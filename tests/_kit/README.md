@@ -3,7 +3,7 @@
 The shared headless test harness for the Ka0s addon collection: the test registry and assertions,
 the source loader, the universal half of the WoW-API mock and its opt-in id lookups, the
 consolidated automated-test runner and the sighted shadow its complexity suite measures, the
-consumer-side vendoring gate, and eight suites of its own.
+consumer-side vendoring gate, and nine suites of its own.
 
 **The full surface — every function, every mock seam, every fidelity rule — is documented in the
 LibKa0s repo under `docs/api/testkit/`, one document per kit revision:**
@@ -30,6 +30,8 @@ so a relative path that resolved from one would be broken in the others.
 | `client_globals.lua` | The static missing-globals scanner behind `test_client_globals.lua`: `strip`, `declare`, `scan`, `collect`, `sets`, `clientsFromToc`, `allowlist` and `judge`, and the heuristics its header documents. `test_client_globals.lua` loads it from its own folder; nothing else does (kit revision 53) |
 | `client_globals_live.lua`, `client_globals_forever.lua` | The generated name sets: the global function names and `C_Name.Member` pairs of Ketho/BlizzardInterfaceResources' `live` and `forever` branches, each with its commit SHA; the forever file is stored as its difference from live. Written by LibKa0s's `tools/client_globals_data.lua`, never by hand (kit revision 53), and re-checked against Ketho's branches by LibKa0s's seed contract, `docs/validate-seeds.md`; the forever set was regenerated at `e230342` in kit revision 62 |
 | `test_client_globals.lua` | The missing-globals gate (`clients-§6`, LibKa0s#77), a kit suite: no call, in the addon's tracked source (`libs/` in, `tests/` out), of a global function a client lacks, unguarded and undeclared. `live` always, `forever` only on a 16xxx `## Interface`. Names the addon calls on purpose go in `tests/client_globals_allow.lua`, `{ name, reason }` each (kit revision 53) |
+| `toc_paths.lua` | The TOC-comment path check behind `test_toc_paths.lua`: `commentPaths`, `candidate`, `normalize`, `index`, `resolves`, `tocsOf`, `stale`, `collect`, `read` and `diskProbe`, and the reading its header documents. `test_toc_paths.lua` loads it from its own folder; nothing else does (kit revision 68) |
+| `test_toc_paths.lua` | The TOC-comment path gate (`toc-file-§5`, LibKa0s#112), a kit suite: every `core\`, `modules\` or `settings\` path (either slash) a comment line of a root `.toc` names resolves to a tracked file on disk or a folder one sits in (a `*` glob to at least one file); a stale path fails. A repo with no root `.toc` is a skip (kit revision 68) |
 | `mock_record.lua` | The recording surveys; `mock_base.lua` loads it from its own folder |
 | `mock_events.lua` | `EventRegistry`, `C_EventUtils.IsEventValid`, and the raw frame registration's `__badEvents` raise; `mock_base.lua` loads it from its own folder (kit revision 26). A frame is held, per build, while it has a raw registration, so a collection cannot silence a frame the addon let go of (`M.__heldFrame`, `M.__releaseFrame`; kit revision 57) |
 | `mock_resize.lua` | A frame's resize surface: `SetResizable` / `IsResizable`, `SetResizeBounds` / `GetResizeBounds`, `StartSizing`, `StopMovingOrSizing` and `SetUserPlaced` / `IsUserPlaced`, recorded, with `StartSizing` and `StartMoving` marking the frame user-placed as the client does; `mock_base.lua` loads it from its own folder (kit revision 33) |
@@ -61,7 +63,7 @@ so a relative path that resolved from one would be broken in the others.
 
 They vendor as one folder. A copy that leaves out `asserts.lua`, `inventory.lua`, `secrets.lua`, `latch.lua`, `bindings_xml.lua`, `glyphs.lua`, `client_globals.lua`, `client_globals_live.lua`, `client_globals_forever.lua`, `mock_ace.lua`, `mock_record.lua`,
 `mock_events.lua`, `mock_resize.lua`, `mock_lines.lua`, `prose_lists.lua`, `prose_coverage.lua`, `prose_selftests.lua`,
-`skin_values.lua`, `skin_switch.lua` or `lizard_sighted.lua` fails at load rather than passing over nothing; without `lizard_sighted.lua` the
+`skin_values.lua`, `skin_switch.lua`, `toc_paths.lua` or `lizard_sighted.lua` fails at load rather than passing over nothing; without `lizard_sighted.lua` the
 runner's complexity suite is a skip.
 
 ## `run-automated-tests.sh`
@@ -602,6 +604,29 @@ each is one declared skip that names the rule, so that commit stays green. Every
 and a `cause` id, or (kit revision 58) a kit row `category` instead. `build` answers what was painted; `paint` is the redraw a mock has no listener for;
 `scope` is `"panel"` or `"fonts"`; `companion(on)` writes the surface's `<key>FromSkin` row. The steps
 are in the kit revision 50 document, `docs/api/testkit/version-50-docs.md` in the LibKa0s repo.
+
+## `test_toc_paths.lua`
+
+The ninth, new in kit revision 68 (`toc-file-§5`, LibKa0s#112). A TOC's section comments document the
+load order, and nothing reads a comment: Ka0s Drop Watcher's TOC named the deleted `modules\Gear.lua`
+in three of them for months. The gate reads every comment line (first non-blank character `#`, so
+`##` lines too) of every `.toc` at the repository root, finds each run of path characters that starts
+`core`, `modules` or `settings` and a slash of either direction, drops trailing dots, and fails each
+one that names neither a tracked file on disk nor a folder a tracked file sits in. The comparison
+with the tracked set ignores case; a `*` matches within one folder and resolves when one tracked file
+matches. A bare folder (`settings\`), a placeholder (`modules\<Feature>.lua`) and a path under any
+other folder are not checked, and neither are file lines, which the loader-derived suites already
+read. A second case plants a stale path in a fixture TOC and must see it fail.
+
+It needs no consumer facts:
+
+```lua
+Kit.run{ dir = "tests/", suites = { ..., { name = "test_toc_paths", dir = "tests/_kit/" } } }
+```
+
+A runner whose repository is not at `.` sets `Kit.tocPaths = { root = "<path>" }`. A repository with
+no root `.toc` (a library) is one skip carrying that reason. The fix for a failure is the comment:
+name the file as it is now called, or drop the reference.
 
 ## It is not a library
 
