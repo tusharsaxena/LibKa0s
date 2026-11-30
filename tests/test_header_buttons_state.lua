@@ -221,6 +221,57 @@ test("header state: a turned crop (left past right) keeps its size; a malformed 
   end
 end)
 
+test("header state: SetArt swaps the art and its crop together, and a later SetBadge fits the new aspect", function()
+  -- red under: the first cut of minor 3, which set the crop only at build (no setter), so a host that
+  -- turned a chevron left __crop stale and SetBadge refitted the art to the old aspect
+  local m, Skin, W = env()
+  F.owner(Skin, OWNER)
+  local hb = W.HeaderButtons(bar(m), { owner = OWNER, close = false, extras = {
+    { key = "fold", icon = "ph:caret-down", glyph = "v", texCoord = { 0, 1, 16 / 64, 48 / 64 } } } })
+  local b = hb.extras.fold
+  assertEqual(b:GetArt(), "ph:caret-down")
+  local w, h = b.icon:GetSize()
+  assertEqual(w, W.HEADER.ART)
+  assertEqual(h, W.HEADER.ART / 2, "a wide ink box")
+  local Media = m.LibStub("LibKa0s-Media-1.0")
+  assertTrue(b:SetArt("ph:caret-right", { 16 / 64, 48 / 64, 0, 1 }), "applied")
+  assertEqual(b:GetArt(), "ph:caret-right")
+  assertEqual(rawget(b.icon, "__texture"), Media.Icon(OWNER, "ph:caret-right"), "the new art")
+  w, h = b.icon:GetSize()
+  assertEqual(w, W.HEADER.ART / 2, "a tall ink box now")
+  assertEqual(h, W.HEADER.ART)
+  local ulx, uly = b.icon:GetTexCoord()
+  assertEqual(ulx, 16 / 64)
+  assertEqual(uly, 0)
+  b:SetBadge(true)
+  w, h = b.icon:GetSize()
+  assertEqual(w, W.HEADER.BADGE_ART / 2, "badged, refitted to the NEW aspect")
+  assertEqual(h, W.HEADER.BADGE_ART)
+  -- a crop-only turn (nil keeps the art): the detach mark becomes the attach mark
+  assertTrue(b:SetArt(nil, { 48 / 64, 16 / 64, 1, 0 }))
+  assertEqual(b:GetArt(), "ph:caret-right", "art kept")
+  ulx = b.icon:GetTexCoord()
+  assertEqual(ulx, 48 / 64, "drawn turned")
+  w = b.icon:GetSize()
+  assertEqual(w, W.HEADER.BADGE_ART / 2, "still badged, same size")
+  -- no crop: the whole square again, the coordinates reset
+  b:SetBadge(false)
+  assertTrue(b:SetArt(nil, nil))
+  w, h = b.icon:GetSize()
+  assertEqual(w, W.HEADER.ART)
+  assertEqual(h, W.HEADER.ART)
+  local x1, y1, x2, y2, x3, y3, x4, y4 = b.icon:GetTexCoord()
+  assertEqual(table.concat({ x1, y1, x2, y2, x3, y3, x4, y4 }, ","), "0,0,0,1,1,0,1,1", "reset to the whole art")
+  -- an unknown art name changes nothing; a word mark has no art
+  assertEqual(b:SetArt("ph:no-such-icon-anywhere", { 0, 1, 0, 0.5 }), false)
+  assertEqual(b:GetArt(), "ph:caret-right")
+  w = b.icon:GetSize()
+  assertEqual(w, W.HEADER.ART, "unchanged")
+  local word = W.HeaderButton(bar(m), { owner = OWNER, label = "All", width = 30 })
+  assertEqual(word:SetArt("ph:funnel"), false)
+  assertNil(word:GetArt())
+end)
+
 -- ── the shown flag ───────────────────────────────────────────────────────────────────────────
 
 test("header state: a hidden extra takes no slot, and showing it re-lays the strip", function()

@@ -57,6 +57,7 @@
 --   THE CROP     an extra's `texCoord = { left, right, top, bottom }`: the art cropped to its ink box,
 --                its longer side ART (BADGE_ART while badged), so marks whose art leaves different
 --                margins read at one size. Left past right (or top past bottom) draws it flipped.
+--                `btn:SetArt(icon, texCoord)` swaps art and crop together at run time.
 --   THE SHOWN    an extra's `shown = false` and `btn:SetShownState(on)`: a hidden extra takes no
 --                slot, the marks inward of it close the gap, and `hb.right` (the list a host hands
 --                S.Header, which replays it on a switch) is refilled in place; `spec.onLayout(hb)`
@@ -75,7 +76,8 @@ if not lib then return end
 -- to another window), which carries no settings mark and needs no `settingsOptOut`: `hb.companion`.
 -- Minor 3 (LK-114 of Ka0sAddonsCommonTasks docs/2026-11-30-LIBKA0S_ISSUES_112_125, LibKa0s#114): a
 -- mark's badge (`SetBadge`, `GetBadge`), its ink-box crop (`texCoord`) and its shown flag
--- (`SetShownState`, `GetShownState`, `spec.onLayout`, `hb:Relayout()`); HEADER gains BADGE and BADGE_ART.
+-- (`SetShownState`, `GetShownState`, `spec.onLayout`, `hb:Relayout()`); HEADER gains BADGE and BADGE_ART;
+-- `SetArt(icon, texCoord)` and `GetArt()` swap an art mark's face and crop at run time (review fix).
 local HEADER_MINOR = 3
 -- Paired on the SHELL's minor as well as this file's own, as WidgetsCopyWindow.lua is.
 if lib.__headerMinor and lib.__headerMinor >= HEADER_MINOR
@@ -197,6 +199,18 @@ local function fitArt(b)
   tex:SetSize(w * scale, h * scale)
 end
 
+--- Crop `b`'s art to `t` (an ink box, else the whole square) and size it (minor 3).
+local function applyCrop(b, t)
+  local tex = b.icon
+  b.__crop = cropOf(t)
+  if type(tex.SetTexCoord) == "function" then
+    local c = b.__crop
+    if c then tex:SetTexCoord(c[1], c[2], c[3], c[4]) elseif b.__cropped then tex:SetTexCoord(0, 1, 0, 1) end
+    b.__cropped = c and true or nil
+  end
+  fitArt(b)
+end
+
 --- The mark's face: `spec.icon`'s art out of the owner's copy, cropped by `spec.texCoord` (minor 3),
 --- else a word or a glyph.
 local function dress(b, spec)
@@ -207,11 +221,8 @@ local function dress(b, spec)
     tex:SetPoint("CENTER")
     tex:SetTexture(path)
     b.icon = tex
-    b.__crop = cropOf(spec.texCoord)
-    if b.__crop and type(tex.SetTexCoord) == "function" then
-      tex:SetTexCoord(b.__crop[1], b.__crop[2], b.__crop[3], b.__crop[4])
-    end
-    fitArt(b)
+    b.__art = spec.icon
+    applyCrop(b, spec.texCoord)
     return
   end
   b.__width = spec.label and type(spec.width) == "number" and spec.width or SIZE
@@ -249,6 +260,25 @@ local function setBadge(self, on)
   paint(self, self.__hot == true)
 end
 
+--- `btn:SetArt(icon, texCoord)` (minor 3, review fix): swap an art mark's art and its ink-box crop
+--- together, for a mark whose face follows its state (a collapse chevron, a sort mode, a detach mark
+--- turned 180 degrees by a reversed crop). `icon` names the owner's art (nil keeps the current art);
+--- `texCoord` is the new crop, nil (or malformed) the whole square. The art is refitted at once (to
+--- BADGE_ART while badged), so a later SetBadge sizes the new aspect. A word or glyph mark has no
+--- art: answers false. Answers true once applied.
+local function setArt(self, icon, texCoord)
+  local tex = self.icon
+  if not tex then return false end
+  if icon ~= nil then
+    local path = artOf(self.__owner, icon)
+    if not path then return false end
+    tex:SetTexture(path)
+    self.__art = icon
+  end
+  applyCrop(self, texCoord)
+  return true
+end
+
 --- `btn:SetShownState(on)` (minor 3): show or hide the mark; on a strip, a change re-lays it.
 local function setShownState(self, on)
   local want = on ~= false and on ~= nil
@@ -263,7 +293,8 @@ end
 --- copy; without the art, `spec.label` as a word `spec.width` wide, else `spec.glyph`. Painted by the
 --- one path above; `spec.tip` (also `b.__tip`, read on each hover) is its tooltip. Minor 3: `badge`
 --- (true or a token name) builds it badged, `texCoord` crops its art, `shown = false` builds it
---- hidden; the Button carries `SetBadge(on)`, `GetBadge()`, `SetShownState(on)` and `GetShownState()`.
+--- hidden; the Button carries `SetBadge(on)`, `GetBadge()`, `SetShownState(on)`, `GetShownState()`,
+--- and (an art mark) `SetArt(icon, texCoord)` and `GetArt()`.
 --- @param parent table
 --- @param spec table  { owner, icon, label, width, glyph, tip, onClick(btn, button), badge, texCoord, shown }
 --- @return table|nil  the Button (`.icon` or `.label`, `.badge` once badged), nil where the client
@@ -274,7 +305,8 @@ function lib.HeaderButton(parent, spec)
   if not b then return nil end
   b.__owner, b.__tip = spec.owner, spec.tip
   dress(b, spec)
-  b.SetBadge, b.SetShownState = setBadge, setShownState
+  b.SetBadge, b.SetShownState, b.SetArt = setBadge, setShownState, setArt
+  b.GetArt = function(self) return self.__art end
   b.GetBadge = function(self) return self.__badge end
   b.GetShownState = function(self) return self.__shown ~= false end
   if spec.badge ~= nil and spec.badge ~= false then setBadge(b, spec.badge) else paint(b, false) end

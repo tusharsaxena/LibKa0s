@@ -28,9 +28,11 @@ Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/` (`LK-114`); the 
 - **An extra's `badge`** (and `HeaderButton`'s `spec.badge`): `true` or a token name builds the mark badged.
 - **Without a registered skin owner** the badge paints in Ka0s Default's constants: the square `0.7, 0.7, 0.72` (its `icon.tint`), `1, 0.5, 0` under the pointer, the mark `0.06, 0.06, 0.08` (its `win.bg`).
 
-### The crop: an extra's `texCoord` (Since `WidgetsHeader` 3)
+### The crop: an extra's `texCoord`, `btn:SetArt(icon, texCoord)`, `btn:GetArt()` (Since `WidgetsHeader` 3)
 
 - **`texCoord = { left, right, top, bottom }`**, each in 0..1 of the art's square: the art is drawn cropped to that ink box (`SetTexCoord`), its longer side `HEADER.ART` (12), or `HEADER.BADGE_ART` (10) while badged, and centered on the slot, so marks whose art leaves different margins read at one size and one vertical center. Left past right (or top past bottom) draws it flipped on that axis, at the same size: `{ 1, 0, 1, 0 }` is the art turned 180 degrees. A malformed value (not four numbers, one outside 0..1, an empty span) is ignored and the whole square drawn, as before. A word or glyph mark has no art to crop.
+- **`btn:SetArt(icon, texCoord)`** swaps an art mark's art and crop together at run time, for a mark whose face follows its state (a collapse chevron between `caret-down` and `caret-right`, a sort mark per mode, a detach mark turned 180 degrees into the attach mark by a reversed crop). `icon` names the owner's art as `spec.icon` does (nil keeps the current art); `texCoord` is the new crop, nil or malformed for the whole square (the coordinates reset to `0, 1, 0, 1`). The art is refitted at once, to `BADGE_ART` while badged, and the crop is recorded so a later `SetBadge` fits the new aspect. Answers true once applied; false (nothing changed) for an art name the owner's copy cannot resolve, and on a word or glyph mark. Never set the mark's texture, coordinates or size by hand: the recorded crop would go stale.
+- **`btn:GetArt()`** answers the art's name (`spec.icon` or the last `SetArt`), nil on a word or glyph mark.
 
 ### The shown flag: an extra's `shown`, `btn:SetShownState(on)`, `btn:GetShownState()`, `spec.onLayout`, `hb:Relayout()` (Since `WidgetsHeader` 3)
 
