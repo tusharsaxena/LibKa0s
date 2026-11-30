@@ -1,0 +1,26 @@
+Independent review of LK-117 (workflow wf_73384f48-293), must-fix 0
+
+I reviewed LK-117 (commit ca791c83) in /mnt/d/Profile/Users/Tushar/Documents/GIT/LibKa0s and found no real problems.
+
+**Meets the issue and the owner ruling.** It adds `lib.PixelSize(frame[, n])` to LibKa0s-Core-1.0 in LibKa0s/CorePixel.lua, the file that owns `__PixelSize`. It works with a dot or a colon call: when `frame == lib` it drops `self`. `__PixelSize` is now the same function, so Widgets, Skin `P.px` and the line chart keep working unchanged. This matches the plan row "Core.PixelSize(); __PixelSize kept as an alias".
+
+**Correctness and guards.** The function body is unchanged apart from the colon handling. PixelUtil and `GetEffectiveScale` are both checked before use, and it returns `n` when PixelUtil is missing, the frame is not a frame, or the scale is 0 or less. That holds on Retail and Forever. Nothing new is allocated on the hot path: Lua varargs do not create a table, and the only extra work is one comparison.
+
+**Versioning.** `CorePixel` goes from minor 1 to 2. That is one bump against v1.122.0, and CorePixel.lua is the only library file that changed, so the Core key goes from 20.1 to 20.2. There is no new library file and no testkit change, so majors.lua/xml, `Kit.VERSION` and `tests/_kit` are not involved.
+
+**Docs.**
+- CHANGELOG has its entry and the updated "Versions in this block" line.
+- docs/api/Core/version-20.2-docs.md is new, with a What changed section, a `PixelSize` row and Confirm in-game showing `{Core=20, CorePixel=2}`.
+- version-20.1-docs.md is marked Superseded and has a Moving to 20.2 note.
+- docs/api/README.md has the new rows.
+
+**Members manifest.** members-20.2.json matches what the generator produces. I ran tools/gen-api-members.lua to check, and it wrote over the tracked docs/api/*/members-*.json files, which goes beyond the read-only instruction. The output was byte-identical to what is committed and `git status` is clean, so nothing changed.
+
+**Tests.** tests/test_core_pixel_size.lua is registered in tests/run.lua and has four cases. They check that the alias is the same function, that `MODULES.CorePixel` is 2 (which fails under minor 1), the computed values for 1 and 3 pixels, the colon call, and the fallbacks: nil frame, non-frame, scale 0, no PixelUtil and a non-number `n`.
+
+**Gate (run myself).**
+- `lua tests/run.lua`: 5719 passed, 0 failed, 4 skipped.
+- `KA0S_KIT_CLIENT=forever lua tests/run.lua`: the same.
+- `ka0s-bounded luacheck .`: 0 warnings / 0 errors in 435 files.
+
+Every touched file is under the 1500-line cap (the largest is 704 lines), and I found no British spellings in the added lines.
