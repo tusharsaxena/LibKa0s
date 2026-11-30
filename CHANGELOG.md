@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.122.0 — unreleased
+## v1.122.0 — 2026-11-30
 
 Opened 2026-11-29, on `feat/2026-11-29-lh-feedback`: Ka0s Loot History's feedback round, items F10 and F11 (the feed's drag), F25 (the countdown bar's look) and F17 (a part's own text style and the overflow rule). The version is provisional until the release.
 

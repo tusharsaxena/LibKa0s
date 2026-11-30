@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor 1 · `FeedModel.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **3** (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 2 (paired on `Feed.lua`'s minor) |
-| Shipped in | unreleased (the release after v1.121.0) |
+| Shipped in | v1.122.0 |
 | Status | **Current** |
 | Supersedes | [1.3.2.2](./version-1.3.2.2-docs.md) (unreleased) |
 | Superseded by | — |
