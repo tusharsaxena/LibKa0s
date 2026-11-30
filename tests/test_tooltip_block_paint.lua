@@ -306,6 +306,25 @@ test("Hang anchors a region on a line, re-anchors only on a move, and sweeps the
   assertEqual(blk:Hung(t), 1)
 end)
 
+test("Hang: a region claimed again by a refill is still swept after a later clear with no refill", function()
+  local t = tip()
+  t:AddDoubleLine("a", "b")
+  local blk = block()
+  local badge = F.region()
+  assertTrue(blk:Hang(t, 1, badge))
+  t:ClearLines()
+  t:AddDoubleLine("a", "b")
+  blk:Hang(t, 1, badge)              -- the client's rebuild: clear, then the refill hangs again
+  mocks.__fireTimers()
+  assertTrue(badge.__shown, "claimed again by the refill")
+  assertEqual(blk:Hung(t), 1)
+  t:ClearLines()                     -- the user hovers an item the host does not hang on
+  t:AddLine("other")
+  mocks.__fireTimers()
+  assertFalse(badge.__shown, "swept: nothing claimed it after this clear")
+  assertEqual(blk:Hung(t), 0)
+end)
+
 test("Hang answers false for a forbidden tooltip, a missing line or no region", function()
   local blk = block()
   assertFalse(blk:Hang(tip({ forbidden = true }), 1, F.region()))

@@ -370,7 +370,7 @@ end
 --- Ka0s Default's values above; nil for a token none of them has.
 function B:Color(token)
   if self.colorOf then return self.colorOf(token) end
-  local Skin = LibStub("LibKa0s-Skin-1.0", true)
+  local Skin = LibStub and LibStub("LibKa0s-Skin-1.0", true)
   if Skin and type(Skin.Color) == "function" then
     local r, g, b, a = Skin:Color(self.owner or NO_OWNER, token)
     if type(r) == "number" then return r, g, b, a end
@@ -401,12 +401,19 @@ local function watch(tip)
 end
 
 -- A kept record `st` (a separator or a tooltip's hung regions): `stale` set on the clear, the sweep
--- armed for the next frame, `hide(st)` run by the sweep unless a refill claimed it again.
+-- armed for the next frame, `hide(st)` run by the sweep unless a refill claimed it again. `hide`
+-- answers the line the record still holds (a hung record a refill partly claimed again keeps its
+-- line, so the next clear sweeps it once more), or nil when nothing is left shown.
 local function keep(st, hide)
   st.hide, st.stale, st.sweeping = hide, false, false
   st.sweep = function()
     st.sweeping = false
-    if st.stale then st.stale, st.line = false, nil; hide(st) end
+    if st.stale then
+      st.stale = false
+      local line = st.line
+      st.line = nil
+      st.line = hide(st, line)
+    end
   end
   return st
 end
@@ -541,7 +548,7 @@ end
 -- One physical pixel in `tip`'s units: Core's PixelSize (LK-117), its __PixelSize alias on an older
 -- Core, 1 without either.
 local function onePixel(tip)
-  local core = LibStub("LibKa0s-Core-1.0", true)
+  local core = LibStub and LibStub("LibKa0s-Core-1.0", true)
   local fn = core and (core.PixelSize or core.__PixelSize)
   local px = type(fn) == "function" and fn(tip, 1) or nil
   if type(px) ~= "number" or px <= 0 then return 1 end
@@ -590,7 +597,7 @@ local function hideRule(st) st.tex:Hide() end
 -- The skin listener a block registers once its owner is a skin owner: every separator repainted.
 local function hookLooks(b)
   if b.looksHooked or not b.owner then return end
-  local Skin = LibStub("LibKa0s-Skin-1.0", true)
+  local Skin = LibStub and LibStub("LibKa0s-Skin-1.0", true)
   if not (Skin and type(Skin.IsOwner) == "function" and type(Skin.OnLooksChanged) == "function") then return end
   if not Skin:IsOwner(b.owner) then return end
   local name = b.name
@@ -791,11 +798,15 @@ end
 
 -- ── painters: hung regions and the width ─────────────────────────────────────────────────────
 
-local function hideHung(st)
+-- The sweep: every unclaimed region hidden; answers `line` (kept) while a refill still claims one.
+local function hideHung(st, line)
+  local held = false
   for i = 1, st.n do
     local region = st.list[i]
-    if not st.claimed[region] then region:Hide() end
+    if st.claimed[region] then held = true else region:Hide() end
   end
+  if held then return line end
+  return nil
 end
 
 -- The block's hung regions on `tip`: a kept record whose `claimed[region]` the clear sets false
