@@ -108,7 +108,7 @@ Versions in this block: `LibKa0s-Core-1.0` key **20.2** (CorePixel minor 2; Core
 - **One behavior change a host can see.** FeedModel 4 keeps a saved Feed nudge past `NUDGE_MAX` (600) up to `NUDGE_LIMIT` (16384). Loot History (the only Feed host) keeps `C.TOAST_NUDGE_MAX` at 600 for its sliders; a case asserting a dropped nudge stays within 600 should read `NUDGE_LIMIT` or the screen span instead.
 - **Adoption candidates** (nothing on `master` calls a v1.123.0 member yet): `Core.PixelSize` for Item Search's and Loot History's `__PixelSize` reads (`modules/ItemSearchTip.lua:942`, `modules/HoldingsTipPaint.lua:84`); `TooltipBlock` for both of those tooltip stacks; Tooltip minor 2's `ShowLines` and `PlaceOr` for Quick Comms' `PadRender.ShowLines`; `O.IconChooser` and `IB.Lease` for Quick Comms, Loot History and Outfitter Reborn; the `DragHandle` place spec for every HUD anchor on `DragHandle`; `shownWhen = { all = ... }` for Character Ledger; the header mark's badge for Character Ledger's block header. The census in `docs/api/CONSUMERS.md` records the sweep.
 
-Release gate (`docs/automated-tests/20261201-050440/`): lint pass, 0/0 in 447 files;
+Release gate (`docs/automated-tests/20261201-052356/`): lint pass, 0/0 in 447 files;
 tests pass, 5902 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
 SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
 Preview and simulation re-look: Current — `Widgets.lua` moved (minor 31, `dock = "anchor"`, `LK-120` `f1bffb75`, `39f6a964`); `tests/test_widgets_teststrip.lua`, `tests/fixture_sim_panel.lua` and every `tests/test_sim_*.lua` re-read, unchanged and passing; no Sim file moved; the new dock is opt-in and pinned by `tests/test_widgets_draghandle_anchor.lua`.
