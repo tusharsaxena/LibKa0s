@@ -44,6 +44,11 @@ Versions in this block: `LibKa0s-Core-1.0` key **20.2** (CorePixel minor 2; Core
 - Tests: `tests/test_feed_close.lua` (nine cases: each reason, firing at the fade's end and before the release, exactly once, `onLeave` first, never for a payload that was not shown, a raising callback reported and the row still released, no callback unchanged); `tests/test_feed.lua` pins shell minor 2.
 - Documentation: `docs/api/Feed/version-2.3.3.2-docs.md` (1.3.3.2 superseded, with its *Moving to 2.3.3.2*; the *What is not here* row for a close-reason callback retired), `members-2.3.3.2.json`, and `docs/api/README.md`'s Feed rows.
 
+### The Toast consumers row, re-derived (LibKa0s#119, `LK-119`)
+
+- Documentation only, so no file minor moves: `docs/releasing.md`'s `LibKa0s-Toast-1.0` row named Ka0s Drop Watcher alone and still described retired DpsRace's toast. Re-derived on 2026-12-01 from the sibling checkouts (`grep -rl 'LibKa0s-Toast-1.0'` over `*.lua` outside `libs/` and `tests/_kit/`, DpsRace left out): the consumers are Character Ledger (`modules/Alerts.lua`), Combat Trail, Drop Watcher and Quick Comms (each `core/ToastSetup.lua`). Item Search and Loot History name the major in tests only. Why: the row had drifted (found during Loot History's #38 work, 2026-11-28).
+- `docs/api/CONSUMERS.md`'s Toast rows already name the same four hosts (`lib.New`, `owner`), so they do not change.
+
 ## v1.122.0 — 2026-11-30
 
 Opened 2026-11-29, on `feat/2026-11-29-lh-feedback`: Ka0s Loot History's feedback round, items F10 and F11 (the feed's drag), F25 (the countdown bar's look) and F17 (a part's own text style and the overflow rule). The version is provisional until the release.
