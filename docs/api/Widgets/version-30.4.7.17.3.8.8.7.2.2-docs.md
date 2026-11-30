@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **30** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **17** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **7** · `WidgetsHeader.lua` **2** · `WidgetsBar.lua` **2** |
 | Shipped in | v1.113.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 30.3.7.17.3.8.8.7.2.2](./version-30.3.7.17.3.8.8.7.2.2-docs.md) (v1.112.0) — an owned menu's selected row was the skin's `menu.textSel`, its accent, so the selection wore each skin's own color (WoW Forever's tan, Azeroth's gold near its parchment) rather than one that always reads apart |
-| Superseded by | — |
+| Superseded by | [30.4.7.17.3.8.8.7.3.2](./version-30.4.7.17.3.8.8.7.3.2-docs.md) (unreleased) — a header mark's badge (`SetBadge`), its art's ink-box crop (`texCoord`) and its shown flag (`SetShownState`) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and are resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 30, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 17, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 7, WidgetsHeader = 2, WidgetsBar = 2 }` |
 
@@ -2473,3 +2473,12 @@ visual fidelity as unverified.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws `CopyWindow` its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to 30.4.7.17.3.8.8.7.3.2
+
+`WidgetsHeader.lua` 2 -> 3 (`LK-114`, LibKa0s#114, Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`):
+a header mark gains a badge (`btn:SetBadge(on)`, `btn:GetBadge()`, an extra's `badge`: a square in
+`icon.tint` or a named token, the mark on it in `win.bg`, kept across skin switches), an ink-box crop
+(an extra's `texCoord`) and a shown flag (an extra's `shown`, `btn:SetShownState(on)`, a hidden extra
+taking no slot, `spec.onLayout(hb)`, `hb:Relayout()`); `HEADER` gains `BADGE` and `BADGE_ART`. Nothing
+is owed; an extra that sets none of the three draws exactly as before.
