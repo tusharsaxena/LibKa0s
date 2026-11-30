@@ -1,0 +1,11 @@
+Independent review of LK-119 (workflow wf_73384f48-293), must-fix 0
+
+I found nothing that needs fixing in LK-119 (commit 9708ef7e in /mnt/d/Profile/Users/Tushar/Documents/GIT/LibKa0s). It changes only docs/releasing.md and CHANGELOG.md.
+
+- **Consumers:** I re-ran the issue's grep over the sibling checkouts (`*.lua`, leaving out libs/, tests/_kit/, LibKa0s and DpsRace). The runtime consumers are CharacterLedger (modules/Alerts.lua), CombatTrail, DropWatcher and QuickComms (each in core/ToastSetup.lua plus their toast modules). CombatTrail and QuickComms also name the major in core/Constants.lua, but only in comments. ItemSearch and LootHistory name it only in tests. This matches the new row exactly.
+- **Row details:** I checked each claim against the code and all of them hold. These were CombatTrail's single toast with PREVIEW and soundFile, DropWatcher's stack, QuickComms' `C.THANK.STACK` growing "UP" with Hold in combat, and CharacterLedger's `A.NewToast` and `A.ToastStub` with `stack` and `debug`. The retired DpsRace text is gone.
+- **CONSUMERS.md:** the Toast `lib.New` and `owner` rows already list the same four hosts, so leaving them unchanged is correct.
+- **Bump and CHANGELOG:** no minor bump is owed because no Lua file changed, and the CHANGELOG line was added. The edit meets issue #119 and the plan's ruling ("Re-derived from the sibling checkouts").
+- **Gate:** I ran it myself. Retail and Forever both gave 5728 passed, 0 failed, 4 skipped. luacheck gave 0 warnings / 0 errors in 436 files.
+
+docs/releasing.md is 1558 lines, but it was already that long before this commit (which changes one line), and the 1500-line cap is for addon source files. I don't count it as a problem with this item.
