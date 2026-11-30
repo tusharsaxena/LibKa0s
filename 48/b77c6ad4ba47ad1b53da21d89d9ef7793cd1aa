@@ -1,0 +1,20 @@
+Independent review of LK-125 (workflow wf_73384f48-293), must-fix 0
+
+I reviewed LK-125 (48b77c6a) in LibKa0s and changed nothing. It does what #125 asks and follows the owner's ruling to add `all` beside `any`, nestable. `all` forms nest inside `any` and the other way round, and every path in the tree is collected as a watched selector, so a change to any of them re-renders the page once on the next frame, as `any` does. OptionsSwitch.lua is the only place shownWhen is evaluated (OptionsFlow calls switchedRows and selectorKey from it). The single and `any` forms behave as before.
+
+The new code is pure Lua with no client API calls, so it is safe on Retail and Forever. A raising read is still caught with pcall and reads as holding. The only new allocations happen at render time (a closure per switched row, small list tables per non-leaf node), never per frame.
+
+The release steps check out against tag v1.122.0:
+- SWITCH_MINOR moved once, from 1 to 2.
+- testkit was not touched, and no new file means majors.lua and the xml did not need to change.
+- The CHANGELOG block was updated, with the new Options version key.
+- The new API doc has the SW2 'What changed' section, the shownWhen row field marked Since SW2, and the degradation-stub note.
+- The old doc is marked Superseded and has its 'Moving to' section; the members json and the docs/api/README rows are in.
+
+The eight new tests check real behavior, including the Character Ledger case, a re-render from either selector, nesting both ways, malformed clauses, a raising read, a cycle and a node with both lists. They would fail under OptionsSwitch minor 1. Both files are under the 1500-line cap (208 and 566 lines), and the text is US English.
+
+Gate, run myself: `lua tests/run.lua` 5736 passed, 0 failed, 4 skipped; `KA0S_KIT_CLIENT=forever lua tests/run.lua` gave the same totals; `ka0s-bounded luacheck .` 0 warnings / 0 errors in 436 files.
+
+One real problem, about docs only: the depth-cap comment and the API doc say a tree past 16 levels reads as no switch, but the code only drops the part past the cap and lets the other clauses decide.
+
+Fix round: I accepted the one should-fix and changed no code. judge() behaves as the reviewer described, so I fixed the description to match it. The source comment, the API doc's 'any and all nest' bullet and the CHANGELOG v1.123.0 entry now all say the same thing: the walk stops at 16 levels, and the part of the tree past the cap is left out like a malformed clause, so its formed siblings still decide. Only a tree with nothing formed above the cap switches nothing, and in that case the row is drawn. I added a test case for a cyclic clause beside a formed clause inside an `all`. When the formed clause fails, the row is dropped; when it holds, the row is drawn. CRLF is kept in every file.
