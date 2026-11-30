@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Core-1.0` |
 | Files and minors | `Core.lua` minor **20** · `CorePixel.lua` minor **2** |
-| Shipped in | v1.123.0 (unreleased) |
+| Shipped in | v1.123.0 |
 | Status | **Current** |
 | Supersedes | [version 20.1](./version-20.1-docs.md) (v1.112.0) — no public pixel-size read: a host that wanted one physical pixel in a frame's UI units reached for the internal `__PixelSize` |
 | Superseded by | — |

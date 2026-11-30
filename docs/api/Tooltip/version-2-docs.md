@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Tooltip-1.0` |
 | Files and minors | `Tooltip.lua` minor **2** |
-| Shipped in | v1.123.0 (unreleased) |
+| Shipped in | v1.123.0 |
 | Status | **Current** |
 | Supersedes | [version 1](./version-1-docs.md) (v1.105.0 – v1.122.0) — placement only: every addon wrapped the placers in its own place-or-attach-above helper, five hooked late growth themselves, and hide-for-owner and show-a-title-and-lines were copied per addon |
 | Superseded by | — |

@@ -9,9 +9,9 @@
 |---|---|
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **31** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **18** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **7** · `WidgetsHeader.lua` **3** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **1** |
-| Shipped in | v1.123.0 (unreleased) |
+| Shipped in | v1.123.0 |
 | Status | **Current** |
-| Supersedes | [version 30.4.7.17.3.8.8.7.3.2](./version-30.4.7.17.3.8.8.7.3.2-docs.md) (unreleased, v1.123.0) — a drag strip's placement and width were always the host's, a HUD test strip docked on the display's top edge whatever its growth and took no mouse, the gear and the right-click were separate fields, and a drop was the host's to record |
+| Supersedes | [version 30.4.7.17.3.8.8.7.3.2](./version-30.4.7.17.3.8.8.7.3.2-docs.md) (unreleased, superseded before v1.123.0) — a drag strip's placement and width were always the host's, a HUD test strip docked on the display's top edge whatever its growth and took no mouse, the gear and the right-click were separate fields, and a drop was the host's to record |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and are resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 31, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 18, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 7, WidgetsHeader = 3, WidgetsBar = 2, WidgetsDragPlace = 1 }` |

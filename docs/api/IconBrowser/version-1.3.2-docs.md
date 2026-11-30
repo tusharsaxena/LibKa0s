@@ -12,7 +12,7 @@
 | Shipped in | v1.112.0 |
 | Status | Superseded |
 | Supersedes | [version 1.2.2](./version-1.2.2-docs.md) (v1.105.0) — the browser opted out of the settings mark through the waiver path |
-| Superseded by | [version 1.3.3](./version-1.3.3-docs.md) (unreleased) — `Resolve`, `ValidFileId`, `spec.fileIdOnly` and `Lease` |
+| Superseded by | [version 1.3.3](./version-1.3.3-docs.md) (v1.123.0) — `Resolve`, `ValidFileId`, `spec.fileIdOnly` and `Lease` |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 and `LibKa0s-Media-1.0` ≥ 5 (the shell's floors); the browser needs the host's LibKa0s Options instance (`spec.helpers`) and AceGUI-3.0 through it |
 | Optional at call time | `LibKa0s-Compat-1.0` (the macro lists' secret guard), `LibKa0s-Skin-1.0` (the owner's facade and the four owner tokens), `LibKa0s-Widgets-1.0` (`CopyWindow`, the Wowhead link window), `LibKa0s-Tooltip-1.0` (where a tooltip opens) |
 | Confirm in-game | `LibStub("LibKa0s-IconBrowser-1.0").MODULES` → `{ IconBrowserSources = 1, IconBrowserWindow = 3, IconBrowser = 2 }` |

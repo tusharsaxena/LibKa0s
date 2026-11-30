@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-DebugLog-1.0` |
 | Files and minors | `DebugLog.lua` minor **23** · `DebugLogDiagnostics.lua` minor **15** · `DebugLogGates.lua` minor **1** · `DebugLogWindow.lua` minor **5** |
-| Shipped in | v1.123.0 (unreleased) |
+| Shipped in | v1.123.0 |
 | Status | **Current** |
 | Supersedes | [version 23.14.1.5](./version-23.14.1.5-docs.md) (shipped in v1.121.0) — the identity header did not name `LibKa0s-TooltipBlock-1.0`. |
 | Superseded by | — |

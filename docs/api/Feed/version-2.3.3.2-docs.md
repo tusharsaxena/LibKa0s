@@ -9,10 +9,10 @@
 |---|---|
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor **2** · `FeedModel.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 2 (paired on `Feed.lua`'s minor) |
-| Shipped in | v1.123.0 (unreleased) |
+| Shipped in | unreleased (superseded before v1.123.0) |
 | Status | Superseded |
 | Supersedes | [1.3.3.2](./version-1.3.3.2-docs.md) (v1.122.0) — no callback when a row is freed: a host holding per-row state (a tooltip, a sound, a pin) inferred the end from `onLeave` and its own unhover path |
-| Superseded by | [2.4.3.2](./version-2.4.3.2-docs.md) (unreleased) — a drop is never clamped to `NUDGE_MAX`: `NudgeFromRect` clamps only to the screen and the snapshot keeps a nudge up to `NUDGE_LIMIT` |
+| Superseded by | [2.4.3.2](./version-2.4.3.2-docs.md) (v1.123.0) — a drop is never clamped to `NUDGE_MAX`: `NudgeFromRect` clamps only to the screen and the snapshot keeps a nudge up to `NUDGE_LIMIT` |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 2, FeedModel = 3, FeedRow = 3, FeedInput = 2 }` |

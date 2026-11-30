@@ -122,6 +122,27 @@ Most of the 165 fall into four groups. The rows below give each export's own rea
 
 ## What moved since v1.66.0
 
+**v1.123.0, the release re-sweep (2026-12-01), every major this release moved.** `REL-01` of Ka0sAddonsCommonTasks
+`docs/2026-11-30-LIBKA0S_ISSUES_112_125`. The twenty roster addons in `WowAddonStandards/standards/ADDONS.md` were read at
+their `master` (`git grep` on the branch, `*.lua`, `libs/` and `tests/_kit/` excluded, DpsRace left out) for each moved
+major's new or changed members. The generated tables below are not re-rendered (no member left and no host's wiring moved);
+this is the hand read the release owes:
+
+| Major (key at v1.123.0) | New or changed at v1.123.0 | Hosts at `master`, 2026-12-01 |
+|---|---|---|
+| Core (20.2) | `PixelSize` (public; `__PixelSize` kept as its alias) | none call `PixelSize`; `__PixelSize` read by Item Search `modules/ItemSearchTip.lua:942` and Loot History `modules/HoldingsTipPaint.lua:84`, the two candidates. Combat Trail's `Compat.PixelSize` is its own. |
+| DebugLog (23.15.1.5) | the report names TooltipBlock; no member | no host change; Loot History's `tests/test_libka0s_releases.lua:813` pins DebugLogDiagnostics 14 |
+| Feed (2.4.3.2) | `d.onClose(row, reason, payload, key)`; a saved nudge kept up to `NUDGE_LIMIT` | Loot History alone (`core/FeedSetup.lua`); it passes no `onClose` yet, and its sliders keep `C.TOAST_NUDGE_MAX` = `NUDGE_MAX` (600). Every other `onClose` hit is the skin picker's or `DragHandle`'s field, not the Feed's. |
+| IconBrowser (1.3.3) | `Resolve`, `ValidFileId`, `FALLBACK_ICON`, `Lease`, `spec.fileIdOnly` | none, as `LK-123`'s entry below records |
+| Options (39.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1) | `O.IconChooser` (and its stand-down and lease members); `shownWhen = { all = ... }` | none; Loot History `settings/PanelTooltip.lua:270` names Quick Comms' chooser in a comment only |
+| Tooltip (2) | `PlaceOr`, `FollowGrowth`, `HideFor`, `ShowLines` | none; Quick Comms' `R.ShowLines` (`modules/Pad_Render.lua:329`) is its own helper, the candidate the issue names |
+| TooltipBlock (1, new) | the whole major | none, as `LK-124B`'s entry below records |
+| Widgets (31.4.7.18.3.8.8.7.3.2.1) | `HeaderButton` `SetBadge` / `SetArt` / `SetShownState` and an extra's `badge`, `texCoord`, `shown`; `DragHandle` `spec.place` and `spec.openSettings`, `dock = "anchor"`, `AnchorSide`, `DropRecord`, `ApplyDropRecord`, `SnapNearest`, `SnapRect`, `DRAG_PLACE` | none (the `openSettings` hits are the Launcher descriptor's field; Aura Master's `Anchors_SnapRect` is its own) |
+
+**Verdict: zero, planned at v1.123.0** for every new member above, and no existing row's host list moves. They get rows at the
+next census. Ka0s Loot History was on `feat/2026-11-30-feedback-round-2` at the sweep, already vendoring this branch; its
+`master` is what is counted.
+
 **v1.123.0, the IconBrowser census re-read by hand (2026-12-01), and the chooser row.** `LK-123` of
 Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125` (LibKa0s#123). The generated IconBrowser rows below
 predate Loot History's adoption, so the major was searched by name in the three sibling checkouts that reach it, each

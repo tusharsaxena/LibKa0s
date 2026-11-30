@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-IconBrowser-1.0` |
 | Files and minors | `IconBrowserSources.lua` minor **1** · `IconBrowserWindow.lua` minor **3** · `IconBrowser.lua` minor **3** |
-| Shipped in | v1.123.0 (unreleased) |
+| Shipped in | v1.123.0 |
 | Status | **Current** |
 | Supersedes | [version 1.3.2](./version-1.3.2-docs.md) (v1.112.0 – v1.122.0) — the same browser without `fileIdOnly`, `ValidFileId`, `Resolve` and `Lease` |
 | Superseded by | — |

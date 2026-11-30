@@ -9,9 +9,9 @@
 |---|---|
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor **2** · `FeedModel.lua` minor **4** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 2 (paired on `Feed.lua`'s minor) |
-| Shipped in | v1.123.0 (unreleased) |
+| Shipped in | v1.123.0 |
 | Status | **Current** |
-| Supersedes | [2.3.3.2](./version-2.3.3.2-docs.md) (unreleased, v1.123.0) — a drop's nudge was clamped to `±NUDGE_MAX` (600), on the drag stop and again on every snapshot read, so on a UIParent wider than about 2440 units a drop between two slot columns snapped back |
+| Supersedes | [2.3.3.2](./version-2.3.3.2-docs.md) (unreleased, superseded before v1.123.0) — a drop's nudge was clamped to `±NUDGE_MAX` (600), on the drag stop and again on every snapshot read, so on a UIParent wider than about 2440 units a drop between two slot columns snapped back |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |

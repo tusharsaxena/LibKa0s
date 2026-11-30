@@ -9,10 +9,10 @@
 |---|---|
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **30** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **17** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **7** · `WidgetsHeader.lua` **3** · `WidgetsBar.lua` **2** |
-| Shipped in | v1.123.0 (unreleased) |
+| Shipped in | unreleased (superseded before v1.123.0) |
 | Status | Superseded |
 | Supersedes | [version 30.4.7.17.3.8.8.7.2.2](./version-30.4.7.17.3.8.8.7.2.2-docs.md) (v1.113.0) — a header mark carried no state: no badge, no crop of its art, no shown flag, and the skin repaint painted every owned mark at `icon.tint` |
-| Superseded by | [31.4.7.18.3.8.8.7.3.2.1](./version-31.4.7.18.3.8.8.7.3.2.1-docs.md) (unreleased) — the unlock anchor: `spec.place` and `spec.openSettings` on `DragHandle`, `dock = "anchor"`, the free drop and the opt-in snap |
+| Superseded by | [31.4.7.18.3.8.8.7.3.2.1](./version-31.4.7.18.3.8.8.7.3.2.1-docs.md) (v1.123.0) — the unlock anchor: `spec.place` and `spec.openSettings` on `DragHandle`, `dock = "anchor"`, the free drop and the opt-in snap |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and are resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 30, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 17, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 7, WidgetsHeader = 3, WidgetsBar = 2 }` |
 

@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-TooltipBlock-1.0` |
 | Files and minors | `TooltipBlock.lua` minor **1** |
-| Shipped in | v1.123.0 (unreleased) |
+| Shipped in | v1.123.0 |
 | Status | **Current** |
 | Supersedes | — (the first version of this major) |
 | Superseded by | — |
