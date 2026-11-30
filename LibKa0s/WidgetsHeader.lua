@@ -133,10 +133,6 @@ local function paintBadge(b, Skin, hot)
   sq:SetColorTexture(c[1], c[2], c[3], c[4] or 1)
 end
 
---- A mark at rest or under the pointer: the owner's facade (`Mark` for art, `Text` for a word) when
---- it is a registered skin owner, else Ka0s Default's colors. A badged mark (minor 3) lights its
---- square instead and keeps the mark in `win.bg` on it. The skin repaint calls this at rest, so the
---- badge is read, never painted over.
 --- The token and the Ka0s Default color a mark wears: lit (under the pointer, unbadged), on its
 --- badge (`win.bg`), or at rest (`icon.tint`).
 local function markLook(lit, badged)
@@ -145,6 +141,10 @@ local function markLook(lit, badged)
   return "icon.tint", REST
 end
 
+--- A mark at rest or under the pointer: the owner's facade (`Mark` for art, `Text` for a word) when
+--- it is a registered skin owner, else Ka0s Default's colors. A badged mark (minor 3) lights its
+--- square instead and keeps the mark in `win.bg` on it. The skin repaint calls this at rest, so the
+--- badge is read, never painted over.
 local function paint(b, hot)
   local Skin = lib.__skinOf and lib.__skinOf(b.__owner)
   local badged = b.__badge ~= nil

@@ -620,13 +620,6 @@ local function addLine(tip, line, skin)
   end
 end
 
---- Show `title` and `lines` for `el` and place them by `kind` (PlaceOr). `lines`: a list whose
---- entries are a string (wrapped, `gtip.body`) or `{ left, right, color, token, rightColor,
---- rightToken, wrap }` (a pair through AddDoubleLine, left `gtip.body`, right `gtip.value`; a lone
---- left through AddLine). `opts`: `tip` (default GameTooltip), `owner` (the owning frame, Own's),
---- `skin` (a registered skin owner whose `gtip.*` colors the lines), `group` and `place` (PlaceOr's
---- group and opts), `follow` (FollowGrowth after placing, by `owner` when given, else `el`).
---- @return string|nil  what PlaceOr answered, or nil with nothing shown (no title and no line)
 -- The title line, in `gtip.title`: SetText where the tooltip has it, else a first AddLine.
 local function addTitle(tip, title, skin)
   local r, g, b = tokenRGB(skin, "gtip.title")
@@ -643,6 +636,13 @@ end
 
 local NO_OPTS = {}
 
+--- Show `title` and `lines` for `el` and place them by `kind` (PlaceOr). `lines`: a list whose
+--- entries are a string (wrapped, `gtip.body`) or `{ left, right, color, token, rightColor,
+--- rightToken, wrap }` (a pair through AddDoubleLine, left `gtip.body`, right `gtip.value`; a lone
+--- left through AddLine). `opts`: `tip` (default GameTooltip), `owner` (the owning frame, Own's),
+--- `skin` (a registered skin owner whose `gtip.*` colors the lines), `group` and `place` (PlaceOr's
+--- group and opts), `follow` (FollowGrowth after placing, by `owner` when given, else `el`).
+--- @return string|nil  what PlaceOr answered, or nil with nothing shown (no title and no line)
 function lib.ShowLines(el, title, lines, kind, opts)
   if type(opts) ~= "table" then opts = NO_OPTS end
   local tip = linesTip(opts)

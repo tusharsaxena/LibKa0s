@@ -143,11 +143,6 @@ local function onScreen(lo, hi, size)
   return lo, hi
 end
 
---- A drop's save record, pure: `rect` left, bottom, right, top in UIParent units on a screen `W` x
---- `H`, kept on the screen, as `{ point, relPoint, x, y }` relative to UIParent. The point is the grow
---- origin: BOTTOM for a display growing up, TOP otherwise, LEFT / RIGHT / centered by the horizontal
---- part (a display growing right keeps its left edge). `relPoint` is the same point of UIParent, so
---- `x`, `y` are UIParent units from it. nil when an argument is not a finite number.
 -- The horizontal origin of a drop: the rect's edge (or center) and UIParent's same point, by the
 -- grow's horizontal part `h` ("LEFT", "RIGHT" or "" for centered).
 local function hOrigin(h, l, r, W)
@@ -156,6 +151,11 @@ local function hOrigin(h, l, r, W)
   return (l + r) / 2, W / 2
 end
 
+--- A drop's save record, pure: `rect` left, bottom, right, top in UIParent units on a screen `W` x
+--- `H`, kept on the screen, as `{ point, relPoint, x, y }` relative to UIParent. The point is the grow
+--- origin: BOTTOM for a display growing up, TOP otherwise, LEFT / RIGHT / centered by the horizontal
+--- part (a display growing right keeps its left edge). `relPoint` is the same point of UIParent, so
+--- `x`, `y` are UIParent units from it. nil when an argument is not a finite number.
 function lib.DropRecord(left, bottom, right, top, W, H, grow)
   local args = { left, bottom, right, top, W, H }
   for i = 1, 6 do if not finite(args[i]) then return nil end end
