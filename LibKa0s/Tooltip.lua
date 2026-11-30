@@ -625,7 +625,7 @@ end
 --- rightToken, wrap }` (a pair through AddDoubleLine, left `gtip.body`, right `gtip.value`; a lone
 --- left through AddLine). `opts`: `tip` (default GameTooltip), `owner` (the owning frame, Own's),
 --- `skin` (a registered skin owner whose `gtip.*` colors the lines), `group` and `place` (PlaceOr's
---- group and opts), `follow` (FollowGrowth after placing).
+--- group and opts), `follow` (FollowGrowth after placing, by `owner` when given, else `el`).
 --- @return string|nil  what PlaceOr answered, or nil with nothing shown (no title and no line)
 function lib.ShowLines(el, title, lines, kind, opts)
   if type(opts) ~= "table" then opts = nil end
@@ -646,7 +646,9 @@ function lib.ShowLines(el, title, lines, kind, opts)
   end
   if type(tip.Show) == "function" then tip:Show() end
   local side = lib.PlaceOr(tip, el, kind, opts and opts.group, opts and opts.place)
-  if opts and opts.follow then lib.FollowGrowth(tip, el) end
+  -- follow by the frame that owns the tooltip (opts.owner when given): __regrow checks ownership,
+  -- and Replace re-runs the remembered PlaceOr(el, ...) whatever is followed
+  if opts and opts.follow then lib.FollowGrowth(tip, (opts and opts.owner) or el) end
   return side
 end
 
