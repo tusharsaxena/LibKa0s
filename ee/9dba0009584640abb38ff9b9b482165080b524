@@ -1,0 +1,44 @@
+Independent review of LK-123 (workflow wf_73384f48-293), must-fix 0
+
+I reviewed LK-123, commit ee9dba00 in /mnt/d/Profile/Users/Tushar/Documents/GIT/LibKa0s. I found one real problem (should-fix) and nothing that must be fixed.
+
+The gate is green, run myself:
+- `lua tests/run.lua`: 5850 passed, 0 failed, 4 skipped.
+- `KA0S_KIT_CLIENT=forever lua tests/run.lua`: the same totals.
+- `ka0s-bounded luacheck .`: 0 warnings / 0 errors in 445 files.
+- Line cap: the largest file is OptionsSkinPicker.lua at 1399 lines, and the new OptionsIconChooser.lua is 435.
+
+It meets the issue and the owner ruling:
+- **Chooser row:** O.IconChooser is in a new paired Options file (OptionsIconChooser.lua minor 1). It is registered in LibKa0s.xml, tests/majors.lua (the paired row) and the fixture. It has the preview, Choose icon..., the clear back to the default, and a swatch that is live only for glyphs and absent on a FileDataID-only row. Words are overridable through spec.L, it is skinned through O.AceGUI, and it refuses in combat.
+- **No early load:** drawing the row reads the stored pick through IB.Resolve and builds nothing. Two tests assert that no browser is built and no game icon list is read before the first open.
+- **Major absent:** the row is drawn disabled and each tooltip says why.
+- **IB.Lease:** builds lazily; StandDown/StandUp work; it closes on AceDB OnProfileChanged/Copied/Reset and on SettingsPanel hiding (hooked through HookScript, existence-checked, so it is safe on Forever).
+- **spec.fileIdOnly:** Markers and Glyphs are hidden, and Choose refuses anything that is not a FileDataID ("notFileId").
+- **IB.Resolve:** returns the texture, the tint and whether it fell back. Tint tables are shared, one per color, so there is no hot-path allocation.
+
+Versions and docs:
+- **Minors:** each changed file is bumped exactly once against v1.122.0 (Options 38 to 39, IconBrowser 2 to 3, the new file at 1). Testkit is untouched by this commit.
+- **Docs:** CHANGELOG, the Options 39...2.4.1 and IconBrowser 1.3.3 API docs and the member manifests are updated.
+- **CONSUMERS.md census:** I spot-checked its citations against the QuickComms, OutfitterReborn and LootHistory masters and they are accurate.
+- **Tests:** they really assert the behavior (18 cases in each of the two new suites).
+- **Spelling:** no British spellings in the diff.
+
+The one problem: the lease O.IconChooser builds for itself, when the host passes no spec.lease, has no public way to be stood down (only the test-only O.__iconChooserLease reaches it). So close-on-stand-down holds only for a host that passes its own lease, and no test covers stand-down through the row.
+
+Fix round: I fixed the one should-fix. A host relying on the chooser's built-in lease (no spec.lease) can now stand it down through public calls.
+
+What changed in OptionsIconChooser.lua:
+- O.IconChooserStandDown() and O.IconChooserStandUp() pass the host's stand-down to every lease the instance has built. A lease built later starts stood down, so a stand-down before the first click still blocks opening.
+- O.IconChooserIsStoodDown() returns that state.
+- O.IconChooserLease(key) returns a lease by key. O.__iconChooserLease is now the same function, kept so the existing tests still work.
+- A host's own spec.lease is never touched; the host stands that one down itself.
+
+Tests: two new cases in tests/test_options_icon_chooser.lua, which now has 20.
+1. Stand down before any lease exists: opening is refused, and the lease is built stood down with no browser. After stand-up it opens. Standing down while the browser is open closes it and blocks further opens.
+2. The instance's stand-down leaves a host's own lease alone.
+
+Docs: the Options 39 API doc gains a stand-down paragraph, three member-table rows (the lease accessor, and stand-down/stand-up/is-stood-down) and the new case count. The LK-123 entry in CHANGELOG.md gains a stand-down bullet, and its test count is now 20.
+
+No minor bump: OptionsIconChooser is minor 1, new in this release.
+
+Commit 93a940cc "LK-123: review fixes" on feat/2026-11-30-libka0s-112-125. Not pushed.
