@@ -36,6 +36,11 @@ Versions in this block: `LibKa0s-Feed-1.0` key **1.3.3.2** (FeedModel minor 3, F
 - Tests: `tests/test_feed_style.lua` gains eleven cases (an unstyled part on the row's object and a styled one on its own; two parts with one style on one cached object across repaints; a style's font, outline, shadow, garbage and the size clamp; a styled size in the height and the line steps; a style gone on the next paint; the plain look ignoring part styles without a raise; parts joined with their separator, every piece shown when unmeasurable; pieces dropped from the end; the other strings on the line taken first; the first piece kept and bounded; a pooled string's bound let go); `tests/test_feed.lua` re-pins FeedRow 3.
 - Documentation: `docs/api/Feed/version-1.3.3.2-docs.md` and `docs/api/Feed/members-1.3.3.2.json` (1.3.2.2 superseded, with its *Moving to 1.3.3.2*), `docs/api/README.md`'s Feed rows, and the header of `LibKa0s/FeedRow.lua` (the fonts and parts notes, the plain look).
 
+Release gate (`docs/automated-tests/20261130-154323/`): lint pass, 0/0 in 431 files;
+tests pass, 5705 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+Preview and simulation re-look: Not applicable — no Sim file and not `Widgets.lua` moved; the feed's Preview and SetStrip paths are untouched.
+
 ## v1.121.0 — 2026-11-29
 
 Opened 2026-11-27, on `feat/2026-11-27-feed`: Ka0s Loot History #38 (its plan `docs/superpowers/plans/2026-11-27-tooltip-toasts-farm.md`, task M3.0), items L1 to L8 of the design `docs/superpowers/specs/2026-11-27-libka0s-feed-design.md`. Opened as v1.119.0; v1.119.0 and v1.120.0 shipped from `master` first, so it merges `master` and releases as v1.121.0. Built to WowAddonStandards v2.123.2.
