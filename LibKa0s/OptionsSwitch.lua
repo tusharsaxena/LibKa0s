@@ -22,7 +22,9 @@ if not lib then return end
 
 -- Minor 1: the switched sections, moved here from OptionsWidgets.lua (its minor 37), and the OR
 -- form `shownWhen = { any = { { path, equals }, ... } }` (LK-10, D-17).
-local SWITCH_MINOR = 1
+-- Minor 2: the AND form `shownWhen = { all = { ... } }` beside `any`, and either list may nest
+-- the other (LibKa0s#125, LK-125 of Ka0sAddonsCommonTasks docs/2026-11-30-LIBKA0S_ISSUES_112_125).
+local SWITCH_MINOR = 2
 -- Paired on the SHELL's minor as well as this file's own -- see OptionsScroll.lua for why the
 -- file's own counter is not enough.
 if lib.__switchMinor and lib.__switchMinor >= SWITCH_MINOR
@@ -52,14 +54,67 @@ lib.MODULES.OptionsSwitch = SWITCH_MINOR
 -- one frame still cost one). A clause that is not a table or names no path holds for nothing and
 -- is never watched; an `any` with no well-formed clause switches nothing, so its row is always
 -- drawn. With `any` present, a top-level `path` is ignored.
+--
+-- THE AND FORM (minor 2, LibKa0s#125). A row that only makes sense while two settings BOTH hold --
+-- Character Ledger's Custom text box, shown while the preset is Custom AND the style is Window --
+-- carries
+--   shownWhen = { all = { { path = p1, equals = ... }, { path = p2, equals = ... }, ... } }
+-- and is drawn while EVERY well-formed clause holds. A clause of either list may itself be an
+-- `{ any = ... }` or `{ all = ... }` node, to any depth, so `{ all = { A, { any = { B, C } } } }`
+-- reads A and (B or C). Every path anywhere in the tree is a selector, watched as above. The same
+-- malformed rule as `any`: a clause that is no table, or a node naming no path and no list, holds
+-- for nothing and is skipped -- in an `all` it is left out rather than failing the rest -- and a
+-- list with no well-formed clause switches nothing. A node carrying both lists holds while both
+-- do; with either present, its own `path` is ignored. A tree nested past MAX_DEPTH (a cycle, in
+-- practice) reads as no switch: the row is drawn, never lost.
 
---- The clauses a `shownWhen` names: its `any` list, or the single form as a list of one; nil for a
---- row with no switch.
-local function clausesOf(sw)
-  if type(sw) ~= "table" then return nil end
-  if type(sw.any) == "table" then return sw.any end
-  if sw.path ~= nil then return { sw } end
-  return nil
+local MAX_DEPTH = 16
+
+--- The verdict of one `shownWhen` node: true (holds), false (fails) or nil (malformed -- no switch
+--- at all). `leaf(clause)` judges a single `{ path, equals }`.
+local function judge(node, leaf, depth)
+  if type(node) ~= "table" or depth > MAX_DEPTH then return nil end
+  local any, all = node.any, node.all
+  if type(any) ~= "table" and type(all) ~= "table" then
+    if node.path == nil then return nil end
+    return leaf(node)
+  end
+  local verdict
+  if type(any) == "table" then
+    for _, child in ipairs(any) do
+      local v = judge(child, leaf, depth + 1)
+      if v ~= nil then verdict = verdict or v end
+    end
+  end
+  if type(all) == "table" then
+    local allHolds
+    for _, child in ipairs(all) do
+      local v = judge(child, leaf, depth + 1)
+      if v ~= nil then allHolds = (allHolds ~= false) and v end
+    end
+    if allHolds ~= nil then
+      if verdict == nil then verdict = allHolds else verdict = verdict and allHolds end
+    end
+  end
+  return verdict
+end
+
+--- Every selector path a `shownWhen` tree names, added to `into` (created on the first one).
+local function collectPaths(node, into, depth)
+  if type(node) ~= "table" or depth > MAX_DEPTH then return into end
+  local any, all = node.any, node.all
+  if type(any) ~= "table" and type(all) ~= "table" then
+    if node.path == nil then return into end
+    into = into or {}
+    into[node.path] = true
+    return into
+  end
+  for _, list in ipairs({ type(any) == "table" and any or {}, type(all) == "table" and all or {} }) do
+    for _, child in ipairs(list) do
+      into = collectPaths(child, into, depth + 1)
+    end
+  end
+  return into
 end
 
 --- Attach the switched sections to one instance. `w.read(row)` reads a row's own value and
@@ -83,17 +138,12 @@ function lib.__AttachSwitch(O, w)
     return false
   end
 
-  --- Whether `row` is drawn under its `shownWhen` (none: always): any clause holding. An `any`
-  --- with no well-formed clause is no switch at all, as a single form with no path is.
+  --- Whether `row` is drawn under its `shownWhen` (none: always): its tree holding. A tree with
+  --- no well-formed clause is no switch at all, as a single form with no path is.
   local function shownNow(row)
-    local clauses = clausesOf(row.shownWhen)
-    if not clauses then return true end
-    local formed = false
-    for _, clause in ipairs(clauses) do
-      if clauseHolds(row, clause) then return true end
-      formed = formed or (type(clause) == "table" and clause.path ~= nil)
-    end
-    return not formed
+    if row.shownWhen == nil then return true end
+    local verdict = judge(row.shownWhen, function(clause) return clauseHolds(row, clause) end, 1)
+    return verdict ~= false
   end
 
   --- The rows of one render that are drawn, and the set of selector paths their `shownWhen` names --
@@ -102,12 +152,7 @@ function lib.__AttachSwitch(O, w)
   local function switchedRows(rows)
     local selectors
     for _, row in ipairs(rows) do
-      for _, clause in ipairs(clausesOf(row.shownWhen) or {}) do
-        if type(clause) == "table" and clause.path ~= nil then
-          selectors = selectors or {}
-          selectors[clause.path] = true
-        end
-      end
+      if row.shownWhen ~= nil then selectors = collectPaths(row.shownWhen, selectors, 1) end
     end
     if not selectors then return rows, nil end
     local drawn = {}

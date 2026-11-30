@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-11-30, on `feat/2026-11-30-libka0s-112-125`: LibKa0s issues #112 to #125 (Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`). The version is provisional until the release.
 
-Versions in this block: `LibKa0s-Core-1.0` key **20.2** (CorePixel minor 2; Core minor 20 unchanged); `LibKa0s-Feed-1.0` key **2.3.3.2** (Feed minor 2; FeedModel 3, FeedRow 3, FeedInput 2 unchanged); the test kit at revision **68**; every other file at its v1.122.0 minor so far.
+Versions in this block: `LibKa0s-Core-1.0` key **20.2** (CorePixel minor 2; Core minor 20 unchanged); `LibKa0s-Feed-1.0` key **2.3.3.2** (Feed minor 2; FeedModel 3, FeedRow 3, FeedInput 2 unchanged); `LibKa0s-Options-1.0` key **38.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4** (OptionsSwitch minor 2; every other Options file unchanged); the test kit at revision **68**; every other file at its v1.122.0 minor so far.
 
 ### The TOC-comment path gate (LibKa0s#112, `LK-112`)
 
@@ -48,6 +48,13 @@ Versions in this block: `LibKa0s-Core-1.0` key **20.2** (CorePixel minor 2; Core
 
 - Documentation only, so no file minor moves: `docs/releasing.md`'s `LibKa0s-Toast-1.0` row named Ka0s Drop Watcher alone and still described retired DpsRace's toast. Re-derived on 2026-12-01 from the sibling checkouts (`grep -rl 'LibKa0s-Toast-1.0'` over `*.lua` outside `libs/` and `tests/_kit/`, DpsRace left out): the consumers are Character Ledger (`modules/Alerts.lua`), Combat Trail, Drop Watcher and Quick Comms (each `core/ToastSetup.lua`). Item Search and Loot History name the major in tests only. Why: the row had drifted (found during Loot History's #38 work, 2026-11-28).
 - `docs/api/CONSUMERS.md`'s Toast rows already name the same four hosts (`lib.New`, `owner`), so they do not change.
+
+### shownWhen takes an AND form (LibKa0s#125, `LK-125`)
+
+- **OptionsSwitch minor 2** ([docs](docs/api/Options/version-38.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4-docs.md)): `shownWhen = { all = { <clause>, ... } }` beside the single `{ path, equals }` and `{ any = ... }` forms, drawn while every well-formed clause holds; a clause of either list may itself be an `any` or `all` node, to any depth, and every path in the tree is a watched selector, so a change to any of them re-renders the page once on the next frame, as `any` does. Malformed clauses are left out of an `all` (the formed ones decide), an `all` with none switches nothing, a raising read reads as holding, a node with both lists holds while both do, and a tree past sixteen levels (a cycle) reads as no switch. Why: a row that should show only while two settings both hold could not say so; Ka0s Character Ledger's LDB-tooltip *Custom text* box must show only while the preset is Custom and the style is Window.
+- Consumers: nothing owed; Character Ledger can retire its documented deviation at its re-vendor, feature-detected on `MODULES.OptionsSwitch >= 2` while an older copy can still win LibStub (minor 1 reads an `all` node as no switch, so the row is drawn).
+- Tests: `tests/test_options_switched.lua`, eight new cases (the Character Ledger case, the re-render on either selector, nesting both ways, malformed clauses, a raising read, a cycle, both lists on one node, the minor), red under OptionsSwitch 1.
+- Documentation: `docs/api/Options/version-38.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4-docs.md` (38.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.1.4 superseded, with its *Moving to 38.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4*), `members-38.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.json`, and `docs/api/README.md`'s Options rows.
 
 ## v1.122.0 — 2026-11-30
 
