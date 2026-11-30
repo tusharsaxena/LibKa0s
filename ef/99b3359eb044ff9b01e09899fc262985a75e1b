@@ -1,0 +1,27 @@
+Independent review of LK-124B (workflow wf_73384f48-293), must-fix 2
+
+I reviewed LK-124B (ef99b335, the new LibKa0s-TooltipBlock-1.0 major for #124 part 1 and #116) and found two must-fix problems.
+
+1. **The gate is red.** Both kit profiles end at 5812 passed, 1 failed: the kit's client-globals check flags three bare `LibStub` calls in TooltipBlock.lua (lines 373, 544 and 593). luacheck is clean at 0 warnings / 0 errors in 442 files.
+2. **Hung regions can stick on the wrong tooltip.** `Hang` never resets the stale flag when a refill claims a region again. After one rebuild and its next-frame sweep, the region drops out of the clear-and-sweep cycle. It then stays shown on later tooltips the host does not hang on. I reproduced this with the suite's own fixture. The separator does not have this bug.
+
+Everything else checks out:
+- **Scope:** it covers what the issue and the owner's ruling ask for. That is one trampoline per data type dispatching to a swappable hook list, secret-safe reads, a per-block Guard, a weak Mark with clear hooks installed once (HasScript checked), AppendRows in gtip tokens, the one-pixel Separator through Core.PixelSize (claim, mark stale, next-frame sweep, skin repaint), LineFont/RestoreFonts swapping font objects only, Hang/MinWidth/ResetWidth, and ReleaseAll.
+- **Guards:** the reads check for TooltipDataProcessor and Enum.TooltipDataType, and the writers check IsForbidden.
+- **Hot path:** a repeat hover allocates nothing.
+- **Versions:** TooltipBlock is at MINOR 1, and DebugLogDiagnostics went from 14 to 15 once against v1.122.0. The testkit change belongs to LK-112, and tests/_kit is byte-identical to testkit/.
+- **Wiring:** the tests/majors.lua row, the LibKa0s.xml entry right after Tooltip.lua, and the tests/run.lua suites are all in.
+- **Docs:** the CHANGELOG, docs/api/TooltipBlock, the DebugLog 23.15.1.5 docs and the CONSUMERS.md entry are present.
+- **Rest:** every file is under the 1500-line cap (TooltipBlock.lua is 903 lines), and I found no British spellings.
+
+I changed nothing in the repo.
+
+Fix round: I fixed both must-fixes.
+
+1. Client-globals failure: the three LibStub calls inside functions in TooltipBlock.lua (B:Color, onePixel, hookLooks) are now guarded as `LibStub and LibStub(...)`. Bus.lua and Callout.lua already use that form. I didn't add anything to the allowlist.
+
+2. Hang/sweep bug: I didn't copy Separator's `st.stale = false` into Hang. That would cancel the whole sweep, so a refill that claims only some regions would leave the unclaimed ones shown. Instead, `keep`'s sweep now takes the line from `hide(st, line)`. hideHung still hides every unclaimed region, but it hands back the line while any region is still claimed, so the next clear marks the record stale and sweeps it. hideRule returns nil, so Separator works as before.
+
+I added the test case the review asked for (refill, sweep, clear with no refill, sweep). It fails on the old TooltipBlock.lua and passes now.
+
+The CHANGELOG is unchanged: the fix is inside the new, unreleased major, and the existing v1.123.0 entry still describes the behavior correctly. Nothing was pushed.
