@@ -462,6 +462,102 @@ test("feed style: barHeight sizes the bar, clamped to 1..12", function()
   assertEqual(barParts(row(barFeed({ barHeight = "thick" }))).__h, 2)
 end)
 
+-- == the bar on the pixel grid (Loot History feedback round 2, F38) =============================
+-- barHeight is UI units; the drawn height is max(1, round(barHeight * pixels per unit)) whole
+-- physical pixels (the owner's ruling of 2026-12-01), so every bar of one height draws alike.
+
+local FACTOR, SCALE = 768 / 1440, 0.9   -- PixelUtil's factor and the row's effective scale
+
+--- A bar feed on a client with PixelUtil whose frames answer a fractional effective scale; `n`
+--- rows pushed (one by default). Answers the feed, the mock and one physical pixel in UI units.
+local function pixelBarFeed(style, factor, scale, n)
+  factor, scale = factor or FACTOR, scale or SCALE
+  local feed, m, _, Feed = F.feed({ content = copyContent, style = style,
+    motion = { timerBar = true, smooth = false } }, { before = function(m)
+      m.PixelUtil = { GetPixelToUIUnitFactor = function() return factor end }
+      local create = m.CreateFrame
+      m.CreateFrame = function(...)
+        local f = create(...)
+        rawset(f, "GetEffectiveScale", function() return scale end)
+        return f
+      end
+    end })
+  for i = 1, n or 1 do feed:Push("k" .. i, { title = "T" .. i }) end
+  F.settle(feed, Feed.ENTER_TIME + Feed.HOLD * 0.4)
+  return feed, m, factor / scale
+end
+
+--- `v` UI units as physical pixels of `px` units each, and whether that is a whole number.
+local function pixels(v, px)
+  local n = v / px
+  return n, math.abs(n - math.floor(n + 0.5)) < 1e-9
+end
+
+--- Asserts `v` is exactly `want` whole physical pixels of `px` units.
+local function assertPixels(v, px, want, what)
+  local n, whole = pixels(v, px)
+  assertTrue(whole and math.floor(n + 0.5) == want, what .. ": " .. want .. " px wanted, got " .. n)
+end
+
+test("feed style: barHeight 1 at 1.6875 px per unit rounds to 2 whole pixels, its offsets on the grid", function()
+  for _, st in ipairs({ { barHeight = 1 }, { barHeight = 1, barPosition = "top", barFrom = "right" } }) do
+    local feed, m, px = pixelBarFeed(st)
+    local bar = barParts(row(feed))
+    assertPixels(bar.__h, px, 2, "round(1.6875), not one pixel")
+    local _, _, _, x, y = bar:GetPoint(1)
+    local nx, wx = pixels(x, px)
+    local ny, wy = pixels(y, px)
+    assertTrue(wx and wy, "the anchor offsets are whole pixels: " .. nx .. ", " .. ny)
+    assertEqual(math.abs(math.floor(nx + 0.5)), 2, "the 1-unit border inset: 1.69 px, to 2")
+    assertEqual(#m.__errors, 0)
+  end
+end)
+
+test("feed style: barHeight is UI units snapped to whole pixels, the track's height and offsets too", function()
+  local feed, _, px = pixelBarFeed({ barHeight = 3, barTrack = true })
+  local bar, track = barParts(row(feed))
+  assertPixels(bar.__h, px, 5, "3 units at 1.6875 px each: round(5.0625)")
+  assertPixels(track.__h, px, 5, "the track matches")
+  for i = 1, track:GetNumPoints() do
+    local _, _, _, x, y = track:GetPoint(i)
+    local _, wx = pixels(x, px)
+    local _, wy = pixels(y, px)
+    assertTrue(wx and wy, "track point " .. i .. " on the grid")
+  end
+end)
+
+test("feed style: at 2.8 px per unit barHeight 2 draws round(5.6) = 6 pixels, 6 / 2.8 units", function()
+  local feed, m, px = pixelBarFeed({ barHeight = 2 }, 0.5, 1.4)
+  local bar = barParts(row(feed))
+  assertPixels(bar.__h, px, 6, "round(5.6)")
+  assertTrue(math.abs(bar.__h - 6 / 2.8) < 1e-9, "SetHeight in UI units: 6 / 2.8, got " .. bar.__h)
+  assertEqual(#m.__errors, 0)
+end)
+
+test("feed style: under one pixel per unit barHeight 1 still draws one whole pixel", function()
+  for _, scale in ipairs({ 0.7, 0.4 }) do
+    local feed, _, px = pixelBarFeed({ barHeight = 1 }, 1, scale)
+    assertPixels(barParts(row(feed)).__h, px, 1, "max(1, round(" .. scale .. "))")
+  end
+end)
+
+test("feed style: at one pixel per unit the default bar is the old 2 units", function()
+  local feed, _, px = pixelBarFeed({}, 1, 1)
+  assertEqual(px, 1)
+  assertEqual(barParts(row(feed)).__h, 2, "BAR_HEIGHT, unchanged")
+end)
+
+test("feed style: rows at different fractional positions draw bars of equal whole-pixel height", function()
+  local feed, _, px = pixelBarFeed({ barHeight = 1 }, 0.5, 1.4, 3)
+  local rows = F.rows(feed)
+  assertTrue(#rows >= 2, "several rows live, got " .. #rows)
+  local h = barParts(rows[1]).__h
+  for i, r in ipairs(rows) do
+    assertPixels(barParts(r).__h, px, 3, "row " .. i .. ": round(2.8)")
+    assertEqual(barParts(r).__h, h, "row " .. i .. " draws the first row's height")
+  end
+end)
+
 test("feed style: barTrack draws a full-width track under the bar, shown and hidden with it", function()
   local feed, m, Feed = barFeed({ barTrack = true, barHeight = 4, barFrom = "right" }, 0.6)
   local r = row(feed)

@@ -1,6 +1,7 @@
 -- tests/test_options_banner_acts.lua -- O.PageBanner's `acts` (LibKa0s#59, ruling U-08d;
 -- OptionsTabs minor 13, Options minor 35): up to three buttons or checkboxes beside the picker on
--- the one band row, so a host need not drop to PageHeader to add an enable box.
+-- the one band row, so a host need not drop to PageHeader to add an enable box. Four since
+-- OptionsTabs minor 18 (Loot History feedback round 2, F32).
 
 local T = _G.LK_TEST
 local test, assertEqual, assertTrue, assertNil =
@@ -88,13 +89,29 @@ test("acts: one act takes the right half, level with a labeled picker's control"
   assertEqual(y, -14)
 end)
 
-test("acts: past three, the extra are not drawn and the host is told", function()
-  local O, rec, ctx = bench()
+test("acts: four draw beside the picker in five equal cells, and nothing is reported", function()
+  -- Loot History feedback round 2, F32: U-08d's cap moved from three to four (OptionsTabs minor 18).
+  -- red under: a cap of three.
+  local O, rec, ctx = bench(1000)
   rec.chat = {}
   local _, _, widgets = O.PageBanner(ctx,
     spec({ { text = "1" }, { text = "2" }, { text = "3" }, { text = "4" } }))
-  assertEqual(#widgets, 3)
-  assertTrue(table.concat(rec.chat, "\n"):find("acts", 1, true) ~= nil, "reported")
+  done(O)
+  assertEqual(#widgets, 4)
+  assertEqual((offsetOf(widgets[1])), 200 + 4)
+  assertEqual((offsetOf(widgets[4])), 800 + 4)
+  assertEqual(#rec.chat, 0, "four is within the band")
+end)
+
+test("acts: past four, the extra are not drawn and the host is told", function()
+  local O, rec, ctx = bench()
+  rec.chat = {}
+  local _, _, widgets = O.PageBanner(ctx,
+    spec({ { text = "1" }, { text = "2" }, { text = "3" }, { text = "4" }, { text = "5" } }))
+  assertEqual(#widgets, 4)
+  local said = table.concat(rec.chat, "\n")
+  assertTrue(said:find("acts", 1, true) ~= nil, "reported")
+  assertTrue(said:find("holds 4", 1, true) ~= nil, "the line names the cap")
   done(O)
 end)
 
