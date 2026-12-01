@@ -1,0 +1,35 @@
+Independent review of REL-01 (workflow wf_ea5a0d32-79b), must-fix 0
+
+REL-01 (c90a41fe, 4eee7bb6, f99725da) on feat/2026-11-30-libka0s-112-125 holds up apart from the two problems below. I re-ran the whole gate myself. Retail: 5898 passed, 0 failed, 4 skipped (5902). Forever: the same counts. Luacheck: 0 warnings / 0 errors in 447 files. No file is near the 1500-line cap (largest is OptionsSkinPicker.lua at 1399).
+
+What checks out:
+- **test-cases.md:** a fresh `lua tests/run.lua --list` is byte-identical to docs/test-cases.md, CRLF included.
+- **Version lines:** every one reads v1.123.0: the releasing.md semver row, the provenance template and the step-8 note, the README kit line, and the docs/api/README.md rows. The README standards pointer moved to v2.125.0, which matches the standard branch's STANDARDS.md.
+- **CHANGELOG heading:** dated, per releasing.md step 4, before the --release run.
+- **CONSUMERS.md:** matches my fresh git grep over all 20 roster addons' master. No host calls a new member; the SetBadge, openSettings and PixelSize hits are each host's own helpers or the Launcher field. The cited lines BankLedger.toc:64, PanelMaster.toc:77, ItemSearchTip.lua:942 and HoldingsTipPaint.lua:84 are accurate.
+- **Adoption hints:** the test_toc_paths suite entry and both stale TOC comments are in the CHANGELOG re-vendor notes and in releasing.md.
+- **Release bundle:** 20261201-050440 is release 1.123.0 at 4eee7bb6, dirty false, with lint, tests and complexity passing and 0 functions over CCN 15.
+- **No tag, no consumer edits:** no v1.123.0 tag exists, and no consumer repo has the branch or a dirty tree.
+- **The seven CCN splits:** I re-read each one (OptionsSwitch judgeAny/judgeAll, IconBrowser choosingInCombat, WidgetsHeader markLook, Tooltip addTitle/linesTip with NO_OPTS, WidgetsDragPlace hOrigin, TooltipBlock fontable/holdString/anchorHung). All are behavior-preserving, so no minor needs to move.
+
+The two problems:
+1. **check-standard.sh exits 1.** It fails in the standard checkout, and nothing in the REL-01 commits records it.
+2. **Displaced doc comments.** The CCN splits moved the doc comments of three functions onto new helpers.
+
+Problems:
+[
+ {
+  "file": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/scripts/check-standard.sh",
+  "line": 281,
+  "severity": "should-fix",
+  "what": "The brief and the M4 checkpoint (00_PLAN.md line 41) say check-standard.sh must exit 0 against this LibKa0s branch. It exits 1. libka0s-counts reads ../LibKa0s at its newest tag (v1.122.0: 28 majors, 102 files) while the standard branch states 29 and 105, so library-stack.md, STANDARDS.md and EXECUTIVE_SUMMARY.md each FAIL. The branch itself has the matching 29 majors (tests/majors.lua) and 105 files (LibKa0s.xml), so the check should pass once v1.123.0 is tagged. Nothing in the REL-01 commits or the bundle records this. The claim cannot be met before the tag, so the checkpoint record must note the failure and why, rather than report exit 0."
+ },
+ {
+  "file": "LibKa0s/Tooltip.lua",
+  "line": 630,
+  "severity": "should-fix",
+  "what": "The CCN split (4eee7bb6) put new helpers between a public function's `---` doc block and the function, so the doc now sits on the wrong function. Tooltip.lua:623-629: lib.ShowLines' doc and its @return now precede addTitle. WidgetsHeader.lua:137-142: paint's `---` block runs straight into markLook's `---` doc and becomes one block on markLook. WidgetsDragPlace.lua:146-153: lib.DropRecord's doc now precedes hOrigin. Move each helper above its parent's doc block. This is comments only, so no minor moves."
+ }
+]
+
+Fix round: 635f12c4 REL-01: review fixes, c38f8b13 REL-01: review fixes, the release record re-taken (bundle 20261201-052356)
