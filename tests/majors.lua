@@ -108,12 +108,14 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Feed-1.0",
-    files = { "Feed", "FeedModel", "FeedRow", "FeedInput" },
+    files = { "Feed", "FeedModel", "FeedRow", "FeedRowFit", "FeedInput", "FeedPreview" },
     primary = "Feed",
     paired = {
       { file = "FeedModel", minorField = "__modelMinor", probeField = "__modelShellMinor" },
       { file = "FeedRow", minorField = "__rowMinor", probeField = "__rowShellMinor" },
+      { file = "FeedRowFit", minorField = "__fitMinor", probeField = "__fitShellMinor" },
       { file = "FeedInput", minorField = "__inputMinor", probeField = "__inputShellMinor" },
+      { file = "FeedPreview", minorField = "__previewMinor", probeField = "__previewShellMinor" },
     },
   },
   {

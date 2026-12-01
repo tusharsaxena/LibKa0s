@@ -1192,10 +1192,10 @@ Total.
 
 ### test_feed.lua (25)
 
-- feed: the major loads at shell minor 2 and reports its four files
+- feed: the major loads at shell minor 3 and reports its six files
 - feed: the published defaults are the design's numbers
 - feed: without Core, or with a Core under minor 20, the major is absent
-- feed: the three secondaries are paired on the shell's minor
+- feed: the five secondaries are paired on the shell's minor
 - feed: the secondaries load to nothing without the shell
 - feed: New raises without d.content, naming it
 - feed: a method called on something that is not an instance raises
@@ -1218,7 +1218,7 @@ Total.
 - feed: Refresh re-reads the getters and re-anchors the container
 - feed: __Step ticks a built feed whether the clock is armed or not
 
-### test_feed_model.lua (28)
+### test_feed_model.lua (35)
 
 - feed model: an empty descriptor snapshots every published default
 - feed model: garbage values fall back to the defaults, and unknown keys are ignored
@@ -1233,6 +1233,8 @@ Total.
 - feed model: PlaceFromRect keeps a rect at its slot for every slot and both grows
 - feed model: PlaceFromRect redraws every drop on a 1920 x 1080 screen where it was dropped
 - feed model: PlaceFromRect breaks a tie in SLOTS order
+- feed model: on ultrawide screens a drop re-slots to the nearest slot and lands exactly (F40)
+- feed model: the 32:9 residual drop LibKa0s#120 named lands exactly from BOTTOM (F40)
 - feed model: RowHeight never goes under rowHeight, and sums the filled lines
 - feed model: Layout stacks mixed heights with the gap, newest at 0
 - feed model: the fade enter eases out over enterTime
@@ -1248,8 +1250,13 @@ Total.
 - feed model: a raising reducer keeps the newer payload and hands back its error
 - feed model: a reducer answering nil keeps the newer payload
 - feed model: Drain presents only the newest n, oldest first, and frees the rest
+- feed model: exit defaults to fade over exitTime, which follows fadeTime
+- feed model: the default exit is the old fade, frame for frame
+- feed model: each slide exit leaves toward its side by a width or a height, fading as it goes
+- feed model: exitTime, not fadeTime, times the exit; exit none ends at the hold's end
+- feed model: a drop leaves the way the exit does, over DROP_FADE, from where the row stood
 
-### test_feed_style.lua (39)
+### test_feed_style.lua (45)
 
 - feed style: the container is HIGH, not toplevel, clamped and mouse-off; rows sit above it
 - feed style: overlapping rows and peer feeds sit in distinct level bands (frame-layering-§3)
@@ -1270,6 +1277,12 @@ Total.
 - feed style: barFrom right anchors the bar at the right edge, at the foot or the top
 - feed style: barDirection fill draws 1 - frac, growing from empty over the hold
 - feed style: barHeight sizes the bar, clamped to 1..12
+- feed style: barHeight 1 at 1.6875 px per unit rounds to 2 whole pixels, its offsets on the grid
+- feed style: barHeight is UI units snapped to whole pixels, the track's height and offsets too
+- feed style: at 2.8 px per unit barHeight 2 draws round(5.6) = 6 pixels, 6 / 2.8 units
+- feed style: under one pixel per unit barHeight 1 still draws one whole pixel
+- feed style: at one pixel per unit the default bar is the old 2 units
+- feed style: rows at different fractional positions draw bars of equal whole-pixel height
 - feed style: barTrack draws a full-width track under the bar, shown and hidden with it
 - feed style: the track follows the skin's bar.bg unless its companion is off
 - feed style: a Refresh that only flips the bar's direction re-sizes it, the clock unmoved
@@ -1291,7 +1304,7 @@ Total.
 - feed style: the first piece is never dropped, and an overflowing one is bounded to ellipsize
 - feed style: a pooled string bounded by one payload is unbounded for the next
 
-### test_feed_motion.lua (12)
+### test_feed_motion.lua (17)
 
 - feed motion: the clock arms on the first push and is nil once every row has gone
 - feed motion: a feed showing only sticky rows sleeps once their enter is done
@@ -1305,6 +1318,11 @@ Total.
 - feed motion: smooth reposition reaches targetY over SLIDE_TIME, calling SetPoint only while it moves
 - feed motion: with smooth off a row snaps to its new Y
 - feed motion: settle calls content once at paintedAt + settle and never again
+- feed motion: an untouched exit fades where the row stands, as before
+- feed motion: a slide exit carries the row out toward its side while it fades
+- feed motion: exit none takes the row away the moment its hold ends
+- feed motion: a dismissed row leaves by the exit, over DROP_FADE
+- feed motion: a hovered row holds its exit where it is while the feed is pinned
 
 ### test_feed_input.lua (22)
 
@@ -1331,7 +1349,7 @@ Total.
 - feed input: a strip never overlaps the drag handle, whichever way the stack grows
 - feed input: a strip sits on the top edge growing down too, and flips under it near the screen's top
 
-### test_feed_close.lua (9)
+### test_feed_close.lua (11)
 
 - feed close: a row whose life runs out closes once with "fade", its frame and payload in hand
 - feed close: the shown cap's drop closes with "drop" when its fade ends, not when it starts
@@ -1342,6 +1360,23 @@ Total.
 - feed close: a payload never shown closes nothing (content skip, waiting list, held drain)
 - feed close: a raising onClose reaches geterrorhandler and the feed runs on
 - feed close: without onClose every path runs as before
+- feed close: a slide exit closes once with its reason, when the exit ends (FeedModel 5)
+- feed close: exit none closes with "fade" at the hold's end, and a capped drop with "drop" at once
+
+### test_feed_preview.lua (12)
+
+- feed preview: PreviewRow answers a handle whose frame sits under the parent, hidden until painted
+- feed preview: PreviewRow raises without a parent frame, and a descriptor is optional
+- feed preview: a preview row draws exactly what a live row draws for the same spec
+- feed preview: on the skinned path a preview row wears the live row's font objects
+- feed preview: Paint takes a copy of the spec, and a later paint draws only what it is given
+- feed preview: a static bar draws at the fraction given, and none without one
+- feed preview: Regions answers every part's rect in the row's own coordinates
+- feed preview: an empty part's rect is its slot, at the height it would draw
+- feed preview: under right alignment the parts and their empty slots swap sides
+- feed preview: a filled part whose width cannot be measured takes its slot
+- feed preview: Release hides the row, retires the handle, and the parent's next preview reuses it
+- feed preview: a preview row never touches a feed's machinery
 
 ### test_callout.lua (52)
 
@@ -4278,12 +4313,13 @@ Total.
 - gate clients: a retail keybind row is never drawn on Forever
 - gate clients: a clients typo raises at registration and names the entry
 
-### test_options_banner_acts.lua (10)
+### test_options_banner_acts.lua (11)
 
 - acts: a Button and a CheckBox draw beside the picker, third return in act order
 - acts: the band splits into equal cells, re-placed when the chrome learns its width
 - acts: one act takes the right half, level with a labeled picker's control
-- acts: past three, the extra are not drawn and the host is told
+- acts: four draw beside the picker in five equal cells, and nothing is reported
+- acts: past four, the extra are not drawn and the host is told
 - acts: `acts` wins over `action`, and a banner with neither is unchanged
 - acts: a re-render releases the old widgets once the new ones exist, never early
 - acts: a click and a toggle are refused in combat
@@ -6764,11 +6800,12 @@ Total.
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
 | test_feed.lua | 25 |
-| test_feed_model.lua | 28 |
-| test_feed_style.lua | 39 |
-| test_feed_motion.lua | 12 |
+| test_feed_model.lua | 35 |
+| test_feed_style.lua | 45 |
+| test_feed_motion.lua | 17 |
 | test_feed_input.lua | 22 |
-| test_feed_close.lua | 9 |
+| test_feed_close.lua | 11 |
+| test_feed_preview.lua | 12 |
 | test_callout.lua | 52 |
 | test_callout_look.lua | 32 |
 | test_callout_voice.lua | 30 |
@@ -6879,7 +6916,7 @@ Total.
 | test_options_tabbed.lua | 20 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
-| test_options_banner_acts.lua | 10 |
+| test_options_banner_acts.lua | 11 |
 | test_options_nav.lua | 14 |
 | test_options_sidetabs.lua | 12 |
 | test_options_drawer.lua | 26 |
@@ -6989,4 +7026,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5899** |
+| **Total** | **5932** |

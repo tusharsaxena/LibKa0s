@@ -209,3 +209,76 @@ test("feed motion: settle calls content once at paintedAt + settle and never aga
   settle(feed0, 3)
   assertEqual(#content0, 1, "settle 0 is off")
 end)
+
+-- == the exit (Loot History feedback round 2, F31) ============================================
+
+--- A feed whose one row "a" sits at the anchor with its hold just run out (smooth off).
+local function exiting(motion)
+  motion.smooth = false
+  motion.enterTime, motion.hold = 0, 1
+  local feed, m, _, Feed = F.feed({ motion = motion })
+  push(feed, "a")
+  local f = F.row(feed, "a")
+  settle(feed, 1)
+  return feed, f, Feed, m
+end
+
+test("feed motion: an untouched exit fades where the row stands, as before", function()
+  local feed, f = exiting({})
+  local x, y = f.__point[4], f.__point[5]
+  settle(feed, 0.5)
+  assertTrue(f:GetAlpha() < 1 and f:GetAlpha() > 0, "fading")
+  assertEqual(f.__point[4], x, "no horizontal move"); assertEqual(f.__point[5], y, "no vertical move")
+  settle(feed, 0.6)
+  assertEqual(feed:Stats().live, 0, "gone after fadeTime")
+end)
+
+test("feed motion: a slide exit carries the row out toward its side while it fades", function()
+  local feed, f, Feed = exiting({ exit = "right", exitTime = 0.5 })
+  settle(feed, 0.25)
+  near(f.__point[4], Feed.WIDTH * 0.25, "half the exit: a quarter of the width, eased in")
+  near(f:GetAlpha(), 0.5, "and half faded")
+  local up = exiting({ exit = "up", exitTime = 0.5 })
+  settle(up, 0.25)
+  local fu = F.rows(up)[1]
+  assertTrue(fu.__point[5] > 0, "up moves the row up from the anchor")
+  settle(feed, 0.3)
+  assertEqual(feed:Stats().live, 0, "gone at exitTime")
+end)
+
+test("feed motion: exit none takes the row away the moment its hold ends", function()
+  local feed, m = F.feed({ motion = { smooth = false, enterTime = 0, hold = 1, exit = "none" } })
+  push(feed, "a")
+  settle(feed, 0.95)
+  assertEqual(feed:Stats().live, 1, "still holding")
+  settle(feed, 0.1)
+  assertEqual(feed:Stats().live, 0, "no fade at all")
+  assertEqual(#m.__errors, 0)
+end)
+
+test("feed motion: a dismissed row leaves by the exit, over DROP_FADE", function()
+  local feed, _, _, Feed = F.feed({ motion = { smooth = false, enter = "none", exit = "left" } })
+  push(feed, "a")
+  F.step(feed, 0.05)
+  local f = F.row(feed, "a")
+  assertTrue(feed:Dismiss("a"))
+  F.step(feed, Feed.DROP_FADE / 2)
+  near(f.__point[4], -Feed.WIDTH * 0.25, "half the drop: a quarter of the width to the left")
+  settle(feed, Feed.DROP_FADE)
+  assertEqual(feed:Stats().dropping, 0, "released")
+  local feedN = F.feed({ motion = { smooth = false, enter = "none", exit = "none" } })
+  push(feedN, "a")
+  assertTrue(feedN:Dismiss("a"))
+  F.step(feedN, 0.01)
+  assertEqual(feedN:Stats().dropping, 0, "exit none: a dismiss is gone on the next tick")
+end)
+
+test("feed motion: a hovered row holds its exit where it is while the feed is pinned", function()
+  local feed, f = exiting({ exit = "down", exitTime = 1, pin = true })
+  settle(feed, 0.5)
+  local y, a = f.__point[5], f:GetAlpha()
+  f:__fire("OnEnter")
+  settle(feed, 2)
+  assertEqual(f.__point[5], y, "frozen mid-exit"); assertEqual(f:GetAlpha(), a)
+  assertEqual(feed:Stats().live, 1)
+end)

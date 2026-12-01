@@ -295,6 +295,76 @@ test("feed model: PlaceFromRect breaks a tie in SLOTS order", function()
   assertEqual(x, 0); assertEqual(y, -260)
 end)
 
+-- F40 (the owner's ruling): minor 2's nearest-slot re-slot and minor 4's unclamped nudge together.
+-- On screens wider than 1920 the nearest slot can sit more than NUDGE_MAX from the drop, which is
+-- the residual LibKa0s#120 named; the drop must still land exactly, from the nearest slot.
+
+--- The slot nearest a rect's grow origin, by brute force over lib.SLOTS (first wins a tie). Each
+--- slot's column and row read from its name, as fractions of the screen: 0, a half or 1.
+local COL = { LEFT = 0, RIGHT = 1 }
+local ROW = { BOTTOM = 0, TOP = 1 }
+local function part(slot, map)
+  for word, f in pairs(map) do
+    if slot:find(word) then return f end
+  end
+  return 0.5
+end
+
+local function nearestSlot(Feed, grow, l, b, r, t, W, H)
+  local I, best, bestD = Feed.SLOT_INSET
+  local oy = grow == "DOWN" and t or b
+  for _, slot in ipairs(Feed.SLOTS) do
+    local cx, ry = part(slot, COL), part(slot, ROW)
+    local ax = cx * W + (cx == 0 and I or cx == 1 and -I or 0)
+    local ay = ry * H + (ry == 0 and I or ry == 1 and -I or 0)
+    local ox = l + cx * (r - l)
+    local d = (ox - ax) ^ 2 + (oy - ay) ^ 2
+    if not bestD or d < bestD then best, bestD = slot, d end
+  end
+  return best
+end
+
+test("feed model: on ultrawide screens a drop re-slots to the nearest slot and lands exactly (F40)", function()
+  local M, Feed = model()
+  local w, h, past = 320, 160, 0
+  for _, screen in ipairs({ { 3440, 1440 }, { 4267, 1200 }, { 5120, 1440 }, { 7680, 1440 } }) do
+    local W, H = screen[1], screen[2]
+    for _, grow in ipairs({ "UP", "DOWN" }) do
+      for l = 0, W - w, 160 do
+        for b = 0, H - h, 120 do
+          local slot, x, y = M.PlaceFromRect(grow, l, b, l + w, b + h, W, H)
+          local tag = W .. "x" .. H .. " " .. grow .. " " .. l .. "," .. b .. " -> " .. slot
+          assertEqual(slot, nearestSlot(Feed, grow, l, b, l + w, b + h, W, H), tag .. " nearest")
+          local _, ox, oy = M.SlotOffset(slot, x, y)
+          local rl, rb, rr, rt = rectFor(slot, grow, ox, oy, w, h, W, H)
+          assertNear(rl, l, tag .. " left"); assertNear(rb, b, tag .. " bottom")
+          assertNear(rr, l + w, tag .. " right"); assertNear(rt, b + h, tag .. " top")
+          -- The snapshot keeps the saved nudge, so the host's read-back lands there too.
+          local L = M.Snapshot({ layout = { slot = slot, x = x, y = y, grow = grow } }).layout
+          assertEqual(L.x, x, tag .. " saved x"); assertEqual(L.y, y, tag .. " saved y")
+          if math.abs(x) > Feed.NUDGE_MAX then past = past + 1 end
+        end
+      end
+    end
+  end
+  assertTrue(past > 0, "the sweep reaches drops NUDGE_MAX would have clamped")
+end)
+
+test("feed model: the 32:9 residual drop LibKa0s#120 named lands exactly from BOTTOM (F40)", function()
+  -- 4267 x 1200 (32:9 at a 0.64 UI scale): BOTTOMRIGHT's rect moved 2600 units left. Through
+  -- FeedModel 3 the nudge from BOTTOM clamped to -600, 46 units off the drop.
+  local M, Feed = model()
+  local W, H, I = 4267, 1200, Feed.SLOT_INSET
+  local right = W - I - 2600
+  local slot, x, y = M.PlaceFromRect("UP", right - 320, I, right, I + 48, W, H)
+  assertEqual(slot, "BOTTOM")
+  assertEqual(x, (right - 160) - W / 2); assertEqual(y, 0)
+  assertTrue(x < -Feed.NUDGE_MAX, "past the sliders' range")
+  local _, ox, oy = M.SlotOffset(slot, x, y)
+  local l, b, r = rectFor(slot, "UP", ox, oy, 320, 48, W, H)
+  assertEqual(l, right - 320); assertEqual(r, right); assertEqual(b, I)
+end)
+
 -- == heights and layout =======================================================================
 
 test("feed model: RowHeight never goes under rowHeight, and sums the filled lines", function()
@@ -482,4 +552,97 @@ test("feed model: Drain presents only the newest n, oldest first, and frees the 
   local p2, f2 = {}, {}
   assertEqual(M.Drain({ { key = "a" } }, 5, p2, f2), 1, "fewer waiting than n")
   assertEqual(#f2, 0)
+end)
+
+-- == the exit (Loot History feedback round 2, F31) ============================================
+
+test("feed model: exit defaults to fade over exitTime, which follows fadeTime", function()
+  local M, Feed = model()
+  local m = M.Snapshot({}).motion
+  assertEqual(m.exit, "fade", "an untouched host keeps the fade")
+  assertEqual(m.exitTime, Feed.FADE_TIME, "exitTime defaults to fadeTime")
+  assertEqual(M.Snapshot({ motion = { fadeTime = 2.5 } }).motion.exitTime, 2.5, "it follows a host's fadeTime")
+  local own = M.Snapshot({ motion = { fadeTime = 2.5, exitTime = 0.4 } }).motion
+  assertEqual(own.exitTime, 0.4, "an exitTime of the host's own wins")
+  assertEqual(own.fadeTime, 2.5, "fadeTime is still read")
+  for _, bad in ipairs({ "sideways", 7, true }) do
+    assertEqual(M.Snapshot({ motion = { exit = bad } }).motion.exit, "fade", "garbage exit is the fade")
+  end
+  assertEqual(M.Snapshot({ motion = { exitTime = -1 } }).motion.exitTime, Feed.FADE_TIME, "garbage exitTime")
+  for _, dir in ipairs({ "left", "right", "up", "down" }) do
+    assertEqual(M.Snapshot({ motion = { exit = dir } }).motion.exit, dir)
+  end
+  local none = M.Snapshot({ motion = { exit = "none", exitTime = 3 } }).motion
+  assertEqual(none.exit, "none"); assertEqual(none.exitTime, 0, "none takes no time")
+end)
+
+test("feed model: the default exit is the old fade, frame for frame", function()
+  local M, m = motion({ enterTime = 0.25, hold = 4, fadeTime = 1 })
+  local e = { t = 4.25, h = 48 }
+  for _, step in ipairs({ 0.1, 0.2, 0.3, 0.25 }) do
+    local before = e.t
+    local a, dx, dy, bar, done = M.Advance(e, m, step, false, 300)
+    assertEqual(e.phase, "fade")
+    assertNear(a, 1 - (before + step - 4.25) / 1, "alpha falls linearly over fadeTime")
+    assertEqual(dx, 0); assertEqual(dy, 0); assertEqual(bar, 0); assertFalse(done)
+  end
+end)
+
+test("feed model: each slide exit leaves toward its side by a width or a height, fading as it goes", function()
+  local M, m = motion({ enterTime = 0, hold = 1, exitTime = 0.4 })
+  local cases = { left = { -300, 0 }, right = { 300, 0 }, up = { 0, 50 }, down = { 0, -50 } }
+  for dir, want in pairs(cases) do
+    m.exit = dir
+    local e = { t = 0, h = 50 }
+    local a, dx, dy = M.Advance(e, m, 1, false, 300)   -- the hold's last instant: the exit's start
+    assertEqual(e.phase, "fade", dir .. " is in its exit")
+    assertEqual(a, 1, dir .. " starts opaque"); assertNear(dx, 0, dir); assertNear(dy, 0, dir)
+    a, dx, dy = M.Advance(e, m, 0.2, false, 300)       -- half the exit: eased in, u * u
+    assertNear(a, 0.5, dir .. " half faded")
+    assertNear(dx, want[1] * 0.25, dir .. " dx half"); assertNear(dy, want[2] * 0.25, dir .. " dy half")
+    a, dx, dy = M.Advance(e, m, 0.1, false, 300)
+    assertNear(a, 0.25, dir .. " three quarters")
+    assertNear(dx, want[1] * 0.5625, dir .. " dx"); assertNear(dy, want[2] * 0.5625, dir .. " dy")
+    local _, _, _, _, done = M.Advance(e, m, 0.1, false, 300)
+    assertTrue(done, dir .. " gone at exitTime")
+  end
+end)
+
+test("feed model: exitTime, not fadeTime, times the exit; exit none ends at the hold's end", function()
+  local M, m = motion({ enterTime = 0, hold = 1, fadeTime = 4, exitTime = 0.5 })
+  local e = { t = 0, h = 48 }
+  local a = M.Advance(e, m, 1.25, false)
+  assertNear(a, 0.5, "half of the 0.5 s exit, not of the 4 s fadeTime")
+  local _, _, _, _, done = M.Advance(e, m, 0.25, false)
+  assertTrue(done)
+  local M2, m2 = motion({ enterTime = 0, hold = 1, exit = "none", fadeTime = 4 })
+  local e2 = { t = 0, h = 48 }
+  local a2, _, _, _, d2 = M2.Advance(e2, m2, 0.99, false)
+  assertEqual(a2, 1); assertFalse(d2, "holding")
+  _, _, _, _, d2 = M2.Advance(e2, m2, 0.02, false)
+  assertTrue(d2, "none: gone the moment the hold ends")
+  -- An older shell's hand-built motion with no exit keys still runs the fade over fadeTime.
+  local e3 = { t = 1.5, h = 48 }
+  local a3 = M.Advance(e3, { enterTime = 0, hold = 1, fadeTime = 1 }, 0, false)
+  assertNear(a3, 0.5, "no exitTime: fadeTime")
+end)
+
+test("feed model: a drop leaves the way the exit does, over DROP_FADE, from where the row stood", function()
+  local M, m = motion({ exit = "right" })
+  local e = { t = 0, phase = "drop", a0 = 0.8, h = 48, dx = -30, dy = 0 }
+  local a, dx, dy, bar, done = M.Advance(e, m, 0.1, true, 300)
+  assertNear(a, 0.4, "half the drop, from 0.8, whatever pauses")
+  assertNear(dx, -30 + 300 * 0.25, "from its own offset, eased in toward the right")
+  assertEqual(dy, 0); assertEqual(bar, 0); assertFalse(done)
+  done = select(5, M.Advance(e, m, 0.1, true, 300))
+  assertTrue(done, "released at DROP_FADE")
+  -- The fade drop is the old one: offsets 0 whatever the row had.
+  local Mf, mf = motion()
+  local ef = { t = 0, phase = "drop", a0 = 1, h = 48, dx = -30, dy = 4 }
+  local _, fx, fy = Mf.Advance(ef, mf, 0.1, true, 300)
+  assertEqual(fx, 0); assertEqual(fy, 0)
+  -- none: gone on the drop's first tick.
+  local Mn, mn = motion({ exit = "none" })
+  local _, _, _, _, dn = Mn.Advance({ t = 0, phase = "drop", a0 = 1, h = 48 }, mn, 0.01, false, 300)
+  assertTrue(dn, "none drops at once")
 end)

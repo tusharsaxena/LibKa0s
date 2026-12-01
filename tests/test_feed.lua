@@ -1,6 +1,6 @@
 -- tests/test_feed.lua -- LibKa0s-Feed-1.0, the toast feed (Loot History #38): the shell.
 --
--- The bench is tests/fixture_feed.lua: a fresh environment per case with Core and the feed's three
+-- The bench is tests/fixture_feed.lua: a fresh environment per case with Core and the feed's six
 -- files loaded. The pure half's cases are tests/test_feed_model.lua.
 
 local T = _G.LK_TEST
@@ -14,14 +14,16 @@ local MAJOR = F.MAJOR
 
 -- == load and construction ====================================================================
 
-test("feed: the major loads at shell minor 2 and reports its four files", function()
+test("feed: the major loads at shell minor 3 and reports its six files", function()
   local _, Feed = F.env()
   assertEqual(Feed.MAJOR, MAJOR)
-  assertEqual(Feed.MINOR, 2)
-  assertEqual(Feed.MODULES.Feed, 2)
-  assertEqual(Feed.MODULES.FeedModel, 4)
-  assertEqual(Feed.MODULES.FeedRow, 3)
+  assertEqual(Feed.MINOR, 3)
+  assertEqual(Feed.MODULES.Feed, 3)
+  assertEqual(Feed.MODULES.FeedModel, 5)
+  assertEqual(Feed.MODULES.FeedRow, 4)
+  assertEqual(Feed.MODULES.FeedRowFit, 1)
   assertEqual(Feed.MODULES.FeedInput, 2)
+  assertEqual(Feed.MODULES.FeedPreview, 1)
   assertEqual(T.feed, T.mocks.LibStub(MAJOR), "the runner's whole-payload load carries it too")
 end)
 
@@ -49,12 +51,21 @@ test("feed: without Core, or with a Core under minor 20, the major is absent", f
   assertNil(m2.LibStub(MAJOR, true), "Core 19")
 end)
 
-test("feed: the three secondaries are paired on the shell's minor", function()
+test("feed: the five secondaries are paired on the shell's minor", function()
   local m, Feed = F.env()
-  assertEqual(Feed.__modelMinor, 4)
+  assertEqual(Feed.__modelMinor, 5)
   assertEqual(Feed.__modelShellMinor, Feed.MINOR, "the model attached to the live shell")
-  assertEqual(Feed.__rowMinor, 3)
+  assertEqual(Feed.__rowMinor, 4)
   assertEqual(Feed.__rowShellMinor, Feed.MINOR, "the rows attached to the live shell")
+  assertEqual(Feed.__fitMinor, 1)
+  assertEqual(Feed.__fitShellMinor, Feed.MINOR, "the fit attached to the live shell")
+  assertEqual(Feed.__previewMinor, 1)
+  assertEqual(Feed.__previewShellMinor, Feed.MINOR, "the preview row attached to the live shell")
+  assertEqual(type(Feed.__fit), "table")
+  assertEqual(type(Feed.PreviewRow), "function")
+  for _, name in ipairs({ "JoinAll", "FitRow", "WidthOf" }) do
+    assertEqual(type(Feed.__fit[name]), "function", "__fit." .. name)
+  end
   assertEqual(Feed.__inputMinor, 2)
   assertEqual(Feed.__inputShellMinor, Feed.MINOR, "the input attached to the live shell")
   assertEqual(type(Feed.__model), "table")
@@ -80,16 +91,16 @@ test("feed: the three secondaries are paired on the shell's minor", function()
   assertTrue(Feed.__row == row, "the rows are not rebuilt")
   assertTrue(Feed.__input == input, "the input is not rebuilt")
   -- A shell at another minor makes the same secondaries attach again.
-  Feed.MINOR = 3
+  Feed.MINOR = 4
   Loader.load("LibKa0s/FeedModel.lua", nil, m)
   Loader.load("LibKa0s/FeedRow.lua", nil, m)
   Loader.load("LibKa0s/FeedInput.lua", nil, m)
   assertTrue(Feed.__model ~= model, "the model re-attaches to a newer shell")
   assertTrue(Feed.__row ~= row, "the rows re-attach to a newer shell")
   assertTrue(Feed.__input ~= input, "the input re-attaches to a newer shell")
-  assertEqual(Feed.__modelShellMinor, 3)
-  assertEqual(Feed.__rowShellMinor, 3)
-  assertEqual(Feed.__inputShellMinor, 3)
+  assertEqual(Feed.__modelShellMinor, 4)
+  assertEqual(Feed.__rowShellMinor, 4)
+  assertEqual(Feed.__inputShellMinor, 4)
 end)
 
 test("feed: the secondaries load to nothing without the shell", function()
@@ -97,7 +108,9 @@ test("feed: the secondaries load to nothing without the shell", function()
   Loader.load("LibKa0s/Core.lua", nil, m)
   Loader.load("LibKa0s/FeedModel.lua", nil, m)
   Loader.load("LibKa0s/FeedRow.lua", nil, m)
+  Loader.load("LibKa0s/FeedRowFit.lua", nil, m)
   Loader.load("LibKa0s/FeedInput.lua", nil, m)
+  Loader.load("LibKa0s/FeedPreview.lua", nil, m)
   assertNil(m.LibStub(MAJOR, true))
 end)
 

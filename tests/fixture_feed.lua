@@ -1,7 +1,7 @@
 -- tests/fixture_feed.lua -- the bench the LibKa0s-Feed-1.0 suites share.
 --
 -- Every case runs on a fresh environment with the kit's paint recorder (so regions and children
--- are distinct, recording objects), Core and the feed's four files loaded (and Media,
+-- are distinct, recording objects), Core and the feed's six files loaded (and Media,
 -- Skin and Widgets when the case asks for the skinned path). CreateFrame is wrapped so each frame
 -- records what the feed tells it (strata, toplevel, clamp, mouse, points and how many SetPoint calls,
 -- alpha, size, scripts) and answers the getters from that record: the kit's universal frame answers
@@ -17,7 +17,8 @@ local installPaint = dofile("tests/_kit/mock_paint.lua")
 
 local F = {}
 F.MAJOR = "LibKa0s-Feed-1.0"
-F.FILES = { "LibKa0s/Feed.lua", "LibKa0s/FeedModel.lua", "LibKa0s/FeedRow.lua", "LibKa0s/FeedInput.lua" }
+F.FILES = { "LibKa0s/Feed.lua", "LibKa0s/FeedModel.lua", "LibKa0s/FeedRow.lua", "LibKa0s/FeedRowFit.lua",
+  "LibKa0s/FeedInput.lua", "LibKa0s/FeedPreview.lua" }
 
 -- The environment each feed was made in, so the helpers take a feed alone.
 local ENV = setmetatable({}, { __mode = "k" })

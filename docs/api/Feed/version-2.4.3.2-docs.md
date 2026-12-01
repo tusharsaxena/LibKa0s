@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor **2** · `FeedModel.lua` minor **4** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 2 (paired on `Feed.lua`'s minor) |
 | Shipped in | v1.123.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [2.3.3.2](./version-2.3.3.2-docs.md) (unreleased, superseded before v1.123.0) — a drop's nudge was clamped to `±NUDGE_MAX` (600), on the drag stop and again on every snapshot read, so on a UIParent wider than about 2440 units a drop between two slot columns snapped back |
-| Superseded by | — |
+| Superseded by | [3.5.4.1.2.1](./version-3.5.4.1.2.1-docs.md) (v1.124.0) — the exit (`motion.exit`, `motion.exitTime`), `Feed.PreviewRow`, and a countdown bar snapped to whole physical pixels |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 2, FeedModel = 4, FeedRow = 3, FeedInput = 2 }` |
@@ -605,3 +605,12 @@ secondaries are paired on the shell's minor (`lib.__modelMinor` / `lib.__modelSh
 secondary re-attaches whenever the winning shell's minor is not the one it attached to. A host that
 vendors the four files alone ahead of a full re-vendor lists them in its TOC after `LibKa0s.xml` and
 records that as a temporary deviation.
+
+## Moving to 3.5.4.1.2.1
+
+`Feed.lua` 2 -> 3, `FeedModel.lua` 4 -> 5, `FeedRow.lua` 3 -> 4, and two new files, `FeedRowFit.lua` 1 and
+`FeedPreview.lua` 1 (Ka0s Loot History's feedback round 2, F31, F34, F38, F39 and the ruling F40). All
+additive: `motion.exit` and `motion.exitTime` default to the old fade over `fadeTime`; `Feed.PreviewRow(parent,
+d)` is a new lib-level member (check it exists before calling it); the countdown bar keeps `barHeight` in UI
+units and draws it as whole physical pixels where the client answers a pixel grid. `onClose`, `NUDGE_LIMIT`
+and the free drop are unchanged, and a drop still re-slots to the nearest slot. Nothing is owed.

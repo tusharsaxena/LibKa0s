@@ -24,12 +24,14 @@
 --
 -- == THE FILES ================================================================================
 --
--- Four files, one major. This shell owns the constants, `New`, the instance state and the method
+-- Six files, one major. This shell owns the constants, `New`, the instance state and the method
 -- table, which it publishes as `lib.__methods`. FeedModel.lua is the pure half (no frames: the
 -- snapshot, the layout math, the phase machine, merge and drain) behind `lib.__model`,
--- FeedRow.lua builds and paints rows behind `lib.__row`, and FeedInput.lua owns the pointer, the
--- drag and the strip behind `lib.__input` (peeled from here at 954 lines, on the design's 900-line
--- trigger), reaching back through `lib.__shell`. All three are paired on this file's minor and
+-- FeedRow.lua builds and paints rows behind `lib.__row`, FeedRowFit.lua fits a row's parts to
+-- their lines behind `lib.__fit` (peeled from FeedRow.lua at its minor 4), FeedInput.lua owns the
+-- pointer, the drag and the strip behind `lib.__input` (peeled from here at 954 lines, on the
+-- design's 900-line trigger), reaching back through `lib.__shell`, and FeedPreview.lua is
+-- `lib.PreviewRow`, one row drawn outside any feed. All five are paired on this file's minor and
 -- read at call time, so a newer secondary reaches a feed on the next call.
 --
 -- == THE ENGINE ===============================================================================
@@ -65,6 +67,9 @@
 -- the reason "fade", "drop", "dismiss" or "clear", so a host releases per-row state reliably.
 -- Still minor 2 (LK-120, LibKa0s#120): `lib.NUDGE_LIMIT`, the most a stored nudge holds; NUDGE_MAX is
 -- now only the sliders' range (FeedModel minor 4 lifts the drop clamp).
+-- Minor 3 (Loot History's feedback round 2, F34): the six-file list above, with FeedRowFit.lua and
+-- FeedPreview.lua (`lib.PreviewRow`), over minor 2's onClose and NUDGE_LIMIT (v1.123.0); no code
+-- moved here. The five secondaries are paired on this minor, so each re-attaches to it.
 --
 -- == DEPENDENCIES =============================================================================
 --
@@ -76,7 +81,7 @@ local core = LibStub and LibStub("LibKa0s-Core-1.0", true)
 local NEEDS_CORE = 20   -- ClassColor (Core minor 20)
 if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary; module absent
 
-local MAJOR, MINOR = "LibKa0s-Feed-1.0", 2
+local MAJOR, MINOR = "LibKa0s-Feed-1.0", 3
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
