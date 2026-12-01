@@ -1,0 +1,41 @@
+Independent review of LK-120 (workflow wf_ea5a0d32-79b), must-fix 0
+
+LK-120 (f1bffb75) reviewed. The gate is green: Retail 5894 passed / 0 failed / 4 skipped, Forever the same, and luacheck reports 0 warnings / 0 errors in 447 files. The largest lib file is 1399 lines, and the new WidgetsDragPlace.lua is 529.
+
+All nine owner rulings are honored:
+- Q1 look: 18px, solid edge, 2px gap.
+- Q2 label: unchanged.
+- Q3 marker: untouched.
+- Q4 side: AnchorSide puts UP and any compound with UP at BOTTOM, everything else at TOP, and side overrides.
+- Q5 close: the X is optional, since onClose was never enforced.
+- Q6 coverage: DragHandle only, and no consumer repo was edited.
+- Q7 drops: DropRecord saves the free drop, clamped only to the screen. Snap is opt-in, measures on the extent, highlights during the drag and lands flush with SnapRect. FeedModel 4 lifts the NUDGE_MAX clamp, and a 2600-unit test on a 4267-wide UIParent saves where released and survives a Refresh.
+- Q8 right-click: one openSettings(button) drives the gear, the handle and its marks, and the anchor strip's right-click while unlocked.
+- Shape: options on DragHandle, with dock = "anchor" stacking beyond the handle, taking its slot when locked and flipping together.
+
+Hosts that do not opt in are unaffected:
+- In DragHandle, the place hooks are nil-guarded and dhRightClick and dhOpenSettings behave as before without openSettings.
+- The TestStrip change only affects dock = "anchor".
+- The Widgets.lua and DragHandle header edits are comment-only.
+
+Minors moved once against v1.122.0: Widgets 30 to 31, WidgetsDragHandle 17 to 18, FeedModel 3 to 4, and WidgetsDragPlace starts at 1. The Feed shell was already moved to 2 by LK-118. LibKa0s.xml, tests/majors.lua (with pairing), tests/run.lua, the CHANGELOG, the new docs/api versions with the old ones marked superseded, and the member manifests are all updated. The 40 anchor tests assert real behavior. Retail+Forever guards are in place: issecretvalue, CreateFrame and InCombatLockdown are all guarded. The only allocation is the snap tick, which runs only during a snap drag and is throttled to 0.05 s. No British spellings found.
+
+Two should-fix issues remain, both about state that goes stale on a show or hide; neither is a must-fix.
+
+Problems:
+[
+ {
+  "file": "LibKa0s/Widgets.lua",
+  "line": 768,
+  "severity": "should-fix",
+  "what": "For dock = \"anchor\", a docked strip's OnHide only runs tellOffset. It never re-runs the handle's layout. With two strips docked to one handle (test and sim), hiding the inner one leaves the outer one at its old offset, with a gap where the hidden strip was. The flip decision (stackReach) also goes stale until something else calls layout. WidgetsDragPlace header THE STACK AND THE FLIP promises a stack of every shown strip. Fix: on OnHide of an anchor-docked strip, call place(s) (or layout(h,false))."
+ },
+ {
+  "file": "LibKa0s/WidgetsDragPlace.lua",
+  "line": 496,
+  "severity": "should-fix",
+  "what": "dockStrip never hooks the handle's OnShow/OnHide. On a handle with NO place spec (the documented fallback, placeStrip lines 521-525), the strip's EnableMouse(shown(h)) is set only at dock time and when the strip shows. A strip docked while the handle was hidden therefore keeps the mouse off after unlock (no right-click to openSettings), and one docked while unlocked keeps the mouse on after lock, swallowing clicks over the display area. For place-spec handles this is covered by attach's watch(h,h,{OnShow,OnHide}). Fix: have dockStrip watch the handle's show/hide and refresh the mouse."
+ }
+]
+
+Fix round: 39f6a964 LK-120: review fixes
