@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.124.0 — unreleased
+## v1.124.0 — 2026-12-01
 
 Opened 2026-11-30, on `feat/2026-11-30-lh-feedback-2`: Ka0s Loot History's feedback round 2, items F31 (exit animations), F34 (a stand-alone preview row), F38 and F39 (the countdown bar on the pixel grid), F32 (a fourth act on the page banner) and F40 (the drop, reconciled with v1.123.0), from that repo's spec `docs/superpowers/specs/2026-11-30-feedback-round-2-design.md`. Cut from v1.122.0 as a v1.123.0 block, then rebased onto the released v1.123.0 on 2026-12-01, where its Feed 2 and FeedModel 4 collided with v1.123.0's; every file it moves takes the next minor above v1.123.0's. The version is provisional until the release.
 

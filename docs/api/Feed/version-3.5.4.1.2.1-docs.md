@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor **3** · `FeedModel.lua` minor **5** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **4** (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor **1** (new, paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 2 (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor **1** (new, paired on `Feed.lua`'s minor) |
-| Shipped in | unreleased (v1.124.0) |
+| Shipped in | v1.124.0 |
 | Status | **Current** |
 | Supersedes | [2.4.3.2](./version-2.4.3.2-docs.md) (v1.123.0) — a row left only by a fade, no stand-alone row for a settings page, and a countdown bar drawn in UI units that covered one or two pixel rows by where its row sat |
 | Superseded by | — |
