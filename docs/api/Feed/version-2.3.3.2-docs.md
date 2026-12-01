@@ -1,0 +1,593 @@
+# `LibKa0s-Feed-1.0` — version 2.3.3.2
+
+> **This document is the source of truth for this version of this major.** Anything else in this
+> repo that describes the Feed surface points here rather than restating it. It describes the
+> contract *as it is at this version* — not as it is now, unless this version is also the current
+> one.
+
+| | |
+|---|---|
+| Major | `LibKa0s-Feed-1.0` |
+| Files and minors | `Feed.lua` minor **2** · `FeedModel.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 2 (paired on `Feed.lua`'s minor) |
+| Shipped in | unreleased (superseded before v1.123.0) |
+| Status | Superseded |
+| Supersedes | [1.3.3.2](./version-1.3.3.2-docs.md) (v1.122.0) — no callback when a row is freed: a host holding per-row state (a tooltip, a sound, a pin) inferred the end from `onLeave` and its own unhover path |
+| Superseded by | [2.4.3.2](./version-2.4.3.2-docs.md) (v1.123.0) — a drop is never clamped to `NUDGE_MAX`: `NudgeFromRect` clamps only to the screen and the snapshot keeps a nudge up to `NUDGE_LIMIT` |
+| Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
+| Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
+| Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 2, FeedModel = 3, FeedRow = 3, FeedInput = 2 }` |
+
+## What changed at this version: a row tells the host when it closes
+
+LibKa0s#118 (`LK-118`). Ka0s Loot History's toast hover tooltip (its item D36) had to infer a row's
+end from `onLeave` and its own unhover path; a row that faded out unhovered, or was dropped by the
+shown cap, told the host nothing. `Feed.lua` minor 2 adds one optional descriptor field:
+
+- **`d.onClose(row, reason, payload, key)`**, under `pcall` like every other host callback, fired
+  **exactly once** for every row that was shown, as the row is freed: after the `onLeave` a hovered
+  row is owed and before the row frame is reset and handed back to the pool, so `row` is still the
+  frame `onEnter` was given and still shown. `reason` names the path that freed it:
+
+  | `reason` | When |
+  |---|---|
+  | `"fade"` | its life ran out: the fade after the hold ended |
+  | `"drop"` | the end of the drop fade (`DROP_FADE`) of a row the shown cap pushed out (a `Push`, a `Preview`, a `Refresh` that lowered `shown`) or whose content now skips it (`Update`, `Repaint`, `RepaintAll`, a merge, the settle re-read) |
+  | `"dismiss"` | the end of the drop fade of a row taken by `Dismiss(key)` or the right-click (`motion.rightDismiss`) |
+  | `"clear"` | `Clear()` (live and dropping rows alike, whatever began their drop) or `ClearPreview()` |
+
+  A dropped or dismissed row closes when its fade **ends**, not when it begins, because the frame is
+  still on screen until then. A payload that never showed closes nothing: one whose `content`
+  skipped it on present, and one freed off the waiting list (past `maxQueue`, by `Dismiss`, by the
+  drain or by `Clear`) never had a row. A raise reaches `geterrorhandler()` and the row is still
+  released. Call no member of the same feed from inside `onClose`: it runs inside the tick's loop
+  and inside `Clear`, as `onLeave` does; defer such a call to the next frame.
+
+`FeedModel.lua`, `FeedRow.lua` and `FeedInput.lua` did not change; the three re-attach to the new
+shell minor as the pairing rule says (*Vendoring*).
+
+## What changed at 1.3.3.2: a part's own text style, and parts that fit their line
+
+Ka0s Loot History's feedback round (its item F17) asked for two things of the row's text, both
+optional spec fields that FeedRow minor 3 draws (*The payload and the row spec*); a host that sets
+none draws exactly what 1.3.2.2 drew.
+
+- **A style per part.** `titleStyle`, `countStyle`, `prefixStyle`, `badgeStyle`, `subStyle`, and on
+  each line table `leftStyle` and `rightStyle`, each `{ size, font, outline, shadow }` with every
+  field optional. `size` is points, clamped to 8..24 and scaled by `S.HudFontSize` the way
+  `fontSize2` is; `font` is an LSM `font` name or a path; `outline` is `"NONE"`, `"OUTLINE"` or
+  `"THICKOUTLINE"`; `shadow` is a boolean, drawn under every skin. A field of another type or value
+  is no field, and a part with no style, or a style with no valid field, draws in the row's look.
+  The styled look goes through the same `S.HudFont` as every other string, which keeps **one font
+  object per resolved look** (face, size, flags, shadow) for the session: two parts styled alike
+  share one, a repaint makes none, and no string gets a `SetFont` of its own. A part without a style
+  wears the row's object, the same one it wore at 1.3.2.2. The spec is wiped before every `content`
+  call, so a part whose style is gone on the next paint goes back to the row's object. A styled size
+  is a measured size: the title line is as tall as its largest string, each secondary line as its
+  largest part, and the sub as its own, so the row grows and the lines under it step down. The plain
+  look draws no part style (it draws none of the style's font overrides either).
+- **Parts that drop from the end.** `titleParts`, `countParts`, `subParts`, and on each line table
+  `leftParts` and `rightParts`: an array of strings, joined with `titleSep` (and so on; a string,
+  `" "` when absent) in place of the string, which the paint writes back into the spec as the full
+  join. `Place` fits the join to the width its line leaves it, dropping pieces from the **end** until
+  the text fits. That width is the row's inner width (less the icon and the padding), less the prefix
+  and its 3 px gap on the title line, less the line's other string and its 4 px gap: the count after
+  the title, a line's right part after its left. Where both strings on a line carry parts, the second
+  (the count, the right part) is fitted first against what the first one's first piece takes, then
+  the first against what the second took. The **first piece is never dropped**; a first piece still
+  too wide is bounded to that width, so the client truncates it with its own ellipsis, and the bound
+  is let go on the next paint that fits. Widths are the string's `GetUnboundedStringWidth`
+  (`GetStringWidth` where it has none), read after the font is set; a width that is not above 0 is
+  unmeasurable, and then every piece shows. A string given no parts is laid out exactly as at
+  1.3.2.2 and is never bounded.
+
+`Feed.lua`, `FeedModel.lua` and `FeedInput.lua` did not change. The row height still comes from the
+model's `RowHeight`; what styled lines add past `fontSize2` rides on its title term, so the
+`rowHeight` floor applies to the whole.
+
+## What changed at 1.3.2.2: the countdown bar's look is the host's
+
+Ka0s Loot History's feedback round (its item F25) asked for the countdown bar to be more than a
+2 px line draining along the row's foot. Six optional `style` keys shape it, each read through the
+style getter like `barColor` and `barTexture`, normalized in the snapshot (FeedModel minor 3), and
+each defaulting to the old look, so a host that passes none drew exactly what 1.2.1.2 drew
+(*Style over the skin*, the *Countdown bar* rows):
+
+- `barHeight`, px, clamped to 1..12, default `2`; a value that is not a finite number is the default.
+- `barPosition`, `"bottom"` (the row's foot, the default) or `"top"` (its top inner edge).
+- `barFrom`, `"left"` (the default) or `"right"`: the edge the bar is anchored at, inset by the border.
+- `barDirection`, `"drain"` (the default: it shrinks as the hold runs out) or `"fill"` (it grows from
+  empty to full over the hold, drawn at `1 - frac` of the width).
+- `barTrack`, bool, default `false`: a flat track behind the bar across the whole inner width, at its
+  height and edge, made on first use. It shows while the countdown runs, whichever the direction, and
+  hides with the bar when the fade starts.
+- `barTrackColor`, a color, default `{0, 0, 0, 0.5}`, with its companion `barTrackColorFromSkin`
+  (default `true`): from skin, the skin's `bar.bg` token, the token every skin already carries for a
+  bar's background; else `barTrackColor`.
+
+FeedRow minor 2 draws them. The bar's anchor moved from `Place` into `Restyle`, which also drops the
+bar's width cache, so a `Refresh` that changes only the direction, the side, the edge or the height
+re-anchors and re-sizes every live row's bar on the next tick, at the same point of its hold. The
+row reserves no space for the bar, as before: moving it top or bottom, or making it taller, never
+moves the row's height or its text. The caller's `frac` is still the time left; the direction is
+applied inside the row.
+
+## What changed at 1.2.1.2: a drop lands where it is dropped
+
+Ka0s Loot History's feedback round (its items F10 and F11) found two things wrong with the drag.
+
+- **A drop far from the slot snapped back** (F10). At 1.1.1.1 a drag stop turned the container's
+  rect into a nudge from the feed's *current* slot, clamped to `±NUDGE_MAX` (600). A feed at
+  `BOTTOMRIGHT` dropped at the screen's left (rect 100, 300, 420, 348 on a 1920 x 1080 UIParent)
+  came out as the nudge (-600, 280) and redrew with its right edge at 1300, not at 420. Now the drop
+  picks, of the nine `SLOTS`, the slot whose anchor point (the screen point plus its `SLOT_INSET`)
+  is nearest the rect's grow origin for that slot, a tie going to the first in `SLOTS` order, and
+  the nudge is measured from that slot (FeedModel minor 2's `PlaceFromRect`, internal). That drop now
+  lands at `LEFT` with the nudge (80, -240), and the feed redraws on the rect it was dropped on.
+  `onMoved` takes the slot as a **third argument**, always passed, so the host saves the slot with
+  the nudge; a host that reads two arguments still runs, but its next `Refresh` reads back its own
+  slot with a nudge measured from another one, so a host saves all three (*Moving to 1.2.1.2* in the
+  previous document).
+- **The drag handle sat over the newest row** (F11). It docks on the edge the stack grows *away*
+  from: under the stack growing up, over it growing down (1.1.1.1 had it the other way round, on the
+  far edge). It is as wide as the toasts, `layout.width`, through the handle's own `ApplyWidth`
+  with that floor, re-applied when a `Refresh` changes the width. The new optional
+  `d.onAnchorClick(button)` answers the handle's right-click (`"RightButton"`) and its settings
+  mark's left click (`"LeftButton"`), under `pcall` like the other host callbacks; without it those
+  clicks are the handle's own, as at 1.1.1.1. The strips are unchanged: on the container's top edge
+  with the handle as `clear`, so they still never overlap it, whichever way the stack grows.
+
+At 1.2.1.2 `Feed.lua` and `FeedRow.lua` did not change, so their minors stayed at 1; the two
+secondaries that did are paired on the shell's minor as before.
+
+## Where the major came from (1.1.1.1)
+
+Ka0s Loot History #38 asks for toast feeds: up to ten short-lived rows on screen at once, the newest
+at the anchor, merged in place on a repeat, frozen under the pointer. `LibKa0s-Toast-1.0` is the
+other shape (the oldest toast at the saved point, one timer per toast), and a feed mode there would be
+a behavior flag that turns its members around, so the feed is a major of its own in four files:
+`Feed.lua` (the shell), `FeedModel.lua` (the pure model), `FeedRow.lua` (the rows) and
+`FeedInput.lua` (the pointer, the drag and the strip). The design planned three; it named the
+fourth as the peel to make if `Feed.lua` passed 900 lines, and with the input written into it the
+shell was 954, so the input left on that seam before the release, which is why the version key has
+four parts. The design is `docs/superpowers/specs/2026-11-27-libka0s-feed-design.md`.
+
+## Why this exists: the promotion record
+
+`library-stack-§7` bar 1 asks for two consumers before a component is promoted into the library, as a
+SHOULD; a promotion the owner rules a suite-wide component is conformant and takes no deviation row.
+This one is that ruling:
+
+| | |
+|---|---|
+| Ruled by | Tushar Saxena (owner) |
+| Date | 2026-11-27 |
+| Where | Ka0s Loot History plan `docs/superpowers/plans/2026-11-27-tooltip-toasts-farm.md`, decision D24 (ruling X1 of the #38 design): extend LibKa0s upstream, as a Toast minor 5 or a new major, whichever the M3.0 design shows fits the library's conventions; that design chose the new major |
+| Ships with | Ka0s Loot History #38 |
+| Second consumer | none named yet |
+
+Bar 2 holds because there is one presentation argument (`d.content`) and one optional reducer
+(`d.merge`); every other field is a value or a getter carrying a player's setting (where, how big,
+how it moves, how it looks), never a switch that says which consumer is calling, and overflow has no
+option: a full feed drops its oldest row. The two fields closest to the line, `motion.pin` and
+`motion.rightDismiss`, are player toggles: hover always pauses, and `pin` only widens the pause from
+the hovered row to the whole feed.
+
+## The lib-level surface
+
+| Member | What it is | Since |
+|---|---|---|
+| `New(d)` | A new feed instance. Raises naming `d.content` when `d` is not a table or `d.content` is not a function | **1** |
+| `STRATA` | `"HIGH"`, frame-layering's T5 interactive toast tier: the container's strata | **1** |
+| `SLOTS` | `{ "TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT", "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" }`, the anchor slots. Never mutate it | **1** |
+| `MAX_QUEUE` | `10` payloads waiting while frozen or held | **1** |
+| `SHOWN`, `SHOWN_MAX` | `5` and `10` rows on screen at once: the default and the most | **1** |
+| `WIDTH`, `ROW_HEIGHT`, `ICON_SIZE`, `PADDING`, `GAP` | `320`, `48`, `36`, `6`, `5` px | **1** |
+| `SLOT_INSET` | `20` px a slot keeps from the screen edge | **1** |
+| `NUDGE_MAX` | `600` UIParent units a nudge may move the feed from its slot, either way | **1** |
+| `ENTER_TIME`, `HOLD`, `FADE_TIME` | `0.25`, `5`, `1` s | **1** |
+| `MERGE_WINDOW` | `3` s a key stays open to a merge after its last push | **1** |
+| `PULSE_TIME`, `SLIDE_TIME`, `DROP_FADE` | `0.6`, `0.15`, `0.2` s | **1** |
+| `MAX_DT` | `0.1` s, the most one tick advances | **1** |
+
+`lib.__methods`, `lib.__model`, `lib.__row`, `lib.__input` and `lib.__shell` are this major's
+internals (the method table every `New` copies, the pure half, the rows, the input, and the shell's
+own steps the input calls back into), for its paired files and its suites only. They are not
+contract, and the member manifest leaves them out.
+
+## The contract
+
+### The constructor
+
+```lua
+local Feed = LibStub("LibKa0s-Feed-1.0", true)
+local feed = Feed:New(d)   -- one feed instance; raises when d.content is not a function
+```
+
+One `New` per on-screen feed (Loot History makes three). Nothing is built until the first `Push`,
+`Preview` or `SetLocked(false)`. `New` copies the shell's method table into the instance; the shell
+reaches its model, row and input halves through `lib.__model`, `lib.__row` and `lib.__input` at call
+time, so a newer secondary reaches an existing feed on its next call.
+
+### The descriptor `d`
+
+"Value or getter" means the field may be a plain value or a function of no arguments that answers
+one. Getters are read **only** on the first build and on `Refresh()`, once each into a cached
+snapshot; the clock never calls a getter. A getter that raises answers nothing, and a field that
+answers nothing usable falls back to the published default.
+
+| Field | Type | Default | Meaning | Since |
+|---|---|---|---|---|
+| `content` | **function, required** | — | `content(spec, payload, key)` fills the reused row spec (below). Answers `false` to skip the payload (a `Push` of it answers `false`). Runs under `pcall`; an error goes to `geterrorhandler()` and the payload is skipped. Called on present, merge, `Update`, `Repaint`, `RepaintAll`, a skin switch and the settle re-read, **never** from the clock's per-frame path | **1** |
+| `merge` | function or nil | nil | `merge(old, new, key)` answers the merged payload, under `pcall`. nil, a reducer answering nil, or one that raises (its error to `geterrorhandler()`) keeps the newer payload. Called only on a merge | **1** |
+| `owner` | string or nil | nil | The skin owner (the addon's folder name). The rows, the drag handle and the strips follow that owner's skin. nil, or an unregistered owner, draws the plain look | **1** |
+| `name` | string or nil | nil | Global name of the container; rows are unnamed | **1** |
+| `layout` | table, or a getter answering one | see below | Placement and size | **1** |
+| `motion` | table, or a getter answering one | see below | Enter, hold, fade, merge window, pulse, bar, slide, pin, settle | **1** |
+| `style` | table, or a getter answering one | see *Style over the skin* | The style overrides over the owner's skin | **1** |
+| `maxQueue` | number, or a getter | `MAX_QUEUE` (10) | Payloads waiting while frozen or held; the oldest is dropped past it. Floored; under 1 takes the default | **1** |
+| `onEnter` | function or nil | nil | `onEnter(row, payload, key)` on pointer enter, under `pcall`. For the host's tooltip | **1** |
+| `onLeave` | function or nil | nil | `onLeave(row, payload, key)`, under `pcall`. Called exactly once for every `onEnter`, a row dropped or freed while hovered included | **1** |
+| `onClose` | function or nil | nil | `onClose(row, reason, payload, key)`, under `pcall`, exactly once for every shown row as it is freed (after its `onLeave`, before the frame is reset); `reason` is `"fade"`, `"drop"`, `"dismiss"` or `"clear"` (*What changed at this version*). For releasing per-row state | Feed **2** |
+| `onClick` | function or nil | nil | `onClick(payload, button, key)` on mouse up, under `pcall`. Not called for a right-click while `rightDismiss` is on, nor for the left button while unlocked. The host reads modifiers itself | **1** |
+| `onMoved` | function or nil | nil | `onMoved(x, y, slot)` after a drag: the slot nearest the drop and the nudge from it in UIParent units, already clamped, under `pcall`. The host writes all three through its write seam; the library has already re-anchored. `slot` is always passed | **1**; `slot` FeedInput **2** |
+| `onAnchorClick` | function or nil | nil | `onAnchorClick(button)` on the drag handle's right-click (`"RightButton"`) and its settings mark's left click (`"LeftButton"`), under `pcall`. Without it those clicks are the handle's own (its settings mark opens the owner's registered settings) | FeedInput **2** |
+| `strings` | table or nil | nil | `{ HANDLE = "...", HANDLE_TIP = "..." }`, the drag handle's label and its tooltip's body (titled with the label), read raw. Every string the library draws comes from the host | **1** |
+| `debug` | function or nil | nil | `debug(tag, fmt, ...)` sink, under `pcall`, tag `"Feed"` | **1** |
+
+The three grouped tables are read with `rawget`, and an unknown key is ignored, so a later minor adds
+keys additively.
+
+#### `layout` keys
+
+| Key | Values | Default | Since |
+|---|---|---|---|
+| `slot` | one of `SLOTS` | `"BOTTOMRIGHT"` | **1** |
+| `x`, `y` | nudge in UIParent units, clamped to `±NUDGE_MAX` | `0`, `0` | **1** |
+| `grow` | `"UP"` or `"DOWN"` | `"UP"` | **1** |
+| `shown` | rows on screen at once, floored and clamped to 1..`SHOWN_MAX` | `SHOWN` (5) | **1** |
+| `width` | px, the container's and every row's | `WIDTH` (320) | **1** |
+| `rowHeight` | the least a row is high, px | `ROW_HEIGHT` (48) | **1** |
+| `iconSize` | px, clamped to the row's inner height (`rowHeight - 2 * padding`) | `ICON_SIZE` (36) | **1** |
+| `padding` | px inside a row | `PADDING` (6) | **1** |
+| `gap` | px between rows | `GAP` (5) | **1** |
+| `align` | `"left"` or `"right"`: text justification; `"right"` also swaps each secondary line's left and right parts | `"left"` | **1** |
+| `iconSide` | `"left"` or `"right"` | `"left"` | **1** |
+| `scale` | the container's scale | `1` | **1** |
+
+#### `motion` keys
+
+| Key | Values | Default | Since |
+|---|---|---|---|
+| `enter` | `"none"`, `"fade"`, `"left"`, `"right"`, `"up"`, `"down"` (a slide from that side) | `"fade"` | **1** |
+| `enterTime` | s; `"none"` forces 0 | `ENTER_TIME` (0.25) | **1** |
+| `hold` | s at full alpha | `HOLD` (5) | **1** |
+| `fadeTime` | s; 0 vanishes | `FADE_TIME` (1) | **1** |
+| `mergeWindow` | s; 0 never merges | `MERGE_WINDOW` (3) | **1** |
+| `pulse` | bool: a merge pulses the border and the count | `true` | **1** |
+| `timerBar` | bool: the countdown bar, on the edge and in the shape the style's *Countdown bar* keys give it (the row's foot by default) | `false` | **1** |
+| `smooth` | bool: rows slide to a new Y at a constant speed that covers the distance in `SLIDE_TIME`; off snaps | `true` | **1** |
+| `pin` | bool: hover freezes the **whole** feed (true) or pauses only the hovered row (false) | `true` | **1** |
+| `rightDismiss` | bool: a right-click dismisses the row | `true` | **1** |
+| `settle` | s; 0 is off. One extra `content` call at `paintedAt + settle`, for state that lags its own event (client-quirks-§3) | `0` | **1** |
+
+### The payload and the row spec
+
+The library stores the host's `payload` untouched (it never reads into it) and hands it back to
+`content`, `merge`, the callbacks and `Get`. `content` fills a **reused flat spec**: one spec table
+per pooled row, wiped before each call (its three `lines` tables kept and wiped too), so a push or a
+merge allocates nothing once the pools are warm.
+
+| Spec field | Type | Drawn as | Since |
+|---|---|---|---|
+| `icon` | texture path or file id | the row's icon, cropped at 0.07 | **1** |
+| `tint` | `{ r, g, b[, a] }` | the payload's meaning color (quality, for example): the icon's edge, and the row border when `style.borderTint` is on | **1** |
+| `badge` | string | small text over the icon's top-left corner (an item level) | **1** |
+| `title`, `titleColor` | string, color | the first line | **1** |
+| `count`, `countColor` | string, color | a chip after the title (`"x3"`); while the row pulses it is drawn in the glow color unless `countColor` is set | **1** |
+| `prefix`, `prefixColor` | string, color | dim text before the title | **1** |
+| `lines[1..3]` | `{ left, leftColor, right, rightColor }` | up to three secondary lines | **1** |
+| `sub`, `subColor` | string, color | a last small line | **1** |
+| `highlight` | bool, or a color | the ADD-blend glow edge, breathing on the clock; `true` takes the glow color | **1** |
+| `titleStyle`, `countStyle`, `prefixStyle`, `badgeStyle`, `subStyle`; a line's `leftStyle`, `rightStyle` | `{ size, font, outline, shadow }`, each optional | that part's own look over the row's: `size` in points (8..24, scaled as `fontSize2` is), `font` (an LSM name or a path), `outline` (`"NONE"`, `"OUTLINE"`, `"THICKOUTLINE"`), `shadow` (bool); one cached font object per resolved look; the skinned look only | FeedRow **3** |
+| `titleParts` / `titleSep`, `countParts` / `countSep`, `subParts` / `subSep`; a line's `leftParts` / `leftSep`, `rightParts` / `rightSep` | array of strings, string (`" "`) | the string joined from its pieces, the pieces dropped from the end until it fits the width its line leaves it; the first piece kept, bounded to ellipsize; every piece where the width is unmeasurable | FeedRow **3** |
+
+Strings arrive finished: inline icon markup and colored coin text are the host's. A color left nil
+takes the style's text color. The spec has no kind, quality rule, price or source; those stay in the
+host. A row is never under `rowHeight`, and grows by `fontSize2 + 2` for each filled secondary line
+(`sub` included) past the padding and the title's `fontSize + 2`; a styled part counts its own size
+instead, the title line at its largest string and a secondary line at its larger part.
+
+### Instance members
+
+Every member raises when called on anything but an instance from `Feed:New`.
+
+| Member | Answers | Contract | Since |
+|---|---|---|---|
+| `Push(key, payload, opts)` | `"new"`, `"merged"`, `"queued"` or `false` | `key` may be nil (never merges). `opts.sticky` gives the row no countdown. A live (not dropping) or waiting entry under `key` whose last push is within `mergeWindow` takes a merge (below) and answers `"merged"`, or `false` when the merged payload's content skips it (its row drops). Else, while frozen or held, the payload waits (`"queued"`). Else it presents at the anchor (`"new"`), the oldest row past `shown` dropping. `false` when `content` answered false or raised. The host plays its own sound on `"new"` | **1** |
+| `Get(key)` | payload or nil | The live or waiting payload under `key` (a dropping row's is gone) | **1** |
+| `Update(key, payload)` | bool | Replace the payload and repaint in place: no hold restart, no pulse, no move. A row whose content now skips it drops. A waiting entry takes the payload only | **1** |
+| `Repaint(key)` | bool | Re-run `content` for the row on screen under `key`; false when there is none | **1** |
+| `RepaintAll()` | — | Re-run `content` and the style paint for every live row (a dropping row is restyled only). Also run by the library on the owner's `OnLooksChanged` | **1** |
+| `Dismiss(key)` | bool | Start that row's drop fade (`DROP_FADE`), at whose end it closes with `"dismiss"`; a waiting payload under `key` is let go at once | **1** |
+| `Clear()` | — | The stand-down: every row released and hidden, entries freed, the waiting list emptied, the clock disarmed, hover and freeze cleared, the strip forgotten and hidden, the handle hidden, locked again. Each shown row, live or dropping, closes with `"clear"`. The pools are kept and the instance is reusable | **1** |
+| `Hold()` / `Release()` | — | While held, new payloads wait (merging there). Live rows keep running. `Release` drains. The host's "show in combat: off" calls these; the library carries no combat flag | **1** |
+| `Refresh()` | — | Re-read every getter, re-snapshot `layout`, `motion` and `style`, re-anchor, apply the shown cap, re-lay out and repaint. After a profile switch or a settings write. Nothing before the first build | **1** |
+| `Preview(list)` | number | `list` is `{ { key, payload }, ... }`; each presents sticky and marked a preview row through the same present and paint path (preview-mode's same-render-path rule). Neither a hold nor a freeze queues them, and they take no merge and no `Get`. Replaces the previous preview rows. Answers how many show | **1** |
+| `ClearPreview()` | — | Frees only the preview rows, at once (no drop fade), each closing with `"clear"` | **1** |
+| `SetLocked(locked)` | bool (now locked) | `false` makes the container movable and docks a `LibKa0s-Widgets-1.0` `DragHandle` on the stack's far edge with `d.strings.HANDLE`. Refused (answers true) in combat and without Widgets. `true` hides the handle; a lock during a drag ends the move and saves it through `onMoved` | **1** |
+| `IsLocked()` | bool | | **1** |
+| `SetClickThrough(on)` | — | `EnableMouse(not on)` on every row, and on every row acquired while on. Turning it on **also** ends every hover (each with its `onLeave`) and the freeze, and drains the waiting list, because the client fires no `OnLeave` when the mouse is disabled | **1** |
+| `SetStrip(kind, text)` | — | `kind` `"test"` or `"sim"` shows a `W.TestStrip` with the host's `text`, placed by the library's own HUD docking (`dock = "hud"`, preview-mode's *Where the strip sits*): on the container's top edge, flipped under it only while the top edge would leave the screen, stacked beyond the drag handle while that shows. Any other `kind` hides it. Called before the build, it applies when the feed builds | **1** |
+| `Visible()` | array of keys | Newest first; `false` for a key-less row. A new table per call (not a hot path) | **1** |
+| `Stats()` | table | `{ live, waiting, dropping, frozen, held, locked, clickThrough, awake, shown, built }`, every field always present; `shown` is the layout's cap once built, else 0 | **1** |
+| `Frame()` | frame or nil | The container once built | **1** |
+
+`__Step(dt)` is an **internal test seam**: one tick of exactly `dt` seconds (no `MAX_DT` clamp),
+whether the clock is armed or not, and nothing before the first build. It is not contract
+(`library-stack-§7`), and `Kit.publicMembers` leaves it out of the parity surface.
+
+### Merge in place
+
+On a merge the library:
+
+1. sets the payload to `d.merge(old, new, key)` under `pcall`, or to `new` when there is no reducer,
+   it answers nil, or it raises;
+2. sets the entry's last push time to now, which reopens the merge window;
+3. restarts the hold. A row still entering keeps its enter (the enter never replays and never cuts
+   short); any other row goes back to the start of its hold, and a fading row snaps back to alpha 1;
+4. sets the pulse to `PULSE_TIME` when `motion.pulse` is on;
+5. moves the entry to the newest slot, unless the feed is frozen, in which case it stays put;
+6. repaints through `content`, re-lays out and wakes the clock.
+
+A merge into a waiting entry replaces its payload and its time only. A dropping entry never takes a
+merge: the push is a new entry. The window is wall-clock time since the last push, so a row frozen
+under the pointer, or one already fading at default motion, can fall outside it.
+
+### The waiting list and the drain
+
+Entries wait while the feed is frozen or held, in arrival order, capped at `maxQueue` (the oldest
+dropped silently). On unfreeze, `Release()` or `SetClickThrough(true)`, only the **newest `shown`**
+waiting entries present, oldest first, so the newest ends at the anchor and nothing flashes in only
+to be dropped. The rest are freed.
+
+### Placement
+
+The container is anchored by its **grow-origin edge** at the slot (`BOTTOM` growing up, `TOP` growing
+down, joined to the slot's column), so a height change never moves the newest row. The slot keeps
+`SLOT_INSET` from the screen edges it touches, and the nudge is added to that inset; the offsets are
+divided by the container's scale, so the stored nudge stays in UIParent units and a scale change grows
+the stack about its anchor. Rows fill the container's width, the newest at Y 0 and each next one above
+(or below) it by its height and the gap. The container is clamped to the screen, so a grow-up stack in
+a `TOP` slot is pushed down by the clamp.
+
+A drag stop turns the container's rect into a slot and a nudge from it: of the nine `SLOTS`, the
+slot whose anchor point (the screen point plus its inset) is nearest the rect's grow origin for that
+slot, a tie going to the first in `SLOTS` order, and the inverse of the placement from it, clamped
+to `±NUDGE_MAX`. It keeps both in the snapshot until the host's next `Refresh`, re-anchors from that
+slot and calls `onMoved(x, y, slot)`. The slot is the save: the container is not left user-placed.
+On a 1920 x 1080 UIParent the nearest slot is never more than `NUDGE_MAX` away, so every drop
+redraws on the rect it was dropped on. On a UIParent wider than about 2440 units (a wide-aspect
+display) a drop midway between two columns is more than `NUDGE_MAX` from both and still clamps, by
+the difference.
+
+## Style over the skin
+
+The facade is Core's `__SkinFacade(d.owner)`, read at **call time** (the Feed files load before the
+Skin major), and every name used on it is one of Skin's trampolines, so a newer Skin minor's code
+draws. Every part has a `<part>FromSkin` companion that defaults to **true**, so a host that passes no
+`style` draws the skin (skinning-§9). Every color is `{ r, g, b, a }` (or `r`, `g`, `b`, `a` keys),
+clamped to 0..1.
+
+| Part | Keys (defaults) | Resolution | Since |
+|---|---|---|---|
+| Background | `bgColorFromSkin` (the companion `O.ColorPair` emits for `bgColor`; it rules the whole fill, so `bgType` and `bgTexture` follow it too), `bgType` (`"solid"`; or `"none"`, `"gradient"`, `"texture"`), `bgColor` (`{0, 0, 0, 0.7}`), `bgColor2` (`{0.15, 0.15, 0.15, 0.7}`), `bgTexture` (an LSM `background` name) | From skin: `S.Shell(row, { noTopBar = true, noBands = true, noBorder = true })`, recorded, so a skin switch repaints it. Override: the row's Shell record is replaced with `keepEdge`, so a skin repaint leaves the host's fill alone, and the row's own fill draws nothing, a tinted `WHITE8X8`, a horizontal gradient from `bgColor` to `bgColor2`, or the LSM background (solid when LibSharedMedia-3.0 or the name is absent) | **1** |
+| Border | `borderStyleFromSkin`, `borderStyle`, `borderSize` (`1`), `borderColorFromSkin`, `borderColor` (`{0.3, 0.3, 0.3, 1}`), `borderTint` (`false`), `borderClass` (`false`) | The style, whether it shows and its size from `S.BarBorder(borderStyle, true, borderSize, borderStyleFromSkin)`, drawn on the row's own edge. The color, meaning and class first (skinning-§6): `borderTint` with a `spec.tint`, then `borderClass` (`core.ClassColor("player")`), then the skin's `bar.border`, else `borderColor`. While a row pulses the border's alpha breathes `0.6 + 0.4 * sin(pulse / PULSE_TIME * pi)` | **1** |
+| Fonts | `fontFromSkin`, `font` (an LSM `font` name or a path), `fontSizeFromSkin`, `fontSize` (`12`, the title), `fontSize2` (`10`, every other string), `fontFlags` (`"@skin"`), `fontShadowFromSkin`, `fontShadow` (`true`) | Every string through `S.HudFont` with the face from `S.Resolve("hud.font", font, fontFromSkin)`, the size from `S.HudFontSize`, the flags from `S.FontFlags`. One font object per look; no string gets a `SetFont` of its own. The owner's *Ignore fonts* is honored by the facade itself. A part's own style (FeedRow **3**, the spec's `<part>Style`) changes only the fields it names, through the same `S.HudFont` | **1** |
+| Text color | `fontColorFromSkin`, `fontColor` (white), `fontClass` (`false`) | The spec's own color wins (meaning first). Then `fontClass` (the class color); then from skin, `S.HudTextColor()` for the title and `S.HudLabelColor()` for the prefix, the secondary lines and the sub; else `fontColor` | **1** |
+| Countdown bar | `barTextureFromSkin`, `barTexture` (an LSM `statusbar` name), `barColorFromSkin`, `barColor` (white) | The two companions `O.BarGroup` emits, each on its own part. The texture: from skin `S.BarTexture`, else the named bar, flat where none resolves. The color: from skin `S.BarFillColor()`, else `barColor`. Drawn only with `motion.timerBar` on, its time left `frac = 1 - (t - enterTime) / hold` | **1** |
+| Countdown bar's shape | `barHeight` (`2`, clamped to 1..12), `barPosition` (`"bottom"`; or `"top"`), `barFrom` (`"left"`; or `"right"`), `barDirection` (`"drain"`; or `"fill"`) | A bar `barHeight` px high on the row's foot or its top inner edge, anchored at its left or right edge, each inset by the border's size (`BOTTOMLEFT`, `TOPLEFT`, `BOTTOMRIGHT` or `TOPRIGHT` at `±borderSize`). `"drain"` draws `frac` of the inner width, `"fill"` draws `1 - frac`; a `frac` of 0 or none (the fade, a sticky row, `timerBar` off) hides it either way. Set on every repaint, so a `Refresh` re-anchors and re-sizes it. The row reserves no space for it | FeedModel **3**, FeedRow **2** |
+| Countdown bar's track | `barTrack` (`false`), `barTrackColorFromSkin`, `barTrackColor` (`{0, 0, 0, 0.5}`) | A flat texture behind the bar (the bar's draw layer, one sublevel under it) across the whole inner width, anchored at both inner edges on the bar's edge, at its height; made the first time `barTrack` is on. The color: from skin the `bar.bg` token, else `barTrackColor`. Shown while the countdown runs (`frac` over 0, whichever the direction, so a filling bar starts on an empty track), hidden with the bar | FeedModel **3**, FeedRow **2** |
+| Icon | — | `S.IconBorder(holder, { fromSkin = true, hud = true })` crops 0.07 and draws the HUD's icon edge; a `spec.tint` draws a 1 px edge of its own in the tint, over the skin's, with the badge on the same frame | **1** |
+| Glow | `glowColorFromSkin`, `glowColor` (`{1, 0.82, 0, 1}`) | ADD-blend `WHITE8X8` strips on a holder over the row (skinning-§1's overlay rule), at the top of the row's level band (*Frame layering*), shown while `spec.highlight` is set. The color: `spec.highlight` when it is a color; else, from skin, `S.GlowColor()`, then the `sem.gold` token; else `glowColor`. Its alpha breathes `0.35 + 0.35 * sin(clock * 4)` on the clock. No `LibKa0s-Glow-1.0` (it needs LibCustomGlow) | **1** |
+
+**A live skin switch.** On the first build the library subscribes `OnLooksChanged` on the owner's
+facade and runs `RepaintAll` from it; the host wires nothing. A `style` change is the host's
+`Refresh()`.
+
+## The plain look (degraded)
+
+No Core facade, no Skin major or an unregistered owner: the style's stored values are the fallback
+(skinning-§6), whatever the `FromSkin` companions say. The fill is `bgType` in `bgColor` (by default a
+`WHITE8X8` at `{0, 0, 0, 0.7}`), the 1 px edge `borderColor` (`{0.3, 0.3, 0.3, 1}`), the text
+`fontColor` (white) with the spec's colors where given, the bar `barColor`, flat, and its track
+`barTrackColor`. The fonts are
+`GameFontHighlight` for the title and `GameFontHighlightSmall` for the rest (the client's templates,
+not a typed face): `font`, `fontSize`, `fontSize2`, `fontFlags` and `fontShadow` need the facade's
+`S.HudFont` and do not draw here, nor does a part's own style (FeedRow 3), and a row is laid out at
+the templates' own sizes. Parts still fit their line, measured on the templates. Without `LibKa0s-Widgets-1.0` there is no drag
+handle and no strip: `SetLocked(false)` answers true and stays locked, and the host's nudge rows still
+move the feed. Every facade call is presence-checked; none raises. This is the Toast plain-skin
+precedent.
+
+## Motion: one clock and the phase machine
+
+One clock drives every row: an **unparented** frame (a hidden UI never stops a countdown) whose
+`OnUpdate` is set only while some row needs a tick, and cleared at the end of a tick where none does
+(`Stats().awake`). A feed at rest costs nothing (performance-§2). A tick is the time since the last
+one, capped at `MAX_DT`, so a loading-screen hitch never skips a row's life. A row needs a tick while
+it enters, holds with a countdown and is not paused, fades, drops, slides toward a new Y, pulses,
+glows, or has a settle re-read due; so a feed showing only sticky, unhighlighted rows sleeps, and so
+does a frozen one with no pulse or glow. Every member that can make work (`Push`, a merge, `Dismiss`,
+an unfreeze, `Release`, `Refresh`) wakes it. There are no AnimationGroups.
+
+Each row's `t` advances by the tick only while it is not paused; the pulse and the glow run even
+while paused, so a merge under the pin still pulses. A row is paused while the feed is frozen, or
+while it is hovered and `pin` is off.
+
+| Phase | While | Alpha | Offset | Bar |
+|---|---|---|---|---|
+| enter | `t < enterTime` | `k` for `"fade"`, 1 for a slide | a slide: `(1 - k)` of the distance, toward the side it comes from; the distance is the width (left, right) or the row's height (up, down) | 1 |
+| hold | `t < enterTime + hold` | 1 | 0 | `1 - (t - enterTime) / hold` |
+| fade | `t < enterTime + hold + fadeTime` | `1 - (t - enterTime - hold) / fadeTime` | 0 | 0 |
+| done | past that | the row is freed (`onClose` with `"fade"`) | — | — |
+| drop (forced) | its own time `< DROP_FADE` | the alpha it had when the drop began, falling linearly to 0 | 0 | 0 |
+
+`k = 1 - (1 - t / enterTime)^2`, an ease-out. A sticky row stops at the end of its enter and draws no
+bar. The bar and the fade read the same `t`, so the two cannot drift. A row dropped by the shown cap,
+by `Dismiss` or a right-click, or by its content skipping it leaves the stack at once and fades where
+it stood, so the stack closes up without it; a row past its fade is freed directly.
+
+With `smooth` on, a row moves toward its new Y at a constant speed set at each re-layout (the
+distance over `SLIDE_TIME`); off, it snaps. `SetPoint` is called only when a row's Y or offsets
+changed. While frozen, rows hold their Y; the freeze ending re-lays them out and drains.
+
+The settle re-read (`motion.settle > 0`) runs `content` once more at the paint time plus `settle`,
+and never again for that paint.
+
+## Input
+
+- **Rows** take the mouse unless the feed is click-through, and carry three scripts, set once when a
+  pooled row is built: `OnEnter`, `OnLeave` and `OnMouseUp`. The container takes no mouse.
+- **Hover.** `OnEnter` marks the row hovered and calls `onEnter`; `OnLeave` clears the mark and
+  calls `onLeave`. The freeze is **derived**, recomputed as "a live row is hovered and `pin` is on"
+  on every enter, leave, drop, release, `Clear` and click-through change, never latched. A row that
+  drops or is freed while hovered clears its own mark first, with its `onLeave`.
+- **Clicks.** `OnMouseUp(button)`: the left button while unlocked is a drag's and reaches nobody; the
+  right button with `rightDismiss` on dismisses the row; anything else is
+  `onClick(payload, button, key)`.
+- **The drag.** `SetLocked(false)` builds the feed if it is not built, makes the container movable
+  and docks a Widgets `DragHandle` (`label = d.strings.HANDLE`, `owner = d.owner`, a tooltip when
+  `HANDLE_TIP` is set, `onRightClick` and `onSettings` calling `onAnchorClick` when the host passes
+  one) centered 2 px off the edge the stack grows away from: under it growing up, over it growing
+  down (FeedInput minor 2; the far edge at minor 1), as wide as the toasts (`ApplyWidth` floored at
+  `layout.width`, re-applied when a `Refresh` changes it). A drag stop writes the slot and the nudge
+  and re-anchors (see *Placement*). Combat refuses an unlock; the
+  host also locks at `PLAYER_REGEN_DISABLED`, since it owns the combat rows.
+- **The strip.** `SetStrip` builds the strip with the library's HUD docking (Widgets minor 27,
+  `dock = "hud"`, `target` the container, `gap` 2, `clear` the drag handle) and never anchors it by
+  hand: on the container's top edge, outside it, whichever way the stack grows, flipped under its
+  bottom edge only while the top edge would leave the screen; no mouse; the chrome band Widgets sets;
+  stacked beyond the drag handle while that shows, so the two never overlap. A move or a re-anchor
+  fires no script, so the feed calls `strip:Place()` after each. Each kind is built once and reused
+  with new text, and it shows whenever its kind is set, locked or not.
+- **No polling.** `OnEnter` and `OnLeave` are the source; there is no `IsMouseOver` or `GetMouseFoci`
+  call, so no client split is needed.
+
+Nothing the feed calls is protected (`Show`, `Hide`, `SetAlpha`, `SetPoint` on unprotected frames,
+`EnableMouse`), so every member is legal in combat (events-frames-taint-§2), with `SetLocked(false)`
+the one refusal, by choice.
+
+## Frame layering
+
+- **The container:** `STRATA` (`"HIGH"`), frame-layering's T5 **interactive** toast tier. Not toplevel
+  (rows must not raise over each other or over a window the player clicks), clamped to the screen,
+  mouse off. A host never sets a strata on it.
+- **Peer feeds** stack whole (frame-layering-§3): each container takes a base of its own, level 1 plus
+  128 per feed built (wrapping after 16 feeds), a stride over a feed's whole row band.
+- **Rows:** children of the container, the strata inherited. Each row takes a band of its own, six
+  levels, fixed when the row is built (the container's level plus 1, plus 6 per row built before it,
+  wrapping after 20, twice `SHOWN_MAX`): the row at +0, the icon holder +1 (the skin's icon edge
+  +2, which `IconBorder` makes one over it), the tint edge and the badge +3, an LSM border's backdrop
+  +4, the glow +5 (skinning-§1's overlay rule). So a row fading where it stood while the stack slides
+  over it, or a row sliding in across its neighbor, never interleaves with it.
+- **The drag handle and the strip:** Widgets sets their own levels.
+- Click-through keeps the strata; only the mouse changes.
+- **Upstream:** frame-layering-§6's table of library-owned tiers gains the Feed row beside Callout's
+  at the release (`LibKa0s-Feed-1.0 feed container | HIGH | inherited | not toplevel, clamped`). A
+  library row is a standard change first, so that edit is made in WowAddonStandards after the tag.
+
+## Adopting it
+
+A host keeps the content, the decision to push, which feed gets what, the sounds, the settings rows
+and every string. It leases the major once in a setup file and wraps `New` so every feed gets its
+skin owner, Loot History's shape:
+
+```lua
+-- core/FeedSetup.lua
+local Feed = LibStub and LibStub("LibKa0s-Feed-1.0", true)
+function NS.NewFeed(d)
+    if not Feed then return NS.FeedStub end
+    d.owner = addonName
+    return Feed:New(d)
+end
+```
+
+The host's stand-down calls `Clear()`; its profile reload and its settings writes call `Refresh()`;
+its test mode calls `Preview(samples)` and `SetStrip("test", text)`, and `ClearPreview()` and
+`SetStrip(nil)` off. A "show in combat: off" row becomes `Hold()` on `PLAYER_REGEN_DISABLED` and
+`Release()` on `PLAYER_REGEN_ENABLED`.
+
+### The degradation stub
+
+A host that loads without the library, or with a copy that predates Feed, carries a stub of the
+**instance**, since that is what it calls (anti-pattern #47). Each member answers what an empty,
+locked feed answers:
+
+```lua
+NS.FeedStub = {
+    Push = function() return false end, Get = function() return nil end,
+    Update = function() return false end, Repaint = function() return false end,
+    RepaintAll = function() end, Dismiss = function() return false end,
+    Clear = function() end, Hold = function() end, Release = function() end,
+    Refresh = function() end, Preview = function() return 0 end, ClearPreview = function() end,
+    SetLocked = function() return true end, IsLocked = function() return true end,
+    SetClickThrough = function() end, SetStrip = function() end,
+    Visible = function() return {} end, Frame = function() return nil end,
+    Stats = function() return { live = 0, waiting = 0, dropping = 0, frozen = false,
+        held = false, locked = true, clickThrough = false, awake = false, shown = 0,
+        built = false } end,
+}
+```
+
+Pin it with a parity case against a live instance (`T.assertSurfaceParity(liveFeed, NS.FeedStub,
+"Feed instance")`), the instance form, because `members-1.1.1.1.json` lists the lib-level surface
+only, which a host reads through `Feed:New`. `__Step` is outside the parity surface; a host test that
+steps a live feed reaches it only after checking it exists.
+
+## What is not here
+
+| Not in Feed-1.0 | Stays in | Re-check trigger |
+|---|---|---|
+| Row content, kinds, prices, sources, the upgrade rule | the host's `content` | — (the one presentation argument) |
+| When to push, filters, which feed gets what | the host | — |
+| A combat flag | the host's event rows calling `Hold` / `Release`, `SetClickThrough` and `SetLocked(true)` | a behavior only the library can express (it would fail bar 2) |
+| Sounds | the host, on `Push` answering `"new"` | a second consumer plays sounds the same way |
+| An overflow policy (queue instead of drop) | — | a consumer asks for one |
+| Settings rows (`O.FeedGroup` or `SchemaRows`) | each host's schema | a second consumer's rows converge (Callout's `SchemaRows` precedent) |
+| Item tooltips on hover | the host's `onEnter` | — |
+
+## Compatibility
+
+The API is **additive-only**: a member, a descriptor field, a `layout`, `motion` or `style` key or a
+spec field may be added in a later minor, never removed or repurposed. Every member and field above is
+`Since 1` except where its row names FeedInput **2**: `onAnchorClick`, and `onMoved`'s third
+argument, which a two-argument host ignores; and FeedModel **3** with FeedRow **2**: the countdown
+bar's shape and track keys (`barHeight`, `barPosition`, `barFrom`, `barDirection`, `barTrack`,
+`barTrackColor`, `barTrackColorFromSkin`), which a host that passes none never sees; and FeedRow
+**3**: the spec's part styles and parts (`<part>Style`, `<part>Parts`, `<part>Sep`), which a host
+that sets none never sees; and Feed **2**: `onClose`, which a host that passes none never sees.
+
+## Vendoring
+
+Whole-folder, exactly as every other major in this payload:
+
+```sh
+cp -r LibKa0s/. <Addon>/libs/LibKa0s/
+diff -r --strip-trailing-cr LibKa0s <Addon>/libs/LibKa0s   # content — MUST be empty
+diff -r LibKa0s <Addon>/libs/LibKa0s                       # bytes  — SHOULD be empty
+```
+
+`LibKa0s.xml` loads `Feed.lua`, `FeedModel.lua`, `FeedRow.lua` and `FeedInput.lua` directly after
+`Toast.lua`, so the whole-folder copy brings them in with no load-list change in the host. The three
+secondaries are paired on the shell's minor (`lib.__modelMinor` / `lib.__modelShellMinor`,
+`lib.__rowMinor` / `lib.__rowShellMinor`, `lib.__inputMinor` / `lib.__inputShellMinor`): a
+secondary re-attaches whenever the winning shell's minor is not the one it attached to. A host that
+vendors the four files alone ahead of a full re-vendor lists them in its TOC after `LibKa0s.xml` and
+records that as a temporary deviation.
+
+## Moving to 2.4.3.2
+
+`FeedModel.lua` 3 -> 4 (`LK-120`, LibKa0s#120, Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`):
+a drop's nudge is clamped only to the screen's span (`NudgeFromRect`) and the snapshot keeps `layout.x` and
+`layout.y` up to the new `NUDGE_LIMIT` (16384, published by `Feed.lua` 2), so a drop on a wide UIParent saves
+where it was released. `NUDGE_MAX` stays 600, the range of a host's nudge sliders. Nothing is owed.

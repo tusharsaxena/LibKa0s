@@ -79,6 +79,13 @@ Total.
 - core follow color: the stored swatch when neither rung answers
 - core follow color: a reader may answer a color table
 
+### test_core_pixel_size.lua (4)
+
+- core pixel size: PixelSize is public and __PixelSize is the same function
+- core pixel size: n physical pixels in the frame's UI units, 1 by default
+- core pixel size: a colon call answers what a dot call does
+- core pixel size: n itself where the client or the frame cannot say
+
 ### test_core_resize.lua (26)
 
 - resize: MakeResizable makes the frame resizable and answers the grip it built
@@ -110,7 +117,7 @@ Total.
 
 ### test_tooltip.lua (32)
 
-- tooltip: the major registers minor 1 and publishes TIP_GAP = 2
+- tooltip: the major registers minor 2 and publishes TIP_GAP = 2
 - tooltip beside: right fits
 - tooltip beside: right fits exactly
 - tooltip beside: right misses by one, left fits
@@ -198,6 +205,79 @@ Total.
 - tooltip guard: no library file outside the Settings-canvas Options files anchors a tooltip itself
 - tooltip guard: the skin picker is read and the Settings-canvas files are not
 - tooltip guard: the check is falsifiable, a planted anchor is flagged and a comment is not
+
+### test_tooltip_follow.lua (20)
+
+- tooltip follow: PlaceOr: a body element goes beside its group, as PlaceBeside would
+- tooltip follow: PlaceOr: neither side fits, so a body tooltip attaches above (the library's own fallback)
+- tooltip follow: PlaceOr: unreadable geometry falls back to BOTTOM on the element's TOP, never unplaced
+- tooltip follow: PlaceOr: chrome attaches centered above, launcher points toward the center
+- tooltip follow: PlaceOr: a function kind places; when it answers nil the fallback attaches above
+- tooltip follow: PlaceOr: remembered as one call, so Replace re-runs the whole chain
+- tooltip follow: FollowGrowth: a size change re-places the tooltip while the element owns it
+- tooltip follow: FollowGrowth: another owner's tooltip is never moved, and stops the follow
+- tooltip follow: FollowGrowth: OnHide ends it; a hidden tooltip is never re-placed
+- tooltip follow: FollowGrowth: one next-frame pass re-places the tooltip that grew before any size event
+- tooltip follow: FollowGrowth: hooked once per tooltip; a repeat hover arms no second timer
+- tooltip follow: FollowGrowth: a re-placement that resizes the tooltip does not re-enter
+- tooltip follow: FollowGrowth: nil stops it; a non-table, forbidden or unhookable tooltip answers false
+- tooltip follow: HideFor: hides only while the owner still owns the tooltip
+- tooltip follow: HideFor: with no GetOwner, IsOwned decides (a plain true only)
+- tooltip follow: HideFor: the tooltip defaults to GameTooltip
+- tooltip follow: ShowLines: owns at ANCHOR_NONE, fills, shows, then places
+- tooltip follow: ShowLines: a skin owner's gtip tokens color the title and lines
+- tooltip follow: ShowLines: nothing to show shows nothing; follow = true follows growth
+- tooltip follow: ShowLines: follow with opts.owner follows the owner, and Replace still places for el
+
+### test_tooltip_block.lua (23)
+
+- tooltip block: the major is published at minor 1 with its module row
+- tooltip block: HookType registers one client post call per data type, resolved by name
+- tooltip block: UnhookType swaps the list: the trampoline stays and calls nothing for the removed fn
+- tooltip block: one hook's error reaches the error handler and the next hook still runs
+- tooltip block: the trampoline reaches a newer dispatcher at call time (a minor upgrade)
+- tooltip block: HookType answers false without TooltipDataProcessor, without the type, or without a function
+- tooltip block: HookType answers false on a client without TooltipDataProcessor
+- tooltip block: HookType answers false where the enum lacks Currency (a client without it)
+- tooltip block: ItemID and CurrencyID read data.id, else the hyperlink, and nothing else
+- tooltip block: a secret id, hyperlink or data table answers nil and is never compared
+- tooltip block: Writable needs AddLine and AddDoubleLine and refuses a forbidden tooltip
+- tooltip block: IsComparison matches ShoppingTooltip%d$ by name
+- tooltip block: ShownItemID reads a shown tooltip's GetItem link, or its own Item data
+- tooltip block: LeftLine, RightLine and NumLines read the named lines; a secret count answers nil
+- tooltip block: NewBlock needs a name and answers the same block for the same name
+- tooltip block: Guard is per block: a re-entry of the same block writes nothing, another block runs
+- tooltip block: Guard releases the busy flag before raising again
+- tooltip block: Guard brackets the call into perf.Note while perf.on
+- tooltip block: Mark holds until the tooltip clears or hides, hooking each script once (HasScript checked)
+- tooltip block: one watch per tooltip across blocks; each block clears only its own mark
+- tooltip block: Mark refuses a forbidden tooltip and a nil key
+- tooltip block: a raising onClear reaches the error handler and the other blocks still clear
+- tooltip block: a block made by an older minor takes this minor's methods (one shared metatable)
+
+### test_tooltip_block_paint.lua (21)
+
+- tooltip block paint: AppendRows writes single and double lines in their tokens and answers the first index
+- tooltip block paint: AppendRows paints only the first n of a reused array, and uses the call's colorOf first
+- tooltip block paint: AppendRows without colorOf reads the skin as the block's owner (Ka0s Default unregistered)
+- tooltip block paint: AppendRows answers true for a secret line count, false for a forbidden tooltip
+- tooltip block paint: Separator hangs a one-pixel rule from the spacer line by anchors, inset and tinted
+- tooltip block paint: a repeat claim sets nothing; a clear leaves it shown until the next frame's sweep
+- tooltip block paint: Separator with no line drops it now; a moved line re-anchors it
+- tooltip block paint: Separator answers false for a forbidden, unnamed or textureless tooltip
+- tooltip block paint: Separator defaults to the divider token, the white square and an 8 unit inset
+- tooltip block paint: a skin change repaints the separator of a block whose owner is a skin owner
+- tooltip block paint: Repaint paints every separator again from the block's colors now
+- tooltip block paint: LineFont points the string at the block's role font, never SetFont, and the clear puts it back
+- tooltip block paint: LineFont takes a size function of the string's own size (a header offset, a half gap)
+- tooltip block paint: LineFont leaves alone a string at the size, an explicit font, a secret font and no CreateFont
+- tooltip block paint: LineFont draws nothing on a client without CreateFont
+- tooltip block paint: Hang anchors a region on a line, re-anchors only on a move, and sweeps the unclaimed
+- tooltip block paint: Hang: a region claimed again by a refill is still swept after a later clear with no refill
+- tooltip block paint: Hang answers false for a forbidden tooltip, a missing line or no region
+- tooltip block paint: MinWidth widens the shared tooltip and the clear resets width and line spacing
+- tooltip block paint: ReleaseAll takes everything down now: separator, hung regions, fonts, width and marks
+- tooltip block paint: a repeat hover allocates nothing (separator, font, hang, mark, guard)
 
 ### test_env.lua (9)
 
@@ -1112,7 +1192,7 @@ Total.
 
 ### test_feed.lua (25)
 
-- feed: the major loads at shell minor 1 and reports its four files
+- feed: the major loads at shell minor 2 and reports its four files
 - feed: the published defaults are the design's numbers
 - feed: without Core, or with a Core under minor 20, the major is absent
 - feed: the three secondaries are paired on the shell's minor
@@ -1138,7 +1218,7 @@ Total.
 - feed: Refresh re-reads the getters and re-anchors the container
 - feed: __Step ticks a built feed whether the clock is armed or not
 
-### test_feed_model.lua (27)
+### test_feed_model.lua (28)
 
 - feed model: an empty descriptor snapshots every published default
 - feed model: garbage values fall back to the defaults, and unknown keys are ignored
@@ -1147,7 +1227,8 @@ Total.
 - feed model: each group is a value or a getter, and a getter that raises answers nothing
 - feed model: SlotOffset adds each slot's inset, inward from the screen edge
 - feed model: NudgeFromRect round-trips SlotOffset for every slot, both grows and two scales
-- feed model: NudgeFromRect clamps to plus or minus NUDGE_MAX
+- feed model: NudgeFromRect clamps only to the screen, never to NUDGE_MAX (minor 4, LK-120)
+- feed model: the snapshot keeps a nudge up to NUDGE_LIMIT and clamps past it (minor 4)
 - feed model: PlaceFromRect takes a drop far from the slot to the nearest slot, unclamped (the snap-back)
 - feed model: PlaceFromRect keeps a rect at its slot for every slot and both grows
 - feed model: PlaceFromRect redraws every drop on a 1920 x 1080 screen where it was dropped
@@ -1225,7 +1306,7 @@ Total.
 - feed motion: with smooth off a row snaps to its new Y
 - feed motion: settle calls content once at paintedAt + settle and never again
 
-### test_feed_input.lua (21)
+### test_feed_input.lua (22)
 
 - feed input: with pin, hovering any row freezes the feed: time, Y, queued pushes, merge in place
 - feed input: the freeze is derived, so dismissing the hovered row ends it
@@ -1245,9 +1326,22 @@ Total.
 - feed input: an unlock is refused in combat and answers true without Widgets
 - feed input: a drag stop calls onMoved(x, y, slot) with the nudge for the nearest slot and re-anchors
 - feed input: a drop far from the slot redraws where it was dropped, from the nearest slot (the snap-back)
+- feed input: a drop 2600 units away on a wide UIParent saves where it was released (FeedModel 4, LK-120)
 - feed input: SetStrip docks the host's strip through Widgets' HUD docking, clear of the handle
 - feed input: a strip never overlaps the drag handle, whichever way the stack grows
 - feed input: a strip sits on the top edge growing down too, and flips under it near the screen's top
+
+### test_feed_close.lua (9)
+
+- feed close: a row whose life runs out closes once with "fade", its frame and payload in hand
+- feed close: the shown cap's drop closes with "drop" when its fade ends, not when it starts
+- feed close: a row whose content now skips it drops and closes with "drop"
+- feed close: Dismiss and the right-click close with "dismiss"
+- feed close: Clear closes live and leaving rows with "clear"; ClearPreview too
+- feed close: a hovered row's onLeave comes first, then its onClose
+- feed close: a payload never shown closes nothing (content skip, waiting list, held drain)
+- feed close: a raising onClose reaches geterrorhandler and the feed runs on
+- feed close: without onClose every path runs as before
 
 ### test_callout.lua (52)
 
@@ -1769,6 +1863,27 @@ Total.
 - browser: without inCombat the client's combat lockdown refuses Choose
 - browser: a stand-down closes it and refuses an open until the stand-up
 - browser: two instances do not share selection or search
+
+### test_icon_browser_lease.lua (18)
+
+- icon browser lease: IconBrowser.lua is at minor 3, with ValidFileId, Resolve and Lease
+- icon browser lease: ValidFileId takes a positive whole number and nothing else
+- icon browser lease: Resolve answers a usable pick as it is, untinted
+- icon browser lease: Resolve falls back to the default on every unusable pick
+- icon browser lease: an unusable default falls back to the question mark
+- icon browser lease: Resolve tints a glyph by its color, white for none, one table per color
+- icon browser lease: Resolve never asks the client for its icon lists
+- icon browser lease: a FileDataID-only browser offers no Markers and no Glyphs
+- icon browser lease: a FileDataID-only browser hands out a FileDataID and refuses anything else
+- icon browser lease: Lease needs the host's folder
+- icon browser lease: nothing is built until the first ask, and only once
+- icon browser lease: a helpers function is read at the first build; nil asks again later
+- icon browser lease: a stand-down closes the browser and refuses an Open until the stand-up
+- icon browser lease: a profile change, copy or reset on the db closes the browser
+- icon browser lease: a db without callbacks, or whose RegisterCallback raises, is skipped
+- icon browser lease: the settings window hiding closes it, hooked once on the first build
+- icon browser lease: Cancel with an owner closes only that opener's request
+- icon browser lease: building the lease's browser does not load the game icon list
 
 ### test_skin.lua (36)
 
@@ -2620,6 +2735,53 @@ Total.
 - draghandle right-click: a strip with settings = false and no onRightClick registers nothing
 - draghandle right-click: the minor and its module row moved
 
+### test_widgets_draghandle_anchor.lua (44)
+
+- anchor: WidgetsDragPlace is at minor 1, WidgetsDragHandle 18, Widgets 31
+- anchor: AnchorSide puts the anchor under a display growing up and on top of every other
+- anchor: a compound direction decides by its vertical part
+- anchor: an explicit side wins, and a getter growth is read
+- anchor: Place sits on the side the display grows away from, GAP clear, centered
+- anchor: the growth is read again on every placement
+- anchor: the look is today's: 18px tall, the label the host's name, unchanged
+- anchor: the width is the extent's where it is wider than the label
+- anchor: the width is the label's where the extent is narrower (max rule)
+- anchor: an extent whose width does not read gives the natural width
+- anchor: an extent getter names the frame measured
+- anchor: a frame extent re-places on its size change, without a width re-fit in combat
+- anchor: the strip stacks beyond the handle on the same side, as wide as it
+- anchor: with the handle hidden (locked) the strip takes the handle's slot
+- anchor: the strip never covers the display
+- anchor: the handle and the strip flip together off the top of the screen
+- anchor: the handle and the strip flip together off the bottom of the screen
+- anchor: the flip counts what shows: the handle alone fits where handle and strip do not
+- anchor: a screen edge that does not read means no flip
+- anchor: the strip takes the handle's strata band and the display's chrome level
+- anchor: one openSettings drives the gear, the handle's right-click and the strip's
+- anchor: openSettings wins over onRightClick, onSettings and a settings function
+- anchor: the strip takes the mouse only while the handle shows (unlocked)
+- anchor: a raising openSettings is reported, not raised
+- anchor: an anchor strip wires no test-mode menu of its own
+- anchor: the X is optional on a HUD anchor (ruling Q5)
+- anchor: DropRecord keeps the grow origin as the saved point
+- anchor: DropRecord clamps only to the screen
+- anchor: a drag stop records the drop, re-anchors the frame to it and tells onDrop first
+- anchor: a frame at another scale is anchored in its own units
+- anchor: without onDrop a drag stop records nothing and leaves the frame to the host
+- anchor: a drop beside another frame stays where it was released without snap
+- anchor: SnapNearest picks the nearest side within the radius, overlapping on the other axis
+- anchor: SnapNearest breaks ties by target order, honors exclude and ignores bad rects
+- anchor: SnapRect moves a rect flush to the hit side, keeping the other axis
+- anchor: snap measures on the extent, never on the wider anchor
+- anchor: a snap drag highlights the target and the drop lands flush, hit passed on
+- anchor: snap without onDrop is never read
+- anchor: a DragHandle without spec.place is unchanged: no Place, nothing anchored at build
+- anchor: an anchor strip on a handle without a place spec sits directly above it
+- anchor: hiding the inner of two docked strips closes the stack up
+- anchor: a strip's hide refreshes the flip the stack decides
+- anchor: without a place spec the strip's mouse follows the handle's show and hide
+- anchor: a strip re-docked to another handle no longer follows the first
+
 ### test_widgets_linechart_math.lua (21)
 
 - chart math: the file attaches to the Widgets shell and records its minor
@@ -2919,6 +3081,22 @@ Total.
 - header buttons: the console's onSettings overrides the registry; its copy window is a companion
 - header buttons: the copy window is a companion, close only, onSettings accepted unread
 - header buttons: the perf panel reads settings, close
+
+### test_header_buttons_state.lua (13)
+
+- header state: SetBadge draws the square in icon.tint and the mark on it in win.bg
+- header state: the badge survives a skin switch, and its absence does too
+- header state: a badged mark lights its square under the pointer and keeps the mark dark
+- header state: SetBadge takes a token name for the square, and an extra's badge builds it on
+- header state: without a skin owner the badge paints in Ka0s Default's constants
+- header state: a word mark wears the badge across its width, the word in win.bg
+- header state: texCoord crops the art to its ink box, its longer side ART
+- header state: a turned crop (left past right) keeps its size; a malformed one draws the whole art
+- header state: SetArt swaps the art and its crop together, and a later SetBadge fits the new aspect
+- header state: a hidden extra takes no slot, and showing it re-lays the strip
+- header state: S.Header replays the collapsed strip on a skin switch
+- header state: a raising onLayout is reported, and a lone HeaderButton shows and hides
+- header state: WidgetsHeader is at minor 3
 
 ### test_widgets_reorder.lua (7)
 
@@ -4690,7 +4868,7 @@ Total.
 - header: the skin picker's title and close are on its band
 - header: a window with no skin owner keeps its own anchors
 
-### test_options_switched.lua (16)
+### test_options_switched.lua (25)
 
 - switched: only the subsection the selector names is drawn, its heading with it
 - switched: equals may list several values; the row shows for any of them
@@ -4708,6 +4886,15 @@ Total.
 - switched: a copy without OptionsSwitch.lua draws every row and adds no watcher
 - switched any: the single-path form is unchanged beside it
 - switched: OptionsSwitch.lua is its own file of the major, paired on the shell's minor
+- switched all: the Character Ledger case -- drawn only while every clause holds
+- switched all: a change to either selector re-renders once, on the next frame
+- switched all: any and all nest either way, and every nested path is a selector
+- switched all: malformed clauses are skipped; an all with none well-formed switches nothing
+- switched all: a clause whose read raises reads as holding; the others still decide
+- switched all: a cyclic shownWhen neither hangs nor loses its row
+- switched all: the part past the depth cap is left out, its formed siblings still decide
+- switched all: with both any and all on one node, both must hold
+- switched all: OptionsSwitch minor 2 carries the AND form
 
 ### test_options_media.lua (38)
 
@@ -4749,6 +4936,29 @@ Total.
 - media: the Skin tab's font and texture rows are pickers led by a previewing row
 - media: a Skin tab pick writes through the same seam and keeps the row a picker
 - media: without a picker the Skin tab's rows are stock Dropdowns
+
+### test_options_icon_chooser.lua (20)
+
+- icon chooser: the Options major gains OptionsIconChooser minor 1 and O.IconChooser
+- icon chooser: the label over one row of preview, gap, Choose icon..., clear and swatch
+- icon chooser: no pick draws the default, and there is nothing to clear
+- icon chooser: a glyph is drawn whole and its swatch is live in its color
+- icon chooser: drawing the row builds no browser and loads no game icon list
+- icon chooser: Choose icon... opens the browser on the stored pick; Choose writes and repaints
+- icon chooser: the clear goes back to the default through choose(nil, nil)
+- icon chooser: the swatch writes a glyph's color, white as none, only when it changed
+- icon chooser: the swatch hides the color picker it opened when it is released
+- icon chooser: in combat nothing opens and nothing is written
+- icon chooser: a combat that starts while the browser is open refuses its Choose
+- icon chooser: with the browser major absent the row is drawn disabled and says why
+- icon chooser: a page drawn disabled draws the row disabled
+- icon chooser: a FileDataID-only row has no swatch, a game-icons browser and takes ids only
+- icon chooser: the host's own lease is opened with the stored pick and the opener's fields
+- icon chooser: the host's stand-down closes the instance's lease and refuses opens until stand-up
+- icon chooser: the instance's stand-down leaves a host's own lease alone
+- icon chooser: the words come from spec.L by key, read with rawget, and spec.label
+- icon chooser: a refresh repaints from the store; a released row stops painting
+- icon chooser: a raising get draws the default and reports, without costing the page
 
 ### test_options_combat.lua (33)
 
@@ -5794,7 +6004,7 @@ Total.
 - kit latch: table registrations are keyed by target, kind, event and unit, or by opts.key
 - kit latch: missing or wrong-typed opts raise naming the field
 
-### test_kit_bindings.lua (17)
+### test_kit_bindings.lua (20)
 
 - kit bindings: Kit.assertBindingsXml is on the kit table and published by Kit.expose
 - kit bindings: a conforming file passes with string commands and returns the list
@@ -5812,6 +6022,9 @@ Total.
 - kit bindings: keybindThroughTab binds a key through an Options instance's row
 - kit bindings: keybindThroughTab slot 2 binds the game page's key through the model
 - kit bindings: keybindThroughTab slot 2 with a press that binds nothing answers the row's own line
+- kit bindings: keybindThroughTab presses through a trailing mock in place of the exposed one
+- kit bindings: keybindThroughTab without a mock still presses through the exposed one
+- kit bindings: keybindThroughTab fails naming options-ui-§20 on a mock that is not a table
 - kit bindings: keybindThroughTab fails naming options-ui-§20 without a row or a slot
 
 ### test_glyph_guard.lua (12)
@@ -6150,7 +6363,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 67
+- the kit is revision 68
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -6411,6 +6624,18 @@ Total.
 - client globals suite: a clean repo passes, a missing global fails with file:line name client
 - client globals suite: tests/ is not scanned, libs/ is, and forever counts on a 16xxx TOC
 
+### test_kit_toc_paths.lua (9)
+
+- toc paths: a comment's paths are found in both slash directions, in order
+- toc paths: trailing dots and punctuation are not part of the path
+- toc paths: file lines, bare folders, placeholders and other folders are not checked
+- toc paths: the Drop Watcher shape, a deleted module named in comments, fails on each line
+- toc paths: a live file, a live folder, a case-only difference and a matching glob pass
+- toc paths: a tracked file the disk no longer has is stale
+- toc paths: only the root TOCs are read
+- toc paths: the disk probe and the reader see this checkout
+- toc paths: this repository is tracked and has no root TOC, so the live gate is a skip here
+
 ### test_eol.lua (2)
 
 - eol: every tracked file carries the terminator .gitattributes declares for it
@@ -6487,17 +6712,26 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
 |-------|------:|
 | test_core.lua | 52 |
 | test_core_follow_color.lua | 9 |
+| test_core_pixel_size.lua | 4 |
 | test_core_resize.lua | 26 |
 | test_tooltip.lua | 32 |
 | test_tooltip_place.lua | 20 |
 | test_tooltip_sites.lua | 24 |
 | test_tooltip_guard.lua | 3 |
+| test_tooltip_follow.lua | 20 |
+| test_tooltip_block.lua | 23 |
+| test_tooltip_block_paint.lua | 21 |
 | test_env.lua | 9 |
 | test_compat.lua | 64 |
 | test_compat_containers.lua | 30 |
@@ -6530,10 +6764,11 @@ Total.
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
 | test_feed.lua | 25 |
-| test_feed_model.lua | 27 |
+| test_feed_model.lua | 28 |
 | test_feed_style.lua | 39 |
 | test_feed_motion.lua | 12 |
-| test_feed_input.lua | 21 |
+| test_feed_input.lua | 22 |
+| test_feed_close.lua | 9 |
 | test_callout.lua | 52 |
 | test_callout_look.lua | 32 |
 | test_callout_voice.lua | 30 |
@@ -6553,6 +6788,7 @@ Total.
 | test_icon_browser_sources.lua | 26 |
 | test_icon_browser.lua | 30 |
 | test_icon_browser_search.lua | 14 |
+| test_icon_browser_lease.lua | 18 |
 | test_skin.lua | 36 |
 | test_skin_override.lua | 28 |
 | test_skin_outline.lua | 19 |
@@ -6586,6 +6822,7 @@ Total.
 | test_widgets_draghandle_fit.lua | 10 |
 | test_widgets_draghandle_marks.lua | 7 |
 | test_widgets_draghandle_rightclick.lua | 9 |
+| test_widgets_draghandle_anchor.lua | 44 |
 | test_widgets_linechart_math.lua | 21 |
 | test_widgets_linechart.lua | 22 |
 | test_widgets_autocomplete.lua | 37 |
@@ -6598,6 +6835,7 @@ Total.
 | test_skin_follow_callout.lua | 22 |
 | test_skin_follow_shells.lua | 12 |
 | test_header_buttons.lua | 27 |
+| test_header_buttons_state.lua | 13 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 29 |
 | test_widgets_skin_scope.lua | 20 |
@@ -6669,8 +6907,9 @@ Total.
 | test_title_shape.lua | 10 |
 | test_shell_band.lua | 8 |
 | test_header_band.lua | 11 |
-| test_options_switched.lua | 16 |
+| test_options_switched.lua | 25 |
 | test_options_media.lua | 38 |
+| test_options_icon_chooser.lua | 20 |
 | test_options_combat.lua | 33 |
 | test_options_combat_debug.lua | 16 |
 | test_options_pullout_close.lua | 24 |
@@ -6714,7 +6953,7 @@ Total.
 | test_kit_asserts.lua | 11 |
 | test_kit_secrets.lua | 30 |
 | test_kit_latch.lua | 9 |
-| test_kit_bindings.lua | 17 |
+| test_kit_bindings.lua | 20 |
 | test_glyph_guard.lua | 12 |
 | test_mock_base.lua | 33 |
 | test_mock_ace.lua | 40 |
@@ -6741,11 +6980,13 @@ Total.
 | test_kit_skin_values.lua | 39 |
 | test_kit_skin_switch.lua | 54 |
 | test_kit_client_globals.lua | 16 |
+| test_kit_toc_paths.lua | 9 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
 | test_skin_switch.lua | 19 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5702** |
+| **Total** | **5899** |

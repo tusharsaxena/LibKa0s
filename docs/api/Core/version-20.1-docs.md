@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Core-1.0` |
 | Files and minors | `Core.lua` minor **20** · `CorePixel.lua` minor **1** |
 | Shipped in | v1.112.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 19.1](./version-19.1-docs.md) (v1.108.0) — `ClassColor` and `ResolveColor` knew only the real unit, so a preview, unlock or sim frame describing an absent target, focus or party member drew the stored swatch; no shared class -> skin -> swatch ladder |
-| Superseded by | — |
+| Superseded by | [version 20.2](./version-20.2-docs.md) |
 | Requires | nothing new: `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Core-1.0").MODULES` → `{ Core = 20, CorePixel = 1 }` |
 
@@ -687,3 +687,7 @@ removed or repurposed, so a host written against minor 1 keeps working unmodifie
 minor 3 is the only release in this major's history to have moved them. A host that read the table
 gets the new look for free; a host that copied the old values keeps the old look and no longer
 matches the collection.
+
+## Moving to version 20.2
+
+`CorePixel.lua` 1 -> 2 (`LK-117`, LibKa0s#117, Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`): `PixelSize(frame[, n])` is the public pixel-size read, and `__PixelSize` stays as its alias, the same function. Nothing a host wrote against 20.1 changes.

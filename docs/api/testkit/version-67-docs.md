@@ -10,9 +10,9 @@
 | Version | **67** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.120.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 66](version-66-docs.md) — the vendor-sync gate FAILED a payload case whose provenance tag the present sibling checkout could not resolve, where testing-§11 says skip |
-| Superseded by | — |
+| Superseded by | [version 68](version-68-docs.md) — adds `toc_paths.lua` and `test_toc_paths.lua`, the TOC-comment path gate (toc-file-§5, LibKa0s#112) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `67` |
 
@@ -68,3 +68,11 @@ a skip naming the tag (and stays a skip with an edited copy); once the tag resol
 content differs fails and a matching one passes; at a resolvable tag a missing file and an extra
 file each fail; an absent sibling checkout is still a skip. `tests/test_kit_inventory.lua` pins
 revision 67.
+
+## Moving to revision 68
+
+Copy the whole folder again. Revision 68 adds two files and one kit suite, `test_toc_paths`, which
+the suite inventory fails until the runner declares it: add `{ name = "test_toc_paths", dir =
+"tests/_kit/" }` to the suites list. If a root TOC comment names a `core\`, `modules\` or
+`settings\` path that no longer exists, the new gate fails on it; correct the comment. A suite that
+pins `KIT_VERSION` at 67 re-pins it at 68. See [version 68](version-68-docs.md).

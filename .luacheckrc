@@ -23,8 +23,12 @@ read_globals = {
   "GetLocale",      -- the client locale, printed by the DebugLog diagnostics report's header
   -- The settings canvas (LibKa0s-Options-1.0). `Settings` is the public registration API;
   -- `SettingsPanel` is private and only ever reached inside a pcall, for expanding the left tree,
-  -- or guarded, for the combat refusal. `HideUIPanel` is that refusal's older fallback.
+  -- or guarded, for the combat refusal, or type-checked for IB.Lease's OnHide hook (IconBrowser
+  -- minor 3). `HideUIPanel` is that refusal's older fallback.
   "Settings", "SettingsPanel", "HideUIPanel", "GameTooltip",
+  -- LibKa0s-TooltipBlock-1.0: the post-call registry and the item tooltips ShownItemID reads,
+  -- each existence-checked at call time.
+  "TooltipDataProcessor", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2",
   -- The pointer, for LibKa0s-Widgets-1.0's ReorderList drag. GetCursorPosition answers SCALED
   -- coordinates, so callers divide by UIParent:GetEffectiveScale(); IsMouseButtonDown is polled
   -- to end a drag whose release was never delivered back to the handle.

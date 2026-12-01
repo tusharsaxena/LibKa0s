@@ -4,7 +4,8 @@
 -- frame, when the selector changes; a row list with no `shownWhen` renders exactly as before. From
 -- OptionsSwitch minor 1 (the switched sections peeled out of OptionsWidgets.lua at its minor 37, LK-10
 -- of Ka0sAddonsCommonTasks docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK, decision D-17), the OR form:
--- `shownWhen = { any = { { path, equals }, ... } }`, drawn while any clause holds.
+-- `shownWhen = { any = { { path, equals }, ... } }`, drawn while any clause holds. From OptionsSwitch
+-- minor 2 (LibKa0s#125), the AND form `shownWhen = { all = { ... } }`, and any/all nesting.
 --
 -- Its own suite rather than more cases in tests/test_options_widgets.lua, which was over layout-§1's
 -- cap when this was written (issue #33, since split): new cases on a seam of their own go to a file
@@ -375,4 +376,211 @@ test("switched: OptionsSwitch.lua is its own file of the major, paired on the sh
   assertTrue(lib.__switchMinor >= 1)
   assertEqual(lib.__switchShellMinor, lib.MINOR, "attached to the shell that is live")
   assertEqual(type(lib.__AttachSwitch), "function")
+end)
+
+-- ── the AND form: shownWhen = { all = { ... } } (OptionsSwitch minor 2, LibKa0s#125) ─────────
+
+--- Ka0s Character Ledger's LDB-tooltip tab (LibKa0s#125): the Custom text box shows only while the
+--- preset is Custom AND the style is Window (the Classic style draws no text template).
+local PRESET, STYLE = "tooltips.ldb.preset", "tooltips.ldb.style"
+local function ledgerRows()
+  return {
+    { path = PRESET, group = "Tooltip", type = "string", label = "Preset",
+      values = { compact = "Compact", custom = "Custom" }, sorting = { "compact", "custom" } },
+    { path = STYLE, group = "Tooltip", type = "string", label = "Style",
+      values = { window = "Window", classic = "Classic" }, sorting = { "window", "classic" } },
+    { path = "tooltips.ldb.text", group = "Tooltip", type = "string", label = "Custom text",
+      shownWhen = { all = { { path = PRESET, equals = "custom" }, { path = STYLE, equals = "window" } } } },
+  }
+end
+
+local function ledgerBench(preset, style)
+  local O, rec, ctx = bench("a")
+  rec.store[PRESET], rec.store[STYLE] = preset, style
+  return O, rec, ctx
+end
+
+local LEDGER = "Tooltip,Preset,Style"
+
+test("switched all: the Character Ledger case -- drawn only while every clause holds", function()
+  -- red under: `all` read as no switch (always drawn) or as `any` (drawn when either holds)
+  local cases = {
+    { "custom", "window", LEDGER .. ",Custom text" },
+    { "custom", "classic", LEDGER },
+    { "compact", "window", LEDGER },
+    { "compact", "classic", LEDGER },
+  }
+  for _, c in ipairs(cases) do
+    local O, _, ctx = ledgerBench(c[1], c[2])
+    O.RenderRows(ctx, ledgerRows())
+    assertEqual(drawn(O, ctx), c[3], c[1] .. "/" .. c[2])
+  end
+end)
+
+test("switched all: a change to either selector re-renders once, on the next frame", function()
+  -- red under: switchedRows collecting no selector for an `all` row (no watcher, no re-render)
+  local O, rec, ctx = ledgerBench("custom", "classic")
+  local rows = ledgerRows()
+  local renders = 0
+  O.SetRenderer(ctx, function(c)
+    renders = renders + 1
+    O.ClearScroll(c)
+    O.RenderRows(c, rows)
+  end)
+  ctx.panel:Show(); ctx.panel:__fire("OnShow")
+  rec.store[STYLE] = "window"
+  O.RefreshScalars()
+  assertEqual(renders, 1, "not inside the sweep")
+  mocks.__fireTimers()
+  assertEqual(renders, 2, "the second clause's selector is watched")
+  assertEqual(drawn(O, ctx), LEDGER .. ",Custom text")
+  rec.store[PRESET] = "compact"
+  O.RefreshScalars()
+  mocks.__fireTimers()
+  assertEqual(renders, 3, "the first clause's selector is watched")
+  assertEqual(drawn(O, ctx), LEDGER)
+end)
+
+test("switched all: any and all nest either way, and every nested path is a selector", function()
+  -- red under: a nested node read as a malformed clause (no path), or its paths left unwatched
+  local function rows()
+    return {
+      { path = "main", group = "Glow", type = "string", label = "Main style",
+        values = { pixel = "Pixel", proc = "Proc" }, sorting = { "pixel", "proc" } },
+      { path = "off", group = "Glow", type = "string", label = "Off-spec style",
+        values = { pixel = "Pixel", proc = "Proc" }, sorting = { "pixel", "proc" } },
+      { path = "mode", group = "Glow", type = "string", label = "Mode",
+        values = { a = "A", b = "B" }, sorting = { "a", "b" } },
+      -- mode is a AND (main OR off is pixel)
+      { path = "n1", group = "Glow", subgroup = "Nested all", type = "bool", label = "All of any",
+        shownWhen = { all = { { path = "mode", equals = "a" },
+          { any = { { path = "main", equals = "pixel" }, { path = "off", equals = "pixel" } } } } } },
+      -- mode is b OR (main AND off are proc)
+      { path = "n2", group = "Glow", subgroup = "Nested any", type = "bool", label = "Any of all",
+        shownWhen = { any = { { path = "mode", equals = "b" },
+          { all = { { path = "main", equals = "proc" }, { path = "off", equals = "proc" } } } } } },
+    }
+  end
+  local HEADS = "Glow,Main style,Off-spec style,Mode"
+  local cases = {
+    { "a", "proc", "pixel", HEADS .. ",Nested all,All of any" },
+    { "a", "proc", "proc", HEADS .. ",Nested any,Any of all" },
+    { "b", "pixel", "proc", HEADS .. ",Nested any,Any of all" },
+    { "b", "proc", "proc", HEADS .. ",Nested any,Any of all" },
+    { "a", "pixel", "pixel", HEADS .. ",Nested all,All of any" },
+  }
+  for _, c in ipairs(cases) do
+    local O, rec, ctx = bench(c[1])
+    rec.store.main, rec.store.off = c[2], c[3]
+    O.RenderRows(ctx, rows())
+    assertEqual(drawn(O, ctx), c[4], table.concat(c, "/", 1, 3))
+  end
+  -- A nested selector re-renders the page.
+  local O, rec, ctx = bench("a")
+  rec.store.main, rec.store.off = "proc", "proc"
+  local rs = rows()
+  local renders = 0
+  O.SetRenderer(ctx, function(cx)
+    renders = renders + 1
+    O.ClearScroll(cx)
+    O.RenderRows(cx, rs)
+  end)
+  ctx.panel:Show(); ctx.panel:__fire("OnShow")
+  rec.store.off = "pixel"
+  O.RefreshScalars()
+  mocks.__fireTimers()
+  assertEqual(renders, 2, "a path two levels down is watched")
+  assertEqual(drawn(O, ctx), "Glow,Main style,Off-spec style,Mode,Nested all,All of any")
+end)
+
+test("switched all: malformed clauses are skipped; an all with none well-formed switches nothing", function()
+  -- red under: a malformed clause failing the whole `all` (row lost), or an empty `all` hiding it
+  local O, _, ctx = ledgerBench("custom", "window")
+  O.RenderRows(ctx, {
+    { path = PRESET, group = "Tooltip", type = "string", label = "Preset",
+      values = { custom = "Custom" }, sorting = { "custom" } },
+    { path = "e", group = "Tooltip", subgroup = "Empty", type = "bool", label = "Empty all",
+      shownWhen = { all = {} } },
+    { path = "m", group = "Tooltip", subgroup = "Odd", type = "bool", label = "All malformed",
+      shownWhen = { all = { "x", { equals = "custom" }, 7, { any = {} } } } },
+    { path = "k", group = "Tooltip", subgroup = "Kept", type = "bool", label = "One formed",
+      shownWhen = { all = { "x", { path = PRESET, equals = "custom" } } } },
+    { path = "h", group = "Tooltip", subgroup = "Hidden", type = "bool", label = "One fails",
+      shownWhen = { all = { 7, { path = PRESET, equals = "compact" } } } },
+  })
+  assertEqual(drawn(O, ctx),
+    "Tooltip,Preset,Empty,Empty all,Odd,All malformed,Kept,One formed", "the formed clauses decide")
+end)
+
+test("switched all: a clause whose read raises reads as holding; the others still decide", function()
+  local O, rec, ctx = ledgerBench("custom", "window")
+  local get = rec.d.get
+  rec.d.get = function(path)
+    if path == STYLE then error("selector unreadable") end
+    return get(path)
+  end
+  local ok = pcall(O.RenderRows, ctx, ledgerRows())
+  assertTrue(ok, "the render survived")
+  assertTrue(drawn(O, ctx):find("Custom text", 1, true) ~= nil, "a raising clause holds")
+  rec.store[PRESET] = "compact"
+  local O2, rec2, ctx2 = ledgerBench("compact", "window")
+  rec2.d.get = function(path)
+    if path == STYLE then error("selector unreadable") end
+    return get(path)
+  end
+  ok = pcall(O2.RenderRows, ctx2, ledgerRows())
+  rec.d.get = get
+  assertTrue(ok, "the second render survived")
+  assertFalse(drawn(O2, ctx2):find("Custom text", 1, true) ~= nil, "the formed clause still hides it")
+end)
+
+test("switched all: a cyclic shownWhen neither hangs nor loses its row", function()
+  -- red under: an unbounded walk (stack overflow) over a node that contains itself
+  local O, _, ctx = ledgerBench("custom", "window")
+  local loop = { all = {} }
+  loop.all[1] = loop
+  local ok = pcall(O.RenderRows, ctx, {
+    { path = PRESET, group = "Tooltip", type = "string", label = "Preset",
+      values = { custom = "Custom" }, sorting = { "custom" } },
+    { path = "c", group = "Tooltip", subgroup = "Loop", type = "bool", label = "Cyclic", shownWhen = loop },
+  })
+  assertTrue(ok, "the render survived")
+  assertEqual(drawn(O, ctx), "Tooltip,Preset,Loop,Cyclic", "too deep reads as no switch")
+end)
+
+test("switched all: the part past the depth cap is left out, its formed siblings still decide", function()
+  -- the documented cap rule: a cyclic clause beside a formed one is skipped like a malformed clause
+  local loop = { all = {} }
+  loop.all[1] = loop
+  local function rows()
+    return {
+      { path = PRESET, group = "Tooltip", type = "string", label = "Preset",
+        values = { custom = "Custom", compact = "Compact" }, sorting = { "custom", "compact" } },
+      { path = "c", group = "Tooltip", subgroup = "Loop", type = "bool", label = "Cyclic",
+        shownWhen = { all = { { path = PRESET, equals = "compact" }, loop } } },
+    }
+  end
+  local O, _, ctx = ledgerBench("custom", "window")
+  assertTrue(pcall(O.RenderRows, ctx, rows()), "the render survived")
+  assertEqual(drawn(O, ctx), "Tooltip,Preset", "the formed sibling fails: dropped")
+  O, _, ctx = ledgerBench("compact", "window")
+  assertTrue(pcall(O.RenderRows, ctx, rows()), "the second render survived")
+  assertEqual(drawn(O, ctx), "Tooltip,Preset,Loop,Cyclic", "the formed sibling holds: drawn")
+end)
+
+test("switched all: with both any and all on one node, both must hold", function()
+  -- the documented rule for a node that carries both lists (minor 2): they AND together
+  local O, _, ctx = ledgerBench("custom", "classic")
+  local rows = ledgerRows()
+  rows[3].shownWhen = { any = { { path = PRESET, equals = "custom" } },
+                        all = { { path = STYLE, equals = "window" } } }
+  O.RenderRows(ctx, rows)
+  assertEqual(drawn(O, ctx), LEDGER, "any holds, all fails: dropped")
+  O, _, ctx = ledgerBench("custom", "window")
+  O.RenderRows(ctx, rows)
+  assertEqual(drawn(O, ctx), LEDGER .. ",Custom text", "both hold: drawn")
+end)
+
+test("switched all: OptionsSwitch minor 2 carries the AND form", function()
+  assertTrue(T.options.__switchMinor >= 2, "the `all` form ships at OptionsSwitch minor 2")
 end)

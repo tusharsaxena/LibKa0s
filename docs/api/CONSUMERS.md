@@ -122,6 +122,65 @@ Most of the 165 fall into four groups. The rows below give each export's own rea
 
 ## What moved since v1.66.0
 
+**v1.123.0, the release re-sweep (2026-12-01), every major this release moved.** `REL-01` of Ka0sAddonsCommonTasks
+`docs/2026-11-30-LIBKA0S_ISSUES_112_125`. The twenty roster addons in `WowAddonStandards/standards/ADDONS.md` were read at
+their `master` (`git grep` on the branch, `*.lua`, `libs/` and `tests/_kit/` excluded, DpsRace left out) for each moved
+major's new or changed members. The generated tables below are not re-rendered (no member left and no host's wiring moved);
+this is the hand read the release owes:
+
+| Major (key at v1.123.0) | New or changed at v1.123.0 | Hosts at `master`, 2026-12-01 |
+|---|---|---|
+| Core (20.2) | `PixelSize` (public; `__PixelSize` kept as its alias) | none call `PixelSize`; `__PixelSize` read by Item Search `modules/ItemSearchTip.lua:942` and Loot History `modules/HoldingsTipPaint.lua:84`, the two candidates. Combat Trail's `Compat.PixelSize` is its own. |
+| DebugLog (23.15.1.5) | the report names TooltipBlock; no member | no host change; Loot History's `tests/test_libka0s_releases.lua:813` pins DebugLogDiagnostics 14 |
+| Feed (2.4.3.2) | `d.onClose(row, reason, payload, key)`; a saved nudge kept up to `NUDGE_LIMIT` | Loot History alone (`core/FeedSetup.lua`); it passes no `onClose` yet, and its sliders keep `C.TOAST_NUDGE_MAX` = `NUDGE_MAX` (600). Every other `onClose` hit is the skin picker's or `DragHandle`'s field, not the Feed's. |
+| IconBrowser (1.3.3) | `Resolve`, `ValidFileId`, `FALLBACK_ICON`, `Lease`, `spec.fileIdOnly` | none, as `LK-123`'s entry below records |
+| Options (39.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1) | `O.IconChooser` (and its stand-down and lease members); `shownWhen = { all = ... }` | none; Loot History `settings/PanelTooltip.lua:270` names Quick Comms' chooser in a comment only |
+| Tooltip (2) | `PlaceOr`, `FollowGrowth`, `HideFor`, `ShowLines` | none; Quick Comms' `R.ShowLines` (`modules/Pad_Render.lua:329`) is its own helper, the candidate the issue names |
+| TooltipBlock (1, new) | the whole major | none, as `LK-124B`'s entry below records |
+| Widgets (31.4.7.18.3.8.8.7.3.2.1) | `HeaderButton` `SetBadge` / `SetArt` / `SetShownState` and an extra's `badge`, `texCoord`, `shown`; `DragHandle` `spec.place` and `spec.openSettings`, `dock = "anchor"`, `AnchorSide`, `DropRecord`, `ApplyDropRecord`, `SnapNearest`, `SnapRect`, `DRAG_PLACE` | none (the `openSettings` hits are the Launcher descriptor's field; Aura Master's `Anchors_SnapRect` is its own) |
+
+**Verdict: zero, planned at v1.123.0** for every new member above, and no existing row's host list moves. They get rows at the
+next census. Ka0s Loot History was on `feat/2026-11-30-feedback-round-2` at the sweep, already vendoring this branch; its
+`master` is what is counted.
+
+**v1.123.0, the IconBrowser census re-read by hand (2026-12-01), and the chooser row.** `LK-123` of
+Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125` (LibKa0s#123). The generated IconBrowser rows below
+predate Loot History's adoption, so the major was searched by name in the three sibling checkouts that reach it, each
+read at its `master` (`git grep`, `libs/` and `tests/` excluded), on 2026-12-01. Every host reaches it through one seam
+file that looks the major up (Quick Comms and Loot History `core/IconBrowserSetup.lua`, as `NS.IconBrowserLib` with a
+degradation stub; Outfitter Reborn `modules/IconBrowserSetup.lua`):
+
+| Member | Hosts at `master`, 2026-12-01 | Verdict |
+|---|---|---|
+| `New` | Quick Comms `settings/IconBrowser.lua:61`; Outfitter Reborn `modules/IconBrowserSetup.lua:138`; Loot History `settings/PanelTooltip.lua:193` | consumed (3) |
+| `IsGlyph` | Quick Comms `modules/Library.lua:270`; Outfitter Reborn `modules/IconBrowserSetup.lua:49`; Loot History `modules/HoldingsTip.lua:147`, `settings/PanelTooltip.lua:119` | consumed (3) |
+| `Tint` | Quick Comms `modules/Library.lua:298`; Outfitter Reborn `modules/IconBrowserSetup.lua:66`; Loot History `modules/HoldingsTip.lua:149`, `settings/PanelTooltip.lua:125` | consumed (3) |
+| `ValidColor` | Quick Comms `modules/Library.lua:288`; Outfitter Reborn `modules/IconBrowserSetup.lua:59`, `:66`; Loot History `modules/HoldingsTip.lua:149` | consumed (3) |
+| `ColorFrom` | Quick Comms `modules/Library.lua:305`; Loot History `settings/PanelTooltip.lua:400` | thin (2) |
+| browser `Open`, `Cancel` | all three seams (Quick Comms passes every browser method through `settings/IconBrowser.lua`'s `pass`) | consumed (3), instance members |
+| browser `StandDown`, `StandUp` | Outfitter Reborn `modules/IconBrowserSetup.lua`; Loot History `settings/PanelTooltip.lua:199`, `:230`, `:236` (Quick Comms cancels instead) | thin (2), instance members |
+| browser `IsOpen`, `Choose`, `Revalidate` | Quick Comms (`pass`, and `Revalidate` on its library change); `IsOpen` also Outfitter Reborn | thin, instance members |
+| `BUILTIN_TABS`, `GLYPH_LABELS`, `MacroIcons`, `SKIN_TOKENS`, `STRINGS`, `Sources`, `WOWHEAD_ICONS` | none | zero, kept as the rows below record |
+
+**New at v1.123.0, no host yet:** `Lease`, `Resolve`, `ValidFileId`, `FALLBACK_ICON` and `New`'s `spec.fileIdOnly`
+(IconBrowser 1.3.3), and the Options instance's `O.IconChooser` (OptionsIconChooser 1). Their verdict is *zero, planned at
+v1.123.0*: the three seams above are what `Lease` replaces, Quick Comms' `Ed.IconChooser` and Loot History's Tooltip
+page icon buttons what `O.IconChooser` replaces, Loot History's `C.TIP_ICON_FALLBACK` what `Resolve` replaces, and
+Consumable Master's macro icons the `fileIdOnly` candidate. They get rows at the next census.
+
+**v1.123.0, not in the census (2026-12-01), a new major for tooltip content.** `LibKa0s-TooltipBlock-1.0` is new
+(LibKa0s#124 part 1 and #116, `LK-124B` of Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125`;
+[the document](TooltipBlock/version-1-docs.md)): content in a tooltip someone else owns, one file. The lib-level reads
+`HookType`, `UnhookType`, `ItemID`, `CurrencyID`, `Writable`, `IsComparison`, `ShownItemID`, `LeftLine`, `RightLine`,
+`NumLines` and the `RULE_*` defaults, and `NewBlock` with its block methods (`Guard`, `Mark`, `Marked`, `Unmark`,
+`AppendRows`, `Separator`, `Repaint`, `LineFont`, `RestoreFonts`, `Hang`, `MinWidth`, `ResetWidth`, `ReleaseAll`, `Color`
+and the diagnostics `RuleOf`, `Held`, `Hung`). None of it gets a row here yet. **No host calls it at the tag:** the owner
+re-vendors and adopts after the run. The candidates, from the issue: Ka0s Item Search and Ka0s Loot History for the
+whole block (each retires its own copy), OutfitterReborn for `HookType`, `Writable` and the mark, and Character Ledger,
+Multi Meters and Drop Watcher's tip grid for the font, hang and width helpers. `DebugLogDiagnostics.lua` minor 15 names
+the major in the report, no member change. The next census reads the block instances, which its `INSTANCE` table does
+not yet resolve.
+
 **v1.120.0, not in the census (2026-11-28), the verdict's follow-ups.** No member leaves and no major is new. `LibKa0s-Verdict-1.0`
 moves to key 3.1.1.1.1.1.1.1.1.2.2 ([the document](Verdict/version-3.1.1.1.1.1.1.1.1.2.2-docs.md)): `StandUp` takes
 `{ lazy = true }`, `Settings` gains `WeightRange` and the weight slider's `WEIGHT_MIN` / `WEIGHT_MAX` move to -5..20, and

@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor 1 · `FeedModel.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **3** (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 2 (paired on `Feed.lua`'s minor) |
 | Shipped in | v1.122.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [1.3.2.2](./version-1.3.2.2-docs.md) (unreleased) |
-| Superseded by | — |
+| Superseded by | [2.3.3.2](./version-2.3.3.2-docs.md) (unreleased) — `onClose(row, reason, payload, key)` when a shown row is freed |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 1, FeedModel = 3, FeedRow = 3, FeedInput = 2 }` |
@@ -556,3 +556,10 @@ secondaries are paired on the shell's minor (`lib.__modelMinor` / `lib.__modelSh
 secondary re-attaches whenever the winning shell's minor is not the one it attached to. A host that
 vendors the four files alone ahead of a full re-vendor lists them in its TOC after `LibKa0s.xml` and
 records that as a temporary deviation.
+
+## Moving to 2.3.3.2
+
+`Feed.lua` 1 -> 2 (`LK-118`, LibKa0s#118, Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`):
+the optional `d.onClose(row, reason, payload, key)`, once per shown row as it is freed, with `reason`
+`"fade"`, `"drop"`, `"dismiss"` or `"clear"`. Nothing is owed; a host that keeps per-row state (a
+tooltip, a sound, a pin) can release it there in place of inferring the end from `onLeave`.

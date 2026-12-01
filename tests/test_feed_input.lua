@@ -433,6 +433,46 @@ test("feed input: a drop far from the slot redraws where it was dropped, from th
   assertEqual(#two, 1); assertEqual(two[1][1], -80); assertEqual(two[1][2], 80)
 end)
 
+test("feed input: a drop 2600 units away on a wide UIParent saves where it was released (FeedModel 4, LK-120)", function()
+  -- The owner's ruling Q7 and LibKa0s#120's residual risk: the nearest slot is never far on a 1920
+  -- wide screen, but on a 4267 x 1200 UIParent (32:9 at a 0.64 UI scale) a feed at BOTTOMRIGHT dragged
+  -- 2600 units left lands 646 units from BOTTOM, its nearest slot. Through FeedModel minor 3 the nudge
+  -- clamped to -600, so the feed redrew 46 units off the drop, and the snapshot clamped a saved -646
+  -- the same way on the next read. red under: FeedModel minor 3.
+  local moves = {}
+  local layout = { slot = "BOTTOMRIGHT", grow = "UP" }
+  local feed, m = F.feed({ strings = { HANDLE = "Move" }, layout = function() return layout end,
+    onMoved = function(x, y, slot)
+      moves[#moves + 1] = { x, y, slot }
+      layout = { slot = slot, x = x, y = y, grow = "UP" }   -- the host saves all three
+    end }, { widgets = true })
+  push(feed, "a")
+  feed:SetLocked(false)
+  local c, h = feed:Frame(), handleOf(feed)
+  local W, H, I = 4267, 1200, 20
+  -- BOTTOMRIGHT's own rect would have its right edge at W - I = 4247; this one is 2600 units left.
+  local right = W - I - 2600
+  geometry(m, c, { right - 320, I, right, I + 48 }, 1)
+  m.UIParent:__setGeom(W, H)
+  h:__fire("OnDragStart"); h:__fire("OnDragStop")
+  assertEqual(#moves, 1)
+  assertEqual(moves[1][3], "BOTTOM", "the nearest slot")
+  assertEqual(moves[1][1], (right - 160) - W / 2, "the nudge past NUDGE_MAX, unclamped")
+  assertTrue(math.abs(moves[1][1]) > 600, "the case is one the old clamp caught")
+  assertEqual(moves[1][2], 0)
+  local function assertRedrawn(tag)
+    local p = c.__point
+    assertEqual(p[1], "BOTTOM", tag); assertTrue(p[2] == m.UIParent, tag); assertEqual(p[3], "BOTTOM", tag)
+    local center = W / 2 + p[4]
+    assertEqual(center - c.__w / 2, right - 320, tag .. " left")
+    assertEqual(center + c.__w / 2, right, tag .. " right")
+    assertEqual(p[5], I, tag .. " bottom")
+  end
+  assertRedrawn("at the drop")
+  feed:Refresh()
+  assertRedrawn("after the host's saved layout is read back")
+end)
+
 -- == the strip ================================================================================
 
 test("feed input: SetStrip docks the host's strip through Widgets' HUD docking, clear of the handle", function()

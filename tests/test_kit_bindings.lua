@@ -10,7 +10,8 @@
 -- And Kit.keybindThroughTab (the same revision, with LibKa0s's OptionsKeybinds minor 2), driven
 -- against a live Options instance on tests/fixture_keybinds.lua's bench: a key pressed through a
 -- row's slot is bound, the outcome line comes back, and a missing row or slot fails naming
--- options-ui-§20.
+-- options-ui-§20. A trailing mock (kit revision 68, LibKa0s#115) is pressed through in place of
+-- the exposed one, and a mock that is not a table fails naming options-ui-§20.
 --
 -- Fixtures are written under os.tmpname paths and removed after each case.
 
@@ -178,6 +179,59 @@ Bench.case("kit bindings: keybindThroughTab slot 2 with a press that binds nothi
   T.mocks.InCombatLockdown = function() return true end
   assertEqual(T.keybindThroughTab(row, 2, "ESCAPE"), "untouched", "in combat too, not KEY_BOUND")
   T.mocks.InCombatLockdown = function() return false end
+end)
+
+-- A trailing mock (kit revision 68, LibKa0s#115) is pressed through in place of the one Kit.expose
+-- recorded, so a case driving a fresh mock instance no longer swaps the kit's private field.
+local function trailingMock()
+  local calls, exposedCalls = {}, 0
+  local realSet = T.mocks.setModifiers
+  local mock = setmetatable({
+    LibStub = T.mocks.LibStub,
+    setModifiers = function(m) calls[#calls + 1] = m; realSet(m) end,
+  }, { __index = function(_, k) return rawget(T.mocks, k) end })
+  T.mocks.setModifiers = function(m) exposedCalls = exposedCalls + 1; realSet(m) end
+  local function restore() T.mocks.setModifiers = realSet end
+  return mock, calls, function() return exposedCalls end, restore
+end
+
+Bench.case("kit bindings: keybindThroughTab presses through a trailing mock in place of the exposed one", function()
+  local _, _, _, rows = Bench.rowsPage()
+  local mock, calls, exposed, restore = trailingMock()
+  local ok, err = pcall(function()
+    assertEqual(T.keybindThroughTab(rows()[1], 1, "F8", nil, mock), T.mocks.KEY_BOUND, "slot 1 through the mock")
+    assertEqual(#calls, 0, "no mods, so the mock's setModifiers is not called")
+    assertEqual(T.keybindThroughTab(rows()[2], 1, "J", { alt = true }, mock), T.mocks.KEY_BOUND)
+    assertEqual(Bench.keys(Bench.SECOND), "ALT-J", "the modifiers held through the given mock")
+    assertEqual(T.keybindThroughTab(rows()[1], 2, "F9", { ctrl = true }, mock), T.mocks.KEY_BOUND)
+    assertEqual(Bench.keys(Bench.TOGGLE), "F8,CTRL-F9", "slot 2 through the model with the given mock")
+    assertTrue(#calls >= 4, "the given mock set and put back the modifiers: " .. #calls)
+    assertEqual(calls[1].alt, true, "its first press held alt")
+    assertEqual(exposed(), 0, "and the exposed mock's setModifiers was never called")
+  end)
+  restore()
+  if not ok then error(err, 0) end
+  assertTrue(not T.mocks.IsAltKeyDown() and not T.mocks.IsControlKeyDown(), "the modifiers let go")
+end)
+
+Bench.case("kit bindings: keybindThroughTab without a mock still presses through the exposed one", function()
+  local _, _, _, rows = Bench.rowsPage()
+  local _, calls, exposed, restore = trailingMock()
+  local ok, err = pcall(function()
+    assertEqual(T.keybindThroughTab(rows()[2], 1, "J", { shift = true }), T.mocks.KEY_BOUND)
+    assertEqual(Bench.keys(Bench.SECOND), "SHIFT-J")
+    assertTrue(exposed() >= 2, "the exposed mock set and put back the modifiers")
+    assertEqual(#calls, 0, "and the unused trailing mock was not touched")
+  end)
+  restore()
+  if not ok then error(err, 0) end
+end)
+
+Bench.case("kit bindings: keybindThroughTab fails naming options-ui-§20 on a mock that is not a table", function()
+  local _, _, _, rows = Bench.rowsPage()
+  assertErrorMatches(function() T.keybindThroughTab(rows()[1], 1, "K", nil, "mocks") end, "options-ui-§20")
+  assertErrorMatches(function() T.keybindThroughTab(rows()[1], 1, "K", nil, 7) end, "mock must be a table")
+  assertEqual(Bench.keys(Bench.TOGGLE), "", "and nothing was bound")
 end)
 
 Bench.case("kit bindings: keybindThroughTab fails naming options-ui-§20 without a row or a slot", function()

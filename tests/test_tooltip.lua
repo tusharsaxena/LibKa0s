@@ -13,9 +13,9 @@ local mocks = T.mocks
 local Tip = mocks.LibStub("LibKa0s-Tooltip-1.0")
 local SW, SH, GAP = 1920, 1080, 2
 
-test("tooltip: the major registers minor 1 and publishes TIP_GAP = 2", function()
-  assertEqual(Tip.MINOR, 1)
-  assertEqual(Tip.MODULES.Tooltip, 1)
+test("tooltip: the major registers minor 2 and publishes TIP_GAP = 2", function()
+  assertEqual(Tip.MINOR, 2)
+  assertEqual(Tip.MODULES.Tooltip, 2)
   assertEqual(Tip.TIP_GAP, 2, "standalone-windows' *Terms*: the gap is 2 px under every skin")
 end)
 

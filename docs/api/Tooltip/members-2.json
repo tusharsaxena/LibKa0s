@@ -1,0 +1,26 @@
+{
+  "major": "LibKa0s-Tooltip-1.0",
+  "versionKey": "2",
+  "generator": "tools/gen-api-members.lua",
+  "modules": [
+    { "file": "Tooltip", "minor": 2 }
+  ],
+  "members": [
+    { "name": "AttachTitleTip", "kind": "function" },
+    { "name": "CLOSE_STRINGS", "kind": "table" },
+    { "name": "CloseTip", "kind": "function" },
+    { "name": "FollowGrowth", "kind": "function" },
+    { "name": "GroupOf", "kind": "function" },
+    { "name": "HideFor", "kind": "function" },
+    { "name": "Own", "kind": "function" },
+    { "name": "PlaceAttached", "kind": "function" },
+    { "name": "PlaceBeside", "kind": "function" },
+    { "name": "PlaceLauncher", "kind": "function" },
+    { "name": "PlaceOr", "kind": "function" },
+    { "name": "Replace", "kind": "function" },
+    { "name": "SetCloseTip", "kind": "function" },
+    { "name": "SetGroup", "kind": "function" },
+    { "name": "ShowLines", "kind": "function" },
+    { "name": "TIP_GAP", "kind": "number" }
+  ]
+}

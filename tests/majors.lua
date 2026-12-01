@@ -28,6 +28,11 @@ local MAJORS = {
     primary = "Tooltip",
   },
   {
+    major = "LibKa0s-TooltipBlock-1.0",
+    files = { "TooltipBlock" },
+    primary = "TooltipBlock",
+  },
+  {
     major = "LibKa0s-Env-1.0",
     files = { "Env" },
     primary = "Env",
@@ -165,7 +170,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Widgets-1.0",
-    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar" },
+    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace" },
     primary = "Widgets",
     paired = {
       { file = "WidgetsDropdown",   minorField = "__dropdownMinor", probeField = "__dropdownShellMinor" },
@@ -177,6 +182,7 @@ local MAJORS = {
       { file = "WidgetsCopyWindow", minorField = "__copyMinor", probeField = "__copyShellMinor" },
       { file = "WidgetsHeader", minorField = "__headerMinor", probeField = "__headerShellMinor" },
       { file = "WidgetsBar", minorField = "__barMinor", probeField = "__barShellMinor" },
+      { file = "WidgetsDragPlace", minorField = "__placeMinor", probeField = "__placeShellMinor" },
     },
   },
   {
@@ -202,7 +208,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Options-1.0",
-    files = { "Options", "OptionsRegistry", "OptionsWidgets", "OptionsFlow", "OptionsIds", "OptionsIdSuggest", "OptionsIdList", "OptionsTabs", "OptionsTabbed", "OptionsHeader", "OptionsCombat", "OptionsCompose", "OptionsComposeMaster", "OptionsScroll", "OptionsNav", "OptionsDrawer", "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSkinPickerQueue", "OptionsSkinPickerRows", "OptionsSwitch", "OptionsMedia" },
+    files = { "Options", "OptionsRegistry", "OptionsWidgets", "OptionsFlow", "OptionsIds", "OptionsIdSuggest", "OptionsIdList", "OptionsTabs", "OptionsTabbed", "OptionsHeader", "OptionsCombat", "OptionsCompose", "OptionsComposeMaster", "OptionsScroll", "OptionsNav", "OptionsDrawer", "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSkinPickerQueue", "OptionsSkinPickerRows", "OptionsSwitch", "OptionsMedia", "OptionsIconChooser" },
     primary = "Options",
     paired = {
       { file = "OptionsRegistry", minorField = "__registryMinor", probeField = "__registryShellMinor" },
@@ -227,6 +233,7 @@ local MAJORS = {
       { file = "OptionsSkinPickerRows", minorField = "__pickerRowsMinor", probeField = "__pickerRowsShellMinor" },
       { file = "OptionsSwitch", minorField = "__switchMinor", probeField = "__switchShellMinor" },
       { file = "OptionsMedia", minorField = "__mediaMinor", probeField = "__mediaShellMinor" },
+      { file = "OptionsIconChooser", minorField = "__chooserMinor", probeField = "__chooserShellMinor" },
     },
   },
   {
