@@ -51,7 +51,7 @@
 local lib = LibStub and LibStub("LibKa0s-Feed-1.0", true)
 if not lib then return end
 
-local INPUT_MINOR = 2
+local INPUT_MINOR = 3
 -- Paired on the SHELL's minor as well as this file's own, as FeedModel.lua and FeedRow.lua are.
 if lib.__inputMinor and lib.__inputMinor >= INPUT_MINOR and lib.__inputShellMinor == lib.MINOR then return end
 lib.__inputMinor, lib.__inputShellMinor = INPUT_MINOR, lib.MINOR
@@ -66,7 +66,13 @@ local I = {}
 
 local function K() return lib.__shell end
 
-local function finite(v) return type(v) == "number" and v == v and v ~= HUGE and v ~= -HUGE end
+-- The secret test comes first: in the client type() of a secret number answers "number" and
+-- any comparison of it raises (WidgetsDragPlace minor 1, the owner's v1.124.0 smoke).
+local function finite(v)
+  local secret = issecretvalue
+  if secret and secret(v) then return false end
+  return type(v) == "number" and v == v and v ~= HUGE and v ~= -HUGE
+end
 
 local function widgets() return LibStub and LibStub("LibKa0s-Widgets-1.0", true) or nil end
 

@@ -1192,7 +1192,7 @@ Total.
 
 ### test_feed.lua (25)
 
-- feed: the major loads at shell minor 3 and reports its six files
+- feed: the major loads at shell minor 4 and reports its six files
 - feed: the published defaults are the design's numbers
 - feed: without Core, or with a Core under minor 20, the major is absent
 - feed: the five secondaries are paired on the shell's minor
@@ -1378,9 +1378,14 @@ Total.
 - feed preview: Release hides the row, retires the handle, and the parent's next preview reuses it
 - feed preview: a preview row never touches a feed's machinery
 
+### test_secret_first.lua (2)
+
+- secret first: every payload finite() asks issecretvalue before any comparison
+- secret first: FeedRowFit's width read asks about a secret width before inspecting it
+
 ### test_callout.lua (52)
 
-- callout: the major loads at minor 6 and reports its primary file
+- callout: the major loads at minor 7 and reports its primary file
 - callout: without Core the major is absent (no NewLibrary)
 - callout: New refuses a descriptor without a db, naming it
 - callout: a method called on something that is not an instance raises
@@ -6808,6 +6813,7 @@ Total.
 | test_feed_input.lua | 22 |
 | test_feed_close.lua | 11 |
 | test_feed_preview.lua | 12 |
+| test_secret_first.lua | 2 |
 | test_callout.lua | 52 |
 | test_callout_look.lua | 32 |
 | test_callout_voice.lua | 30 |
@@ -7028,4 +7034,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5934** |
+| **Total** | **5936** |
