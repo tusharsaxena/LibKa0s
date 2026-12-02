@@ -84,8 +84,8 @@ end
 
 -- ── the versions ─────────────────────────────────────────────────────────────────────────────
 
-test("anchor: WidgetsDragPlace is at minor 1, WidgetsDragHandle 18, Widgets 31", function()
-  assertEqual(W.MODULES.WidgetsDragPlace, 1)
+test("anchor: WidgetsDragPlace is at minor 2, WidgetsDragHandle 18, Widgets 31", function()
+  assertEqual(W.MODULES.WidgetsDragPlace, 2)
   assertEqual(W.MODULES.WidgetsDragHandle, 18)
   assertEqual(W.MODULES.Widgets, 31)
   assertEqual(W.__placeShellMinor, W.MINOR, "paired on the live shell")
@@ -168,6 +168,59 @@ test("anchor: an extent whose width does not read gives the natural width", func
   rawset(ext, "GetWidth", function() error("Can't measure restricted regions") end)
   h:Place()
   assertEqual(h:GetWidth(), h:Measure())
+end)
+
+--- Run `fn` with the client's view of a secret number: `type()` answers "number" for a Kit.secret
+--- wrapper (the simulator answers "table", stated in testkit/secrets.lua) and `issecretvalue` knows
+--- it. Every inspection of a wrapper is logged in order. Restores both globals, raising or not.
+local Kit = dofile("tests/_kit/framework.lua")
+local function asClient(fn)
+  local realType, before = type, rawget(_G, "issecretvalue")
+  local log = {}
+  rawset(_G, "type", function(v)
+    if Kit.isSecret(v) then log[#log + 1] = "type"; return "number" end
+    return realType(v)
+  end)
+  rawset(_G, "issecretvalue", function(v)
+    local s = Kit.isSecret(v)
+    if s then log[#log + 1] = "issecretvalue" end
+    return s
+  end)
+  local ok, err = pcall(fn)
+  rawset(_G, "type", realType)
+  rawset(_G, "issecretvalue", before)
+  if not ok then error(err, 0) end
+  return log
+end
+
+test("anchor: a secret extent width is asked about before anything inspects it (secret anchor)", function()
+  -- In the client `type()` of a secret number is "number" and any comparison of it raises, so the
+  -- secret test must come before `v ~= v`. red under: WidgetsDragPlace minor 1, whose `finite`
+  -- compared first ("attempt to compare local 'v' (a secret number value)", Aura Master's preset
+  -- picker and `/am unlock`, 2026-12-02). The Lua 5.1 simulator cannot trap a self-comparison, so
+  -- the order is asserted explicitly, as testkit/secrets.lua asks.
+  local h, ext = anchor()
+  local s = Kit.secret(300)
+  rawset(ext, "GetWidth", function() return s end)
+  local log = asClient(function() h:Place() end)
+  assertTrue(#log > 0, "the secret width was read")
+  assertEqual(log[1], "issecretvalue", "the first inspection of the secret is the secret test")
+  for i = 1, #log do assertEqual(log[i], "issecretvalue", "never type() first, read " .. i) end
+  assertEqual(h:GetWidth(), h:Measure(), "a secret width is a width that does not read: the natural width")
+end)
+
+test("anchor: a secret top edge where the stack would clip means no flip, and no raise", function()
+  -- The geometry of the off-the-top flip case below, whose plain edges flip; a secret top reads as
+  -- "does not read", which is no flip. red under: minor 1, which compared the secret top first.
+  local h, ext = anchor({ grow = "DOWN" }, nil, { 800, 900, 1100, 1070 })
+  h:Show()
+  rawset(ext, "GetTop", function() return Kit.secret(1070) end)
+  local side
+  local log = asClient(function() side = h:Place() end)
+  assertTrue(#log > 0, "the secret top was read")
+  assertEqual(log[1], "issecretvalue", "the secret top is asked about first")
+  assertEqual(side, "TOP", "the wanted side")
+  assertFalse(h:IsFlipped(), "unflipped")
 end)
 
 test("anchor: an extent getter names the frame measured", function()
