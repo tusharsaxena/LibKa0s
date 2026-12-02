@@ -192,8 +192,10 @@ local function inCombat() return type(InCombatLockdown) == "function" and InComb
 --- `f:name()` when it answers a finite number, else nil.
 local function measure(f, name)
   local fn = f and f[name]
-  local v = type(fn) == "function" and fn(f) or nil
-  return finite(v) and v or nil
+  if type(fn) ~= "function" then return nil end
+  local v = fn(f)   -- never truth-tested: a boolean test of a secret raises in the client
+  if finite(v) then return v end
+  return nil
 end
 
 --- The container's rect in UIParent units, or nil where the client answers no geometry.

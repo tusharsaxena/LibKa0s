@@ -65,8 +65,9 @@ test("secret first: FeedRowFit's width read asks about a secret width before ins
     if sec then log[#log + 1] = "issecretvalue" end
     return sec
   end
-  local w = Fit.WidthOf(fs)
+  local ok, w = pcall(Fit.WidthOf, fs)
   m.type, m.issecretvalue = nil, nil
+  if not ok then error(w, 0) end
   assertNil(w, "a secret width is no width")
   assertEqual(log[1], "issecretvalue", "the secret test comes first")
 end)

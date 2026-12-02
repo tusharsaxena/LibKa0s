@@ -8,10 +8,10 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Feed-1.0` |
-| Files and minors | `Feed.lua` minor **4** · `FeedModel.lua` minor **6** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **5** (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor **2** (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor **3** (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor **2** (new, paired on `Feed.lua`'s minor) |
+| Files and minors | `Feed.lua` minor **4** · `FeedModel.lua` minor **6** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **5** (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor **2** (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor **3** (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor **2** (paired on `Feed.lua`'s minor) |
 | Shipped in | v1.124.1 |
 | Status | **Current** |
-| Supersedes | [version 3.5.4.1.2.1](./version-3.5.4.1.2.1-docs.md) — the same members and behavior, with a number reader that compared a value before asking whether it was secret |
+| Supersedes | [version 3.5.4.1.2.1](./version-3.5.4.1.2.1-docs.md) (v1.124.0) — the same members and behavior, with a number reader that compared a value before asking whether it was secret |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |

@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **31** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **18** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **7** · `WidgetsHeader.lua` **3** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **2** |
-| Shipped in | v1.124.1 (unreleased) |
+| Shipped in | v1.124.1 |
 | Status | **Current** |
 | Supersedes | [version 31.4.7.18.3.8.8.7.3.2.1](./version-31.4.7.18.3.8.8.7.3.2.1-docs.md) (v1.123.0) — the place spec's number reader compared a value before asking whether it was secret, so a secret extent or screen edge raised |
 | Superseded by | — |
