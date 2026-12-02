@@ -32,19 +32,28 @@ Ogg Vorbis, played with `PlaySoundFile`) or with the client's own text to speech
 installed by a player or a developer: a host that pruned a pack away gets silence, logged once,
 and a client with no installed voice offers none (the suite fakes both, `tests/test_callout_voice.lua`).
 
+`LibKa0s-ForeverDB-1.0` reads ForeverDB, WoW Forever's optional LoadOnDemand data addon (and
+ForeverDB_Full, only when a host asks for it), but does not carry it: a host lists it in its own
+`## OptionalDeps` (`LibKa0s/ForeverDB.lua:23`), the major loads it on its first lookup, and every
+lookup answers nil or an empty list on Retail and when it is absent, so there is nothing to install
+here (the suites use the kit's fake, `testkit/mock_foreverdb.lua`, in `tests/test_foreverdb.lua`,
+`tests/test_foreverdb_lookups.lua` and `tests/test_foreverdb_spots.lua`). `LibKa0s-Verdict-1.0`'s
+Pawn scorer is the same shape: Pawn is an optional addon reached only through the instance's reads
+(`LibKa0s/VerdictScore.lua:7`), and without it the scorer falls back to the player's weights or none.
+
 ## Development
 
 Four tools. Only the first has a version that matters.
 
 | Tool | Version | Verified with | Why it is needed |
 |---|---|---|---|
-| `lua5.1` | **5.1 exactly — a hard requirement** | Lua 5.1.5 | The headless harness sets each chunk's environment with **`setfenv`** (`testkit/loader.lua:72` and `:91`), which exists only in Lua 5.1. |
+| `lua5.1` | **5.1 exactly — a hard requirement** | Lua 5.1.5 | The headless harness sets each chunk's environment with **`setfenv`** (`testkit/loader.lua:87` and `:106`), which exists only in Lua 5.1. |
 | `luacheck` | any recent | 1.2.0 | The `lint` suite — `ka0s-bounded luacheck .`, the gating half of the green gate. |
 | `~/.claude/dev-copilot/bin/ka0s-bounded` | any recent | installed dev-copilot plugin | The bounded runner from the dev-copilot plugin. `luacheck` loads no kit, so the bounded-runs hook refuses it bare; long batteries go through it too. It exits 124 at its time limit and 137 when killed. |
 | `lizard` | 1.24.0 | 1.24.0 | The `complexity` suite. Recorded on every run; at the tag it gates (`automated-tests-§3`). The kit's sighted shadow (`testkit/lizard_sighted.lua`, kit revision 35) is written against 1.24.0's Lua reader; another version still runs, and its own blind spots surface as parity failures rather than as a quiet undercount. |
 
 The "verified with" column is the toolchain of the last recorded run,
-[`docs/automated-tests/20261120-184818/manifest.json`](docs/automated-tests/20261120-184818/manifest.json)
+[`docs/automated-tests/20261201-093231/manifest.json`](docs/automated-tests/20261201-093231/manifest.json)
 → `host` — evidence, not a pin. `luacheck` is pinned nowhere and pinning it would be false precision;
 `lizard` is named rather than pinned (see its row); `lua5.1` is not a preference. "5.2 will probably work" is **false**, and it costs an
 hour to disprove: 5.2 removed `setfenv`, and the loader is the first thing every suite touches.
