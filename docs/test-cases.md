@@ -1192,7 +1192,7 @@ Total.
 
 ### test_feed.lua (25)
 
-- feed: the major loads at shell minor 3 and reports its six files
+- feed: the major loads at shell minor 4 and reports its six files
 - feed: the published defaults are the design's numbers
 - feed: without Core, or with a Core under minor 20, the major is absent
 - feed: the five secondaries are paired on the shell's minor
@@ -1378,9 +1378,14 @@ Total.
 - feed preview: Release hides the row, retires the handle, and the parent's next preview reuses it
 - feed preview: a preview row never touches a feed's machinery
 
+### test_secret_first.lua (2)
+
+- secret first: every payload finite() asks issecretvalue before any comparison
+- secret first: FeedRowFit's width read asks about a secret width before inspecting it
+
 ### test_callout.lua (52)
 
-- callout: the major loads at minor 6 and reports its primary file
+- callout: the major loads at minor 7 and reports its primary file
 - callout: without Core the major is absent (no NewLibrary)
 - callout: New refuses a descriptor without a db, naming it
 - callout: a method called on something that is not an instance raises
@@ -2770,9 +2775,9 @@ Total.
 - draghandle right-click: a strip with settings = false and no onRightClick registers nothing
 - draghandle right-click: the minor and its module row moved
 
-### test_widgets_draghandle_anchor.lua (44)
+### test_widgets_draghandle_anchor.lua (46)
 
-- anchor: WidgetsDragPlace is at minor 1, WidgetsDragHandle 18, Widgets 31
+- anchor: WidgetsDragPlace is at minor 2, WidgetsDragHandle 18, Widgets 31
 - anchor: AnchorSide puts the anchor under a display growing up and on top of every other
 - anchor: a compound direction decides by its vertical part
 - anchor: an explicit side wins, and a getter growth is read
@@ -2782,6 +2787,8 @@ Total.
 - anchor: the width is the extent's where it is wider than the label
 - anchor: the width is the label's where the extent is narrower (max rule)
 - anchor: an extent whose width does not read gives the natural width
+- anchor: a secret extent width is asked about before anything inspects it (secret anchor)
+- anchor: a secret top edge where the stack would clip means no flip, and no raise
 - anchor: an extent getter names the frame measured
 - anchor: a frame extent re-places on its size change, without a width re-fit in combat
 - anchor: the strip stacks beyond the handle on the same side, as wide as it
@@ -6806,6 +6813,7 @@ Total.
 | test_feed_input.lua | 22 |
 | test_feed_close.lua | 11 |
 | test_feed_preview.lua | 12 |
+| test_secret_first.lua | 2 |
 | test_callout.lua | 52 |
 | test_callout_look.lua | 32 |
 | test_callout_voice.lua | 30 |
@@ -6859,7 +6867,7 @@ Total.
 | test_widgets_draghandle_fit.lua | 10 |
 | test_widgets_draghandle_marks.lua | 7 |
 | test_widgets_draghandle_rightclick.lua | 9 |
-| test_widgets_draghandle_anchor.lua | 44 |
+| test_widgets_draghandle_anchor.lua | 46 |
 | test_widgets_linechart_math.lua | 21 |
 | test_widgets_linechart.lua | 22 |
 | test_widgets_autocomplete.lua | 37 |
@@ -7026,4 +7034,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5932** |
+| **Total** | **5936** |

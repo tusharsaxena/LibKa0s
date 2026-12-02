@@ -27,11 +27,11 @@ local function live(m) return #m.__timers() end
 
 -- ── load and construction ────────────────────────────────────────────────────────────────────
 
-test("callout: the major loads at minor 6 and reports its primary file", function()
+test("callout: the major loads at minor 7 and reports its primary file", function()
   local _, Callout = env()
   assertEqual(Callout.MAJOR, MAJOR)
-  assertEqual(Callout.MINOR, 6)
-  assertEqual(Callout.MODULES.Callout, 6)
+  assertEqual(Callout.MINOR, 7)
+  assertEqual(Callout.MODULES.Callout, 7)
   assertEqual(T.callout, T.mocks.LibStub(MAJOR), "the runner's whole-payload load carries it too")
 end)
 

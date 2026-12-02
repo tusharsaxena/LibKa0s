@@ -10,6 +10,20 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.124.1 — 2026-12-02
+
+Opened 2026-12-02 on `fix/2026-12-02-dragplace-secret-compare`, after the owner's smoke run of the v1.124.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`).
+
+Versions in this block: `LibKa0s-Widgets-1.0` key **31.4.7.18.3.8.8.7.3.2.2** (WidgetsDragPlace minor 2; every other Widgets file at its v1.124.0 minor); `LibKa0s-Feed-1.0` key **4.6.5.2.3.2** (Feed minor 4, FeedModel minor 6, FeedRow minor 5, FeedRowFit minor 2, FeedInput minor 3, FeedPreview minor 2); `LibKa0s-Callout-1.0` key **7.1.1.6** (Callout minor 7; CalloutRoute 1, CalloutSound 1 and CalloutSettings 6 unchanged); every other file at its v1.124.0 minor, and the test kit at revision **68** (unchanged). No `NEEDS_*` floor rises.
+
+### The place spec reads a secret without comparing it
+
+- **WidgetsDragPlace minor 2** ([docs](docs/api/Widgets/version-31.4.7.18.3.8.8.7.3.2.2-docs.md)): the place spec's number reader asked `issecretvalue` only after `v ~= v` and `v == math.huge`. In the client `type()` of a secret number is `"number"` and comparing it raises. So an Aura Master container whose extent reads secret raised "attempt to compare local 'v' (a secret number value)" on its first placement, from the preset picker and from `/am unlock`. The owner hit it on 2026-12-02. The reader now asks first, and a secret reads as "does not read", as minor 1 meant. Two new cases in `tests/test_widgets_draghandle_anchor.lua` assert the order under the client's view of a secret. Both are red under minor 1. No member changes. The six place-spec hosts owe a re-vendor and their unlock smoke checks.
+
+### Every number reader asks about a secret first
+
+- **Feed minor 4, FeedModel minor 6, FeedRow minor 5, FeedRowFit minor 2, FeedInput minor 3, FeedPreview minor 2** ([docs](docs/api/Feed/version-4.6.5.2.3.2-docs.md)) and **Callout minor 7** ([docs](docs/api/Callout/version-7.1.1.6-docs.md)): each file's private `finite` reader had the same compare-first order as WidgetsDragPlace minor 1. Each now asks `issecretvalue` first. None has raised. The likeliest secret is a feed row's text width (`FeedRowFit`'s `WidthOf`), which is the case the owner asked to harden. The new suite `tests/test_secret_first.lua` asserts the order over the source of every payload `finite`, plus FeedRowFit's width read under the client's view of a secret. That case is red under FeedRowFit minor 1. No member changes.
+
 ## v1.124.0 — 2026-12-01
 
 Opened 2026-11-30, on `feat/2026-11-30-lh-feedback-2`: Ka0s Loot History's feedback round 2, items F31 (exit animations), F34 (a stand-alone preview row), F38 and F39 (the countdown bar on the pixel grid), F32 (a fourth act on the page banner) and F40 (the drop, reconciled with v1.123.0), from that repo's spec `docs/superpowers/specs/2026-11-30-feedback-round-2-design.md`. Cut from v1.122.0 as a v1.123.0 block, then rebased onto the released v1.123.0 on 2026-12-01, where its Feed 2 and FeedModel 4 collided with v1.123.0's; every file it moves takes the next minor above v1.123.0's. The version is provisional until the release.
