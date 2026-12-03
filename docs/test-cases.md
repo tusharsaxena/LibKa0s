@@ -1218,12 +1218,13 @@ Total.
 - feed: Refresh re-reads the getters and re-anchors the container
 - feed: __Step ticks a built feed whether the clock is armed or not
 
-### test_feed_model.lua (35)
+### test_feed_model.lua (36)
 
 - feed model: an empty descriptor snapshots every published default
 - feed model: garbage values fall back to the defaults, and unknown keys are ignored
 - feed model: good values are kept, clamped where the contract clamps
 - feed model: the countdown bar's look keys default to the old look, clamp and fall back (F25)
+- feed model: the corner count, the icon's look and the bar's opacity default, clamp and fall back (#43)
 - feed model: each group is a value or a getter, and a getter that raises answers nothing
 - feed model: SlotOffset adds each slot's inset, inward from the screen edge
 - feed model: NudgeFromRect round-trips SlotOffset for every slot, both grows and two scales
@@ -1256,7 +1257,7 @@ Total.
 - feed model: exitTime, not fadeTime, times the exit; exit none ends at the hold's end
 - feed model: a drop leaves the way the exit does, over DROP_FADE, from where the row stood
 
-### test_feed_style.lua (45)
+### test_feed_style.lua (59)
 
 - feed style: the container is HIGH, not toplevel, clamped and mouse-off; rows sit above it
 - feed style: overlapping rows and peer feeds sit in distinct level bands (frame-layering-§3)
@@ -1303,6 +1304,20 @@ Total.
 - feed style: the other strings on the line take their width first
 - feed style: the first piece is never dropped, and an overflowing one is bounded to ellipsize
 - feed style: a pooled string bounded by one payload is unbounded for the next
+- feed style: defaults draw as before: the count after the title, the 0.07 crop, the skin's icon edge
+- feed style: countEdge anchors the count at the right edge, the title ellipsizing before it
+- feed style: countEdge bounds a parted title before a plain count, at the same corner
+- feed style: countEdge keeps a parted count whole, a long parted title ellipsizing before it
+- feed style: countEdge keeps a parted count's first piece at full width before the title's
+- feed style: countEdge mirrors under right alignment: the count at the left text edge
+- feed style: iconZoom crops the texcoord, plain and skinned, loosening on a Refresh
+- feed style: iconAlpha sets the icon texture's alpha
+- feed style: an icon border not from the skin draws the style's edge, the skin's hidden
+- feed style: an icon border off the skin takes an LSM style on a backdrop, and draws without a skin
+- feed style: a spec's iconBorderColor wins over the style's
+- feed style: off the skin a spec.tint draws no ring over the icon's own edge
+- feed style: barAlpha applies under barColorFromSkin
+- feed style: barAlpha applies to the swatch
 
 ### test_feed_motion.lua (17)
 
@@ -1363,7 +1378,7 @@ Total.
 - feed close: a slide exit closes once with its reason, when the exit ends (FeedModel 5)
 - feed close: exit none closes with "fade" at the hold's end, and a capped drop with "drop" at once
 
-### test_feed_preview.lua (12)
+### test_feed_preview.lua (13)
 
 - feed preview: PreviewRow answers a handle whose frame sits under the parent, hidden until painted
 - feed preview: PreviewRow raises without a parent frame, and a descriptor is optional
@@ -1374,6 +1389,7 @@ Total.
 - feed preview: Regions answers every part's rect in the row's own coordinates
 - feed preview: an empty part's rect is its slot, at the height it would draw
 - feed preview: under right alignment the parts and their empty slots swap sides
+- feed preview: under countEdge the count's rect sits at the corner, the title bounded before it
 - feed preview: a filled part whose width cannot be measured takes its slot
 - feed preview: Release hides the row, retires the handle, and the parent's next preview reuses it
 - feed preview: a preview row never touches a feed's machinery
@@ -6807,12 +6823,12 @@ Total.
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
 | test_feed.lua | 25 |
-| test_feed_model.lua | 35 |
-| test_feed_style.lua | 45 |
+| test_feed_model.lua | 36 |
+| test_feed_style.lua | 59 |
 | test_feed_motion.lua | 17 |
 | test_feed_input.lua | 22 |
 | test_feed_close.lua | 11 |
-| test_feed_preview.lua | 12 |
+| test_feed_preview.lua | 13 |
 | test_secret_first.lua | 2 |
 | test_callout.lua | 52 |
 | test_callout_look.lua | 32 |
@@ -7034,4 +7050,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5936** |
+| **Total** | **5952** |

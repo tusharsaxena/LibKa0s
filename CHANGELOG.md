@@ -10,6 +10,35 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.125.0 — 2026-12-04
+
+Opened 2026-12-03 on `feat/2026-12-03-lh-toast-feedback-43`: Ka0s Loot History's feedback round 3 (its issue #43), items F45 (the title row's right slot at the corner), F47 (the icon's style) and F48 (the bar's opacity in every color mode), from that repo's spec `docs/superpowers/specs/2026-12-03-43-toast-feedback-design.md`. The version is provisional until the release.
+
+Versions in this block: `LibKa0s-Feed-1.0` key **4.7.6.3.3.3** (FeedModel minor 7, FeedRow minor 6, FeedRowFit minor 3, FeedPreview minor 3; Feed minor 4 and FeedInput minor 3 unchanged); every other file at its v1.124.1 minor, and the test kit at revision **68** (unchanged). No `NEEDS_*` floor rises.
+
+### The corner count (Loot History #43, F45)
+
+- **FeedModel minor 7, FeedRow minor 6, FeedRowFit minor 3, FeedPreview minor 3** ([docs](docs/api/Feed/version-4.7.6.3.3.3-docs.md)): `layout.countEdge` (default `false`, the count after the title as before) draws the count at the title line's far text edge, `TOPRIGHT` at the padding, and at the near one, `TOPLEFT`, under `align = "right"`, so right alignment mirrors it; the prefix and the title lay out as they do without a count. Under `countEdge` the count holds the corner: it is fitted first, a parted count against the whole width the prefix leaves, and the title, parted or not, fits what the count then takes (its bound when it has one), an unparted title bounded to that width too, so the title ellipsizes before the count and the count is never starved (FeedRowFit minor 3). `PreviewRow`'s `Regions` puts a filled count's rect at the same corner (FeedPreview minor 3).
+
+### The icon's look (Loot History #43, F47)
+
+- **FeedModel minor 7, FeedRow minor 6**: `style.iconZoom` (default 0.07, clamped to 0..0.3) is the icon's crop on every side, set on the texture before the skin's `S.IconBorder` and handed to it as `opts.zoom`, so a looser zoom loosens despite the skin's tighten-only rule. `style.iconAlpha` (default 1) is the texture's alpha. `style.iconBorderFromSkin` (default true) keeps the skin's edge; off, the row makes no `S.IconBorder` call, hides the holder the skin drew its edge on (through Skin's public `painted` record, as the fill override hides the skin's fill), and draws the icon's own edge as the row's border is drawn: `iconBorderStyle` (`"none"`, `"Solid"` or an LSM border, on the backdrop of the frame over the icon, which is now built with `BackdropTemplate`), `iconBorderSize` (default 1), in a row's `spec.iconBorderColor` when it gives one, else `iconBorderColor` (default black). A `spec.tint` still edges the icon 1 px over the skin's edge, but draws no edge off the skin, where it would cover the own edge's color (a host sends a quality color there as `spec.iconBorderColor`). No level moves: the style's flat edge sits on the tint's frame.
+
+### The bar's opacity in every color mode (Loot History #43, F48)
+
+- **FeedModel minor 7, FeedRow minor 6**: `style.barAlpha` (default 1) multiplies the alpha of whichever color the countdown bar draws, the skin's `S.BarFillColor()` under `barColorFromSkin` or `barColor`, with or without the skin's texture. Loot History folded its Bar opacity into `barColor`, which never reached the bar under Use the skin's color.
+
+### Tests and documentation
+
+- Tests: `tests/test_feed_style.lua` gains fourteen cases (the defaults drawing as before; `countEdge` at the right edge with an unparted title bounded before it, and a parted title before a plain count at the same corner; `countEdge` keeping a parted count whole, and its first piece at full width, while a long parted title ellipsizes before it; `countEdge` mirrored under right alignment; `iconZoom` plain and skinned, loosening on a `Refresh` and clamped; `iconAlpha`; an icon border off the skin, the skin's edge hidden across a skin switch and back; an LSM icon edge and the plain look's black default; a spec's `iconBorderColor` over the style's; `barAlpha` under the skin's color and on the swatch); `tests/test_feed_model.lua` gains one (the new keys' defaults, clamps and fallbacks); `tests/test_feed_preview.lua` gains one (the count's rect at the corner, mirrored, and an empty count's slot); `tests/test_feed.lua` re-pins FeedModel 7, FeedRow 6, FeedRowFit 3 and FeedPreview 3.
+- Documentation: `docs/api/Feed/version-4.7.6.3.3.3-docs.md` and `members-4.7.6.3.3.3.json` (the surface unchanged; 4.6.5.2.3.2 superseded, with its *Moving to 4.7.6.3.3.3*); `docs/api/README.md`'s Feed row; `docs/test-cases.md`; and the headers of the four Feed files. FeedRow stays under `layout-§1`'s 1000-line band (999 lines), its header's minor 2, 4 and 6 notes condensed, its header rewrapped to its 100 columns, and the skin-fill hider generalized to the icon edge's holder; the next FeedRow minor will likely need a peel. `tests/test_feed_style.lua` enters the band at 1213 lines, recorded in CLAUDE.md's band census.
+
+Release gate (`docs/automated-tests/20261204-001714/`): lint pass, 0/0 in 451 files;
+tests pass, 5955 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Not applicable — no Sim file and not `Widgets.lua` moved; `Feed.PreviewRow`'s count rect is a settings-page drawing entry, and the feed's `Preview` and `SetStrip` are untouched.
+
 ## v1.124.1 — 2026-12-02
 
 Opened 2026-12-02 on `fix/2026-12-02-dragplace-secret-compare`, after the owner's smoke run of the v1.124.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`).

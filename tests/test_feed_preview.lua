@@ -211,6 +211,21 @@ test("feed preview: under right alignment the parts and their empty slots swap s
   assertEqual(rect(R.lines[1].right), ("6,%g,94,%g,false"):format(-6 - tH, lH), "the empty right part's half")
 end)
 
+test("feed preview: under countEdge the count's rect sits at the corner, the title bounded before it", function()
+  local h = measuredPreview({ icon = 1, title = ("w"):rep(30), count = "x2" }, { countEdge = true })
+  local R = h:Regions()
+  local tH = R.title.h
+  assertEqual(rect(R.count), ("174,-6,20,%g,true"):format(tH), "at the text's top right")
+  assertEqual(rect(R.title), ("48,-6,122,%g,true"):format(tH), "146 less the count and its 4 px gap")
+  local r = measuredPreview({ icon = 1, title = "abc", count = "x2", prefix = "+" },
+    { countEdge = true, align = "right" }):Regions()
+  assertEqual(rect(r.count), ("48,-6,20,%g,true"):format(tH), "mirrored: the text's top left")
+  assertEqual(rect(r.title), ("164,-6,30,%g,true"):format(tH), "the title at the right edge")
+  assertEqual(rect(r.prefix), ("151,-6,10,%g,true"):format(tH), "the prefix leftward of it")
+  local e = measuredPreview({ title = "abc" }, { countEdge = true }):Regions()
+  assertEqual(rect(e.count), ("147,-6,47,%g,false"):format(tH), "an empty count keeps its trailing quarter")
+end)
+
 test("feed preview: a filled part whose width cannot be measured takes its slot", function()
   local m, Feed = F.env()
   local h = Feed.PreviewRow(m.CreateFrame("Frame", nil, m.UIParent), { layout = { width = 200 } })

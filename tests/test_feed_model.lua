@@ -140,6 +140,35 @@ test("feed model: the countdown bar's look keys default to the old look, clamp a
   assertEqual(table.concat(k.barTrackColor, ","), "0.1,0.2,0.3,0.4")
 end)
 
+test("feed model: the corner count, the icon's look and the bar's opacity default, clamp and fall back (#43)", function()
+  local M = model()
+  local cfg = M.Snapshot({})
+  local L, s = cfg.layout, cfg.style
+  assertFalse(L.countEdge, "the count after the title, as before")
+  assertEqual(s.iconZoom, 0.07, "today's crop"); assertEqual(s.iconAlpha, 1); assertEqual(s.barAlpha, 1)
+  assertTrue(s.iconBorderFromSkin == true, "the skin's icon edge")
+  assertNil(s.iconBorderStyle); assertEqual(s.iconBorderSize, 1)
+  assertEqual(table.concat(s.iconBorderColor, ","), table.concat(M.ICON_BORDER_COLOR, ","))
+  assertEqual(table.concat(M.ICON_BORDER_COLOR, ","), "0,0,0,1", "a black edge, the HUD's")
+  local g = M.Snapshot({ layout = { countEdge = "yes" }, style = { iconZoom = "x", iconAlpha = 0 / 0,
+    barAlpha = math.huge, iconBorderFromSkin = 1, iconBorderStyle = "", iconBorderSize = -2,
+    iconBorderColor = { "r" } } })
+  assertFalse(g.layout.countEdge)
+  local gs = g.style
+  assertEqual(gs.iconZoom, 0.07); assertEqual(gs.iconAlpha, 1); assertEqual(gs.barAlpha, 1)
+  assertTrue(gs.iconBorderFromSkin); assertNil(gs.iconBorderStyle); assertEqual(gs.iconBorderSize, 1)
+  assertEqual(table.concat(gs.iconBorderColor, ","), "0,0,0,1")
+  local function st(k, v) return M.Snapshot({ style = { [k] = v } }).style[k] end
+  assertEqual(st("iconZoom", -1), 0); assertEqual(st("iconZoom", 0.5), 0.3); assertEqual(st("iconZoom", 0.12), 0.12)
+  assertEqual(st("iconAlpha", -1), 0); assertEqual(st("iconAlpha", 2), 1); assertEqual(st("iconAlpha", 0.4), 0.4)
+  assertEqual(st("barAlpha", -1), 0); assertEqual(st("barAlpha", 2), 1); assertEqual(st("barAlpha", 0.2), 0.2)
+  local k = M.Snapshot({ layout = { countEdge = true }, style = { iconBorderFromSkin = false,
+    iconBorderStyle = "none", iconBorderSize = 3, iconBorderColor = { 1, 0, 0, 0.5 } } })
+  assertTrue(k.layout.countEdge)
+  assertFalse(k.style.iconBorderFromSkin); assertEqual(k.style.iconBorderStyle, "none")
+  assertEqual(k.style.iconBorderSize, 3); assertEqual(table.concat(k.style.iconBorderColor, ","), "1,0,0,0.5")
+end)
+
 test("feed model: each group is a value or a getter, and a getter that raises answers nothing", function()
   local M = model()
   local n = 0
