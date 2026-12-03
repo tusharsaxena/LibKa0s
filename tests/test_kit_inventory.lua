@@ -338,9 +338,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 69", function()
-  assertEqual(Kit.VERSION, 69, "v1.126.0 ships revision 69: mock_foreverdb.lua's fixture gains the ore and ForeverDB_Full source rows ForeverDB minor 5 reads (Ka0s TradeCraft)")
-  assertEqual(T.KIT_VERSION, 69, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 70", function()
+  assertEqual(Kit.VERSION, 70, "v1.126.0 ships revision 70: mock_recipes.lua, the opt-in fake recipe table for LibKa0s-Recipes-1.0 (Ka0s TradeCraft)")
+  assertEqual(T.KIT_VERSION, 70, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────

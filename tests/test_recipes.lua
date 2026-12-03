@@ -1,0 +1,189 @@
+-- tests/test_recipes.lua -- LibKa0s-Recipes-1.0 minor 1 (Ka0s TradeCraft's plan, Task 0b): the recipe
+-- table and the gathering nodes moved from Ka0s Item Search, with the lazy accessors Get, ByReagent,
+-- ByMade, GatherNode, Count and Build.
+--
+-- Every case but the last two installs the kit's fake (tests/_kit/mock_recipes.lua, kit revision
+-- 70), so it reads the same six invented recipes under both kit profiles and counts the builder's
+-- runs. The last two read the shipped table: RecipesForever.lua and GatherNodes.lua register on WoW
+-- Forever alone, so the case loads both files again with the Forever project constants set.
+
+local T = _G.LK_TEST
+local mocks = T.mocks
+local test, assertEqual, assertTrue, assertNil = T.test, T.assertEqual, T.assertTrue, T.assertNil
+
+local MR = dofile("tests/_kit/mock_recipes.lua")
+local I = MR.IDS
+
+local function R() return mocks.LibStub("LibKa0s-Recipes-1.0", true) end
+
+local function with(opts, fn)
+  assertTrue(R() ~= nil, "LibKa0s-Recipes-1.0 is registered")
+  local fake = MR.install(mocks, opts)
+  local ok, err = pcall(fn, R(), fake)
+  fake.restore()
+  if not ok then error(err, 0) end
+end
+
+local function list(t)
+  local out = {}
+  for _, v in ipairs(t) do out[#out + 1] = tostring(v) end
+  return table.concat(out, ",")
+end
+
+test("Recipes: Get returns reagents and madeMin/madeMax", function()
+  with(nil, function(lib)
+    local rec = lib.Get(I.potion)
+    assertEqual(rec.skillLine, 171, "skill line")
+    assertEqual(rec.made, I.potionItem, "made")
+    assertEqual(rec.madeMin, 2, "madeMin")
+    assertEqual(rec.madeMax, 3, "madeMax")
+    assertEqual(rec.reagents[I.herb], 2, "herb count")
+    assertEqual(rec.reagents[I.vial], 1, "vial count")
+    assertEqual(rec.taught, I.scroll, "taught")
+    assertNil(lib.Get(990999), "an unknown spell")
+    assertNil(lib.Get("990303"), "a string is no id")
+    assertEqual(lib:Get(I.potion), rec, "the colon call answers the same record")
+  end)
+end)
+
+test("Recipes: ByMade reverse index", function()
+  with(nil, function(lib)
+    assertEqual(list(lib.ByMade(I.bar)), list({ I.smelt, I.smeltAlt }), "both bar recipes, ascending")
+    assertEqual(list(lib.ByMade(I.daggerItem)), tostring(I.dagger), "the dagger")
+    assertEqual(#lib.ByMade(I.ore), 0, "nothing makes the ore")
+    assertEqual(list(lib:ByMade(I.bar)), list({ I.smelt, I.smeltAlt }), "colon call")
+  end)
+end)
+
+test("Recipes: ByReagent", function()
+  with(nil, function(lib)
+    assertEqual(list(lib.ByReagent(I.herb)), list({ I.potion, I.dagger }), "the herb's two recipes")
+    assertEqual(list(lib.ByReagent(I.ore)), list({ I.smelt, I.smeltAlt }), "the ore's")
+    assertEqual(#lib.ByReagent(I.daggerItem), 0, "the dagger is no reagent")
+  end)
+end)
+
+test("Recipes: empty answers are one shared, read-only table", function()
+  with(nil, function(lib)
+    local a, b = lib.ByReagent(990998), lib.ByMade(990998)
+    assertEqual(a, b, "one shared empty table")
+    assertEqual(lib.ByMade(nil), a, "nil asks for nothing")
+    assertTrue(not pcall(function() a[1] = 5 end), "writing to it raises")
+    assertNil(a[1], "and leaves it empty")
+  end)
+end)
+
+test("Recipes: GatherNode by name", function()
+  with(nil, function(lib)
+    local n = lib.GatherNode("Fixture Vein")
+    assertEqual(n.prof, "mining", "prof")
+    assertEqual(n.skill, 65, "skill")
+    assertEqual(lib.GatherNode("Fixture Bloom").prof, "herbalism", "a herb")
+    assertNil(lib.GatherNode("Nowhere Vein"), "an unknown name")
+    assertNil(lib.GatherNode(42), "a number is no name")
+  end)
+end)
+
+test("Recipes: lazy: nothing built before first call", function()
+  with(nil, function(lib, fake)
+    assertEqual(fake.builds, 0, "installing builds nothing")
+    assertEqual(fake.gatherBuilds, 0, "nor the nodes")
+    assertEqual(lib.Build(), MR.BUILD, "Build reads the source's build")
+    assertEqual(fake.builds, 0, "and builds nothing either")
+    lib.Get(I.smelt); lib.ByMade(I.bar); lib.ByReagent(I.ore); lib.Count()
+    assertEqual(fake.builds, 1, "the first lookup builds, once")
+    assertEqual(fake.gatherBuilds, 0, "the nodes stay unbuilt until asked")
+    lib.GatherNode("Fixture Vein"); lib.GatherNode("Fixture Bloom")
+    assertEqual(fake.gatherBuilds, 1, "the nodes build once")
+    assertNil(R().__data.rows, "the builder is let go")
+  end)
+end)
+
+test("Recipes: Enchanting recipe with no made is absent from ByMade", function()
+  with(nil, function(lib)
+    local rec = lib.Get(I.enchant)
+    assertNil(rec.made, "an enchantment makes nothing")
+    assertNil(rec.madeMin, "and has no yield")
+    for _, item in pairs(I) do
+      for _, spell in ipairs(lib.ByMade(item)) do
+        assertTrue(spell ~= I.enchant, "the enchantment is in no ByMade list")
+      end
+    end
+    assertEqual(list(lib.ByReagent(I.potionItem)), tostring(I.enchant), "it is still a reagent's user")
+  end)
+end)
+
+test("Recipes: Count and the cycle are plain data", function()
+  with(nil, function(lib)
+    assertEqual(lib.Count(), 7, "seven recipes")
+    assertEqual(list(lib.ByMade(I.dustA)), tostring(I.cycleA), "dust A")
+    assertEqual(list(lib.ByReagent(I.dustA)), tostring(I.cycleB), "dust A feeds dust B")
+  end)
+end)
+
+test("Recipes: with no source every lookup answers empty", function()
+  with({ none = true }, function(lib)
+    assertNil(lib.Build(), "Build")
+    assertNil(lib.Get(I.smelt), "Get")
+    assertEqual(lib.Count(), 0, "Count")
+    assertEqual(#lib.ByMade(I.bar), 0, "ByMade")
+    assertEqual(#lib.ByReagent(I.ore), 0, "ByReagent")
+    assertNil(lib.GatherNode("Fixture Vein"), "GatherNode")
+  end)
+end)
+
+-- The shipped files, loaded again under the Forever project constants. The paired guards are
+-- cleared so the reload runs, and the major's fields are put back afterwards.
+local PROJECT = { "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WOW_PROJECT_CAMELOT" }
+local GUARDS = { "__data", "__built", "__gather", "__gatherBuilt", "__dataMinor", "__dataShellMinor",
+  "__gatherMinor", "__gatherShellMinor" }
+
+local function withShipped(client, fn)
+  local lib = R()
+  local savedP, savedG = {}, {}
+  for _, k in ipairs(PROJECT) do savedP[k] = mocks[k] end
+  for _, k in ipairs(GUARDS) do savedG[k] = lib[k] end
+  mocks.WOW_PROJECT_MAINLINE = 1
+  mocks.WOW_PROJECT_ID = client == "forever" and 18 or 1
+  mocks.WOW_PROJECT_CAMELOT = client == "forever" and 18 or nil
+  for _, k in ipairs(GUARDS) do lib[k] = nil end
+  T.loader.load("LibKa0s/RecipesForever.lua", nil, mocks)
+  T.loader.load("LibKa0s/GatherNodes.lua", nil, mocks)
+  local ok, err = pcall(fn, lib)
+  for _, k in ipairs(PROJECT) do mocks[k] = savedP[k] end
+  for _, k in ipairs(GUARDS) do lib[k] = savedG[k] end
+  if not ok then error(err, 0) end
+end
+
+test("Recipes: the shipped table registers on WoW Forever and reads as recipes", function()
+  withShipped("forever", function(lib)
+    assertTrue(lib.Build():match("^1%.") ~= nil, "a WoW Forever build")
+    assertTrue(lib.Count() > 2000, "some 2,500 recipes")
+    -- Smelt Bronze makes two bars; Coarse Dynamite one to three (the build's Variance).
+    local bronze = lib.Get(2659)
+    assertEqual(bronze.madeMin, 2, "Smelt Bronze madeMin")
+    assertEqual(bronze.madeMax, 2, "Smelt Bronze madeMax")
+    local dyn = lib.Get(3931)
+    assertEqual(dyn.madeMin, 1, "Coarse Dynamite madeMin")
+    assertEqual(dyn.madeMax, 3, "Coarse Dynamite madeMax")
+    local bad = 0
+    for _, spell in ipairs(lib.ByMade(2841)) do
+      if lib.Get(spell).made ~= 2841 then bad = bad + 1 end
+    end
+    assertEqual(bad, 0, "every ByMade entry makes the item")
+    assertTrue(#lib.ByMade(2841) >= 1, "something makes Bronze Bar")
+    assertTrue(#lib.ByReagent(2840) >= 1, "Copper Bar is a reagent")
+    assertEqual(lib.GatherNode("Copper Vein").prof, "mining", "a vein")
+    assertEqual(lib.GatherNode("Peacebloom").prof, "herbalism", "a herb")
+  end)
+end)
+
+test("Recipes: the shipped table does not register off WoW Forever", function()
+  withShipped("retail", function(lib)
+    assertNil(lib.Build(), "no build")
+    assertEqual(lib.Count(), 0, "no recipes")
+    assertNil(lib.GatherNode("Copper Vein"), "no nodes")
+    assertTrue(lib.MODULES.RecipesForever ~= nil and lib.MODULES.GatherNodes ~= nil,
+      "both files still register their minors")
+  end)
+end)

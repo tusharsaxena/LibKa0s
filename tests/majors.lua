@@ -78,6 +78,15 @@ local MAJORS = {
     primary = "ForeverDB",
   },
   {
+    major = "LibKa0s-Recipes-1.0",
+    files = { "Recipes", "RecipesForever", "GatherNodes" },
+    primary = "Recipes",
+    paired = {
+      { file = "RecipesForever", minorField = "__dataMinor", probeField = "__dataShellMinor" },
+      { file = "GatherNodes", minorField = "__gatherMinor", probeField = "__gatherShellMinor" },
+    },
+  },
+  {
     major = "LibKa0s-Verdict-1.0",
     files = { "Verdict", "VerdictConstants", "VerdictClassData", "VerdictTierTokens", "VerdictEvaluate",
       "VerdictReads", "VerdictCollect", "VerdictFacts", "VerdictScore", "VerdictGear",

@@ -6,12 +6,15 @@ standing rules. This file supplies the library's procedure: the tool, the files 
 precedent a ruling follows and the nuances of each client. The headings below are the interface the
 command reads, so keep their names.
 
-The library carries two kinds of seed, each with its own source, tool, rulings and bundles:
+The library carries three kinds of seed, each with its own source, tool and bundles:
 
 - **The kit's client name sets** (flavors `retail` and `forever`, tool `tools/seeds/libseeds.py`),
   described next.
 - **LibKa0s-Verdict-1.0's class lists** (flavors `retail-classes` and `forever-classes`, tool
   `tools/seeds/classseeds.py`), described under *The class lists* below.
+- **LibKa0s-Recipes-1.0's recipe table** (flavor `forever-recipes`, tool `tools/seeds/recipes.py`),
+  generated whole with no candidates and no rulings, and its hand-curated gathering nodes
+  (`LibKa0s/GatherNodes.lua`, no tool), described under *The recipe table* below.
 
 The kit's name sets mirror a source the library does not own, together with the payload's
 assumptions about each client:
@@ -61,6 +64,7 @@ with it.
 | `forever` | Ketho/BlizzardInterfaceResources branch `forever` (the same three files) | `testkit/client_globals_forever.lua` (generated, stored against live; `apply` writes it, and its `tests/_kit/` copy), plus the payload's assumptions (checked only) | `tools/seeds/libseeds.py`, `tools/client_globals_data.lua` |
 | `retail-classes` | wago.tools product `wow` (Retail live) | `LibKa0s/VerdictClassData.lua`'s `RETAIL` (hand-curated; `apply` writes `RETAIL.WEAPONS` alone), plus `LibKa0s/VerdictFacts.lua`'s `IR.GEAR_CLASSES` (checked only) | `tools/seeds/classseeds.py --flavor retail-classes` |
 | `forever-classes` | wago.tools product `wowf` (WoW Forever) | `LibKa0s/VerdictClassData.lua`'s `FOREVER` (hand-curated; `apply` writes `FOREVER.WEAPONS` alone), plus `IR.GEAR_CLASSES` (checked only) | `tools/seeds/classseeds.py --flavor forever-classes` |
+| `forever-recipes` | wago.tools product `wowf` (WoW Forever), always with `?build=` | `LibKa0s/RecipesForever.lua` (generated whole; `apply` writes it and raises its `DATA_MINOR`) | `tools/seeds/recipes.py` |
 
 ## Rules
 
@@ -150,6 +154,54 @@ with it.
   class can learn, not what a player wears, so a surprising row is checked in game before it ships.
 - **Privacy.** As for the kit flavors; the tool sends the same User-Agent, which wago.tools needs
   (it answers HTTP 403 to urllib's default agent).
+
+### The recipe table (`forever-recipes`)
+
+- **Generated, not ruled.** `tools/seeds/recipes.py apply` writes `LibKa0s/RecipesForever.lua` whole
+  from one frozen bundle, so the precedent rules above have nothing to rule here: the file is the
+  build's. Never edit it by hand; `tools/seeds/test_recipes.py`'s gate case regenerates it from the
+  bundle and minor its header names and fails on any difference (mutation-checked 2026-12-04).
+- **A changed table is a payload edit, and `apply` bumps the minor itself.** When the bytes it would
+  write differ from the shipped file's, `apply` raises the header's `Minor:` and the file's
+  `DATA_MINOR` by one; an unchanged re-apply keeps both. The run that changes the file follows the
+  repo's versioning rules for the Recipes major (`CHANGELOG.md`'s `RecipesForever minor N`, the next
+  `docs/api/Recipes/version-<key>-docs.md` and its manifest).
+- **The join.** `SkillLineAbility` (`Spell`, `SkillLine`, `MinSkillLineRank`, `TrivialSkillLineRankLow`
+  as yellow, `TrivialSkillLineRankHigh` as gray), `SpellReagents` (up to eight reagents and counts),
+  `SpellEffect` effect 24 `CREATE_ITEM` (`EffectItemType`, the item made, and the yield below),
+  `SpellName` (the recipe's name), and the teaching item through `ItemEffect` (`TriggerType` 6, or a
+  learning spell's effect 36) and `ItemXItemEffect`. `SkillLine` names the professions for the
+  coverage gate: Alchemy 171, Blacksmithing 164, Enchanting 333, Engineering 202, Leatherworking 165,
+  Tailoring 197, Cooking 185 and First Aid 129 required; Jewelcrafting 755 and the gathering lines
+  Herbalism 182, Mining 186, Fishing 356 and Skinning 393 when the build has them. A spell with no
+  `SpellReagents` row is left out (171 of 2,665 on 1.60.1.71139).
+- **The yield.** The wowf DB2 has no `EffectBasePoints` or `EffectDieSides`: a `CREATE_ITEM` effect
+  carries `EffectBasePointsF` (the mean count) and `Variance` (the spread as a fraction of it).
+  `madeMin = round(base * (1 - Variance / 2))`, `madeMax = round(base * (1 + Variance / 2))`, each at
+  least 1 (a base of 0, 94 recipes on 1.60.1.71139, the enchanting oils and wands among them,
+  creates one item). The classic ranges come back exactly: Coarse Dynamite 1 to 3, Heavy Dynamite 1
+  to 5, Large Copper Bomb 2 to 4. A build without the two columns, or with a negative value, is
+  refused by the tool (a SystemExit naming the spell), never guessed.
+- **The ForeverDB cross-check** (dev time only, counts and spell ids, never a value: ForeverDB is
+  GPL-3.0): `python3 tools/seeds/recipes.py crosscheck --bundle B --foreverdb <cache>/foreverdb.json`
+  compares yellow and gray with ForeverDB's `sla` positions 3 and 4. A disagreement goes to the owner;
+  the DB2 value ships either way. Item Search's record of the 1.60.1.70938 runs (2,493 of 2,493
+  agreeing) is in its own `docs/validate-seeds.md`.
+- **The bundle** keeps the extract only (about 130 KB gzipped): the seven tables' headers and the
+  professions' rows. `docs/seed-research/2026-12-04-forever-recipes/` is the first LibKa0s bundle
+  (1.60.1.71139). Item Search's `docs/seed-research/2026-11-26-forever-recipes-gathering/` (1.60.1.70938)
+  stays there as the record of the table before the move.
+- **The 1500-line cap binds the file** (`layout-§1`): it ships in the payload. The generator packs its
+  rows (`recipes.WRAP`, 400) to keep it under the 1000-line band (817 lines on 1.60.1.71139).
+
+### The gathering nodes (hand-curated)
+
+`LibKa0s/GatherNodes.lua` lists 28 herbs, 15 veins and deposits and 6 "Ooze Covered" variants, each
+at the classic client's minimum skill, moved unchanged from Ka0s Item Search. No tool writes it: the
+client gives no static read of a node's required skill and ForeverDB's `oskill` table is empty. A
+change is a hand edit that raises the file's `GATHER_MINOR`, checked in game (Item Search's smoke row
+IS-16) before it ships. When a recipe run moves the build, re-read the node names against the
+build's objects if a scratch check is at hand; nothing from ForeverDB is written into the file.
 
 ## Flavor: retail
 
@@ -412,6 +464,54 @@ writes `FOREVER.WEAPONS` alone.
 `tools/seeds/forever-classes_rulings.json`, `docs/seed-research/<date>-forever-classes`, plus
 `LibKa0s/VerdictClassData.lua` and the minor, test and version-document edits when the list
 changed. Commit message: `Seeds (forever-classes): re-validated against <build> (<date>)`.
+
+## Flavor: forever-recipes
+
+### Status
+
+```sh
+python3 tools/seeds/recipes.py status
+```
+
+Prints `CURRENT <build> (<build>)` or `NEW <build> (generated from <build>)`, comparing the live
+`wowf` build with the `Build:` line of `LibKa0s/RecipesForever.lua`'s header.
+
+### Freeze and derive
+
+```sh
+python3 tools/seeds/recipes.py derive --bundle docs/seed-research/<date>-forever-recipes --date <date> --build <build>
+```
+
+Downloads the seven tables whole into `${XDG_CACHE_HOME:-~/.cache}/ka0s-seeds/wago/`, runs the
+coverage gate and freezes the extract into the bundle's `raw/` with `MANIFEST.json` and `SOURCES.md`.
+`--replay` re-derives from `raw/` with no network.
+
+### Rule
+
+Nothing to rule: the table is generated whole.
+
+### Apply
+
+```sh
+python3 tools/seeds/recipes.py apply --bundle docs/seed-research/<date>-forever-recipes
+python3 tools/seeds/recipes.py check
+```
+
+Regenerates `LibKa0s/RecipesForever.lua` whole (CRLF), its header naming the build, the date, the
+extract's digest, the bundle and the minor; raises `DATA_MINOR` when the bytes change.
+
+### After
+
+- When the minor moved: `CHANGELOG.md`'s `RecipesForever minor N`, the next Recipes version document
+  and `lua tools/gen-api-members.lua`; re-pin `tests/test_recipes.lua`'s shipped-table case if a
+  recipe it reads changed.
+- The gate below, with the headless suite under both kit profiles (the shipped-table cases load the
+  file under the Forever constants either way).
+
+### Stage
+
+`docs/seed-research/<date>-forever-recipes`, `LibKa0s/RecipesForever.lua` and the version-document
+edits. Commit message: `Seeds (forever-recipes): regenerated from <build> (<date>)`.
 
 ## Gate
 

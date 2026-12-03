@@ -225,6 +225,12 @@ answers both "what does this version have?" and "when did I get it?".
 | [2](./ForeverDB/version-2-docs.md) | **`ForeverDB.lua` 2** (Item Search's lookups: `SearchItems`, `QuestsForItem`, `RewardFrom`, `StartsQuest`, `SkinnedFrom`; `IS-LK-01`) | v1.115.0 | Superseded |
 | [1](./ForeverDB/version-1-docs.md) | **`ForeverDB.lua` 1** (the new major: `Available`, `IsLoaded`, `Status`, `Meta`, `NPC`, `Item`, `Quest`, `ItemSources`, `VendorPrice`, `Spots`, `TrainerSpells`; LibKa0s#105, `SF-LK-01`) | v1.114.0 | Superseded |
 
+### `LibKa0s-Recipes-1.0`
+
+| Version | Files | Shipped in | Status |
+|---|---|---|---|
+| [1.1.1](./Recipes/version-1.1.1-docs.md) | **`Recipes.lua` 1 · `RecipesForever.lua` 1 · `GatherNodes.lua` 1** (the new major: `Build`, `Get`, `ByReagent`, `ByMade`, `GatherNode`, `Count`, lazy; WoW Forever's recipe table, generated from `wowf` 1.60.1.71139 with `madeMin` / `madeMax`, and the gathering nodes, moved from Ka0s Item Search; Ka0s TradeCraft M0b) | v1.126.0 | **Current** |
+
 ### `LibKa0s-Verdict-1.0`
 
 | Version | Files | Shipped in | Status |
@@ -417,7 +423,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [23.15.1.5](./DebugLog/version-23.15.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 15** (the identity header names TooltipBlock; LibKa0s#124, `LK-124B`) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.123.0 | **Current** |
+| [23.16.1.5](./DebugLog/version-23.16.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 16** (the identity header names Recipes; Ka0s TradeCraft M0b) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.126.0 | **Current** |
+| [23.15.1.5](./DebugLog/version-23.15.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 15** (the identity header names TooltipBlock; LibKa0s#124, `LK-124B`) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.123.0 – v1.125.0 | Superseded |
 | [23.14.1.5](./DebugLog/version-23.14.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 14** (the identity header names Feed; Loot History #38) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.121.0 – v1.122.0 | Superseded |
 | [23.13.1.5](./DebugLog/version-23.13.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 13** (the identity header names Verdict; DropWatcher#19) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.119.0 – v1.120.0 | Superseded |
 | [23.12.1.5](./DebugLog/version-23.12.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 12** (the identity header names ForeverDB and prints its line; LibKa0s#105, `SF-LK-01`) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.114.0 – v1.118.0 | Superseded |
@@ -655,7 +662,8 @@ are never adopted separately. It is indexed here because the question it answers
 
 | Version | Files | First released in | Status |
 |---|---|---|---|
-| [69](./testkit/version-69-docs.md) | same files; **`mock_foreverdb.lua`**: the fixture gains an invented ore (one creature drops it and one vendor sells it in the base) and ForeverDB_Full source rows that outnumber the base's (`drop`, `odrop`, `vend`, a `vendx` entry with a stock, a `skin` row with a third creature), for `LibKa0s-ForeverDB-1.0` minor 5 (Ka0s TradeCraft M0a) | v1.126.0 | **Current** |
+| [70](./testkit/version-70-docs.md) | **adds `mock_recipes.lua`**, the opt-in fake recipe table for `LibKa0s-Recipes-1.0`: an invented fixture (seven recipes, a cycle among them, and two gathering nodes) installed into the live major under either kit profile, counting the builder's runs (Ka0s TradeCraft M0b) | v1.126.0 | **Current** |
+| [69](./testkit/version-69-docs.md) | same files; **`mock_foreverdb.lua`**: the fixture gains an invented ore (one creature drops it and one vendor sells it in the base) and ForeverDB_Full source rows that outnumber the base's (`drop`, `odrop`, `vend`, a `vendx` entry with a stock, a `skin` row with a third creature), for `LibKa0s-ForeverDB-1.0` minor 5 (Ka0s TradeCraft M0a) | v1.126.0 | Superseded |
 | [68](./testkit/version-68-docs.md) | **adds `toc_paths.lua` and `test_toc_paths.lua`**, the TOC-comment path gate (toc-file-§5): every `core\`, `modules\` or `settings\` path a root TOC's comment line names, either slash, resolves to a tracked file on disk or a folder one sits in, or the suite fails; a repo with no root TOC is a skip (LibKa0s#112, `LK-112`) | v1.123.0 – v1.125.0 | Superseded |
 | [67](./testkit/version-67-docs.md) | same files; **`vendor_sync.lua`**: a provenance tag the present sibling checkout cannot resolve registers each payload case as a skip carrying its reason (testing-§11), where it failed; a resolved tag whose content differs, a missing file or an extra file still fail (LibKa0s#110, `L3`) | v1.120.0 – v1.122.0 | Superseded |
 | [66](./testkit/version-66-docs.md) | same files; **`run-automated-tests.sh`**: a library checked out as a `git worktree` (its `.git` a file) runs, and is named by its repository's common git dir rather than the worktree's folder (review F-011, `IS-F1`) | v1.119.0 | Superseded |

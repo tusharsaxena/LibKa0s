@@ -10,9 +10,9 @@
 | Version | **69** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.126.0 (provisional until the release) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 68](version-68-docs.md) — the ForeverDB_Full fake held `spz` alone, so nothing could exercise `LibKa0s-ForeverDB-1.0` minor 5's Full source rows or a `vendx` stock in Full |
-| Superseded by | — |
+| Superseded by | [version 70](version-70-docs.md) (v1.126.0) — adds `mock_recipes.lua`, the opt-in fake for `LibKa0s-Recipes-1.0` |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `69` |
 
@@ -56,3 +56,9 @@ re-pins it at 69. A consumer case that counts the fixture's items (`#` over `ite
 `meta.counts.item`) re-counts them. A consumer case that loads ForeverDB_Full through the fake and
 asserts a lookup of the leather, or of the ore, sees Full's rows once it runs against
 `LibKa0s-ForeverDB-1.0` minor 5.
+
+## Moving to revision 70
+
+Copy the whole folder again. Revision 70 adds `mock_recipes.lua`, the opt-in fake recipe table for
+`LibKa0s-Recipes-1.0` (Ka0s TradeCraft M0b). No existing member or kit suite changes. A suite that
+pins `KIT_VERSION` at 69 re-pins it at 70. See [version 70](version-70-docs.md).
