@@ -122,6 +122,13 @@ Most of the 165 fall into four groups. The rows below give each export's own rea
 
 ## What moved since v1.66.0
 
+**v1.126.0, not in the census (2026-12-04), Full-aware source lookups and vendor stock.** `ForeverDB.lua` minor 5 adds
+no member and changes four: `ItemSources`, `SkinnedFrom`, `VendorPrice` and `VendorPriceAt` read ForeverDB_Full's
+uncapped rows while Full is loaded, `ItemSources` gains `origin` and `vendorInfo` (`vendx` stock, beside `vendors`), and
+`Status()` gains `sources` (Task 0a of the Ka0s TradeCraft plan; [the document](ForeverDB/version-5-docs.md)). No row moves
+here. Ka0s TradeCraft, new in that run, is the consumer it is cut for; Ka0s Item Search keeps indexing `vendors[i]` as
+an id, which is why the vendor detail is the parallel `vendorInfo`.
+
 **v1.123.0, the release re-sweep (2026-12-01), every major this release moved.** `REL-01` of Ka0sAddonsCommonTasks
 `docs/2026-11-30-LIBKA0S_ISSUES_112_125`. The twenty roster addons in `WowAddonStandards/standards/ADDONS.md` were read at
 their `master` (`git grep` on the branch, `*.lua`, `libs/` and `tests/_kit/` excluded, DpsRace left out) for each moved

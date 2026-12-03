@@ -163,3 +163,23 @@ test("foreverdb mock: the ForeverDB_Full fake answers per preset and is counted 
   fake.restore()
   assertErrorMatches(function() FDB.install(M, { full = "absent" }) end, "unknown full preset")
 end)
+
+test("foreverdb mock: Full's source rows outnumber the base's for the ore, every id invented (revision 69)", function()
+  local a, f = FDB.fixture(), FDB.fullFixture()
+  assertEqual(a.item[I.ore][1], "Invented Ore")
+  assertEqual(#a.drop[I.ore], 2, "the base names one creature")
+  assertEqual(#f.drop[I.ore], 6, "Full names three")
+  assertTrue(a.odrop[I.ore] == nil and f.odrop[I.ore] ~= nil, "only Full names an object")
+  assertEqual(#a.vend[I.ore], 1); assertEqual(#f.vend[I.ore], 2)
+  assertEqual(f.vendx[I.trainer][I.ore].s, 3, "Full's vendx entry carries a stock")
+  assertEqual(#f.skin[I.leather], #a.skin[I.leather] + 2, "a third creature skins the leather")
+  assertTrue(f.drop[I.blade] == nil, "Full has no blade row")
+  for _, name in ipairs({ "drop", "odrop", "vend", "skin" }) do
+    for itemID, list in pairs(f[name]) do
+      assertTrue(itemID >= 990000 and itemID <= 990999, name .. ": invented item id")
+      for _, v in ipairs(list) do
+        assertTrue(v == 0 or v <= 10000 or (v >= 990000 and v <= 990999), name .. ": invented value")
+      end
+    end
+  end
+end)

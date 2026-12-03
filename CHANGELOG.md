@@ -10,6 +10,22 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.126.0 — unreleased
+
+Opened 2026-12-04 on `feat/2026-12-04-tradecraft-libs`: the LibKa0s half of Ka0s TradeCraft's plan, milestone M0 (its spec `docs/superpowers/specs/2026-12-04-tradecraft-design.md`). The version is provisional until the release.
+
+Versions in this block: `LibKa0s-ForeverDB-1.0` key **5** (ForeverDB minor 5); every other file at its v1.125.0 minor, and the test kit at revision **69**. No `NEEDS_*` floor rises.
+
+### Full-aware source lookups and vendor stock (Task 0a)
+
+- **ForeverDB minor 5** ([docs](docs/api/ForeverDB/version-5-docs.md)): while ForeverDB_Full is loaded (FullStatus() `"loaded"`, whoever loaded it), `ItemSources` reads `drop`, `odrop`, `idrop` and `vend`, `SkinnedFrom` reads `skin`, `VendorPrice` reads `vend`, and `VendorPriceAt` reads `vendx` and `vp` from Full's uncapped row where Full has one, and from the base's where it has none (a Full table or row that is not a table reads as none; a Full row replaces the base's, it is not merged). `ItemSources` gains `origin` (`"full"` when any of its four source rows was Full's, else `"base"`) and `vendorInfo`, an array beside `vendors`, in its order, of `{ id, limited, stock, price }`: `stock` is `vendx[npc][item].s` when it is a number of 1 or more, `limited` whether there is one, `price` VendorPriceAt's. `vendors` keeps its id form, because Ka0s Item Search indexes `vendors[i]` as a creature id. `Status()` gains `sources` (`"full"` while `full` is `"loaded"`, else `"base"`). No member is added or removed, no lookup loads Full, and Status() still loads nothing.
+
+### Tests and documentation
+
+- Tests: `tests/test_foreverdb_lookups.lua` gains seven cases (ItemSources preferring Full's rows once Full is loaded, by `LoadFull()` or another addon; falling back to the base's before, with Full missing, or Full present and not loaded; a Full with no row, a reshaped table and a reshaped row reading as absent; `vendorInfo`'s stock from `vendx` in the base and in Full, and a 0 stock as no limit; `SkinnedFrom` reading Full; `VendorPrice` and `VendorPriceAt` reading Full; `Status().sources`, which never loads); `tests/test_mock_foreverdb.lua` gains one (the revision 69 rows); `tests/test_foreverdb.lua` re-pins minor 5 and the "ForeverDB 5" diagnostics line; `tests/test_kit_inventory.lua` pins revision 69.
+- Kit revision 69 ([docs](docs/api/testkit/version-69-docs.md)): `mock_foreverdb.lua`'s invented fixture gains an ore (990110; the gnoll drops it and the vendor sells it, at 60 in `vp`) and ForeverDB_Full rows for it (three creatures, the crate, two vendors, the trainer's `vendx` entry `{ p = 45, s = 3 }`) and a third skinning creature for the leather; every earlier row unchanged, `meta.counts.item` 10. `tests/_kit/` re-synced.
+- Documentation: `docs/api/ForeverDB/version-5-docs.md` and `members-5.json` (version 4 superseded, with its *Moving to version 5*); `docs/api/testkit/version-69-docs.md` (68 superseded); `docs/api/README.md`'s ForeverDB and testkit rows; `docs/api/CONSUMERS.md`'s v1.126.0 note; `docs/releasing.md`'s step 8 entry and Consumers row; the README's module bullet and table row; both kit READMEs; `docs/test-cases.md`. `LibKa0s/ForeverDB.lua` is 1118 lines, and this minor fires the minor half of its band re-check trigger (CLAUDE.md's band census); the peel on its named seam, the world-to-map section, is the lead's and the owner's call.
+
 ## v1.126.0 — 2026-12-04
 
 Opened 2026-12-04 on `feat/2026-12-04-lh-feedback-45`: Ka0s Loot History's feedback round 4 (its issue #45), item F50 (the History window's farm mark tinted in the clock's state color) and the toasts drawn over its own HIGH windows (an accepted deviation there from frame-layering-§1), from that repo's spec `docs/superpowers/specs/2026-12-04-45-feedback-round-4-design.md`. The version is provisional until the release.

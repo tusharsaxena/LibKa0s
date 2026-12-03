@@ -338,9 +338,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 68", function()
-  assertEqual(Kit.VERSION, 68, "v1.123.0 ships revision 68: test_toc_paths.lua fails a core/modules/settings path a root TOC's comment names when it does not exist (toc-file-§5, LibKa0s#112, LK-112)")
-  assertEqual(T.KIT_VERSION, 68, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 69", function()
+  assertEqual(Kit.VERSION, 69, "v1.126.0 ships revision 69: mock_foreverdb.lua's fixture gains the ore and ForeverDB_Full source rows ForeverDB minor 5 reads (Ka0s TradeCraft)")
+  assertEqual(T.KIT_VERSION, 69, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────
