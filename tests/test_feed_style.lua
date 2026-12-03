@@ -1007,8 +1007,6 @@ test("feed style: countEdge anchors the count at the right edge, the title ellip
   assertTrue(trel == r)
   assertEqual(title.__w, 188 - 20 - 4, "an unparted title bounded before the count and its gap")
   assertTrue(6 + title.__w < 200 - 6 - 20, "the title's right is left of the count")
-  -- A parted title fits the same width.
-  feed:Push("b", { titleParts = { long, "zz" }, count = "x3" })
   assertEqual(#m.__errors, 0)
 end)
 
@@ -1022,6 +1020,18 @@ local function edgeRow(payload)
   assertTrue(feed:Repaint("a"))
   return r, m
 end
+
+test("feed style: countEdge bounds a parted title before a plain count, at the same corner", function()
+  local long = ("w"):rep(30)
+  local r, m = edgeRow({ titleParts = { long, "zz" }, count = "x3" })
+  local count, title = stringTitled(r, "x3"), stringTitled(r, long)
+  local p, rel, rp, x, y = count:GetPoint(1)
+  assertEqual(table.concat({ p, rp, x, y }, " "), "TOPRIGHT TOPRIGHT -6 -6", "at the text box's top right")
+  assertTrue(rel == r, "on the row")
+  assertTrue(title ~= nil, "the title down to its first piece")
+  assertEqual(title.__w, 188 - 20 - 4, "the parted title bounded before the count and its gap")
+  assertEqual(#m.__errors, 0)
+end)
 
 test("feed style: countEdge keeps a parted count whole, a long parted title ellipsizing before it", function()
   local long = ("w"):rep(30)
