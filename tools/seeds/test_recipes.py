@@ -15,6 +15,7 @@ test_gate_shipped_file_equals_generator_output fail (checked 2026-12-04, then re
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import gzip
 import io
@@ -146,7 +147,9 @@ class Fixture(unittest.TestCase):
         return recipes.derive(self.bundle, DATE, BUILD, replay, self.cache, self.repo)
 
     def cli(self, *argv) -> int:
-        return recipes.main(["--repo", str(self.repo), "--cache-dir", str(self.cache)] + list(argv))
+        # The CLI's own lines are swallowed, so the run ends on unittest's verdict (the gate tails it).
+        with contextlib.redirect_stdout(io.StringIO()):
+            return recipes.main(["--repo", str(self.repo), "--cache-dir", str(self.cache)] + list(argv))
 
 
 class TestModel(Fixture):
