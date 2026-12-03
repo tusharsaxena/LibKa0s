@@ -1012,6 +1012,38 @@ test("feed style: countEdge anchors the count at the right edge, the title ellip
   assertEqual(#m.__errors, 0)
 end)
 
+--- A 200 px countEdge feed (188 inside) with `payload` pushed, its strings 10 px a character.
+local function edgeRow(payload)
+  local feed, m = F.feed({ content = copyContent, layout = { width = 200, countEdge = true },
+    motion = { smooth = false } })
+  feed:Push("a", payload)
+  local r = row(feed)
+  measured(r, 10)
+  assertTrue(feed:Repaint("a"))
+  return r, m
+end
+
+test("feed style: countEdge keeps a parted count whole, a long parted title ellipsizing before it", function()
+  local long = ("w"):rep(30)
+  local r, m = edgeRow({ titleParts = { long, "q" }, countParts = { "x2", "5g" } })
+  local count, title = stringTitled(r, "x2 5g"), stringTitled(r, long)
+  assertTrue(count ~= nil, "both count pieces fit 188")
+  assertEqual(count.__w or 0, 0, "the count unbounded, at its full width")
+  assertTrue(title ~= nil, "the title down to its first piece")
+  assertEqual(title.__w, 188 - 50 - 4, "the title bounded to what the count and its gap leave")
+  assertEqual(#m.__errors, 0)
+end)
+
+test("feed style: countEdge keeps a parted count's first piece at full width before the title's", function()
+  local long = ("w"):rep(30)
+  local r, m = edgeRow({ prefix = "+", titleParts = { long, "q" }, countParts = { ("x"):rep(15), ("y"):rep(10) } })
+  local count, title = stringTitled(r, ("x"):rep(15)), stringTitled(r, long)
+  assertTrue(count ~= nil, "the count keeps its first piece, its second dropped")
+  assertEqual(count.__w or 0, 0, "at its full width")
+  assertEqual(title.__w, 188 - (10 + 3) - (150 + 4), "the title takes what the prefix and the count leave")
+  assertEqual(#m.__errors, 0)
+end)
+
 test("feed style: countEdge mirrors under right alignment: the count at the left text edge", function()
   local feed = F.feed({ content = copyContent, layout = { width = 200, countEdge = true, align = "right" },
     motion = { smooth = false } })

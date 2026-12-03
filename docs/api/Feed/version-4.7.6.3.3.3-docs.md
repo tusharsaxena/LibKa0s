@@ -27,10 +27,12 @@ draws exactly as 4.6.5.2.3.2 did. No member is added.
 - **The corner count** (F45). `layout.countEdge` (`false`; FeedModel **7**, FeedRow **6**): the count
   draws at the title line's far text edge, `TOPRIGHT` at `-padding` (the icon's width counted when it
   is on the right), and under `align = "right"` at the near one, `TOPLEFT`, so right alignment mirrors
-  it. The prefix and the title then lay out as they do without a count. The title still fits the
-  width the prefix and the count leave it: a parted title as before, and an unparted one is now
-  bounded to that width when it is wider, so it ellipsizes before the count (FeedRowFit **3**; without
-  `countEdge` an unparted title stays unbounded). `PreviewRow`'s `Regions` puts a filled count's rect
+  it. The prefix and the title then lay out as they do without a count. The count holds the corner:
+  it is fitted first, a parted count's pieces against the whole width the prefix leaves, and the
+  title, parted or not, fits what the count then takes (its bound when it has one), an unparted title
+  bounded to that width when it is wider, so the title is what ellipsizes, never the count
+  (FeedRowFit **3**; without `countEdge` the pair fits as before and an unparted title stays
+  unbounded). `PreviewRow`'s `Regions` puts a filled count's rect
   at the same corner (FeedPreview **3**). False, or no count, is the old title line.
 - **The icon's look** (F47; FeedModel **7**, FeedRow **6**). `style.iconZoom` (`0.07`, clamped to
   0..0.3) is the crop on every side. It is set on the texture before the skin's `S.IconBorder`, and

@@ -1257,7 +1257,7 @@ Total.
 - feed model: exitTime, not fadeTime, times the exit; exit none ends at the hold's end
 - feed model: a drop leaves the way the exit does, over DROP_FADE, from where the row stood
 
-### test_feed_style.lua (55)
+### test_feed_style.lua (57)
 
 - feed style: the container is HIGH, not toplevel, clamped and mouse-off; rows sit above it
 - feed style: overlapping rows and peer feeds sit in distinct level bands (frame-layering-§3)
@@ -1306,6 +1306,8 @@ Total.
 - feed style: a pooled string bounded by one payload is unbounded for the next
 - feed style: defaults draw as before: the count after the title, the 0.07 crop, the skin's icon edge
 - feed style: countEdge anchors the count at the right edge, the title ellipsizing before it
+- feed style: countEdge keeps a parted count whole, a long parted title ellipsizing before it
+- feed style: countEdge keeps a parted count's first piece at full width before the title's
 - feed style: countEdge mirrors under right alignment: the count at the left text edge
 - feed style: iconZoom crops the texcoord, plain and skinned, loosening on a Refresh
 - feed style: iconAlpha sets the icon texture's alpha
@@ -6820,7 +6822,7 @@ Total.
 | test_toast_stack.lua | 36 |
 | test_feed.lua | 25 |
 | test_feed_model.lua | 36 |
-| test_feed_style.lua | 55 |
+| test_feed_style.lua | 57 |
 | test_feed_motion.lua | 17 |
 | test_feed_input.lua | 22 |
 | test_feed_close.lua | 11 |
@@ -7046,4 +7048,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5948** |
+| **Total** | **5950** |
