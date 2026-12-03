@@ -1257,7 +1257,7 @@ Total.
 - feed model: exitTime, not fadeTime, times the exit; exit none ends at the hold's end
 - feed model: a drop leaves the way the exit does, over DROP_FADE, from where the row stood
 
-### test_feed_style.lua (57)
+### test_feed_style.lua (58)
 
 - feed style: the container is HIGH, not toplevel, clamped and mouse-off; rows sit above it
 - feed style: overlapping rows and peer feeds sit in distinct level bands (frame-layering-§3)
@@ -1314,6 +1314,7 @@ Total.
 - feed style: an icon border not from the skin draws the style's edge, the skin's hidden
 - feed style: an icon border off the skin takes an LSM style on a backdrop, and draws without a skin
 - feed style: a spec's iconBorderColor wins over the style's
+- feed style: off the skin a spec.tint draws no ring over the icon's own edge
 - feed style: barAlpha applies under barColorFromSkin
 - feed style: barAlpha applies to the swatch
 
@@ -6822,7 +6823,7 @@ Total.
 | test_toast_stack.lua | 36 |
 | test_feed.lua | 25 |
 | test_feed_model.lua | 36 |
-| test_feed_style.lua | 57 |
+| test_feed_style.lua | 58 |
 | test_feed_motion.lua | 17 |
 | test_feed_input.lua | 22 |
 | test_feed_close.lua | 11 |
@@ -7048,4 +7049,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5950** |
+| **Total** | **5951** |

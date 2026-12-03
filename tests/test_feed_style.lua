@@ -1160,6 +1160,29 @@ test("feed style: a spec's iconBorderColor wins over the style's", function()
   assertEqual(rgba(edges[1].__color), "0.00,1.00,0.00,1.00")
 end)
 
+test("feed style: off the skin a spec.tint draws no ring over the icon's own edge", function()
+  local purple = { 0.64, 0.21, 0.93, 1 }
+  local box = { style = { iconBorderFromSkin = false, iconBorderColor = { 0, 0, 0, 1 } } }
+  local feed, m = skinned({ style = function() return box.style end })
+  feed:Push("a", { title = "A", icon = 14, tint = purple })
+  local edges, over = iconEdges(row(feed))
+  local tint = regions(over, "Texture", "OVERLAY")
+  assertEqual(#tint, 4)
+  for _, t in ipairs(tint) do assertFalse(t:IsShown(), "no tint ring over the own edge") end
+  for _, e in ipairs(edges) do
+    assertTrue(e:IsShown())
+    assertEqual(rgba(e.__color), "0.00,0.00,0.00,1.00", "the own edge in the own color")
+  end
+  box.style = {}
+  feed:Refresh()
+  for _, t in ipairs(tint) do assertTrue(t:IsShown(), "on the skin the tint ring is back") end
+  local byQuality = skinned({ style = { iconBorderFromSkin = false, iconBorderColor = { 0, 0, 0, 1 } } })
+  byQuality:Push("b", { title = "B", icon = 15, tint = purple, iconBorderColor = purple })
+  local own = iconEdges(row(byQuality))
+  assertEqual(rgba(own[1].__color), "0.64,0.21,0.93,1.00", "the host's quality color on the own edge")
+  assertEqual(#m.__errors, 0)
+end)
+
 test("feed style: barAlpha applies under barColorFromSkin", function()
   local feed, _, _, S = skinned({ style = { barAlpha = 0.2 }, motion = { timerBar = true, smooth = false } })
   local calls = spy(S, "BarTexture")
