@@ -14,11 +14,11 @@ local MAJOR = F.MAJOR
 
 -- == load and construction ====================================================================
 
-test("feed: the major loads at shell minor 4 and reports its six files", function()
+test("feed: the major loads at shell minor 5 and reports its six files", function()
   local _, Feed = F.env()
   assertEqual(Feed.MAJOR, MAJOR)
-  assertEqual(Feed.MINOR, 4)
-  assertEqual(Feed.MODULES.Feed, 4)
+  assertEqual(Feed.MINOR, 5)
+  assertEqual(Feed.MODULES.Feed, 5)
   assertEqual(Feed.MODULES.FeedModel, 7)
   assertEqual(Feed.MODULES.FeedRow, 6)
   assertEqual(Feed.MODULES.FeedRowFit, 3)
@@ -38,6 +38,44 @@ test("feed: the published defaults are the design's numbers", function()
     FADE_TIME = 1, MERGE_WINDOW = 3, PULSE_TIME = 0.6, SLIDE_TIME = 0.15, DROP_FADE = 0.2, MAX_DT = 0.1,
   }
   for k, v in pairs(want) do assertEqual(Feed[k], v, k) end
+end)
+
+-- == a feed's own strata (minor 5, Ka0s Loot History #45) =====================================
+
+test("feed: d.strata absent builds the container at lib.STRATA, frame-layering's T5 HIGH", function()
+  local feed = F.feed()
+  F.push(feed, "a")
+  assertEqual(feed:Frame():GetFrameStrata(), "HIGH")
+  assertEqual(F.rows(feed)[1].__parent, feed:Frame(), "rows are its children, the strata inherited")
+end)
+
+test("feed: d.strata = \"DIALOG\" builds the container at DIALOG, and every client strata is taken", function()
+  local feed = F.feed({ strata = "DIALOG" })
+  F.push(feed, "a")
+  assertEqual(feed:Frame():GetFrameStrata(), "DIALOG")
+  for _, s in ipairs({ "BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG", "FULLSCREEN", "FULLSCREEN_DIALOG", "TOOLTIP" }) do
+    local f = F.feed({ strata = s })
+    F.push(f, "a")
+    assertEqual(f:Frame():GetFrameStrata(), s, s)
+  end
+end)
+
+test("feed: an invalid d.strata falls back to lib.STRATA rather than raising", function()
+  for _, bad in ipairs({ "dialog", "HIGHER", "", 5, true, {}, function() return "DIALOG" end }) do
+    local feed = F.feed({ strata = bad })
+    F.push(feed, "a")
+    assertEqual(feed:Frame():GetFrameStrata(), "HIGH", tostring(bad))
+  end
+end)
+
+test("feed: d.strata survives Refresh and Clear, and a rebuilt push keeps it", function()
+  local feed = F.feed({ strata = "DIALOG" })
+  F.push(feed, "a")
+  feed:Refresh()
+  assertEqual(feed:Frame():GetFrameStrata(), "DIALOG", "Refresh re-reads the getters and keeps the strata")
+  feed:Clear()
+  F.push(feed, "b")
+  assertEqual(feed:Frame():GetFrameStrata(), "DIALOG")
 end)
 
 test("feed: without Core, or with a Core under minor 20, the major is absent", function()
@@ -91,16 +129,16 @@ test("feed: the five secondaries are paired on the shell's minor", function()
   assertTrue(Feed.__row == row, "the rows are not rebuilt")
   assertTrue(Feed.__input == input, "the input is not rebuilt")
   -- A shell at another minor makes the same secondaries attach again.
-  Feed.MINOR = 5
+  Feed.MINOR = 6
   Loader.load("LibKa0s/FeedModel.lua", nil, m)
   Loader.load("LibKa0s/FeedRow.lua", nil, m)
   Loader.load("LibKa0s/FeedInput.lua", nil, m)
   assertTrue(Feed.__model ~= model, "the model re-attaches to a newer shell")
   assertTrue(Feed.__row ~= row, "the rows re-attach to a newer shell")
   assertTrue(Feed.__input ~= input, "the input re-attaches to a newer shell")
-  assertEqual(Feed.__modelShellMinor, 5)
-  assertEqual(Feed.__rowShellMinor, 5)
-  assertEqual(Feed.__inputShellMinor, 5)
+  assertEqual(Feed.__modelShellMinor, 6)
+  assertEqual(Feed.__rowShellMinor, 6)
+  assertEqual(Feed.__inputShellMinor, 6)
 end)
 
 test("feed: the secondaries load to nothing without the shell", function()

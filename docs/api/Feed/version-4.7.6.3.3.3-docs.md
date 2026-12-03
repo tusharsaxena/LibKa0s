@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor 4 · `FeedModel.lua` minor **7** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **6** (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor **3** (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor **3** (paired on `Feed.lua`'s minor) |
 | Shipped in | v1.125.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 4.6.5.2.3.2](./version-4.6.5.2.3.2-docs.md) (v1.124.1) — the count always after the title, the icon always cropped at 0.07 at full alpha with the skin's edge, and the bar's alpha only the color's own |
-| Superseded by | — |
+| Superseded by | [version 5.7.6.3.3.3](./version-5.7.6.3.3.3-docs.md) (v1.126.0, unreleased) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 4, FeedModel = 7, FeedRow = 6, FeedRowFit = 3, FeedInput = 3, FeedPreview = 3 }` |
@@ -798,3 +798,9 @@ load-list change in the host. The five secondaries are paired on the shell's min
 shell's minor is not the one it attached to. A FeedRow without `FeedRowFit.lua` beside it still draws,
 its parts unjoined and unfitted. A host that vendors the six files alone ahead of a full re-vendor
 lists them in its TOC after `LibKa0s.xml` and records that as a temporary deviation.
+
+## Moving to 5.7.6.3.3.3
+
+Re-vendor. Nothing in a host changes: the descriptor gains `d.strata`, the container's strata, and a
+host that passes none keeps `STRATA` (`"HIGH"`, frame-layering's T5) as before. A host suite pinning
+`Feed 4` re-pins. See [version 5.7.6.3.3.3](./version-5.7.6.3.3.3-docs.md).

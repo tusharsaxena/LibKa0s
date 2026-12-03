@@ -513,6 +513,19 @@ test("feed input: SetStrip docks the host's strip through Widgets' HUD docking, 
   assertEqual(next(stripsOf(bare)), nil, "no Widgets: no strip, and no error")
 end)
 
+test("feed input: the drag handle inherits the feed's strata and the strip copies it, HIGH or d.strata's", function()
+  for _, case in ipairs({ { nil, "HIGH" }, { "DIALOG", "DIALOG" } }) do
+    local feed = F.feed({ strata = case[1], strings = { HANDLE = "Move" } }, { widgets = true })
+    feed:SetStrip("test", "Test mode")
+    feed:SetLocked(false)
+    assertEqual(feed:Frame():GetFrameStrata(), case[2], "the container")
+    local h = handleOf(feed)
+    assertTrue(h.__parent == feed:Frame(), "the handle is the container's child")
+    assertNil(rawget(h, "__strata"), "and sets no strata of its own, so the client gives it the container's")
+    assertEqual(stripsOf(feed).test:GetFrameStrata(), case[2], "the docked strip copies it too")
+  end
+end)
+
 --- Answer `top` and `bottom` (UIParent units, effective scale 1) from frame `f`.
 local function edges(f, top, bottom)
   rawset(f, "GetTop", function() return top end)

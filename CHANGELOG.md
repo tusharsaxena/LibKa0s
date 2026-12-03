@@ -12,20 +12,26 @@ cannot drift. Release order is in
 
 ## v1.126.0 — unreleased
 
-Opened 2026-12-04 on `feat/2026-12-04-lh-feedback-45`: Ka0s Loot History's feedback round 4 (its issue #45), item F50 (the History window's farm mark tinted in the clock's state color), from that repo's spec `docs/superpowers/specs/2026-12-04-45-feedback-round-4-design.md`. The version is provisional until the release.
+Opened 2026-12-04 on `feat/2026-12-04-lh-feedback-45`: Ka0s Loot History's feedback round 4 (its issue #45), item F50 (the History window's farm mark tinted in the clock's state color) and the toasts drawn over its own HIGH windows (an accepted deviation there from frame-layering-§1), from that repo's spec `docs/superpowers/specs/2026-12-04-45-feedback-round-4-design.md`. The version is provisional until the release.
 
-Versions in this block: `LibKa0s-Widgets-1.0` key **31.4.7.18.3.8.8.7.4.2.2** (WidgetsHeader minor 4; every other Widgets file at its v1.125.0 minor); every other file at its v1.125.0 minor, and the test kit at revision **68** (unchanged). No `NEEDS_*` floor rises.
+Versions in this block: `LibKa0s-Widgets-1.0` key **31.4.7.18.3.8.8.7.4.2.2** (WidgetsHeader minor 4; every other Widgets file at its v1.125.0 minor); `LibKa0s-Feed-1.0` key **5.7.6.3.3.3** (Feed minor 5; every other Feed file at its v1.125.0 minor); every other file at its v1.125.0 minor, and the test kit at revision **68** (unchanged). No `NEEDS_*` floor rises.
 
 ### A header mark's rest tint (Loot History #45, F50)
 
 - **WidgetsHeader minor 4** ([docs](docs/api/Widgets/version-31.4.7.18.3.8.8.7.4.2.2-docs.md)): every header mark carries `btn:SetTint(token)` and `btn:GetTint()`. At rest the art draws in `token` instead of `icon.tint`, through the owner facade's `Mark(btn.icon, { token = token })`, and a word or glyph mark's label in the same token; under the pointer the mark lights in `text.link` as before, and a badge (`SetBadge`) wins while badged. The tint is the mark's state, like the badge, so hover-out and the repaint after each skin switch draw it again. `false`, nil or `""` puts `icon.tint` back; a token the owner's skin cannot answer, or a mark with no registered skin owner, rests in `icon.tint`. Loot History's farm mark becomes the bare stopwatch in the clock's state color, where it wore a filled badge square: the host could not tint the art itself, because the mark repaints itself on every hover-out and switch.
 
+### A feed's own strata (Loot History #45)
+
+- **Feed minor 5** ([docs](docs/api/Feed/version-5.7.6.3.3.3-docs.md)): the descriptor takes `d.strata`, the container's strata, one of the client's eight names (`BACKGROUND` through `TOOLTIP`), read once by `New`. Absent or anything else is `STRATA`, which stays `"HIGH"` (frame-layering's T5): an invalid value falls back rather than raising, as every optional descriptor field does. The rows and the drag handle inherit it as the container's children and the strips take it from Widgets' HUD docking, so they all follow. The owner ruled Loot History's toasts over its HIGH windows an accepted deviation in that addon from frame-layering-§1, not a change to the standard, so the default does not move and `d.strata` is the lever a host uses for a deviation it records in its own register.
+
 ### Tests and documentation
 
+- Tests: `tests/test_feed.lua` gains four cases (no `d.strata` builds at HIGH; `DIALOG` and each of the eight names taken; seven invalid values falling back to HIGH; the strata kept across `Refresh` and `Clear`) and re-pins Feed 5; `tests/test_feed_input.lua` gains one (the drag handle the container's child with no strata of its own, the strip copying HIGH or `DIALOG`).
 - Tests: `tests/test_header_buttons_state.lua` gains six cases (the art at rest in the tint through the facade, cleared by `false`, nil and `""`; `text.link` under the pointer and the tint back on hover-out, a tint set under the pointer waiting for it; the tint across two skin switches; a badge winning over a tint and the tint back with the badge off; no skin owner and an unknown token resting in `icon.tint`; a word mark's label in the tint) and re-pins WidgetsHeader 4.
+- Documentation: `docs/api/Feed/version-5.7.6.3.3.3-docs.md` and `members-5.7.6.3.3.3.json` (the lib-level surface unchanged; 4.7.6.3.3.3 superseded, with its *Moving to 5.7.6.3.3.3*); `docs/api/README.md`'s Feed row; and `Feed.lua`'s header (THE CONTRACT, THE ENGINE and the minor-5 note).
 - Documentation: `docs/api/Widgets/version-31.4.7.18.3.8.8.7.4.2.2-docs.md` and `members-31.4.7.18.3.8.8.7.4.2.2.json` (the lib-level surface unchanged; 31.4.7.18.3.8.8.7.3.2.2 superseded, with its *Moving to 31.4.7.18.3.8.8.7.4.2.2*); `docs/api/README.md`'s Widgets row; `docs/test-cases.md`; and `WidgetsHeader.lua`'s header (*A MARK'S STATE* gains THE TINT).
 
-Preview and simulation re-look: Not applicable — no Sim file and not `Widgets.lua` moved.
+Preview and simulation re-look: Not applicable — no Sim file and not `Widgets.lua` moved; Feed's preview rows (`Preview`, `PreviewRow`) draw in the container, or the host's parent, as before.
 
 ## v1.125.0 — 2026-12-04
 
