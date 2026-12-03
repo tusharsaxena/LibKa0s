@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor **4** · `FeedModel.lua` minor **6** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **5** (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor **2** (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor **3** (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor **2** (paired on `Feed.lua`'s minor) |
 | Shipped in | v1.124.1 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 3.5.4.1.2.1](./version-3.5.4.1.2.1-docs.md) (v1.124.0) — the same members and behavior, with a number reader that compared a value before asking whether it was secret |
-| Superseded by | — |
+| Superseded by | [version 4.7.6.3.3.3](./version-4.7.6.3.3.3-docs.md) (unreleased, v1.125.0) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 4, FeedModel = 6, FeedRow = 5, FeedRowFit = 2, FeedInput = 3, FeedPreview = 2 }` |
@@ -747,3 +747,7 @@ load-list change in the host. The five secondaries are paired on the shell's min
 shell's minor is not the one it attached to. A FeedRow without `FeedRowFit.lua` beside it still draws,
 its parts unjoined and unfitted. A host that vendors the six files alone ahead of a full re-vendor
 lists them in its TOC after `LibKa0s.xml` and records that as a temporary deviation.
+
+## Moving to 4.7.6.3.3.3
+
+Re-vendor. Nothing in a host changes unless it passes the new keys: `layout.countEdge` (the count at the corner), the icon's `iconZoom`, `iconAlpha` and own edge (`iconBorderFromSkin`, `iconBorderStyle`, `iconBorderSize`, `iconBorderColor`, and the spec's `iconBorderColor`), and `barAlpha`, which reaches the bar in every color mode. A host that folded its bar opacity into `barColor` moves it to `barAlpha`. See [version 4.7.6.3.3.3](./version-4.7.6.3.3.3-docs.md).

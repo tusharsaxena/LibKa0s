@@ -16,11 +16,14 @@
 --
 -- Minor 1 (Loot History's feedback round 2, F34 and F38): the parts-and-fit block, moved unchanged,
 -- save that a bound is kept as its width.
+-- Minor 3 (Loot History's feedback round 3, #43, F45): under FeedRow's countEdge (R.geo.countEdge) an
+-- unparted title is bounded too, to the width the prefix and the count leave it, so it ellipsizes
+-- before the count at the corner. Without countEdge an unparted title stays unbounded, as before.
 
 local lib = LibStub and LibStub("LibKa0s-Feed-1.0", true)
 if not lib then return end
 
-local FIT_MINOR = 2
+local FIT_MINOR = 3
 -- Paired on the SHELL's minor as well as this file's own, as FeedModel.lua and FeedRow.lua are.
 if lib.__fitMinor and lib.__fitMinor >= FIT_MINOR and lib.__fitShellMinor == lib.MINOR then return end
 lib.__fitMinor, lib.__fitShellMinor = FIT_MINOR, lib.MINOR
@@ -128,6 +131,15 @@ function Fit.FitRow(R, spec, inner)
       Row().LINE_GAP)
   end
   fit(R, R.sub, spec.subParts, spec.subSep, inner)
+  if R.geo and R.geo.countEdge and filled(spec.count) and piecesOf(spec.titleParts) == 0 then
+    local avail = inner - (filled(spec.prefix) and taken(R.prefix, Row().TITLE_GAP) or 0)
+      - taken(R.count, Row().COUNT_GAP)
+    local w = Fit.WidthOf(R.title)
+    if w and w > avail then
+      R.bound[R.title] = max(1, avail)
+      R.title:SetWidth(R.bound[R.title])
+    end
+  end
 end
 
 --- `spec`'s parted strings joined into their fields, each line's too.
