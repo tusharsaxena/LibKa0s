@@ -10,6 +10,23 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.126.0 — unreleased
+
+Opened 2026-12-04 on `feat/2026-12-04-lh-feedback-45`: Ka0s Loot History's feedback round 4 (its issue #45), item F50 (the History window's farm mark tinted in the clock's state color), from that repo's spec `docs/superpowers/specs/2026-12-04-45-feedback-round-4-design.md`. The version is provisional until the release.
+
+Versions in this block: `LibKa0s-Widgets-1.0` key **31.4.7.18.3.8.8.7.4.2.2** (WidgetsHeader minor 4; every other Widgets file at its v1.125.0 minor); every other file at its v1.125.0 minor, and the test kit at revision **68** (unchanged). No `NEEDS_*` floor rises.
+
+### A header mark's rest tint (Loot History #45, F50)
+
+- **WidgetsHeader minor 4** ([docs](docs/api/Widgets/version-31.4.7.18.3.8.8.7.4.2.2-docs.md)): every header mark carries `btn:SetTint(token)` and `btn:GetTint()`. At rest the art draws in `token` instead of `icon.tint`, through the owner facade's `Mark(btn.icon, { token = token })`, and a word or glyph mark's label in the same token; under the pointer the mark lights in `text.link` as before, and a badge (`SetBadge`) wins while badged. The tint is the mark's state, like the badge, so hover-out and the repaint after each skin switch draw it again. `false`, nil or `""` puts `icon.tint` back; a token the owner's skin cannot answer, or a mark with no registered skin owner, rests in `icon.tint`. Loot History's farm mark becomes the bare stopwatch in the clock's state color, where it wore a filled badge square: the host could not tint the art itself, because the mark repaints itself on every hover-out and switch.
+
+### Tests and documentation
+
+- Tests: `tests/test_header_buttons_state.lua` gains six cases (the art at rest in the tint through the facade, cleared by `false`, nil and `""`; `text.link` under the pointer and the tint back on hover-out, a tint set under the pointer waiting for it; the tint across two skin switches; a badge winning over a tint and the tint back with the badge off; no skin owner and an unknown token resting in `icon.tint`; a word mark's label in the tint) and re-pins WidgetsHeader 4.
+- Documentation: `docs/api/Widgets/version-31.4.7.18.3.8.8.7.4.2.2-docs.md` and `members-31.4.7.18.3.8.8.7.4.2.2.json` (the lib-level surface unchanged; 31.4.7.18.3.8.8.7.3.2.2 superseded, with its *Moving to 31.4.7.18.3.8.8.7.4.2.2*); `docs/api/README.md`'s Widgets row; `docs/test-cases.md`; and `WidgetsHeader.lua`'s header (*A MARK'S STATE* gains THE TINT).
+
+Preview and simulation re-look: Not applicable — no Sim file and not `Widgets.lua` moved.
+
 ## v1.125.0 — 2026-12-04
 
 Opened 2026-12-03 on `feat/2026-12-03-lh-toast-feedback-43`: Ka0s Loot History's feedback round 3 (its issue #43), items F45 (the title row's right slot at the corner), F47 (the icon's style) and F48 (the bar's opacity in every color mode), from that repo's spec `docs/superpowers/specs/2026-12-03-43-toast-feedback-design.md`. The version is provisional until the release.

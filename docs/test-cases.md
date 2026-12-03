@@ -3140,7 +3140,7 @@ Total.
 - header buttons: the copy window is a companion, close only, onSettings accepted unread
 - header buttons: the perf panel reads settings, close
 
-### test_header_buttons_state.lua (13)
+### test_header_buttons_state.lua (19)
 
 - header state: SetBadge draws the square in icon.tint and the mark on it in win.bg
 - header state: the badge survives a skin switch, and its absence does too
@@ -3154,7 +3154,13 @@ Total.
 - header state: a hidden extra takes no slot, and showing it re-lays the strip
 - header state: S.Header replays the collapsed strip on a skin switch
 - header state: a raising onLayout is reported, and a lone HeaderButton shows and hides
-- header state: WidgetsHeader is at minor 3
+- header state: SetTint rests the art in the token through the facade, and clearing puts icon.tint back
+- header state: a tinted mark lights text.link under the pointer and rests in its tint after
+- header state: the tint survives a skin switch
+- header state: a badge wins over a tint while badged, and the tint returns with the badge off
+- header state: without a skin owner, or with a token the skin cannot answer, a tint rests in icon.tint
+- header state: a word mark's label rests in the tint
+- header state: WidgetsHeader is at minor 4
 
 ### test_widgets_reorder.lua (7)
 
@@ -6896,7 +6902,7 @@ Total.
 | test_skin_follow_callout.lua | 22 |
 | test_skin_follow_shells.lua | 12 |
 | test_header_buttons.lua | 27 |
-| test_header_buttons_state.lua | 13 |
+| test_header_buttons_state.lua | 19 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 29 |
 | test_widgets_skin_scope.lua | 20 |
@@ -7050,4 +7056,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5952** |
+| **Total** | **5958** |
