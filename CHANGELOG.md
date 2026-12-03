@@ -33,6 +33,12 @@ Versions in this block: `LibKa0s-Feed-1.0` key **4.7.6.3.3.3** (FeedModel minor 
 - Tests: `tests/test_feed_style.lua` gains fourteen cases (the defaults drawing as before; `countEdge` at the right edge with an unparted title bounded before it, and a parted title before a plain count at the same corner; `countEdge` keeping a parted count whole, and its first piece at full width, while a long parted title ellipsizes before it; `countEdge` mirrored under right alignment; `iconZoom` plain and skinned, loosening on a `Refresh` and clamped; `iconAlpha`; an icon border off the skin, the skin's edge hidden across a skin switch and back; an LSM icon edge and the plain look's black default; a spec's `iconBorderColor` over the style's; `barAlpha` under the skin's color and on the swatch); `tests/test_feed_model.lua` gains one (the new keys' defaults, clamps and fallbacks); `tests/test_feed_preview.lua` gains one (the count's rect at the corner, mirrored, and an empty count's slot); `tests/test_feed.lua` re-pins FeedModel 7, FeedRow 6, FeedRowFit 3 and FeedPreview 3.
 - Documentation: `docs/api/Feed/version-4.7.6.3.3.3-docs.md` and `members-4.7.6.3.3.3.json` (the surface unchanged; 4.6.5.2.3.2 superseded, with its *Moving to 4.7.6.3.3.3*); `docs/api/README.md`'s Feed row; `docs/test-cases.md`; and the headers of the four Feed files. FeedRow stays under `layout-§1`'s 1000-line band (999 lines), its header's minor 2, 4 and 6 notes condensed, its header rewrapped to its 100 columns, and the skin-fill hider generalized to the icon edge's holder; the next FeedRow minor will likely need a peel. `tests/test_feed_style.lua` enters the band at 1213 lines, recorded in CLAUDE.md's band census.
 
+Release gate (`docs/automated-tests/20261204-001714/`): lint pass, 0/0 in 451 files;
+tests pass, 5955 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Not applicable — no Sim file and not `Widgets.lua` moved; `Feed.PreviewRow`'s count rect is a settings-page drawing entry, and the feed's `Preview` and `SetStrip` are untouched.
+
 ## v1.124.1 — 2026-12-02
 
 Opened 2026-12-02 on `fix/2026-12-02-dragplace-secret-compare`, after the owner's smoke run of the v1.124.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`).
