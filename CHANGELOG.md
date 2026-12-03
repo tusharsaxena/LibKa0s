@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.125.0 — unreleased
+## v1.125.0 — 2026-12-04
 
 Opened 2026-12-03 on `feat/2026-12-03-lh-toast-feedback-43`: Ka0s Loot History's feedback round 3 (its issue #43), items F45 (the title row's right slot at the corner), F47 (the icon's style) and F48 (the bar's opacity in every color mode), from that repo's spec `docs/superpowers/specs/2026-12-03-43-toast-feedback-design.md`. The version is provisional until the release.
 

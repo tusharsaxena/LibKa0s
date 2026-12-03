@@ -12,7 +12,7 @@
 | Shipped in | v1.124.1 |
 | Status | Superseded |
 | Supersedes | [version 3.5.4.1.2.1](./version-3.5.4.1.2.1-docs.md) (v1.124.0) — the same members and behavior, with a number reader that compared a value before asking whether it was secret |
-| Superseded by | [version 4.7.6.3.3.3](./version-4.7.6.3.3.3-docs.md) (unreleased, v1.125.0) |
+| Superseded by | [version 4.7.6.3.3.3](./version-4.7.6.3.3.3-docs.md) (v1.125.0) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 4, FeedModel = 6, FeedRow = 5, FeedRowFit = 2, FeedInput = 3, FeedPreview = 2 }` |

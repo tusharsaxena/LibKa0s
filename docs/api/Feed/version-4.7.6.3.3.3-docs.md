@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor 4 · `FeedModel.lua` minor **7** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **6** (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor **3** (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor **3** (paired on `Feed.lua`'s minor) |
-| Shipped in | unreleased (v1.125.0) |
+| Shipped in | v1.125.0 |
 | Status | **Current** |
 | Supersedes | [version 4.6.5.2.3.2](./version-4.6.5.2.3.2-docs.md) (v1.124.1) — the count always after the title, the icon always cropped at 0.07 at full alpha with the skin's edge, and the bar's alpha only the color's own |
 | Superseded by | — |
