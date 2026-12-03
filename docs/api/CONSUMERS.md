@@ -127,7 +127,11 @@ no member and changes four: `ItemSources`, `SkinnedFrom`, `VendorPrice` and `Ven
 uncapped rows while Full is loaded, `ItemSources` gains `origin` and `vendorInfo` (`vendx` stock, beside `vendors`), and
 `Status()` gains `sources` (Task 0a of the Ka0s TradeCraft plan; [the document](ForeverDB/version-5-docs.md)). No row moves
 here. Ka0s TradeCraft, new in that run, is the consumer it is cut for; Ka0s Item Search keeps indexing `vendors[i]` as
-an id, which is why the vendor detail is the parallel `vendorInfo`.
+an id, which is why the vendor detail is the parallel `vendorInfo`. That is a contract change under unchanged
+signatures for Item Search: once Full is loaded (by any addon), its `ItemSources`, `SkinnedFrom` and
+`VendorPrice` / `VendorPriceAt` answers are Full's uncapped rows (the Ka0s TradeCraft spec's milestone M0a, §6.1), so more creatures and vendors
+and possibly a lower price. Its re-vendor should check the detail card's and tooltip's row counts and its perf ceilings
+with Full loaded.
 
 **v1.123.0, the release re-sweep (2026-12-01), every major this release moved.** `REL-01` of Ka0sAddonsCommonTasks
 `docs/2026-11-30-LIBKA0S_ISSUES_112_125`. The twenty roster addons in `WowAddonStandards/standards/ADDONS.md` were read at

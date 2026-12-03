@@ -12,7 +12,7 @@ cannot drift. Release order is in
 
 ## v1.126.0 — unreleased
 
-Opened 2026-12-04 on `feat/2026-12-04-tradecraft-libs`: the LibKa0s half of Ka0s TradeCraft's plan, milestone M0 (its spec `docs/superpowers/specs/2026-12-04-tradecraft-design.md`). The version is provisional until the release.
+Opened 2026-12-04 on `feat/2026-12-04-tradecraft-libs`: the LibKa0s half of Ka0s TradeCraft's plan, milestone M0 (its spec is `docs/superpowers/specs/2026-12-04-tradecraft-design.md` in the Ka0s TradeCraft repo, which milestone M1 scaffolds; it is not a LibKa0s file). The version is provisional until the release.
 
 Versions in this block: `LibKa0s-ForeverDB-1.0` key **5** (ForeverDB minor 5); every other file at its v1.125.0 minor, and the test kit at revision **69**. No `NEEDS_*` floor rises.
 
@@ -24,7 +24,7 @@ Versions in this block: `LibKa0s-ForeverDB-1.0` key **5** (ForeverDB minor 5); e
 
 - Tests: `tests/test_foreverdb_lookups.lua` gains seven cases (ItemSources preferring Full's rows once Full is loaded, by `LoadFull()` or another addon; falling back to the base's before, with Full missing, or Full present and not loaded; a Full with no row, a reshaped table and a reshaped row reading as absent; `vendorInfo`'s stock from `vendx` in the base and in Full, and a 0 stock as no limit; `SkinnedFrom` reading Full; `VendorPrice` and `VendorPriceAt` reading Full; `Status().sources`, which never loads); `tests/test_mock_foreverdb.lua` gains one (the revision 69 rows); `tests/test_foreverdb.lua` re-pins minor 5 and the "ForeverDB 5" diagnostics line; `tests/test_kit_inventory.lua` pins revision 69.
 - Kit revision 69 ([docs](docs/api/testkit/version-69-docs.md)): `mock_foreverdb.lua`'s invented fixture gains an ore (990110; the gnoll drops it and the vendor sells it, at 60 in `vp`) and ForeverDB_Full rows for it (three creatures, the crate, two vendors, the trainer's `vendx` entry `{ p = 45, s = 3 }`) and a third skinning creature for the leather; every earlier row unchanged, `meta.counts.item` 10. `tests/_kit/` re-synced.
-- Documentation: `docs/api/ForeverDB/version-5-docs.md` and `members-5.json` (version 4 superseded, with its *Moving to version 5*); `docs/api/testkit/version-69-docs.md` (68 superseded); `docs/api/README.md`'s ForeverDB and testkit rows; `docs/api/CONSUMERS.md`'s v1.126.0 note; `docs/releasing.md`'s step 8 entry and Consumers row; the README's module bullet and table row; both kit READMEs; `docs/test-cases.md`. `LibKa0s/ForeverDB.lua` is 1118 lines, and this minor fires the minor half of its band re-check trigger (CLAUDE.md's band census); the peel on its named seam, the world-to-map section, is the lead's and the owner's call.
+- Documentation: `docs/api/ForeverDB/version-5-docs.md` and `members-5.json` (version 4 superseded, with its *Moving to version 5*); `docs/api/testkit/version-69-docs.md` (68 superseded); `docs/api/README.md`'s ForeverDB and testkit rows; `docs/api/CONSUMERS.md`'s v1.126.0 note; `docs/releasing.md`'s step 8 entry and Consumers row; the README's module bullet and table row; both kit READMEs; `docs/test-cases.md`. `LibKa0s/ForeverDB.lua` is 1120 lines, and this minor fires the minor half of its band re-check trigger (CLAUDE.md's band census); the peel on its named seam, the world-to-map section, is the lead's and the owner's call.
 
 ## v1.126.0 — 2026-12-04
 

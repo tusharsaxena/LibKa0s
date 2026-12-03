@@ -247,24 +247,26 @@ local function fullRow(name, key)
   return nil
 end
 
---- Whether ForeverDB_Full is loaded now and its global is a table (minor 5): FullStatus()'s
---- `"loaded"` without its client gate, which every caller has already passed through Available().
+--- Whether Full's rows may answer (minor 5): ForeverDB is Available() (cached, so free after the
+--- first call), ForeverDB_Full is loaded now and its global is a table. Full never answers while
+--- the base library reports itself unavailable. A lookup asks once and passes the answer down.
 local function fullLoaded()
-  return loadedNow(addons(), FULL) and type(ForeverDBFull) == "table"
+  return (lib.Available() and loadedNow(addons(), FULL) and type(ForeverDBFull) == "table") == true
 end
 
---- Row `key` of table `name` from ForeverDB_Full when it is loaded and has that row, else the
---- base's, and whether the row was Full's (minor 5). Full's rows are uncapped, the base's a slice.
-local function sourceRow(name, key)
-  local r = fullLoaded() and fullRow(name, key)
+--- Row `key` of table `name` from ForeverDB_Full when `full` (fullLoaded()'s answer) and Full has
+--- that row, else the base's, and whether the row was Full's (minor 5). Full's rows are uncapped,
+--- the base's a slice.
+local function sourceRow(name, key, full)
+  local r = full and fullRow(name, key)
   if r then return r, true end
   return row(name, key), false
 end
 
---- `[npc][item]` entry of table `name` (`vendx` or `vp`), Full's when it has one, else the base's
---- (minor 5).
-local function vendorEntry(name, npcID, itemID)
-  local r = fullLoaded() and fullRow(name, npcID)
+--- `[npc][item]` entry of table `name` (`vendx` or `vp`), Full's when `full` and it has one, else
+--- the base's (minor 5).
+local function vendorEntry(name, npcID, itemID, full)
+  local r = full and fullRow(name, npcID)
   local e = r and r[itemID]
   if type(e) == "table" then return e end
   r = row(name, npcID)
@@ -398,10 +400,10 @@ local function byChance(a, b)
 end
 
 --- `{ id, chance }` rows from a flat `{ sourceId, chancePer10000, ... }` list, most likely first,
---- and whether the list was ForeverDB_Full's (minor 5).
-local function sources(name, itemID)
+--- and whether the list was ForeverDB_Full's (minor 5). `full` is fullLoaded()'s answer.
+local function sources(name, itemID, full)
   local out = {}
-  local list, full = sourceRow(name, itemID)
+  local list, fromFull = sourceRow(name, itemID, full)
   if not list then return out, false end
   for i = 1, #list - 1, 2 do
     local src, c = id(list[i]), num(list[i + 1])
@@ -410,7 +412,7 @@ local function sources(name, itemID)
     end
   end
   table.sort(out, byChance)
-  return out, full
+  return out, fromFull
 end
 
 --- A price in copper, or nil: a number that is not negative.
@@ -418,6 +420,17 @@ local function copper(v)
   v = num(v)
   if v and v >= 0 then return v end
   return nil
+end
+
+--- VendorPriceAt's answer from an already-read `vendx` entry `x` (or nil): `x.p`, else the `vp`
+--- entry's first field. `full` is fullLoaded()'s answer.
+local function priceFrom(x, npcID, itemID, full)
+  local price = x and copper(x.p)
+  if price then return price, "vendx" end
+  local r = vendorEntry("vp", npcID, itemID, full)
+  price = r and copper(r[1])
+  if price then return price, "vp" end
+  return nil, nil
 end
 
 --- What one vendor asks for one item: `price, origin` (copper; exactly two values), or nil, nil
@@ -433,38 +446,27 @@ end
 function lib.VendorPriceAt(npcID, itemID)
   npcID, itemID = id(npcID), id(itemID)
   if not (npcID and itemID) then return nil, nil end
-  local r = vendorEntry("vendx", npcID, itemID)
-  local price = r and copper(r.p)
-  if price then return price, "vendx" end
-  r = vendorEntry("vp", npcID, itemID)
-  price = r and copper(r[1])
-  if price then return price, "vp" end
-  return nil, nil
+  local full = fullLoaded()
+  return priceFrom(vendorEntry("vendx", npcID, itemID, full), npcID, itemID, full)
 end
 
---- A vendor's stock limit for an item, or nil when it has none (minor 5): `vendx[npc][item].s`
---- (Full's entry first) when it is a number of 1 or more.
-local function stockAt(npcID, itemID)
-  local r = vendorEntry("vendx", npcID, itemID)
-  local n = r and num(r.s)
-  if n and n >= 1 then return n end
-  return nil
-end
-
---- ItemSources' `vendors`, its `vendorInfo` and whether the `vend` row was Full's (minor 5).
-local function vendorsFor(itemID)
-  local list, full = sourceRow("vend", itemID)
+--- ItemSources' `vendors`, its `vendorInfo` and whether the `vend` row was Full's (minor 5). Each
+--- vendor's `vendx` entry is read once, for both its stock (`.s`, a number of 1 or more) and price.
+local function vendorsFor(itemID, full)
+  local list, fromFull = sourceRow("vend", itemID, full)
   local ids, info = {}, {}
   for _, n in ipairs(list or {}) do
     if id(n) then
-      local stock = stockAt(n, itemID)
+      local x = vendorEntry("vendx", n, itemID, full)
+      local stock = x and num(x.s)
+      if not (stock and stock >= 1) then stock = nil end
       ids[#ids + 1] = n
       info[#info + 1] = {
-        id = n, limited = stock ~= nil, stock = stock, price = (lib.VendorPriceAt(n, itemID)),
+        id = n, limited = stock ~= nil, stock = stock, price = (priceFrom(x, n, itemID, full)),
       }
     end
   end
-  return ids, info, full
+  return ids, info, fromFull
 end
 
 --- Where an item comes from: a new table `{ creatures, objects, items, vendors, vendorInfo,
@@ -491,11 +493,11 @@ end
 function lib.ItemSources(itemID)
   itemID = id(itemID)
   if not itemID or not lib.Available() then return nil end
-  local out, fromFull = {}, {}
-  out.creatures, fromFull[1] = sources("drop", itemID)
-  out.objects, fromFull[2] = sources("odrop", itemID)
-  out.items, fromFull[3] = sources("idrop", itemID)
-  out.vendors, out.vendorInfo, fromFull[4] = vendorsFor(itemID)
+  local full, out, fromFull = fullLoaded(), {}, {}
+  out.creatures, fromFull[1] = sources("drop", itemID, full)
+  out.objects, fromFull[2] = sources("odrop", itemID, full)
+  out.items, fromFull[3] = sources("idrop", itemID, full)
+  out.vendors, out.vendorInfo, fromFull[4] = vendorsFor(itemID, full)
   out.origin = (fromFull[1] or fromFull[2] or fromFull[3] or fromFull[4]) and "full" or "base"
   local world = tbl("world")
   out.worldMinLevel = world and num(world[itemID]) or nil
@@ -504,7 +506,6 @@ function lib.ItemSources(itemID)
   end
   return out
 end
-
 
 --- The lowest price any vendor was seen asking for an item: `price, npcID` (copper; exactly two
 --- values), or nil when ForeverDB has no price for it.
@@ -518,11 +519,12 @@ end
 function lib.VendorPrice(itemID)
   itemID = id(itemID)
   if not itemID then return nil, nil end
-  local vendors = sourceRow("vend", itemID)
+  local full = fullLoaded()
+  local vendors = sourceRow("vend", itemID, full)
   if not vendors then return nil, nil end
   local best, bestNpc
   for _, npc in ipairs(vendors) do
-    local price = id(npc) and lib.VendorPriceAt(npc, itemID)
+    local price = id(npc) and priceFrom(vendorEntry("vendx", npc, itemID, full), npc, itemID, full)
     if price and (not best or price < best) then best, bestNpc = price, npc end
   end
   return best, bestNpc
@@ -1028,7 +1030,7 @@ end
 function lib.SkinnedFrom(itemID)
   itemID = id(itemID)
   if not itemID then return {} end
-  local out = sources("skin", itemID)
+  local out = sources("skin", itemID, fullLoaded())
   for _, src in ipairs(out) do
     local r = row("npc", src.id)
     src.name = r and str(r[1]) or nil

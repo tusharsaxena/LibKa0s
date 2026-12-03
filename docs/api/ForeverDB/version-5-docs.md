@@ -38,7 +38,8 @@ loaded, `ItemSources`, `SkinnedFrom` and `VendorPrice` can answer more sources, 
 lower price. **`vendors` keeps its id form**: Drop Watcher's Item Search indexes `vendors[i]` as a
 creature id, so the vendor detail is a parallel array, `vendorInfo`, rather than a change of
 `vendors`' entries. Nothing loads that did not before: no lookup loads Full, and `Status()` still
-loads nothing.
+loads nothing. Full never answers while `Available()` is false: a lookup that finds the base
+unavailable answers as version 4 did, whatever Full holds.
 
 ### Version 4's change: spots from world coordinates and Full, `vendx` prices (`ISR3-LK-01`)
 

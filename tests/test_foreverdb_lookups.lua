@@ -3,7 +3,7 @@
 -- 5's Full-aware ItemSources, SkinnedFrom and VendorPrice with vendor stock (TradeCraft).
 --
 -- The same conventions as tests/test_foreverdb.lua: every case installs the kit's fake
--- (tests/_kit/mock_foreverdb.lua, kit revision 63) with the client it means, so a case reads the
+-- (tests/_kit/mock_foreverdb.lua, kit revision 69, whose ore and Full rows the minor 5 cases read) with the client it means, so a case reads the
 -- same under both kit profiles, and resets the adapter's session state before and after. Every row
 -- is INVENTED (ForeverDB is GPL-3.0 and this repo is MIT).
 
@@ -400,6 +400,17 @@ test("foreverdb lookups: VendorPrice and VendorPriceAt read Full", function()
     assertEqual(price, 45, "the trainer Full adds sells it cheaper"); assertEqual(npc, I.trainer)
     local p, origin = fdbLib.VendorPriceAt(I.trainer, I.ore)
     assertEqual(p, 45); assertEqual(origin, "vendx")
+  end)
+end)
+
+test("foreverdb lookups: Full never answers while Available() is false", function()
+  with({ preset = "reshaped", full = "present", fullLoaded = true }, function()
+    assertEqual(fdbLib.Available(), false, "the base is reshaped")
+    local price, npc = fdbLib.VendorPrice(I.ore)
+    assertNil(price, "VendorPrice"); assertNil(npc)
+    assertNil((fdbLib.VendorPriceAt(I.trainer, I.ore)), "VendorPriceAt")
+    assertEqual(#fdbLib.SkinnedFrom(I.leather), 0, "SkinnedFrom")
+    assertNil(fdbLib.ItemSources(I.ore), "ItemSources")
   end)
 end)
 
