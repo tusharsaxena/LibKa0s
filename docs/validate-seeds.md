@@ -180,13 +180,16 @@ with it.
   `madeMin = round(base * (1 - Variance / 2))`, `madeMax = round(base * (1 + Variance / 2))`, each at
   least 1 (a base of 0, 94 recipes on 1.60.1.71139, the enchanting oils and wands among them,
   creates one item). The classic ranges come back exactly: Coarse Dynamite 1 to 3, Heavy Dynamite 1
-  to 5, Large Copper Bomb 2 to 4. A build without the two columns, or with a negative value, is
+  to 5, Large Copper Bomb 2 to 4. The reading is inferred from those fits, so it is tied to an in-game check: Ka0s
+  TradeCraft's smoke row `PROBE-YIELD` (Heavy Dynamite 3946, expect 1 to 5); the bundle's `ANALYSIS.md` lists
+  what a later run re-checks. A build without the two columns, or with a negative value, is
   refused by the tool (a SystemExit naming the spell), never guessed.
 - **The ForeverDB cross-check** (dev time only, counts and spell ids, never a value: ForeverDB is
   GPL-3.0): `python3 tools/seeds/recipes.py crosscheck --bundle B --foreverdb <cache>/foreverdb.json`
   compares yellow and gray with ForeverDB's `sla` positions 3 and 4. A disagreement goes to the owner;
   the DB2 value ships either way. Item Search's record of the 1.60.1.70938 runs (2,493 of 2,493
-  agreeing) is in its own `docs/validate-seeds.md`.
+  agreeing) is in its own `docs/validate-seeds.md`. On 1.60.1.71139 against ForeverDB `v2026.11.27.57`, 2,494 of 2,494
+  agree on min, yellow and gray (the bundle's `ANALYSIS.md`).
 - **The bundle** keeps the extract only (about 130 KB gzipped): the seven tables' headers and the
   professions' rows. `docs/seed-research/2026-12-04-forever-recipes/` is the first LibKa0s bundle
   (1.60.1.71139). Item Search's `docs/seed-research/2026-11-26-forever-recipes-gathering/` (1.60.1.70938)
