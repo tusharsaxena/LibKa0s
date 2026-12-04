@@ -31,6 +31,10 @@ Versions in this block: `LibKa0s-Widgets-1.0` key **31.4.7.18.3.8.8.7.4.2.2** (W
 - Documentation: `docs/api/Feed/version-5.7.6.3.3.3-docs.md` and `members-5.7.6.3.3.3.json` (the lib-level surface unchanged; 4.7.6.3.3.3 superseded, with its *Moving to 5.7.6.3.3.3*); `docs/api/README.md`'s Feed row; and `Feed.lua`'s header (THE CONTRACT, THE ENGINE and the minor-5 note).
 - Documentation: `docs/api/Widgets/version-31.4.7.18.3.8.8.7.4.2.2-docs.md` and `members-31.4.7.18.3.8.8.7.4.2.2.json` (the lib-level surface unchanged; 31.4.7.18.3.8.8.7.3.2.2 superseded, with its *Moving to 31.4.7.18.3.8.8.7.4.2.2*); `docs/api/README.md`'s Widgets row; `docs/test-cases.md`; and `WidgetsHeader.lua`'s header (*A MARK'S STATE* gains THE TINT).
 
+Release gate (`docs/automated-tests/20261204-092432/`): lint pass, 0/0 in 451 files;
+tests pass, 5966 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
 Preview and simulation re-look: Not applicable — no Sim file and not `Widgets.lua` moved; Feed's preview rows (`Preview`, `PreviewRow`) draw in the container, or the host's parent, as before.
 
 ## v1.125.0 — 2026-12-04
