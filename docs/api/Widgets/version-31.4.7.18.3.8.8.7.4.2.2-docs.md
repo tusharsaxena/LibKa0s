@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **31** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **18** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **7** · `WidgetsHeader.lua` **4** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **2** |
-| Shipped in | v1.126.0 (unreleased) |
+| Shipped in | v1.126.0 |
 | Status | **Current** |
 | Supersedes | [version 31.4.7.18.3.8.8.7.3.2.2](./version-31.4.7.18.3.8.8.7.3.2.2-docs.md) (v1.124.1) — a header mark rested in `icon.tint` always, so a host that showed a state on a mark could only badge it |
 | Superseded by | — |

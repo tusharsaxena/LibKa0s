@@ -12,7 +12,7 @@
 | Shipped in | v1.124.1 |
 | Status | Superseded |
 | Supersedes | [version 31.4.7.18.3.8.8.7.3.2.1](./version-31.4.7.18.3.8.8.7.3.2.1-docs.md) (v1.123.0) — the place spec's number reader compared a value before asking whether it was secret, so a secret extent or screen edge raised |
-| Superseded by | [version 31.4.7.18.3.8.8.7.4.2.2](./version-31.4.7.18.3.8.8.7.4.2.2-docs.md) (v1.126.0, unreleased) |
+| Superseded by | [version 31.4.7.18.3.8.8.7.4.2.2](./version-31.4.7.18.3.8.8.7.4.2.2-docs.md) (v1.126.0) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and are resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 31, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 18, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 7, WidgetsHeader = 3, WidgetsBar = 2, WidgetsDragPlace = 2 }` |
 

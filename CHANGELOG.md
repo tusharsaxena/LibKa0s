@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.126.0 — unreleased
+## v1.126.0 — 2026-12-04
 
 Opened 2026-12-04 on `feat/2026-12-04-lh-feedback-45`: Ka0s Loot History's feedback round 4 (its issue #45), item F50 (the History window's farm mark tinted in the clock's state color) and the toasts drawn over its own HIGH windows (an accepted deviation there from frame-layering-§1), from that repo's spec `docs/superpowers/specs/2026-12-04-45-feedback-round-4-design.md`. The version is provisional until the release.
 
