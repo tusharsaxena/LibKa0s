@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261204-092432`](20261204-092432/) | `70593832` | clean | 1.125.0 → 1.126.0 | 0/0 | 451 | 5962/4/5966 | skip | 136337 | 19320 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261204-001714`](20261204-001714/) | `4fe611db` | clean | 1.124.1 → 1.125.0 | 0/0 | 451 | 5951/4/5955 | skip | 136181 | 19304 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261201-093231`](20261201-093231/) | `9c29036d` | clean | 1.123.0 → 1.124.0 | 0/0 | 450 | 5931/4/5935 | skip | 135677 | 19254 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261201-052356`](20261201-052356/) | `635f12c4` | clean | 1.122.0 → 1.123.0 | 0/0 | 447 | 5898/4/5902 | skip | 134905 | 19173 | 6.9 | 2.2 | 15 | 0 | **green** |
@@ -251,11 +252,11 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**5955 cases** — 5951 passed, 0 failed, 4 skipped. The generated inventory
-[`20261204-001714/test-cases.md`](20261204-001714/test-cases.md) is the authority on which cases existed at this run;
+**5966 cases** — 5962 passed, 0 failed, 4 skipped. The generated inventory
+[`20261204-092432/test-cases.md`](20261204-092432/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **5935 → 5955** since the previous run.
+Moved **5955 → 5966** since the previous run.
 
 **4 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -279,7 +280,7 @@ never asked.
 
 ## Complexity watch list
 
-Current as of [`20261204-001714`](20261204-001714/) — **this run's measurement, not its diff.** Max CCN **15** across 19304
+Current as of [`20261204-092432`](20261204-092432/) — **this run's measurement, not its diff.** Max CCN **15** across 19320
 functions, **0** of them warned on; 15 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 

@@ -1,0 +1,38 @@
+{
+  "major": "LibKa0s-Feed-1.0",
+  "versionKey": "5.7.6.3.3.3",
+  "generator": "tools/gen-api-members.lua",
+  "modules": [
+    { "file": "Feed", "minor": 5 },
+    { "file": "FeedModel", "minor": 7 },
+    { "file": "FeedRow", "minor": 6 },
+    { "file": "FeedRowFit", "minor": 3 },
+    { "file": "FeedInput", "minor": 3 },
+    { "file": "FeedPreview", "minor": 3 }
+  ],
+  "members": [
+    { "name": "DROP_FADE", "kind": "number" },
+    { "name": "ENTER_TIME", "kind": "number" },
+    { "name": "FADE_TIME", "kind": "number" },
+    { "name": "GAP", "kind": "number" },
+    { "name": "HOLD", "kind": "number" },
+    { "name": "ICON_SIZE", "kind": "number" },
+    { "name": "MAX_DT", "kind": "number" },
+    { "name": "MAX_QUEUE", "kind": "number" },
+    { "name": "MERGE_WINDOW", "kind": "number" },
+    { "name": "NUDGE_LIMIT", "kind": "number" },
+    { "name": "NUDGE_MAX", "kind": "number" },
+    { "name": "New", "kind": "function" },
+    { "name": "PADDING", "kind": "number" },
+    { "name": "PULSE_TIME", "kind": "number" },
+    { "name": "PreviewRow", "kind": "function" },
+    { "name": "ROW_HEIGHT", "kind": "number" },
+    { "name": "SHOWN", "kind": "number" },
+    { "name": "SHOWN_MAX", "kind": "number" },
+    { "name": "SLIDE_TIME", "kind": "number" },
+    { "name": "SLOTS", "kind": "table" },
+    { "name": "SLOT_INSET", "kind": "number" },
+    { "name": "STRATA", "kind": "string" },
+    { "name": "WIDTH", "kind": "number" }
+  ]
+}

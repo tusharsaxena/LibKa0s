@@ -1190,10 +1190,14 @@ Total.
 - toast stack: Clear takes the whole stack down
 - toast stack: without the stack field (or with 1) it is the v1 toast: one frame, one at a time
 
-### test_feed.lua (25)
+### test_feed.lua (29)
 
-- feed: the major loads at shell minor 4 and reports its six files
+- feed: the major loads at shell minor 5 and reports its six files
 - feed: the published defaults are the design's numbers
+- feed: d.strata absent builds the container at lib.STRATA, frame-layering's T5 HIGH
+- feed: d.strata = "DIALOG" builds the container at DIALOG, and every client strata is taken
+- feed: an invalid d.strata falls back to lib.STRATA rather than raising
+- feed: d.strata survives Refresh and Clear, and a rebuilt push keeps it
 - feed: without Core, or with a Core under minor 20, the major is absent
 - feed: the five secondaries are paired on the shell's minor
 - feed: the secondaries load to nothing without the shell
@@ -1339,7 +1343,7 @@ Total.
 - feed motion: a dismissed row leaves by the exit, over DROP_FADE
 - feed motion: a hovered row holds its exit where it is while the feed is pinned
 
-### test_feed_input.lua (22)
+### test_feed_input.lua (23)
 
 - feed input: with pin, hovering any row freezes the feed: time, Y, queued pushes, merge in place
 - feed input: the freeze is derived, so dismissing the hovered row ends it
@@ -1361,6 +1365,7 @@ Total.
 - feed input: a drop far from the slot redraws where it was dropped, from the nearest slot (the snap-back)
 - feed input: a drop 2600 units away on a wide UIParent saves where it was released (FeedModel 4, LK-120)
 - feed input: SetStrip docks the host's strip through Widgets' HUD docking, clear of the handle
+- feed input: the drag handle inherits the feed's strata and the strip copies it, HIGH or d.strata's
 - feed input: a strip never overlaps the drag handle, whichever way the stack grows
 - feed input: a strip sits on the top edge growing down too, and flips under it near the screen's top
 
@@ -3140,7 +3145,7 @@ Total.
 - header buttons: the copy window is a companion, close only, onSettings accepted unread
 - header buttons: the perf panel reads settings, close
 
-### test_header_buttons_state.lua (13)
+### test_header_buttons_state.lua (19)
 
 - header state: SetBadge draws the square in icon.tint and the mark on it in win.bg
 - header state: the badge survives a skin switch, and its absence does too
@@ -3154,7 +3159,13 @@ Total.
 - header state: a hidden extra takes no slot, and showing it re-lays the strip
 - header state: S.Header replays the collapsed strip on a skin switch
 - header state: a raising onLayout is reported, and a lone HeaderButton shows and hides
-- header state: WidgetsHeader is at minor 3
+- header state: SetTint rests the art in the token through the facade, and clearing puts icon.tint back
+- header state: a tinted mark lights text.link under the pointer and rests in its tint after
+- header state: the tint survives a skin switch
+- header state: a badge wins over a tint while badged, and the tint returns with the badge off
+- header state: without a skin owner, or with a token the skin cannot answer, a tint rests in icon.tint
+- header state: a word mark's label rests in the tint
+- header state: WidgetsHeader is at minor 4
 
 ### test_widgets_reorder.lua (7)
 
@@ -6822,11 +6833,11 @@ Total.
 | test_glow.lua | 15 |
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
-| test_feed.lua | 25 |
+| test_feed.lua | 29 |
 | test_feed_model.lua | 36 |
 | test_feed_style.lua | 59 |
 | test_feed_motion.lua | 17 |
-| test_feed_input.lua | 22 |
+| test_feed_input.lua | 23 |
 | test_feed_close.lua | 11 |
 | test_feed_preview.lua | 13 |
 | test_secret_first.lua | 2 |
@@ -6896,7 +6907,7 @@ Total.
 | test_skin_follow_callout.lua | 22 |
 | test_skin_follow_shells.lua | 12 |
 | test_header_buttons.lua | 27 |
-| test_header_buttons_state.lua | 13 |
+| test_header_buttons_state.lua | 19 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 29 |
 | test_widgets_skin_scope.lua | 20 |
@@ -7050,4 +7061,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5952** |
+| **Total** | **5963** |
