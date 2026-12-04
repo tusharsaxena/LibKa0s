@@ -61,7 +61,10 @@ test("feed: d.strata = \"DIALOG\" builds the container at DIALOG, and every clie
 end)
 
 test("feed: an invalid d.strata falls back to lib.STRATA rather than raising", function()
-  for _, bad in ipairs({ "dialog", "HIGHER", "", 5, true, {}, function() return "DIALOG" end }) do
+  local function getter()
+    return "DIALOG"
+  end
+  for _, bad in ipairs({ "dialog", "HIGHER", "", 5, true, {}, getter }) do
     local feed = F.feed({ strata = bad })
     F.push(feed, "a")
     assertEqual(feed:Frame():GetFrameStrata(), "HIGH", tostring(bad))
