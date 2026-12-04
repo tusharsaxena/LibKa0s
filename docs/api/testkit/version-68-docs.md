@@ -10,9 +10,9 @@
 | Version | **68** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.123.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 67](version-67-docs.md) — nothing read a TOC's comment lines, so a comment naming a deleted or renamed file survived every gate |
-| Superseded by | — |
+| Superseded by | [version 69](version-69-docs.md) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `68` |
 
@@ -131,3 +131,9 @@ here (LibKa0s has no TOC). `tests/test_kit_inventory.lua` pins revision 68 and t
 through a given mock, its `setModifiers` called and the exposed mock's never; without a mock the
 exposed one still used and the unused mock untouched; a mock that is not a table failing naming
 `options-ui-§20` with nothing bound.
+
+## Moving to revision 69
+
+Copy the whole folder again. Revision 69 changes `mock_foreverdb.lua`'s invented fixture alone: an
+ore and ForeverDB_Full source rows for `LibKa0s-ForeverDB-1.0` minor 5. No file, member or kit suite
+is added. A suite that pins `KIT_VERSION` at 68 re-pins it at 69. See [version 69](version-69-docs.md).

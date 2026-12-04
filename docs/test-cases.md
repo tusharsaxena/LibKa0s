@@ -658,7 +658,7 @@ Total.
 
 ### test_foreverdb.lua (32)
 
-- foreverdb: registers minor 4 with exactly its public members
+- foreverdb: registers minor 5 with exactly its public members
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
 - foreverdb: loading the library loads nothing; the first lookup is the load
@@ -691,7 +691,7 @@ Total.
 - foreverdb: a client read that raises costs the report only the ForeverDB line
 - foreverdb: Status reads no Version for an addon the client does not know
 
-### test_foreverdb_lookups.lua (16)
+### test_foreverdb_lookups.lua (24)
 
 - foreverdb lookups: minor 2 and later register the five Item Search members
 - foreverdb lookups: missing, loadfails, reshaped and Retail answer {} or nil
@@ -709,6 +709,14 @@ Total.
 - foreverdb lookups: RewardFrom answers rew's quests, in order, once each
 - foreverdb lookups: StartsQuest answers start's quest
 - foreverdb lookups: SkinnedFrom names and sorts the creatures, chances on 0..1
+- foreverdb lookups: ItemSources prefers Full rows when Full loaded
+- foreverdb lookups: ItemSources falls back to base when Full not loaded
+- foreverdb lookups: Full loaded with no row for the item answers base, origin base
+- foreverdb lookups: vendor limited flag from vendx stock
+- foreverdb lookups: SkinnedFrom reads Full
+- foreverdb lookups: VendorPrice and VendorPriceAt read Full
+- foreverdb lookups: Full never answers while Available() is false
+- foreverdb lookups: Status().sources says which database answers, and never loads
 
 ### test_foreverdb_spots.lua (21)
 
@@ -733,6 +741,20 @@ Total.
 - foreverdb spots: LoadFull's refusals and failures
 - foreverdb spots: LoadFull with Full already loaded by another addon loads nothing
 - foreverdb spots: Status carries the Full state and cost, and never loads
+
+### test_recipes.lua (11)
+
+- Recipes: Get returns reagents and madeMin/madeMax
+- Recipes: ByMade reverse index
+- Recipes: ByReagent
+- Recipes: empty answers are one shared, read-only table
+- Recipes: GatherNode by name
+- Recipes: lazy: nothing built before first call
+- Recipes: Enchanting recipe with no made is absent from ByMade
+- Recipes: Count and the cycle are plain data
+- Recipes: with no source every lookup answers empty
+- Recipes: the shipped table registers on WoW Forever and reads as recipes
+- Recipes: the shipped table does not register off WoW Forever
 
 ### test_verdict.lua (8)
 
@@ -6350,7 +6372,7 @@ Total.
 - screen mock: a tooltip records owner, points and anchor type in one ordered log
 - screen mock: rectOf reads a point relative to a frame the screen built, at the tooltip's scale
 
-### test_mock_foreverdb.lua (7)
+### test_mock_foreverdb.lua (8)
 
 - foreverdb mock: present hands the database over at the load, and counts it
 - foreverdb mock: missing, loadfails and reshaped answer as the client does
@@ -6359,6 +6381,7 @@ Total.
 - foreverdb mock: client sets the project constants and restore puts them back
 - foreverdb mock: the fixture is fresh per call, invented, and in ForeverDB's shape
 - foreverdb mock: the ForeverDB_Full fake answers per preset and is counted apart (revision 65)
+- foreverdb mock: Full's source rows outnumber the base's for the ore, every id invented (revision 69)
 
 ### test_surface_parity.lua (7)
 
@@ -6433,7 +6456,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 68
+- the kit is revision 70
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -6815,8 +6838,9 @@ Total.
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
 | test_foreverdb.lua | 32 |
-| test_foreverdb_lookups.lua | 16 |
+| test_foreverdb_lookups.lua | 24 |
 | test_foreverdb_spots.lua | 21 |
+| test_recipes.lua | 11 |
 | test_verdict.lua | 8 |
 | test_verdict_classdata.lua | 18 |
 | test_verdict_tokens.lua | 19 |
@@ -7038,7 +7062,7 @@ Total.
 | test_mock_layers.lua | 7 |
 | test_mock_paint.lua | 16 |
 | test_mock_screen.lua | 4 |
-| test_mock_foreverdb.lua | 7 |
+| test_mock_foreverdb.lua | 8 |
 | test_surface_parity.lua | 7 |
 | test_versioning.lua | 10 |
 | test_kitsync.lua | 12 |
@@ -7061,4 +7085,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5963** |
+| **Total** | **5983** |

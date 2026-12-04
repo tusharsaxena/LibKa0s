@@ -338,9 +338,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 68", function()
-  assertEqual(Kit.VERSION, 68, "v1.123.0 ships revision 68: test_toc_paths.lua fails a core/modules/settings path a root TOC's comment names when it does not exist (toc-file-§5, LibKa0s#112, LK-112)")
-  assertEqual(T.KIT_VERSION, 68, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 70", function()
+  assertEqual(Kit.VERSION, 70, "v1.127.0 ships revision 70: mock_recipes.lua, the opt-in fake recipe table for LibKa0s-Recipes-1.0 (Ka0s TradeCraft)")
+  assertEqual(T.KIT_VERSION, 70, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────

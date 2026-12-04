@@ -10,9 +10,9 @@
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **4** |
 | Shipped in | v1.117.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 3](./version-3-docs.md) (shipped in v1.116.0) — `Spots` read only the base `spm` slice (5000 keys), so most vendors and many drop sources had no spot; `vendx` prices were not read; ForeverDB_Full was never read |
-| Superseded by | — |
+| Superseded by | [version 5](./version-5-docs.md) (v1.127.0) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 4 }` |
 
@@ -434,3 +434,13 @@ a table:
   did; the Full state is in `Status()` for a host's own diagnostics to print.
 - **Any copy of the data.** This major reads the live global and copies only the fields it answers.
 - **Events.** ForeverDB is static data; nothing here watches anything.
+
+## Moving to version 5
+
+`ForeverDB.lua` moves to 5 (Task 0a of the Ka0s TradeCraft plan). No member is added or removed and
+no signature moves. While ForeverDB_Full is loaded, `ItemSources`, `SkinnedFrom`, `VendorPrice` and
+`VendorPriceAt` read Full's uncapped rows where Full has one, so they can answer more sources and a
+lower price; `ItemSources` gains `origin` and `vendorInfo` (each vendor's `vendx` stock limit and
+price, beside `vendors`, which keeps its id form); `Status()` gains `sources`. A suite that pins
+`ForeverDB 4` re-pins it. A host that cached those answers clears them once it loads ForeverDB_Full.
+See [version 5](./version-5-docs.md).

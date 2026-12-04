@@ -10,9 +10,9 @@
 | Major | `LibKa0s-DebugLog-1.0` |
 | Files and minors | `DebugLog.lua` minor **23** · `DebugLogDiagnostics.lua` minor **15** · `DebugLogGates.lua` minor **1** · `DebugLogWindow.lua` minor **5** |
 | Shipped in | v1.123.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 23.14.1.5](./version-23.14.1.5-docs.md) (shipped in v1.121.0) — the identity header did not name `LibKa0s-TooltipBlock-1.0`. |
-| Superseded by | — |
+| Superseded by | [version 23.16.1.5](./version-23.16.1.5-docs.md) (v1.127.0) — the identity header names `LibKa0s-Recipes-1.0`. |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Widgets-1.0` minor ≥ 7 (`NEEDS_WIDGETS = 7`) |
 | Confirm in-game | `LibStub("LibKa0s-DebugLog-1.0").MODULES` → `{ DebugLog = 23, DebugLogDiagnostics = 15, DebugLogGates = 1, DebugLogWindow = 5 }` |
 
@@ -1139,3 +1139,7 @@ does not permit. Re-vendor the whole folder and the floor is unobservable.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws the debug console its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to version 23.16.1.5
+
+`DebugLogDiagnostics.lua` moves to 16 (Ka0s TradeCraft's plan, Task 0b): the report's `LibKa0s running:` line names the new `LibKa0s-Recipes-1.0`, directly after ForeverDB. No member change. A host suite that pins `DebugLogDiagnostics 15` re-pins it at 16. See [version 23.16.1.5](./version-23.16.1.5-docs.md).

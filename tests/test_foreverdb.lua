@@ -3,7 +3,8 @@
 --
 -- Every case installs the kit's fake (tests/_kit/mock_foreverdb.lua, kit revision 61; its `obj`
 -- rows for minor 3's Object since revision 64; minor 4's spots, vendx and Full fake since revision
--- 65, exercised in tests/test_foreverdb_spots.lua) with the
+-- 65, exercised in tests/test_foreverdb_spots.lua; minor 5's Full source rows since revision 69,
+-- exercised in tests/test_foreverdb_lookups.lua) with the
 -- client it means, so a case reads the same under both kit profiles (`lua tests/run.lua` and
 -- `KA0S_KIT_CLIENT=forever lua tests/run.lua`), and puts everything back after. The database the
 -- fake hands over is INVENTED in ForeverDB's real shape: ForeverDB is GPL-3.0 and this repo is MIT,
@@ -71,10 +72,10 @@ end
 
 -- -- registration and shape -------------------------------------------------------------------
 
-test("foreverdb: registers minor 4 with exactly its public members", function()
+test("foreverdb: registers minor 5 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
-  assertEqual(fdbLib.MINOR, 4)
-  assertEqual(fdbLib.MODULES.ForeverDB, 4)
+  assertEqual(fdbLib.MINOR, 5)
+  assertEqual(fdbLib.MODULES.ForeverDB, 5)
   local names = {}
   for _, member in ipairs(T.publicMembers(fdbLib)) do
     names[#names + 1] = member.name .. ":" .. member.kind
@@ -498,7 +499,7 @@ test("foreverdb: the diagnostics report prints the ForeverDB line and never load
     local line = lineWith(reportLines(), "ForeverDB: ")
     assertEqual(line, "ForeverDB: present=yes loaded=no version=" .. FDB.VERSION, "not loaded")
     assertEqual(fake.loads, 0, "the report loads nothing")
-    assertTrue(lineWith(reportLines(), "ForeverDB 4") ~= nil, "the major among the running minors")
+    assertTrue(lineWith(reportLines(), "ForeverDB 5") ~= nil, "the major among the running minors")
   end)
   with({ loaded = true }, function(fake)
     local line = lineWith(reportLines(), "ForeverDB: ")

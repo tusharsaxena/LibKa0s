@@ -1,8 +1,9 @@
 -- tests/test_foreverdb_lookups.lua -- LibKa0s-ForeverDB-1.0 minor 2, the lookups Drop Watcher's
--- Item Search makes: SearchItems, QuestsForItem, RewardFrom, StartsQuest and SkinnedFrom.
+-- Item Search makes: SearchItems, QuestsForItem, RewardFrom, StartsQuest and SkinnedFrom; and minor
+-- 5's Full-aware ItemSources, SkinnedFrom and VendorPrice with vendor stock (TradeCraft).
 --
 -- The same conventions as tests/test_foreverdb.lua: every case installs the kit's fake
--- (tests/_kit/mock_foreverdb.lua, kit revision 63) with the client it means, so a case reads the
+-- (tests/_kit/mock_foreverdb.lua, kit revision 69, whose ore and Full rows the minor 5 cases read) with the client it means, so a case reads the
 -- same under both kit profiles, and resets the adapter's session state before and after. Every row
 -- is INVENTED (ForeverDB is GPL-3.0 and this repo is MIT).
 
@@ -290,5 +291,137 @@ test("foreverdb lookups: SkinnedFrom names and sorts the creatures, chances on 0
     assertEqual(ids(got), list(I.kobold, I.gnoll, 990099), "known rates first, unknown by id")
     assertNil(got[2].chance, "out of range reads as unknown")
     assertNil(got[3].name, "a creature with no npc row")
+  end)
+end)
+
+-- -- minor 5: Full-aware lookups and vendor stock (TradeCraft) ----------------------------------
+--
+-- Kit revision 69 gives the fixture an ore (base: one creature drops it, one vendor sells it) and
+-- Full rows for it (three creatures, an object, two vendors, one with a vendx stock), and a Full
+-- skin row for the leather with a third creature. Every row is invented.
+
+--- Run `fn(fake)` with ForeverDB_Full loaded through LoadFull().
+local function withFull(opts, fn)
+  opts = opts or {}
+  opts.full = opts.full or "present"
+  with(opts, function(fake)
+    assertTrue(fdbLib.LoadFull(), "Full loads")
+    fn(fake)
+  end)
+end
+
+test("foreverdb lookups: ItemSources prefers Full rows when Full loaded", function()
+  withFull({}, function()
+    local s = fdbLib.ItemSources(I.ore)
+    assertEqual(s.origin, "full")
+    assertEqual(#s.creatures, 3, "Full's uncapped drop row, not base's one")
+    assertEqual(ids(s.creatures), list(I.gnoll, I.kobold, I.wanderer), "most likely first, unknown last")
+    assertEqual(ids(s.objects), list(I.crate), "Full's odrop row")
+    assertEqual(table.concat(s.vendors, ","), list(I.vendor, I.trainer), "Full's vend row")
+  end)
+  with({ full = "present", fullLoaded = true }, function()
+    assertEqual(fdbLib.ItemSources(I.ore).origin, "full", "another addon's load counts")
+  end)
+end)
+
+test("foreverdb lookups: ItemSources falls back to base when Full not loaded", function()
+  for _, opts in ipairs({ {}, { full = "present" }, { full = "missing" } }) do
+    with(opts, function(fake)
+      local s = fdbLib.ItemSources(I.ore)
+      assertEqual(s.origin, "base")
+      assertEqual(ids(s.creatures), list(I.gnoll), "base's one creature")
+      assertEqual(#s.objects, 0)
+      assertEqual(table.concat(s.vendors, ","), list(I.vendor))
+      assertEqual(fake.fullLoads, 0, "a lookup never loads Full")
+    end)
+  end
+end)
+
+test("foreverdb lookups: Full loaded with no row for the item answers base, origin base", function()
+  withFull({}, function()
+    local s = fdbLib.ItemSources(I.blade)
+    assertEqual(s.origin, "base", "Full has no blade rows")
+    assertEqual(#s.creatures, 2)
+  end)
+  local F = FDB.fullFixture()
+  F.drop, F.vend = "reshaped", nil
+  F.odrop[I.ore] = "not a row"
+  withFull({ fullData = F }, function()
+    local s = fdbLib.ItemSources(I.ore)
+    assertEqual(s.origin, "base", "a reshaped Full table or row reads as absent")
+    assertEqual(ids(s.creatures), list(I.gnoll))
+    assertEqual(table.concat(s.vendors, ","), list(I.vendor))
+  end)
+end)
+
+test("foreverdb lookups: vendor limited flag from vendx stock", function()
+  with({}, function()
+    local s = fdbLib.ItemSources(I.blade)
+    assertEqual(table.concat(s.vendors, ","), list(I.vendor, I.trainer), "vendors stays an id array")
+    assertEqual(#s.vendorInfo, 2, "vendorInfo alongside, in vendors' order")
+    local v, t = s.vendorInfo[1], s.vendorInfo[2]
+    assertEqual(v.id, I.vendor); assertEqual(v.limited, true); assertEqual(v.stock, 5)
+    assertEqual(v.price, 1400, "VendorPriceAt's price")
+    assertEqual(t.id, I.trainer); assertEqual(t.limited, false); assertNil(t.stock)
+    assertEqual(t.price, 1200)
+  end)
+  withFull({}, function()
+    local t = fdbLib.ItemSources(I.ore).vendorInfo[2]
+    assertEqual(t.id, I.trainer); assertEqual(t.limited, true); assertEqual(t.stock, 3, "Full's vendx")
+    assertEqual(t.price, 45)
+  end)
+  local D = FDB.fixture()
+  D.vendx[I.vendor][I.blade].s = 0
+  with({ data = D }, function()
+    local v = fdbLib.ItemSources(I.blade).vendorInfo[1]
+    assertEqual(v.limited, false, "a stock under 1 is no limit"); assertNil(v.stock)
+  end)
+end)
+
+test("foreverdb lookups: SkinnedFrom reads Full", function()
+  with({ full = "present" }, function()
+    assertEqual(#fdbLib.SkinnedFrom(I.leather), 2, "base before Full loads")
+  end)
+  withFull({}, function()
+    local got = fdbLib.SkinnedFrom(I.leather)
+    assertEqual(ids(got), list(I.kobold, I.gnoll, I.wanderer), "Full's row, most likely first")
+    assertEqual(got[3].name, "Fixture Wanderer"); assertEqual(got[3].chance, 0.1)
+    assertEqual(#fdbLib.SkinnedFrom(I.hide), 1, "no Full row: base's")
+  end)
+end)
+
+test("foreverdb lookups: VendorPrice and VendorPriceAt read Full", function()
+  with({ full = "present" }, function()
+    local price, npc = fdbLib.VendorPrice(I.ore)
+    assertEqual(price, 60); assertEqual(npc, I.vendor)
+  end)
+  withFull({}, function()
+    local price, npc = fdbLib.VendorPrice(I.ore)
+    assertEqual(price, 45, "the trainer Full adds sells it cheaper"); assertEqual(npc, I.trainer)
+    local p, origin = fdbLib.VendorPriceAt(I.trainer, I.ore)
+    assertEqual(p, 45); assertEqual(origin, "vendx")
+  end)
+end)
+
+test("foreverdb lookups: Full never answers while Available() is false", function()
+  with({ preset = "reshaped", full = "present", fullLoaded = true }, function()
+    assertEqual(fdbLib.Available(), false, "the base is reshaped")
+    local price, npc = fdbLib.VendorPrice(I.ore)
+    assertNil(price, "VendorPrice"); assertNil(npc)
+    assertNil((fdbLib.VendorPriceAt(I.trainer, I.ore)), "VendorPriceAt")
+    assertEqual(#fdbLib.SkinnedFrom(I.leather), 0, "SkinnedFrom")
+    assertNil(fdbLib.ItemSources(I.ore), "ItemSources")
+  end)
+end)
+
+test("foreverdb lookups: Status().sources says which database answers, and never loads", function()
+  with({ full = "present" }, function(fake)
+    assertEqual(fdbLib.Status().sources, "base")
+    assertEqual(fake.fullLoads, 0)
+    fdbLib.LoadFull()
+    assertEqual(fdbLib.Status().sources, "full")
+  end)
+  with({ preset = "missing", client = "retail" }, function()
+    assertEqual(fdbLib.Status().sources, "base")
   end)
 end)
