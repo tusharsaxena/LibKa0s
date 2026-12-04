@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.127.0 — unreleased
+## v1.127.0 — 2026-12-04
 
 Opened 2026-12-04 on `feat/2026-12-04-tradecraft-libs`: the LibKa0s half of Ka0s TradeCraft's plan, milestone M0 (its spec is `docs/superpowers/specs/2026-12-04-tradecraft-design.md` in the Ka0s TradeCraft repo, which milestone M1 scaffolds; it is not a LibKa0s file). The version is provisional until the release.
 

@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **5** |
-| Shipped in | v1.127.0 (provisional until the release) |
+| Shipped in | v1.127.0 |
 | Status | **Current** |
 | Supersedes | [version 4](./version-4-docs.md) (shipped in v1.117.0) — the source lookups read only the base addon's capped rows even with ForeverDB_Full loaded, and `vendx`'s stock was not read |
 | Superseded by | — |

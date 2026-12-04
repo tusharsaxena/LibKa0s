@@ -9,7 +9,7 @@
 | Payload | `testkit/`, the files [version 68](version-68-docs.md) lists |
 | Version | **69** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
-| First released in | v1.127.0 (provisional until the release) |
+| First released in | v1.127.0 |
 | Status | Superseded |
 | Supersedes | [version 68](version-68-docs.md) — the ForeverDB_Full fake held `spz` alone, so nothing could exercise `LibKa0s-ForeverDB-1.0` minor 5's Full source rows or a `vendx` stock in Full |
 | Superseded by | [version 70](version-70-docs.md) (v1.127.0) — adds `mock_recipes.lua`, the opt-in fake for `LibKa0s-Recipes-1.0` |
