@@ -9,7 +9,7 @@
 | Payload | `testkit/`, the files [version 69](version-69-docs.md) lists, plus `mock_recipes.lua` |
 | Version | **70** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
-| First released in | v1.126.0 (provisional until the release) |
+| First released in | v1.127.0 (provisional until the release) |
 | Status | **Current** |
 | Supersedes | [version 69](version-69-docs.md) — no fake for `LibKa0s-Recipes-1.0`, so a suite could only read the generated WoW Forever table, under the Forever profile alone, and could not count the major's builder runs |
 | Superseded by | — |

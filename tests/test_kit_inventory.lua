@@ -339,7 +339,7 @@ end)
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
 test("the kit is revision 70", function()
-  assertEqual(Kit.VERSION, 70, "v1.126.0 ships revision 70: mock_recipes.lua, the opt-in fake recipe table for LibKa0s-Recipes-1.0 (Ka0s TradeCraft)")
+  assertEqual(Kit.VERSION, 70, "v1.127.0 ships revision 70: mock_recipes.lua, the opt-in fake recipe table for LibKa0s-Recipes-1.0 (Ka0s TradeCraft)")
   assertEqual(T.KIT_VERSION, 70, "and `Kit.expose` publishes it to every consumer")
 end)
 

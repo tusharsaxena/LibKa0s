@@ -12,7 +12,7 @@
 | Shipped in | v1.117.0 |
 | Status | Superseded |
 | Supersedes | [version 3](./version-3-docs.md) (shipped in v1.116.0) — `Spots` read only the base `spm` slice (5000 keys), so most vendors and many drop sources had no spot; `vendx` prices were not read; ForeverDB_Full was never read |
-| Superseded by | [version 5](./version-5-docs.md) (v1.126.0) |
+| Superseded by | [version 5](./version-5-docs.md) (v1.127.0) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 4 }` |
 

@@ -12,7 +12,7 @@
 | Shipped in | v1.123.0 |
 | Status | Superseded |
 | Supersedes | [version 23.14.1.5](./version-23.14.1.5-docs.md) (shipped in v1.121.0) — the identity header did not name `LibKa0s-TooltipBlock-1.0`. |
-| Superseded by | [version 23.16.1.5](./version-23.16.1.5-docs.md) (v1.126.0) — the identity header names `LibKa0s-Recipes-1.0`. |
+| Superseded by | [version 23.16.1.5](./version-23.16.1.5-docs.md) (v1.127.0) — the identity header names `LibKa0s-Recipes-1.0`. |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Widgets-1.0` minor ≥ 7 (`NEEDS_WIDGETS = 7`) |
 | Confirm in-game | `LibStub("LibKa0s-DebugLog-1.0").MODULES` → `{ DebugLog = 23, DebugLogDiagnostics = 15, DebugLogGates = 1, DebugLogWindow = 5 }` |
 

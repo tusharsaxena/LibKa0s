@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Recipes-1.0` |
 | Files and minors | `Recipes.lua` minor **1** · `RecipesForever.lua` minor **1** (`DATA_MINOR`, generated) · `GatherNodes.lua` minor **1** (`GATHER_MINOR`) |
-| Shipped in | v1.126.0 |
+| Shipped in | v1.127.0 |
 | Status | **Current** |
 | Supersedes | — (the first version of this major) |
 | Superseded by | — |

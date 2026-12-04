@@ -122,13 +122,13 @@ Most of the 165 fall into four groups. The rows below give each export's own rea
 
 ## What moved since v1.66.0
 
-**v1.126.0, not in the census (2026-12-04), a new major for the recipe table.** LibKa0s-Recipes-1.0 is new
+**v1.127.0, not in the census (2026-12-04), a new major for the recipe table.** LibKa0s-Recipes-1.0 is new
 (`Build`, `Get`, `ByReagent`, `ByMade`, `GatherNode`, `Count`; Task 0b of the Ka0s TradeCraft plan;
 [the document](Recipes/version-1.1.1-docs.md)). No host calls it at the tag: Ka0s TradeCraft adopts it from its
 scaffold, and Ka0s Item Search keeps `core/RecipeReagentsForever.lua` and `core/GatherNodes.lua` until it adopts
 the major. DebugLogDiagnostics 16 names Recipes in the identity header and changes no member.
 
-**v1.126.0, not in the census (2026-12-04), Full-aware source lookups and vendor stock.** `ForeverDB.lua` minor 5 adds
+**v1.127.0, not in the census (2026-12-04), Full-aware source lookups and vendor stock.** `ForeverDB.lua` minor 5 adds
 no member and changes four: `ItemSources`, `SkinnedFrom`, `VendorPrice` and `VendorPriceAt` read ForeverDB_Full's
 uncapped rows while Full is loaded, `ItemSources` gains `origin` and `vendorInfo` (`vendx` stock, beside `vendors`), and
 `Status()` gains `sources` (Task 0a of the Ka0s TradeCraft plan; [the document](ForeverDB/version-5-docs.md)). No row moves

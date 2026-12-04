@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **5** |
-| Shipped in | v1.126.0 (provisional until the release) |
+| Shipped in | v1.127.0 (provisional until the release) |
 | Status | **Current** |
 | Supersedes | [version 4](./version-4-docs.md) (shipped in v1.117.0) — the source lookups read only the base addon's capped rows even with ForeverDB_Full loaded, and `vendx`'s stock was not read |
 | Superseded by | — |
@@ -453,7 +453,7 @@ a table:
 
 1. Re-vendor v1.114.0 or later, whole-folder (v1.115.0 or later for the version 2 lookups, v1.116.0
    or later for `Object`, v1.117.0 or later for version 4's spots, prices and ForeverDB_Full,
-   v1.126.0 or later for version 5's Full source rows and vendor stock).
+   v1.127.0 or later for version 5's Full source rows and vendor stock).
 2. Add `ForeverDB` to the TOC's `## OptionalDeps` (and, if wanted, `forever-db` to `.pkgmeta`'s
    `optional-dependencies`). Never to `## Dependencies`.
 3. Gate the feature on Forever (clients-§4), and make its first lookup where the player asked for it.
