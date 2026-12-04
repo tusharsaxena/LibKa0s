@@ -35,6 +35,12 @@ Versions in this block: `LibKa0s-ForeverDB-1.0` key **5** (ForeverDB minor 5); t
 - Kit revision 69 ([docs](docs/api/testkit/version-69-docs.md)): `mock_foreverdb.lua`'s invented fixture gains an ore (990110; the gnoll drops it and the vendor sells it, at 60 in `vp`) and ForeverDB_Full rows for it (three creatures, the crate, two vendors, the trainer's `vendx` entry `{ p = 45, s = 3 }`) and a third skinning creature for the leather; every earlier row unchanged, `meta.counts.item` 10. `tests/_kit/` re-synced.
 - Documentation: `docs/api/ForeverDB/version-5-docs.md` and `members-5.json` (version 4 superseded, with its *Moving to version 5*); `docs/api/testkit/version-69-docs.md` (68 superseded); `docs/api/README.md`'s ForeverDB and testkit rows; `docs/api/CONSUMERS.md`'s v1.127.0 note; `docs/releasing.md`'s step 8 entry and Consumers row; the README's module bullet and table row; both kit READMEs; `docs/test-cases.md`. `LibKa0s/ForeverDB.lua` is 1120 lines, and this minor fires the minor half of its band re-check trigger (CLAUDE.md's band census); the peel on its named seam, the world-to-map section, is the lead's and the owner's call.
 
+Release gate (`docs/automated-tests/20261204-115349/`): lint pass, 0/0 in 456 files;
+tests pass, 5986 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Not applicable — no Sim file and not `Widgets.lua` moved; nothing this release moved draws a preview or a test-mode strip.
+
 ## v1.126.0 — 2026-12-04
 
 Opened 2026-12-04 on `feat/2026-12-04-lh-feedback-45`: Ka0s Loot History's feedback round 4 (its issue #45), item F50 (the History window's farm mark tinted in the clock's state color) and the toasts drawn over its own HIGH windows (an accepted deviation there from frame-layering-§1), from that repo's spec `docs/superpowers/specs/2026-12-04-45-feedback-round-4-design.md`. The version is provisional until the release.
