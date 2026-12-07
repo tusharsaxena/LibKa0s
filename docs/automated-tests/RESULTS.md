@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261207-143532`](20261207-143532/) | `f97e3704` | clean | 1.127.0 → 1.128.0 | 0/0 | 457 | 5993/4/5997 | skip | 137912 | 19429 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261204-115349`](20261204-115349/) | `5fc0ec5f` | clean | 1.126.0 → 1.127.0 | 0/0 | 456 | 5982/4/5986 | skip | 137639 | 19403 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261204-092432`](20261204-092432/) | `70593832` | clean | 1.125.0 → 1.126.0 | 0/0 | 451 | 5962/4/5966 | skip | 136337 | 19320 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261204-001714`](20261204-001714/) | `4fe611db` | clean | 1.124.1 → 1.125.0 | 0/0 | 451 | 5951/4/5955 | skip | 136181 | 19304 | 6.9 | 2.2 | 15 | 0 | **green** |
@@ -253,18 +254,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**5986 cases** — 5982 passed, 0 failed, 4 skipped. The generated inventory
-[`20261204-115349/test-cases.md`](20261204-115349/test-cases.md) is the authority on which cases existed at this run;
+**5997 cases** — 5993 passed, 0 failed, 4 skipped. The generated inventory
+[`20261207-143532/test-cases.md`](20261207-143532/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **5966 → 5986** since the previous run.
+Moved **5986 → 5997** since the previous run.
 
 **4 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 456 files** (`luacheck .`).
+**0 warnings / 0 errors over 457 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 1 path(s) from it — `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -281,7 +282,7 @@ never asked.
 
 ## Complexity watch list
 
-Current as of [`20261204-115349`](20261204-115349/) — **this run's measurement, not its diff.** Max CCN **15** across 19403
+Current as of [`20261207-143532`](20261207-143532/) — **this run's measurement, not its diff.** Max CCN **15** across 19429
 functions, **0** of them warned on; 15 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -313,7 +314,7 @@ None.
 | 1000–1500 (on notice) | `LibKa0s/Skin.lua` | 1121 | **Tracked: `CLAUDE.md` § *Documented deviations*, the tenth row, `automated-tests-§4`, since v1.85.0's re-cut (2026-11-01); accepted in the band census at minor 11 until then.** The owner-token block peeled to `LibKa0s/SkinOwnerTokens.lua`. Seam now: the frame registry and the repaint. **Re-check trigger: 1100 lines.** |
 | 1000–1500 (on notice) | `LibKa0s/SkinPaint.lua` | 1048 | **Tracked: `CLAUDE.md` § *Documented deviations*, the tenth row, `automated-tests-§4` (2026-10-31, `FX-LK-SIZE`).** The next-minor trigger fired at minors 14, 15 and 16, and the peel waits, ruled in that row (2026-11-01). Seam: the window block, to `LibKa0s/SkinPaintExtras.lua`. **Re-check trigger: 1050 lines, or the next SkinPaint minor that adds a function, and that change peels first.** |
 | 1000–1500 (on notice) | `LibKa0s/WaypointArrow.lua` | 1273 | **On notice, unruled: `CLAUDE.md`'s band census (2026-11-14, Skill Master round 9, rows L1 to L4).** New to the band at minor 2: 778 at minor 1 -> 1204 with the text, position and menu, 1253 with the review's fixes (the menu's lifecycle, the share lead, offsets in the parent's units). The seam is the menu section or the font section, to a secondary paired on the shell; trigger 1300 lines or the next minor |
-| 1000–1500 (on notice) | `tests/test_feed_style.lua` | 1213 | **New to the band at Loot History #43 (Feed minors 6 and 7, v1.125.0): 934 -> 1213 with the corner count, icon look and bar opacity cases. On notice, unruled: `CLAUDE.md`'s band census (2026-12-03).** Case count, not tangle; a suite, so a peel is no release. Seam: the #43 cases (`countEdge` through `barAlpha`), to a suite of their own beside it. **Re-check trigger: 1300 lines, or the next Feed minor's cases.** |
+| 1000–1500 (on notice) | `tests/test_feed_style.lua` | 1294 | **New to the band at Loot History #43 (Feed minors 6 and 7, v1.125.0): 934 -> 1213 with the corner count, icon look and bar opacity cases. On notice, unruled: `CLAUDE.md`'s band census (2026-12-03).** Case count, not tangle; a suite, so a peel is no release. Seam: the #43 cases (`countEdge` through `barAlpha`), to a suite of their own beside it. **Re-check trigger: 1300 lines, or the next Feed minor's cases.** |
 | 1000–1500 (on notice) | `tests/test_media.lua` | 1117 | **Newly crossed with `R3-L6` and `R3-L7`. Accepted, ruled in `CLAUDE.md`'s band census at v1.85.0's `R3-REL` re-cut.** A suite, so a peel is no release. Seam: the font inventory and license section, to a suite of its own. **Re-check trigger: 1100 lines, or the next face added to `FONTS`.** |
 | 1000–1500 (on notice) | `tests/test_verdict_kernel.lua` | 1092 | **New to the band at `IS-B1` (DropWatcher#19): Drop Watcher's kernel suites, ported whole. Accepted — case count, not tangle; a suite, so a peel is no release. On notice; not yet in `CLAUDE.md`'s band census.** Seam: the WoW Forever list section (from line 1014), to a suite of its own beside `tests/test_verdict_offspec.lua`. **Re-check trigger: 1250 lines.** |
 

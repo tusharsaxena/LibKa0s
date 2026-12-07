@@ -12,7 +12,7 @@ cannot drift. Release order is in
 
 ## v1.128.0 — 2026-12-07
 
-Opened 2026-12-07 on `feat/2026-12-07-lh-suite-hook`: Ka0s Loot History's open items after its #48/#44/#40 merge (that repo's plan `docs/superpowers/plans/2026-12-07-open-items.md`, task K1): a public per-suite hook in the test kit, so its leak-gate release stops reading kit internals, and a thinner, softer toast glow. The version is provisional until the release.
+Opened 2026-12-07 on `feat/2026-12-07-lh-suite-hook`: Ka0s Loot History's open items after its #48/#44/#40 merge (that repo's plan `docs/superpowers/plans/2026-12-07-open-items.md`, task K1): a public per-suite hook in the test kit, so its leak-gate release stops reading kit internals, and a thinner, softer toast glow.
 
 Versions in this block: `LibKa0s-Feed-1.0` key **5.8.7.3.3.3** (FeedModel minor 8, FeedRow minor 7; every other Feed file at its v1.127.0 minor); every other file at its v1.127.0 minor, and the test kit at revision **71**. No `NEEDS_*` floor rises.
 
@@ -28,6 +28,12 @@ Versions in this block: `LibKa0s-Feed-1.0` key **5.8.7.3.3.3** (FeedModel minor 
 
 - Tests: `tests/test_kit_after_suite.lua` (new, six cases through a child runner over three fixture suites: the calls once per suite in order, a suite of declared skips included; a release in the hook lowering what the leak gate sees, against the same suites with nothing released; the final suite released before the last check; a raising hook failing the run by name while the run goes on, a `Kit.skip` from the hook counted as a failure with its reason; no hook and a refused hook; the case bodies dropped before the hook); `tests/test_kit_inventory.lua` pins revision 71; `tests/test_feed_model.lua` gains one case (the two keys' defaults, garbage, clamps, whole-unit rounding and a getter); `tests/test_feed_style.lua` gains four (the untouched glow at 2 UI units breathing the old curve; 1 unit at a 0.4 peak, its midline and trough, and the 4-unit clamp; a `Refresh` re-hanging and re-reading both, and back; a skin switch keeping them); `tests/test_feed.lua` re-pins FeedModel 8 and FeedRow 7.
 - Documentation: `docs/api/Feed/version-5.8.7.3.3.3-docs.md` and `members-5.8.7.3.3.3.json` (the lib-level surface unchanged; 5.7.6.3.3.3 superseded, with its *Moving to 5.8.7.3.3.3*); `docs/api/testkit/version-71-docs.md` (70 superseded); `docs/api/README.md`'s Feed and testkit rows; both kit READMEs (*Releasing what a suite leaves behind: `afterSuite`*); `docs/releasing.md`'s step 8 entry; `docs/test-cases.md`.
+
+Release gate (`docs/automated-tests/20261207-143532/`): lint pass, 0/0 in 457 files;
+tests pass, 5997 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Not applicable — no Sim file and not `Widgets.lua` moved; Feed's `PreviewRow` paints its glow through FeedRow, so it takes a host's thickness and peak with no change of its own.
 
 ## v1.127.0 — 2026-12-04
 
