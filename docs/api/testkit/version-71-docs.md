@@ -48,7 +48,9 @@ Kit.run{ dir = "tests/", suites = { ... }, afterSuite = function(suiteName) end 
 
   and counts one failure in the tally; the run then goes on to the leak gate and the next suite, and
   exits 1. The hook runs under the case CPU ceiling (`KA0S_KIT_CASE_S`). It is not called when the
-  heap budget stops the run.
+  heap budget stops the run. A `Kit.skip` raised from the hook is a failure as well, since there
+  is no case to skip: the line reads `the host's afterSuite hook called Kit.skip, which counts as a
+  failure: <reason>`.
 - **Refused.** A non-nil `afterSuite` that is not a function raises from `Kit.run` before any suite
   loads: `Kit.run: opts.afterSuite must be a function or nil, got <type>`.
 - **Absent.** No option, no call: the run is what revision 70 ran.

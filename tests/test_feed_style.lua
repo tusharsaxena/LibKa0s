@@ -358,7 +358,7 @@ end
 
 local function near(a, b, what) assertTrue(math.abs(a - b) < 1e-9, what .. ": " .. tostring(a) .. " ~= " .. tostring(b)) end
 
-test("feed style: the glow's strips are 2 px and its breath runs 0.35 + 0.35 sin, untouched (minor 7)", function()
+test("feed style: the glow's strips are 2 UI units and its breath runs 0.35 + 0.35 sin, untouched (minor 7)", function()
   local feed, _, R, animate = glowFeed({})
   local holder, strips = glowParts(row(feed))
   assertEqual(#strips, 4)
@@ -380,7 +380,7 @@ test("feed style: glowThickness sizes the strips and glowIntensity is the breath
   animate(R, 0, 3 * math.pi / 8)
   near(holder:GetAlpha(), 0, "the trough")
   local wide = glowFeed({ glowThickness = 9, glowIntensity = 5 })
-  assertEqual(stripSizes(select(2, glowParts(row(wide)))), "4,4,4,4", "clamped to 4 px")
+  assertEqual(stripSizes(select(2, glowParts(row(wide)))), "4,4,4,4", "clamped to 4 units")
 end)
 
 test("feed style: a Refresh re-hangs the glow and re-reads its peak on the live row", function()

@@ -69,6 +69,10 @@ local function hook(name)
     HOLD[name:sub(-1)] = nil
     if name == "test_c" then error("boom from the hook") end
   end
+  if mode == "skip" then
+    HOLD[name:sub(-1)] = nil
+    if name == "test_c" then Kit.skip("nothing to release here") end
+  end
   if mode == "fns" then
     local held = 0
     for _, t in ipairs(Kit.__tests()) do
@@ -151,7 +155,7 @@ test("kit afterSuite: the final suite is released before the run's last leak che
   assertEqual(releasedRc, 0, "released in the hook, the last check passes")
 end)
 
-test("kit afterSuite: an error in the hook fails the run, names the suite, and the run goes on", function()
+test("kit afterSuite: an error in the hook, a Kit.skip included, fails the run, names the suite, and the run goes on", function()
   local out, rc = run("raise")
   assertEqual(rc, 1, "the run fails: " .. out)
   at(out, "FAIL  afterSuite test_c.lua")
@@ -159,6 +163,11 @@ test("kit afterSuite: an error in the hook fails the run, names the suite, and t
   assertTrue(at(out, "FAIL  afterSuite test_c.lua") < at(out, "PASS  b1 holds"), "suite b still runs")
   at(out, "hook test_b")
   at(out, "3 passed, 1 failed, 2 skipped")
+  local skipped, skippedRc = run("skip")
+  assertEqual(skippedRc, 1, "a skip from the hook is a failure: " .. skipped)
+  at(skipped, "FAIL  afterSuite test_c.lua")
+  at(skipped, "called Kit.skip, which counts as a failure: nothing to release here")
+  at(skipped, "3 passed, 1 failed, 2 skipped")
 end)
 
 test("kit afterSuite: no hook runs as before, and a hook that is not a function is refused", function()

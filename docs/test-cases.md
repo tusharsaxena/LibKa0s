@@ -1297,7 +1297,7 @@ Total.
 - feed style: the text color is the spec's, then the class's, then the skin's, then the custom
 - feed style: the icon is cropped at 0.07 through S.IconBorder with hud on
 - feed style: the glow is the highlight's color, then the skin's glow, then the custom, in ADD
-- feed style: the glow's strips are 2 px and its breath runs 0.35 + 0.35 sin, untouched (minor 7)
+- feed style: the glow's strips are 2 UI units and its breath runs 0.35 + 0.35 sin, untouched (minor 7)
 - feed style: glowThickness sizes the strips and glowIntensity is the breath's peak, half its midline
 - feed style: a Refresh re-hangs the glow and re-reads its peak on the live row
 - feed style: a skin switch keeps the glow's thickness and peak
@@ -6047,7 +6047,7 @@ Total.
 - kit afterSuite: called once per suite, in order, after its last case, a skipped one included
 - kit afterSuite: the hook runs before the leak gate measures, so its release lowers what the gate sees
 - kit afterSuite: the final suite is released before the run's last leak check
-- kit afterSuite: an error in the hook fails the run, names the suite, and the run goes on
+- kit afterSuite: an error in the hook, a Kit.skip included, fails the run, names the suite, and the run goes on
 - kit afterSuite: no hook runs as before, and a hook that is not a function is refused
 - kit afterSuite: a finished suite's case bodies are dropped before the hook is called
 

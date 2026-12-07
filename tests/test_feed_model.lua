@@ -153,7 +153,7 @@ test("feed model: glowThickness and glowIntensity default to the old glow, clamp
   end
   assertEqual(st("glowThickness", 0), 1, "clamped up to 1"); assertEqual(st("glowThickness", 9), 4, "down to 4")
   assertEqual(st("glowThickness", 1), 1); assertEqual(st("glowThickness", 3), 3)
-  assertEqual(st("glowThickness", 2.6), 3, "whole pixels"); assertEqual(st("glowThickness", 1.4), 1)
+  assertEqual(st("glowThickness", 2.6), 3, "whole UI units"); assertEqual(st("glowThickness", 1.4), 1)
   assertEqual(st("glowIntensity", -1), 0); assertEqual(st("glowIntensity", 2), 1)
   assertEqual(st("glowIntensity", 0.4), 0.4)
   local g = M.Snapshot({ style = function() return { glowThickness = 1, glowIntensity = 0.4 } end }).style
