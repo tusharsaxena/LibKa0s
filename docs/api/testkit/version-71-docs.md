@@ -9,7 +9,7 @@
 | Payload | `testkit/`, the files [version 70](version-70-docs.md) lists |
 | Version | **71** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
-| First released in | v1.128.0 (unreleased) |
+| First released in | v1.128.0 |
 | Status | **Current** |
 | Supersedes | [version 70](version-70-docs.md) — no per-suite hook, so a host that released what a finished suite left behind before the leak gate measured it had to wrap `Kit.test` and read the registry through `Kit.__tests()`, an internal |
 | Superseded by | — |

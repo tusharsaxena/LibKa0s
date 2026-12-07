@@ -12,7 +12,7 @@
 | First released in | v1.127.0 |
 | Status | Superseded |
 | Supersedes | [version 69](version-69-docs.md) — no fake for `LibKa0s-Recipes-1.0`, so a suite could only read the generated WoW Forever table, under the Forever profile alone, and could not count the major's builder runs |
-| Superseded by | [version 71](version-71-docs.md) (v1.128.0, unreleased) — `Kit.run{ afterSuite = fn }`, the per-suite hook before the leak gate |
+| Superseded by | [version 71](version-71-docs.md) (v1.128.0) — `Kit.run{ afterSuite = fn }`, the per-suite hook before the leak gate |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `70` |
 

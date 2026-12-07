@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor 5 · `FeedModel.lua` minor **8** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **7** (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor 3 (paired on `Feed.lua`'s minor) |
-| Shipped in | v1.128.0 (unreleased) |
+| Shipped in | v1.128.0 |
 | Status | **Current** |
 | Supersedes | [version 5.7.6.3.3.3](./version-5.7.6.3.3.3-docs.md) (v1.126.0) — a highlighted row's glow always 2 px wide, breathing between 0 and 0.7 alpha, with no way for a host to thin or soften it |
 | Superseded by | — |
