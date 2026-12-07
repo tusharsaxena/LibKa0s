@@ -1244,12 +1244,13 @@ Total.
 - feed: Refresh re-reads the getters and re-anchors the container
 - feed: __Step ticks a built feed whether the clock is armed or not
 
-### test_feed_model.lua (36)
+### test_feed_model.lua (37)
 
 - feed model: an empty descriptor snapshots every published default
 - feed model: garbage values fall back to the defaults, and unknown keys are ignored
 - feed model: good values are kept, clamped where the contract clamps
 - feed model: the countdown bar's look keys default to the old look, clamp and fall back (F25)
+- feed model: glowThickness and glowIntensity default to the old glow, clamp and fall back (minor 8)
 - feed model: the corner count, the icon's look and the bar's opacity default, clamp and fall back (#43)
 - feed model: each group is a value or a getter, and a getter that raises answers nothing
 - feed model: SlotOffset adds each slot's inset, inward from the screen edge
@@ -1283,7 +1284,7 @@ Total.
 - feed model: exitTime, not fadeTime, times the exit; exit none ends at the hold's end
 - feed model: a drop leaves the way the exit does, over DROP_FADE, from where the row stood
 
-### test_feed_style.lua (59)
+### test_feed_style.lua (63)
 
 - feed style: the container is HIGH, not toplevel, clamped and mouse-off; rows sit above it
 - feed style: overlapping rows and peer feeds sit in distinct level bands (frame-layering-§3)
@@ -1296,6 +1297,10 @@ Total.
 - feed style: the text color is the spec's, then the class's, then the skin's, then the custom
 - feed style: the icon is cropped at 0.07 through S.IconBorder with hud on
 - feed style: the glow is the highlight's color, then the skin's glow, then the custom, in ADD
+- feed style: the glow's strips are 2 UI units and its breath runs 0.35 + 0.35 sin, untouched (minor 7)
+- feed style: glowThickness sizes the strips and glowIntensity is the breath's peak, half its midline
+- feed style: a Refresh re-hangs the glow and re-reads its peak on the live row
+- feed style: a skin switch keeps the glow's thickness and peak
 - feed style: a skin switch repaints the live rows through content
 - feed style: the degraded look draws without Skin, an unregistered owner or a Core facade
 - feed style: the countdown bar follows the hold, flat white without a skin
@@ -6037,6 +6042,15 @@ Total.
 - kit limits: the heap budget names the case that crossed it
 - kit limits: the leak gate counts what is still held, not garbage waiting to be swept
 
+### test_kit_after_suite.lua (6)
+
+- kit afterSuite: called once per suite, in order, after its last case, a skipped one included
+- kit afterSuite: the hook runs before the leak gate measures, so its release lowers what the gate sees
+- kit afterSuite: the final suite is released before the run's last leak check
+- kit afterSuite: an error in the hook, a Kit.skip included, fails the run, names the suite, and the run goes on
+- kit afterSuite: no hook runs as before, and a hook that is not a function is refused
+- kit afterSuite: a finished suite's case bodies are dropped before the hook is called
+
 ### test_kit_asserts.lua (11)
 
 - kit: assertErrorMatches passes on a raise that carries the needle, and returns the error
@@ -6456,7 +6470,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 70
+- the kit is revision 71
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -6858,8 +6872,8 @@ Total.
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
 | test_feed.lua | 29 |
-| test_feed_model.lua | 36 |
-| test_feed_style.lua | 59 |
+| test_feed_model.lua | 37 |
+| test_feed_style.lua | 63 |
 | test_feed_motion.lua | 17 |
 | test_feed_input.lua | 23 |
 | test_feed_close.lua | 11 |
@@ -7046,6 +7060,7 @@ Total.
 | test_loader.lua | 6 |
 | test_parallel.lua | 4 |
 | test_kit_limits.lua | 12 |
+| test_kit_after_suite.lua | 6 |
 | test_kit_asserts.lua | 11 |
 | test_kit_secrets.lua | 30 |
 | test_kit_latch.lua | 9 |
@@ -7085,4 +7100,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5983** |
+| **Total** | **5994** |

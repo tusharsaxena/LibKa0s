@@ -140,6 +140,26 @@ test("feed model: the countdown bar's look keys default to the old look, clamp a
   assertEqual(table.concat(k.barTrackColor, ","), "0.1,0.2,0.3,0.4")
 end)
 
+test("feed model: glowThickness and glowIntensity default to the old glow, clamp and fall back (minor 8)", function()
+  local M = model()
+  local s = M.Snapshot({}).style
+  assertEqual(s.glowThickness, 2, "the old GLOW_SIZE"); assertEqual(M.GLOW_THICKNESS, 2)
+  assertEqual(s.glowIntensity, 0.7, "the old breath's peak"); assertEqual(M.GLOW_INTENSITY, 0.7)
+  assertEqual(M.GLOW_THICKNESS_MIN, 1); assertEqual(M.GLOW_THICKNESS_MAX, 4)
+  local function st(k, v) return M.Snapshot({ style = { [k] = v } }).style[k] end
+  for _, bad in ipairs({ "3", 0 / 0, math.huge, -math.huge, true, {} }) do
+    assertEqual(st("glowThickness", bad), 2, "garbage thickness: " .. tostring(bad))
+    assertEqual(st("glowIntensity", bad), 0.7, "garbage intensity: " .. tostring(bad))
+  end
+  assertEqual(st("glowThickness", 0), 1, "clamped up to 1"); assertEqual(st("glowThickness", 9), 4, "down to 4")
+  assertEqual(st("glowThickness", 1), 1); assertEqual(st("glowThickness", 3), 3)
+  assertEqual(st("glowThickness", 2.6), 3, "whole UI units"); assertEqual(st("glowThickness", 1.4), 1)
+  assertEqual(st("glowIntensity", -1), 0); assertEqual(st("glowIntensity", 2), 1)
+  assertEqual(st("glowIntensity", 0.4), 0.4)
+  local g = M.Snapshot({ style = function() return { glowThickness = 1, glowIntensity = 0.4 } end }).style
+  assertEqual(g.glowThickness, 1, "read through a getter"); assertEqual(g.glowIntensity, 0.4)
+end)
+
 test("feed model: the corner count, the icon's look and the bar's opacity default, clamp and fall back (#43)", function()
   local M = model()
   local cfg = M.Snapshot({})

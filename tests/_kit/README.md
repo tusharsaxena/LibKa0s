@@ -776,6 +776,32 @@ behind each bound, are in `docs/api/testkit/version-23-docs.md` in the LibKa0s r
 Because the bounds hold per run, **several repos' suites can run at once** — nothing here asks for
 one-at-a-time. `--jobs auto` also caps its worker count by available memory.
 
+### Releasing what a suite leaves behind: `afterSuite` (kit revision 71)
+
+The leak gate measures the live heap each time the run leaves a suite. When what a finished suite
+left alive is held by the harness rather than by the code under test (a mock's list of every widget
+it made, a library's listener list with no unsubscribe), the host releases it in a per-suite hook:
+
+```lua
+Kit.run{ dir = "tests/", suites = { ... }, afterSuite = function(suiteName)
+  -- suiteName is the suite's basename, "test_panel" for tests/test_panel.lua
+end }
+```
+
+- **When.** Once per suite, after its last case, whether that case ran or was a skip (a suite of
+  declared skips is finished by its last skip), and **before** the leak gate measures that suite, so
+  whatever the hook lets go is not counted. The final suite is covered too: the hook runs before the
+  run's last leak check and its totals. A suite that registered no case gets no call. Under `--jobs`
+  each shard calls it for the suites it owns. The run's heap-budget stop calls no hook.
+- **Errors.** An error raised by the hook prints `FAIL  afterSuite <suite>.lua` with the error,
+  counts one failure, and the run goes on to the leak gate and the next suite, so the exit code is
+  1. The hook runs under the same CPU ceiling as a case. A `Kit.skip` raised from the hook is
+  counted as a failure too (there is no case to skip), its reason printed in the FAIL line. A
+  non-function `afterSuite` raises at `Kit.run`.
+- **The registry lets go too.** From revision 71 the runner drops each case's body once it has run,
+  so a finished suite's file locals are not held by the registry; a host no longer wraps `Kit.test`
+  for that, and reading `Kit.__tests()` for it was never a public seam.
+
 
 `Kit.expose` merges `test` and the assertions into the table you pass, so each repo keeps its own
 global name (`AT_TEST`, `LK_TEST`, `KICKCD_TEST`, …) and its own extra keys, and **no existing suite

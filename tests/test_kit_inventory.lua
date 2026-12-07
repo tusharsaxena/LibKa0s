@@ -338,9 +338,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 70", function()
-  assertEqual(Kit.VERSION, 70, "v1.127.0 ships revision 70: mock_recipes.lua, the opt-in fake recipe table for LibKa0s-Recipes-1.0 (Ka0s TradeCraft)")
-  assertEqual(T.KIT_VERSION, 70, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 71", function()
+  assertEqual(Kit.VERSION, 71, "v1.128.0 ships revision 71: Kit.run's afterSuite hook, before the leak gate (Ka0s Loot History #40)")
+  assertEqual(T.KIT_VERSION, 71, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────
