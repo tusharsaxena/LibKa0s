@@ -10,6 +10,25 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.128.0 — unreleased
+
+Opened 2026-12-07 on `feat/2026-12-07-lh-suite-hook`: Ka0s Loot History's open items after its #48/#44/#40 merge (that repo's plan `docs/superpowers/plans/2026-12-07-open-items.md`, task K1): a public per-suite hook in the test kit, so its leak-gate release stops reading kit internals, and a thinner, softer toast glow. The version is provisional until the release.
+
+Versions in this block: `LibKa0s-Feed-1.0` key **5.8.7.3.3.3** (FeedModel minor 8, FeedRow minor 7; every other Feed file at its v1.127.0 minor); every other file at its v1.127.0 minor, and the test kit at revision **71**. No `NEEDS_*` floor rises.
+
+### The kit's per-suite hook (Loot History #40)
+
+- Kit revision 71 ([docs](docs/api/testkit/version-71-docs.md)): `Kit.run{ ..., afterSuite = function(suiteName) end }`, called once per suite when the run leaves it, after its last case whether that case ran or was a skip, and **before** the leak gate measures the suite, the final suite included (before the run's last leak check and its totals). A hook error prints `FAIL  afterSuite <suite>.lua` with the error, counts one failure and the run goes on; the hook runs under the case CPU ceiling; a non-function `afterSuite` raises at `Kit.run`. The runner also drops each case's body once it has run, so the registry no longer holds every suite file's locals for the whole run. Loot History's `tests/suite_release.lua` faked the hook by wrapping `Kit.test` and reading `Kit.__tests()`; it moves to `afterSuite` at its re-vendor. `tests/_kit/` re-synced.
+
+### The glow's thickness and intensity (Loot History, K1)
+
+- **FeedModel minor 8, FeedRow minor 7** ([docs](docs/api/Feed/version-5.8.7.3.3.3-docs.md)): `style.glowThickness`, the glow strips' width in whole pixels (clamped to 1..4, default 2, the old fixed width), and `style.glowIntensity`, the breath's peak alpha (clamped to 0..1, default 0.7); the holder's alpha is `p/2 + p/2 * sin(clock * 4)` for a peak `p`, so the default draws the old `0.35 + 0.35 * sin(clock * 4)`. A non-number, NaN or infinity takes the default, as every style key does. Both are applied in `Restyle`, so `Refresh()` re-hangs the strips and re-reads the peak on every live row, and a skin switch keeps them. No member is added. FeedRow's header minor notes are condensed to hold the file at 998 lines, under `layout-§1`'s 1000-line band.
+
+### Tests and documentation
+
+- Tests: `tests/test_kit_after_suite.lua` (new, six cases through a child runner over three fixture suites: the calls once per suite in order, a suite of declared skips included; a release in the hook lowering what the leak gate sees, against the same suites with nothing released; the final suite released before the last check; a raising hook failing the run by name while the run goes on; no hook and a refused hook; the case bodies dropped before the hook); `tests/test_kit_inventory.lua` pins revision 71; `tests/test_feed_model.lua` gains one case (the two keys' defaults, garbage, clamps, whole-pixel rounding and a getter); `tests/test_feed_style.lua` gains four (the untouched glow at 2 px breathing the old curve; 1 px at a 0.4 peak, its midline and trough, and the 4 px clamp; a `Refresh` re-hanging and re-reading both, and back; a skin switch keeping them); `tests/test_feed.lua` re-pins FeedModel 8 and FeedRow 7.
+- Documentation: `docs/api/Feed/version-5.8.7.3.3.3-docs.md` and `members-5.8.7.3.3.3.json` (the lib-level surface unchanged; 5.7.6.3.3.3 superseded, with its *Moving to 5.8.7.3.3.3*); `docs/api/testkit/version-71-docs.md` (70 superseded); `docs/api/README.md`'s Feed and testkit rows; both kit READMEs (*Releasing what a suite leaves behind: `afterSuite`*); `docs/releasing.md`'s step 8 entry; `docs/test-cases.md`.
+
 ## v1.127.0 — 2026-12-04
 
 Opened 2026-12-04 on `feat/2026-12-04-tradecraft-libs`: the LibKa0s half of Ka0s TradeCraft's plan, milestone M0 (its spec is `docs/superpowers/specs/2026-12-04-tradecraft-design.md` in the Ka0s TradeCraft repo, which milestone M1 scaffolds; it is not a LibKa0s file). The version is provisional until the release.

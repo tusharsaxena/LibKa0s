@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor **5** · `FeedModel.lua` minor 7 (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor 6 (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor 3 (paired on `Feed.lua`'s minor) |
 | Shipped in | v1.126.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 4.7.6.3.3.3](./version-4.7.6.3.3.3-docs.md) (v1.125.0) — every feed's container at `STRATA` (`"HIGH"`), with no way for a host to lift it |
-| Superseded by | — |
+| Superseded by | [version 5.8.7.3.3.3](./version-5.8.7.3.3.3-docs.md) (v1.128.0, unreleased) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 5, FeedModel = 7, FeedRow = 6, FeedRowFit = 3, FeedInput = 3, FeedPreview = 3 }` |
@@ -810,6 +810,13 @@ to the old look. FeedRow **4**'s pixel-grid bar is not a key:
 `barHeight` is UI units, as at FeedRow 2, and a client with a pixel grid rounds the drawn bar to whole
 physical pixels (at least one), which is the fix F38 asked for. An unreleased cut (2.4.4.1.2.1) had
 counted it in physical pixels; it never shipped.
+
+## Moving to 5.8.7.3.3.3
+
+Re-vendor. Nothing in a host changes: the style gains `glowThickness` (default `2` px) and
+`glowIntensity` (the breath's peak, default `0.7`), and a host that passes neither draws the glow as
+before. A host suite pinning `FeedModel 7` or `FeedRow 6` re-pins. See
+[version 5.8.7.3.3.3](./version-5.8.7.3.3.3-docs.md).
 
 ## Vendoring
 

@@ -327,6 +327,87 @@ test("feed style: the glow is the highlight's color, then the skin's glow, then 
   assertFalse(off:IsShown(), "no highlight, no glow")
 end)
 
+--- The glow holder of `frame` (the child whose strips draw in ADD) and its four strips.
+local function glowParts(frame)
+  for _, child in ipairs({ frame:GetChildren() }) do
+    local strips = { child:GetRegions() }
+    if strips[1] and strips[1].GetBlendMode and strips[1]:GetBlendMode() == "ADD" then return child, strips end
+  end
+end
+
+--- The strips' widths: the top and bottom strips' heights, the left and right strips' widths.
+local function stripSizes(strips)
+  local out = {}
+  for i, s in ipairs(strips) do out[i] = tostring(i <= 2 and s.__h or s.__w) end
+  return table.concat(out, ",")
+end
+
+--- A highlighted row on a feed whose style the case may swap, and the shell's Animate captured, so a
+--- case draws the breath at a clock time of its own. Answers the feed, the box, the row record and
+--- the unwrapped Animate.
+local function glowFeed(style)
+  local box = { style = style or {} }
+  local feed, _, _, Feed = F.feed({ content = copyContent, style = function() return box.style end,
+    motion = { smooth = false } })
+  local animate, rec = Feed.__row.Animate, nil
+  Feed.__row.Animate = function(R, ...) rec = rec or R; return animate(R, ...) end
+  feed:Push("a", { title = "A", highlight = true })
+  F.step(feed, 0.01)
+  return feed, box, rec, animate
+end
+
+local function near(a, b, what) assertTrue(math.abs(a - b) < 1e-9, what .. ": " .. tostring(a) .. " ~= " .. tostring(b)) end
+
+test("feed style: the glow's strips are 2 px and its breath runs 0.35 + 0.35 sin, untouched (minor 7)", function()
+  local feed, _, R, animate = glowFeed({})
+  local holder, strips = glowParts(row(feed))
+  assertEqual(#strips, 4)
+  assertEqual(stripSizes(strips), "2,2,2,2", "the old GLOW_SIZE on every edge")
+  for _, t in ipairs({ 0, math.pi / 8, 0.3, 1.1, 2.5 }) do
+    animate(R, 0, t)
+    near(holder:GetAlpha(), 0.35 + 0.35 * math.sin(t * 4), "the old breath at " .. t)
+  end
+end)
+
+test("feed style: glowThickness sizes the strips and glowIntensity is the breath's peak, half its midline", function()
+  local feed, _, R, animate = glowFeed({ glowThickness = 1, glowIntensity = 0.4 })
+  local holder, strips = glowParts(row(feed))
+  assertEqual(stripSizes(strips), "1,1,1,1", "1 px on every edge")
+  animate(R, 0, math.pi / 8)
+  near(holder:GetAlpha(), 0.4, "the peak")
+  animate(R, 0, 0)
+  near(holder:GetAlpha(), 0.2, "the midline, half the peak")
+  animate(R, 0, 3 * math.pi / 8)
+  near(holder:GetAlpha(), 0, "the trough")
+  local wide = glowFeed({ glowThickness = 9, glowIntensity = 5 })
+  assertEqual(stripSizes(select(2, glowParts(row(wide)))), "4,4,4,4", "clamped to 4 px")
+end)
+
+test("feed style: a Refresh re-hangs the glow and re-reads its peak on the live row", function()
+  local feed, box, R, animate = glowFeed({})
+  local holder, strips = glowParts(row(feed))
+  box.style = { glowThickness = 3, glowIntensity = 0.5 }
+  feed:Refresh()
+  assertEqual(stripSizes(strips), "3,3,3,3", "re-hung at 3 px")
+  animate(R, 0, math.pi / 8)
+  near(holder:GetAlpha(), 0.5, "the new peak")
+  box.style = {}
+  feed:Refresh()
+  assertEqual(stripSizes(strips), "2,2,2,2", "back to the default")
+  animate(R, 0, math.pi / 8)
+  near(holder:GetAlpha(), 0.7, "and the default peak")
+end)
+
+test("feed style: a skin switch keeps the glow's thickness and peak", function()
+  local feed, _, Skin = skinned({ style = { glowThickness = 1, glowIntensity = 0.4 } })
+  feed:Push("a", { title = "A", highlight = true })
+  local holder, strips = glowParts(row(feed))
+  Skin:SetChoice(OWNER, "ka0s", "obsidian")
+  assertEqual(stripSizes(strips), "1,1,1,1", "still 1 px")
+  F.step(feed, 0.01)
+  assertTrue(holder:GetAlpha() <= 0.4 + 1e-9, "the breath stays under the peak")
+end)
+
 -- == the skin switch ==========================================================================
 
 test("feed style: a skin switch repaints the live rows through content", function()
