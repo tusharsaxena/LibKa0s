@@ -132,6 +132,9 @@ if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary
 -- Forever client and Ka0s Default on Retail; a choice with no skin, and an unregistered owner, take it.
 -- `DEFAULT` stays Ka0s Default, the base every skin's tokens lay over and the draw fallback for a key
 -- no skin registers.
+-- Minor 19 (LIB-TC-35 of Ka0sAddonsCommonTasks docs/2026-12-08-COLLECTION_SWEEP, Ka0s TradeCraft's
+-- review F-008): `Escape(token, text, owner)` and the facade's `S.Escape(token, text)`, a color
+-- token's inline escape around `text`, which TradeCraft built for itself as NS.SkinEscape.
 local MAJOR, MINOR = "LibKa0s-Skin-1.0", 19
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
@@ -892,6 +895,25 @@ function lib:Color(owner, name)
   return c[1], c[2], c[3], c[4] or 1
 end
 
+local function channel(x)
+  if x > 1 then x = 1 elseif x < 0 then x = 0 end
+  return math.floor(x * 255 + 0.5)
+end
+
+--- `text` in the color of the owner's token `token` as an inline escape, `|cffRRGGBB<text>|r`: the
+--- token as the skin draws it now, each channel clamped to [0, 1] and rounded, alpha dropped, the
+--- text written with tostring. `tostring(text)` alone for a token the skin leaves alone (nil, or not
+--- a color). Dot or colon. An unregistered owner reads the default skin, as `Color` does. A caller
+--- that caches the string rebuilds it on a skin switch (OnLooksChanged). Minor 19 (LIB-TC-35).
+--- @return string
+function lib.Escape(a, b, c, d)
+  local token, text, owner = a, b, c
+  if a == lib then token, text, owner = b, c, d end
+  local r, g, bl = lib:Color(owner == nil and MAJOR or owner, token)
+  if type(r) ~= "number" or type(g) ~= "number" or type(bl) ~= "number" then return tostring(text) end
+  return ("|cff%02x%02x%02x%s|r"):format(channel(r), channel(g), channel(bl), tostring(text))
+end
+
 --- True when `value` is the FROM_SKIN sentinel.
 function lib.IsFromSkin(value)
   return value == lib.FROM_SKIN
@@ -1093,6 +1115,7 @@ local function fillFacade(S, owner)
   for _, name in ipairs(lib.VOCAB) do S[name] = trampoline(owner, name) end
   S.Token = function(name) return lib:Token(owner, name) end
   S.Color = function(name) return lib:Color(owner, name) end
+  S.Escape = function(token, text) return lib.Escape(token, text, owner) end
   S.Resolve = function(kind, value, fromSkin) return lib:Resolve(owner, kind, value, fromSkin) end
   S.OnLooksChanged = function(fn) return lib:OnLooksChanged(owner, fn) end
   S.IsEnabled = function() return lib:IsOwner(owner) end
@@ -1103,7 +1126,7 @@ local function fillFacade(S, owner)
   return S
 end
 
---- The owner's facade S: the painting vocabulary bound to `owner`, plus Token, Color, Resolve,
+--- The owner's facade S: the painting vocabulary bound to `owner`, plus Token, Color, Escape, Resolve,
 --- OnLooksChanged, IsEnabled, GetStyle, apiVersion and FROM_SKIN. One table per owner, kept for
 --- the session. Does not register the owner: an unregistered owner's facade reads Ka0s Default.
 function lib:For(owner)

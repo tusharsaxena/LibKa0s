@@ -149,6 +149,12 @@ Versions in this block: `LibKa0s-Core-1.0` key **21.3** (Core minor 21, CorePixe
 - Tests: `tests/test_tooltip_block_paint.lua` gains *LineFont reads each font once per call, on a first touch and on a warm refill*, counting every read on a fake string and its object (red under TooltipBlock 1); `tests/test_tooltip_block.lua` re-pins the minor. It is the library's perf scenario for this path, held in the green gate because this repo ships no `tests/perf.lua` by recorded decision (`docs/automated-tests/README.md`).
 - **What a consumer owes:** nothing; a suite pinning `MODULES.TooltipBlock` at 1 re-pins 2. M6: Ka0s Item Search re-vendors and re-runs its `tests/perf.lua`, comparing `itemSearchTipWarm` minus `tooltipFillOnly` within one run against its recorded 0.2571 ms / 0.0052 ms, then records an in-client tooltip capture to decide whether the remainder matters.
 
+### A color token's inline escape (LIB-TC-35)
+
+- **Skin minor 19** (already moved by `LKA-7` on this branch, not bumped again; [docs](docs/api/Skin/version-19.1.28.11.20.19.2.1.21.1.4.10-docs.md)): `Skin.Escape(token, text, owner)` (dot or colon) answers `text` in the color of `owner`'s token as `|cffRRGGBB<text>|r`, each channel clamped to [0, 1] and rounded, alpha dropped, the text through `tostring`; a token the skin leaves alone answers `tostring(text)`. The facade carries it bound to its owner, `S.Escape(token, text)`. Ka0s TradeCraft's review `F-008` found it building its own (`NS.SkinEscape`, `core/SkinSetup.lua`); this is that body, so the strings are the same byte for byte.
+- Tests: `tests/test_skin_escape.lua` (new, six cases, all red before the member: clamp, round, alpha drop, the untouched-token fallback, the facade's owner binding and a dot call, and a skin switch).
+- **What a consumer owes:** nothing unless it adopts. M6 adopter: Ka0s TradeCraft, `core/SkinSetup.lua`: `NS.SkinEscape` calls `NS.Skin.Escape(token, text)` when the facade has it and keeps its own body as the library-absent stub.
+
 ## v1.128.0 — 2026-12-07
 
 Opened 2026-12-07 on `feat/2026-12-07-lh-suite-hook`: Ka0s Loot History's open items after its #48/#44/#40 merge (that repo's plan `docs/superpowers/plans/2026-12-07-open-items.md`, task K1): a public per-suite hook in the test kit, so its leak-gate release stops reading kit internals, and a thinner, softer toast glow.

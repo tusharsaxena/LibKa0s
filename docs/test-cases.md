@@ -2118,6 +2118,15 @@ Total.
 - skin owner tokens: an owner token is no vocabulary entry and needs no SkinDefs change
 - skin owner tokens: a shell bump reattaches this file, so its stub never takes the remap
 
+### test_skin_escape.lua (6)
+
+- skin escape: the member and the facade entry exist
+- skin escape: a channel past 1 is ff, below 0 is 00, and each rounds to the nearest step
+- skin escape: alpha is dropped and a number is written as text
+- skin escape: a token the skin leaves alone answers the text alone, through tostring
+- skin escape: the facade binds the owner, a dot call works, and one owner's token stays its own
+- skin escape: it follows a skin switch, so a caller that caches the string rebuilds it
+
 ### test_skin_remap.lua (12)
 
 - skin remap: no opts.tokens, or an empty one, paints exactly what the primitive painted
@@ -7076,6 +7085,7 @@ Total.
 | test_skin_override.lua | 28 |
 | test_skin_outline.lua | 19 |
 | test_skin_owner_tokens.lua | 17 |
+| test_skin_escape.lua | 6 |
 | test_skin_remap.lua | 12 |
 | test_skin_icon_border.lua | 21 |
 | test_skin_stock_default.lua | 9 |
@@ -7281,4 +7291,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6127** |
+| **Total** | **6133** |

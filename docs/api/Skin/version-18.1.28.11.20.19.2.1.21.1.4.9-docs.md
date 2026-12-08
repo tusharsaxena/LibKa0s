@@ -2263,4 +2263,4 @@ the LibStub race later keeps every owner, record and facade; the resolve cache a
 
 ## Moving to version 19.1.28.11.20.19.2.1.21.1.4.10
 
-**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `Skin` 18 or `SkinAce` 9 re-pins it. See [version 19.1.28.11.20.19.2.1.21.1.4.10](./version-19.1.28.11.20.19.2.1.21.1.4.10-docs.md).
+**Take it; nothing to change.** The functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. One member arrives, `Skin.Escape(token, text, owner)`, with the facade's `S.Escape(token, text)`: a color token's inline escape, for a host that built its own. A suite pinning `Skin` 18 or `SkinAce` 9 re-pins it. See [version 19.1.28.11.20.19.2.1.21.1.4.10](./version-19.1.28.11.20.19.2.1.21.1.4.10-docs.md).

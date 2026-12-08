@@ -11,12 +11,30 @@
 | Files and minors | `Skin.lua` **19** · `SkinOwnerTokens.lua` **1** · `SkinDefs.lua` **28** · `SkinDefsOthers.lua` **11** · `SkinPaint.lua` **20** · `SkinPaintExtras.lua` **19** · `SkinPaintHud.lua` **2** · `SkinAceConfirm.lua` **1** · `SkinPaintControls.lua` **21** · `SkinPaintNav.lua` **1** · `SkinEUI.lua` **4** · `SkinAce.lua` **10** |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 18.1.28.11.20.19.2.1.21.1.4.9](./version-18.1.28.11.20.19.2.1.21.1.4.9-docs.md) (v1.112.0) — the same surface, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 18.1.28.11.20.19.2.1.21.1.4.9](./version-18.1.28.11.20.19.2.1.21.1.4.9-docs.md) (v1.112.0) — the same surface without `Escape` and the facade's `S.Escape`, and with its unread receivers declared as an implicit `self` |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (`NEEDS_CORE = 1`). Core members are used optionally, resolved at call time: `SkinEUI.lua`'s `SafeRegisterEvent` (with a Core that lacks it no `ADDON_LOADED` / `PLAYER_LOGIN` retry frame is made, and owners register with EllesmereUI only at `RegisterOwner`), and from `SkinPaintExtras.lua` 18 Core 16's pixel edges (with a Core that lacks them `P.px` answers its `n` and no edge is re-sized on a scale change) |
 | Confirm in-game | `LibStub("LibKa0s-Skin-1.0").MODULES` → `{ Skin = 19, SkinOwnerTokens = 1, SkinDefs = 28, SkinDefsOthers = 11, SkinPaint = 20, SkinPaintExtras = 19, SkinPaintHud = 2, SkinAceConfirm = 1, SkinPaintControls = 21, SkinPaintNav = 1, SkinEUI = 4, SkinAce = 10 }` |
 
-## What changed at this version: a disabled primary looks disabled, and High Contrast's HUD shadow is 1, -1 (`FB-LK-02`, `FB-LK-04`)
+## What changed at this version: a color token's inline escape (`LIB-TC-35`), and implicit receivers (`LKA-7`)
+
+`Skin.lua` moves 18 -> **19** and `SkinAce.lua` 9 -> **10**; no other file moves.
+
+- **`Skin.Escape(token, text, owner)`** (new, **19**; `LIB-TC-35` of Ka0sAddonsCommonTasks
+  `docs/2026-12-08-COLLECTION_SWEEP/`, from Ka0s TradeCraft's 2026-12-08 review `F-008`): `text` in
+  the color of `owner`'s token `token` as an inline escape, `|cffRRGGBB<text>|r`, with each channel
+  clamped to [0, 1] and rounded, alpha dropped and the text written with `tostring`; `tostring(text)`
+  alone for a token the skin leaves alone. TradeCraft built it for itself as `NS.SkinEscape`
+  (`core/SkinSetup.lua`), saying the library published no escape helper; this is that body, so the
+  answers are the same byte for byte.
+- **`S.Escape(token, text)`** (new facade entry, **19**): the same, bound to the facade's owner.
+- **Unread receivers** (`LKA-7`): the functions whose implicit `self` went unread name it `_`. Every
+  call a host makes, with a colon, lands as before.
+
+**What a consumer owes:** nothing unless it adopts. M6 adopter: Ka0s TradeCraft points `NS.SkinEscape`
+at `NS.Skin.Escape` where the facade has it and keeps its own body as the library-absent stub.
+
+## What changed at version 18.1.28.11.20.19.2.1.21.1.4.9: a disabled primary looks disabled, and High Contrast's HUD shadow is 1, -1 (`FB-LK-02`, `FB-LK-04`)
 
 Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, the owner's 2026-11-24 O2 and A findings.
 
@@ -412,6 +430,7 @@ still runs the engine: no skin is registered and every token resolves to nil.
 | `Skin:OnLooksChanged(owner, fn)` | fn | Calls `fn(source, skin)` after each change of the owner's skin, under pcall. The same function twice is one entry. |
 | `Skin:Token(owner, name)` | value | The owner's resolved token: from its skin resolved (`ResolveSkin`), or, while EllesmereUI paints the owner, from Ka0s Default with EllesmereUI's accent, panel color and font over it (*The EllesmereUI provider*); with the owner's font and texture overrides over either (Skin minor 6, `SetOverride`), and the owner's own tokens over that (Skin minor 7, *Owner tokens*). An unregistered owner reads Ka0s Default. A color is `{ r, g, b, a }`, a shared table: never write to it. nil for a token the skin leaves alone, which `hud.font` and `hud.outline` are while the owner ignores fonts (Skin minor 8, *HUD*). |
 | `Skin:Color(owner, name)` | r, g, b, a | A color token's components, alpha 1 when it has three; nil otherwise. |
+| `Skin.Escape(token, text, owner)` | string | **Since 19.** `text` in the color of `owner`'s token `token` as an inline escape, `\|cffRRGGBB<text>\|r`: the token as the skin draws it now (`Color`), each channel clamped to [0, 1] and rounded (`floor(x * 255 + 0.5)`), alpha dropped, the text written with `tostring`. `tostring(text)` alone for a token the skin leaves alone (nil, or not a color). Dot or colon (`Skin:Escape(token, text, owner)`); the owner comes last, after the arguments every call passes. An unregistered owner reads the default skin, as `Color` does. A caller that caches the string rebuilds it on a skin switch (`OnLooksChanged`). |
 | `Skin:Resolve(owner, kind, value, fromSkin)` | value | `value`, or the owner's token `kind` when `value` is `FROM_SKIN` or `fromSkin` is true. A skin's `None` `bar.borderStyle` hands back a stored `bar.borderStyle` or `bar.borderSize`, and a real style wins (minor 15); `S.BarBorder` adds Show border. While the owner ignores fonts, `hud.font`, `hud.outline` and the shadow's three (`hud.shadow`, `hud.shadowX`, `hud.shadowY`, Skin minor 13) answer the stored `value` whatever the companion says, and nil for a stored `FROM_SKIN` (Skin minor 8, *HUD*). |
 | `Skin.ResetToSkin(profile, keys[, opts])` | count | Puts each listed key back on the skin (R3). A numeric path segment reaches a list entry where no string key answers (minor 15). A key whose name ends in `FromSkin` (a companion named directly) is set to `true` whether it is stored or not, and whatever it held, a stray `FROM_SKIN` included (Skin minor 8; until then an absent one took `FROM_SKIN`, which `Resolve` reads as not following). A key holding a color (a table), or one with a `<key>FromSkin` companion stored beside it (an `OptionsCompose` `fromSkin` picker), keeps its value and gets the companion set to `true` (Skin minor 3); with `opts.companions = true` every listed key does, stored or not, and an absent pick stays absent (Skin minor 8); any other bool key is set to `true`; any other key takes `FROM_SKIN`. **To turn a picker's companion on whatever AceDB stored, name the companion, or pass `{ companions = true }`.** Keys may be dotted paths (`"font.face"`); a path through a missing table is skipped and no table is created. The colon form works too. |
 | `Skin.FollowOnce(profile, keys[, opts])` | ran | The one step onto the skin, per profile (minor 14). Always the profile root, with `keys` built per entry for a list of units: an entry's table would take the record, not the profile. `profile.skin.fullSkinReset == true`: nothing moves, answers false, so a companion turned off since stays off. Otherwise `ResetToSkin(profile, keys, opts)`, the record set true, and true. `skin` is the one table it may create. A bad profile or no `keys` answers false and writes no record. Takes the colon form too. Run it from every call site in the Options document's *Moving to this version*. |
@@ -453,8 +472,8 @@ still runs the engine: no skin is registered and every token resolves to nil.
   `BarTexture`, since Skin minor 9 `FontFlags` and `HudFontSize`, and since Skin minor 14 `BarGloss` and `HudFont`, and since Skin minor 15 `BarBorder` and `HoverArt`). A primitive no loaded file
   provides answers nil and touches nothing. **At this version every one is provided** (*The
   primitives*, below).
-- **The engine, bound to the owner:** `S.Token(name)`, `S.Color(name)`, `S.Resolve(kind, value,
-  fromSkin)`, `S.OnLooksChanged(fn)`, `S.IsEnabled()` (true for a registered owner), `S.GetStyle()`
+- **The engine, bound to the owner:** `S.Token(name)`, `S.Color(name)`, `S.Escape(token, text)`
+  (since 19), `S.Resolve(kind, value, fromSkin)`, `S.OnLooksChanged(fn)`, `S.IsEnabled()` (true for a registered owner), `S.GetStyle()`
   (`"ka0s:<skin key>"`), `S.apiVersion` (3, EllesmereUI's facade API version), `S.owner` and
   `S.FROM_SKIN`.
 

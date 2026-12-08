@@ -23,6 +23,7 @@
     { "name": "DEFAULT", "kind": "string" },
     { "name": "DefaultSkin", "kind": "function" },
     { "name": "DrawsKey", "kind": "function" },
+    { "name": "Escape", "kind": "function" },
     { "name": "FROM_SKIN", "kind": "string" },
     { "name": "FollowOnce", "kind": "function" },
     { "name": "For", "kind": "function" },
