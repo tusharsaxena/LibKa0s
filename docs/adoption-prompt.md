@@ -315,7 +315,9 @@ been made once, in a repo you can read, against a codebase shaped like this one.
 `../BankLedger/core/CoreSetup.lua`, `core/DebugLogSetup.lua`, `settings/Slash.lua`,
 `settings/OptionsSetup.lua` and `settings/Panel.lua` before deciding anything here, and read its
 GitHub issues for the declines — the closed `state:will-not-do` ones carrying `LIBKA0S-01` through
-`LIBKA0S-25` are the record of which misfits went upstream and which stayed local.
+`LIBKA0S-25` are the record of which misfits went upstream and which stayed local. A decline made
+in an owner-directed run with a declines register (step 12) is a row in that register instead, so
+read the run registers that name the host as well.
 
 DebugLog is the standout: `modules/DebugLog.lua` (357 / 359 lines) deletes outright, both formatters
 are byte-identical to the library's, and the frame globals the descriptor generates from `name` match
@@ -487,6 +489,20 @@ to land once the other four are green.
     deleted — are the model, and the reason its adoption is auditable where the others' are only
     inspectable. Write the entry when you make the call, not at the end: the ones that get lost
     are the decisions that felt obvious at the time.
+
+    **The issue is the default. A run register is the option, when the owner directs it.** A run
+    that adopts across several hosts at once (a collection sweep, a re-vendor of every consumer)
+    can be told by the owner to collate its declines in one page for a single review instead of
+    filing one closed issue per decline per host. Only then, and only for that run, record each
+    decline as a row in the register the run names (the 2026-12-08 collection sweep's is
+    Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/DECLINES.md`, the model), written in
+    the same change as the host commit that declines it: the addon, the library surface (major
+    and member), why it was declined, the evidence (the host's `path` plus a symbol, or a pinned
+    `Repo@<sha>:path:line`), and the run item. A decline that departs from a binding rule still
+    takes its row in the host's own `## Documented deviations`; the register row points at it and
+    does not replace it. Accepted work not done now (`state:triaged`) and landed adoptions
+    (`state:done`) keep their issues either way, and the run's register does not move into the
+    host. Without the owner's direction, file the issue.
 
 ### The two user-visible convergences — deliberate, do not "fix" them back
 

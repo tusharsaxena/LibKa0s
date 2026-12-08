@@ -125,8 +125,10 @@ states it is in, and **distinguish the third from the second**:
 
 A declined convergence is only a finding if the decision is not written down. Check the host's
 GitHub issues (the closed `state:will-not-do` ones carry the declines —
-`gh issue list --state closed --label "state:will-not-do"`) and its release notes before
-calling it undocumented. A *not applicable*
+`gh issue list --state closed --label "state:will-not-do"`), any owner-directed run's declines
+register that names the host (`docs/adoption-prompt.md` step 12's option; the 2026-12-08
+collection sweep's is Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/DECLINES.md`), and
+its release notes before calling it undocumented. A *not applicable*
 that `docs/adoption-prompt.md` lists as changing is an error **in the prompt**, and correcting the
 prompt is part of the report's value.
 
