@@ -1138,7 +1138,7 @@ Total.
 
 ### test_toast.lua (55)
 
-- toast: the major loads at minor 4 and reports its one file
+- toast: the major loads at minor 5 and reports its one file
 - toast: without Core the major is absent (no NewLibrary)
 - toast: New refuses a descriptor without a builder, naming it
 - toast: a method called on something that is not an instance raises
@@ -1467,6 +1467,13 @@ Total.
 
 - secret first: every payload finite() asks issecretvalue before any comparison
 - secret first: FeedRowFit's width read asks about a secret width before inspecting it
+
+### test_secret_readers.lua (4)
+
+- secret readers: Toast takes a builder's secret width and height as no size, with no raise
+- secret readers: Core's MakeResizable reads a frame's secret size as none, with no raise
+- secret readers: a drag handle with no host guard reads a secret scale as the fallback
+- secret readers: each of the three asks issecretvalue before any comparison
 
 ### test_callout.lua (52)
 
@@ -7078,6 +7085,7 @@ Total.
 | test_feed_close.lua | 11 |
 | test_feed_preview.lua | 13 |
 | test_secret_first.lua | 2 |
+| test_secret_readers.lua | 4 |
 | test_callout.lua | 52 |
 | test_callout_look.lua | 32 |
 | test_callout_voice.lua | 30 |
@@ -7309,4 +7317,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6143** |
+| **Total** | **6147** |

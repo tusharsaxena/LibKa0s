@@ -11,7 +11,7 @@
 | Files and minors | `Widgets.lua` **32** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **8** · `WidgetsHeader.lua` **4** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 31.4.7.18.3.8.8.7.4.2.2](./version-31.4.7.18.3.8.8.7.4.2.2-docs.md) (v1.126.0) — its unread receivers named `_`, the Footer's `opts.pixelStopAt` (the pixel watch stops at the host's window), and `place.width` (the width a placed handle and its docked strips take, stated by the host) |
+| Supersedes | [version 31.4.7.18.3.8.8.7.4.2.2](./version-31.4.7.18.3.8.8.7.4.2.2-docs.md) (v1.126.0) — its unread receivers named `_`, a drag handle with no host guard that compared a secret scale or width (`LKA-25`), the Footer's `opts.pixelStopAt` (the pixel watch stops at the host's window), and `place.width` (the width a placed handle and its docked strips take, stated by the host) |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 32, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 8, WidgetsHeader = 4, WidgetsBar = 2, WidgetsDragPlace = 3 }` |
@@ -43,6 +43,20 @@ Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/` (`ISS-LK132`, the owne
 `tests/test_widgets_footer.lua` gains six cases (the default walk, characterized first; a non-owned parent's keys unchanged; a UI scale change; a scale change above the stop picked up on show; an owned footer through a paint and two skin switches; an old Core), four red under 31. Widgets.lua stays at 999 lines (the minors history in its header was condensed to make room).
 
 **What a consumer owes at its re-vendor:** nothing unless it opts in. A host whose footer sits in its own window may pass `pixelStopAt = parent` to stop post-hooking `UIParent:SetScale` too (TradeCraft's `NS.MakeFooter`: `NS.Widgets.Footer(parent, { owner = addonName, pixelStopAt = parent })`). A suite pinning `Widgets` 31 re-pins it.
+
+## What changed at this version: the size readers ask about a secret first (`LKA-25`)
+
+``WidgetsDragHandle.lua` minor 19 (already moved by `LKA-7` on this branch).` A value that may be secret is asked about with `issecretvalue` (read bare, at call time) before
+anything compares it, as v1.124.1 did for every reader named `finite` (`F-011` of the library's
+2026-12-08 review, `LKA-25` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`). In the
+client `type()` of a secret number answers `"number"` and any comparison of it raises. No member,
+argument or answer moves for a plain number; no reaching path was known.
+
+- **The drag handle's number reads without a host guard** (**19**): `spec.number`, when a host
+  passes one (Aura Master passes `NS.Secrets.NumberOr`), still answers every read. Without it the
+  handle read `tonumber(v) or fallback`, and `tonumber` hands a secret number back, so the effective
+  scale the measurer matches and the label width were compared as secrets. A secret now answers the
+  read's fallback (0, so the measurer is left at scale 1 and a secret width measures 0).
 
 ## What changed at this version: lint only (`LKA-7`)
 

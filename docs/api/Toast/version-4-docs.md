@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Toast-1.0` |
 | File | `Toast.lua` minor **4** |
 | Shipped in | v1.88.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 3](./version-3-docs.md) (v1.85.0 – v1.87.0) — one toast on screen at a time, with no way to show several at once. |
-| Superseded by | — |
+| Superseded by | [version 5](./version-5-docs.md) (v1.129.0) — the size readers ask about a secret first |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (`NEEDS_CORE = 1`) |
 | Optional at call time | Core's `ApplySkin` and `MakeCloseButton`, each presence-checked; through them, `LibKa0s-Media-1.0` (the close icon) and `LibKa0s-Skin-1.0` (the owner's skin), neither read by this file |
 | Confirm in-game | `LibStub("LibKa0s-Toast-1.0").MODULES` → `{ Toast = 4 }` |
@@ -260,3 +260,9 @@ with no load-list change in the host. A host vendoring the file alone ahead of a
 - `lib.STRATA`: no consumer as of v1.83.0, kept because it is the alert tier the shell draws at.
 - `lib.WIDTH`: no consumer as of v1.83.0, kept because it is the default a host overrides with `width`.
 - `soundKit`: no consumer as of v1.83.0, kept because it is the numeric alternative to `sound` for a host that plays a sound kit id.
+
+## Moving to version 5
+
+**Take it; nothing to change.** A builder or descriptor that hands the toast a secret number now gets
+the default size or field where this version raised; every plain number reads as before. A suite
+pinning `Toast` 4 re-pins it. See [version 5](./version-5-docs.md).

@@ -11,7 +11,7 @@
 | Files and minors | `Core.lua` minor **21** · `CorePixel.lua` minor **3** |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 20.2](./version-20.2-docs.md) (v1.123.0) — its unread receivers named `_`, and a pixel watch that stops where the host says (`PixelStop`, `RefreshPixels`) |
+| Supersedes | [version 20.2](./version-20.2-docs.md) (v1.123.0) — its unread receivers named `_`, a pixel watch that stops where the host says (`PixelStop`, `RefreshPixels`), and a frame size compared before it was asked whether it is secret |
 | Superseded by | — |
 | Requires | nothing new: `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Core-1.0").MODULES` → `{ Core = 21, CorePixel = 3 }` |
@@ -35,6 +35,19 @@ Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/` (`ISS-LK132`, the owne
 `tests/test_core_pixel_watch.lua` (ten cases; nine red under CorePixel 2, the first the characterization of the unchanged default). `tests/test_widgets_pixel_edges.lua` gains two cases (a Dropdown and a SearchBox, and a non-flat skin's holder edge, under a registered stop).
 
 **What a consumer owes at its re-vendor:** nothing unless it hosts pixel-true widgets under a frame it does not own. Such a host calls `Core.PixelStop(root)` once, on its own root frame, **before** building anything under it, feature-detected while an older copy can win LibStub: `local Core = LibStub("LibKa0s-Core-1.0", true); if Core and Core.PixelStop then Core.PixelStop(f) end`. A host whose root's ancestors can change scale while it shows calls `Core.RefreshPixels()` where it already re-reads that scale.
+
+## What changed at this version: the size readers ask about a secret first (`LKA-25`)
+
+``Core.lua` minor 21 (already moved by `LKA-7` on this branch).` A value that may be secret is asked about with `issecretvalue` (read bare, at call time) before
+anything compares it, as v1.124.1 did for every reader named `finite` (`F-011` of the library's
+2026-12-08 review, `LKA-25` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`). In the
+client `type()` of a secret number answers `"number"` and any comparison of it raises. No member,
+argument or answer moves for a plain number; no reaching path was known.
+
+- **`MakeResizable`'s size reads** (**21**): the frame's `GetWidth` / `GetHeight` and
+  `UIParent`'s, and the `minWidth`, `minHeight`, `maxWidth` and `maxHeight` options, read through one
+  helper. A secret is no size there: a secret width or height bounds the frame as an unlaid one
+  does (minimum 0, maximum the screen), where version 20.2 raised "attempt to compare".
 
 ## What changed at this version: lint only (`LKA-7`)
 

@@ -329,11 +329,11 @@ function lib.__DragHandleMeasurer(face)
   return fs, host
 end
 
---- A host's numeric guard if it passed one, and a plain `tonumber` otherwise. AuraMaster passes
---- `NS.Secrets.NumberOr`; without it the guard is decorative in exactly the host that needs it.
+--- A host's numeric guard if it passed one (AuraMaster passes `NS.Secrets.NumberOr`), else a plain
+--- `tonumber`, asked only of a value that is not secret: a secret answers `fallback` (LKA-25).
 local function dhNumber(spec, v, fallback)
   if spec.number then return spec.number(v, fallback) end
-  return tonumber(v) or fallback
+  return (not (issecretvalue and issecretvalue(v)) and tonumber(v)) or fallback
 end
 
 -- Measurers wearing a skin face a label lent them (minor 7), so the next plain measure resets them.

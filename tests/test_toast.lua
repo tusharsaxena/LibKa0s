@@ -23,11 +23,11 @@ local env, newToast, lastTimer, live = F.env, F.newToast, F.lastTimer, F.live
 
 -- ── load and construction ────────────────────────────────────────────────────────────────────
 
-test("toast: the major loads at minor 4 and reports its one file", function()
+test("toast: the major loads at minor 5 and reports its one file", function()
   local _, Toast = env()
   assertEqual(Toast.MAJOR, MAJOR)
-  assertEqual(Toast.MINOR, 4)
-  assertEqual(Toast.MODULES.Toast, 4)
+  assertEqual(Toast.MINOR, 5)
+  assertEqual(Toast.MODULES.Toast, 5)
   assertEqual(T.toast, T.mocks.LibStub(MAJOR), "the runner's whole-payload load carries it too")
 end)
 
