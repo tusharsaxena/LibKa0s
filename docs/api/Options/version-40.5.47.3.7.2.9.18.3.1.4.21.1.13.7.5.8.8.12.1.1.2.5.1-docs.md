@@ -1,4 +1,4 @@
-# `LibKa0s-Options-1.0` — version 40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.1.1.2.4.1
+# `LibKa0s-Options-1.0` — version 40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.1.1.2.5.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Options surface points here rather than restating it. It describes the
@@ -8,14 +8,14 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Options-1.0` |
-| Files and minors | `Options.lua` **40** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **47** · `OptionsFlow.lua` **3** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **18** · `OptionsTabbed.lua` **3** · `OptionsHeader.lua` **1** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **21** · `OptionsComposeMaster.lua` **1** · `OptionsScroll.lua` **13** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **8** · `OptionsSkinPicker.lua` **12** · `OptionsSkinPickerQueue.lua` **1** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **4** · `OptionsIconChooser.lua` **1** |
+| Files and minors | `Options.lua` **40** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **47** · `OptionsFlow.lua` **3** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **18** · `OptionsTabbed.lua` **3** · `OptionsHeader.lua` **1** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **21** · `OptionsComposeMaster.lua` **1** · `OptionsScroll.lua` **13** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **8** · `OptionsSkinPicker.lua` **12** · `OptionsSkinPickerQueue.lua` **1** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **5** · `OptionsIconChooser.lua` **1** |
 | Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>` = `39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1` |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.124.0) — the surface less `TextRow`'s `gapBelow`, `Section`'s `gapAbove`, the spacer record and function tooltips, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.124.0) — the surface less `TextRow`'s `gapBelow`, `Section`'s `gapAbove`, the spacer record, function tooltips and `CreateMediaPicker`, with its unread receivers declared as an implicit `self` |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `OptionsWidgets.lua` additionally requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 14.14.3.3. `OptionsRegistry.lua`, `OptionsIds.lua`, `OptionsIdList.lua` and `OptionsCombat.lua` declare no floor of their own, and neither do `OptionsDrawer.lua`, `OptionsKeybinds.lua` and `OptionsAppearance.lua` (which reads `LibKa0s-Skin-1.0` at call time, not as a floor). `O.IdList` uses `LibKa0s-Item-1.0`'s `LoadItem` when it is present, looked up at call time; it is not a floor, and without it an uncached item stays unnamed. `O.IdInput`'s pre-warm and name lookup use it too, and fall back to `C_Item.RequestLoadItemDataByID` with `C_Timer.After` without it; `OptionsNav.lua` requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 25.31.5.7.4.1. |
-| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 40, OptionsRegistry = 5, OptionsWidgets = 47, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 18, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 8, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 1, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 4, OptionsIconChooser = 1 }` |
+| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 40, OptionsRegistry = 5, OptionsWidgets = 47, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 18, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 8, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 1, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 5, OptionsIconChooser = 1 }` |
 
 ## What changed at this version: a note's gap below it (`ISS-LK127`, LibKa0s#127)
 
@@ -36,6 +36,14 @@ Still `OptionsWidgets.lua` **47** (one release with `ISS-LK127`). A row's `toolt
 - **What a consumer owes at its re-vendor:** nothing unless it opts in. An adopter's own schema test that asserts `type(row.tooltip) == "string"` must accept a function that answers a non-empty string (call it and check the answer's enUS key). M6 adopters: Ka0s TradeCraft's `list.elsewhere` (a pure `H:Current()` read naming Ka0s Loot History or Syndicator) and Ka0s Item Search's `waypoints` (`WP.MethodLabel(WP.Method())`).
 
 Cases: `tests/test_options_tooltip_fn.lua` (new, eleven), `tests/test_options_compose_tooltips.lua` (*a function entry is ignored*).
+
+## What changed at this version, too: `lib.CreateMediaPicker` (`LIB-LKST-17`)
+
+`OptionsMedia.lua` 4 -> **5**. One lib-level member, **`lib.CreateMediaPicker(kind [, opts])`**: the picker a settings row of that kind draws, with `opts.lazy` (faces wait for the first open) and `opts.ace` (the AceGUI handle), nil where there is no picker to draw. See [`lib.CreateMediaPicker`](#libcreatemediapickerkind--opts--widget-or-nil). Born of LibKa0sSkinTester's review F-009 (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, item `LIB-LKST-17`): its showroom reached for the internal `lib.__createLazyMedia`, which a rename would have degraded to a non-lazy picker. No picker changed; the manifest gains the member.
+
+- **What a consumer owes at its re-vendor:** nothing. LibKa0sSkinTester (M6) replaces `acquirePicker`'s `O.__MediaWidgetType` / `O.__createLazyMedia` pair in `modules/ShowroomControls.lua` with `O.CreateMediaPicker(kind, { lazy = true, ace = AceGUI })`, keeping its nil fallback.
+
+Cases: `tests/test_options_media.lua` (four: the kinds and names, a colon call passing its opts; nil for no kind and no stock Dropdown; `lazy`; the host's handle).
 
 ## What changed at this version, too: lint (`LKA-7`)
 
@@ -2536,6 +2544,31 @@ file, so the thing that writes either has to be per library rather than per host
 
 `lib.KEYBIND_STRINGS` (K1) and `lib.APPEARANCE_STRINGS` (A1) are the two tabs' words, after the
 census; see their sections.
+
+### `lib.CreateMediaPicker(kind [, opts])` → widget or `nil`
+
+**Since `OptionsMedia.lua` minor 5** (`LIB-LKST-17`). The public maker for a host that draws the
+library's media picker outside a settings row (a showroom, a window of its own), in place of the
+internal `lib.__createLazyMedia`. `kind` is a LibSharedMedia kind (`"font"`, `"statusbar"`,
+`"border"`, `"background"`, `"sound"`), the `LSM30_*` type it replaces or its own `Ka0sMedia_*` name;
+it answers the same picker widget a settings row of that kind draws, created through AceGUI, or `nil`
+when `kind` is none of those or AceGUI has no stock Dropdown to build on (the caller then draws its
+own plain Dropdown). Dot or colon.
+
+| `opts` field | Meaning |
+|---|---|
+| `lazy` | `true`: a font picker leaves its faces unloaded until its first open, for a window that can come up before the settings panel ever loaded them. Default: faces load on acquiring, as a settings row's do. |
+| `ace` | The AceGUI handle to create through. Default `LibStub("AceGUI-3.0", true)`. |
+
+The caller owns the widget as it owns any AceGUI widget: it adds it to a container, calls `SetList()`
+(no list: every key of the kind) and releases it with that container. `lib.__MediaWidgetType(kind)`
+stays the way to ask only for the type name.
+
+```lua
+local Opt = LibStub("LibKa0s-Options-1.0", true)
+local w = Opt and Opt.CreateMediaPicker and Opt.CreateMediaPicker("font", { lazy = true })
+                 or AceGUI:Create("Dropdown")
+```
 
 ### `lib.__PreloadFonts(LSM)` → number
 

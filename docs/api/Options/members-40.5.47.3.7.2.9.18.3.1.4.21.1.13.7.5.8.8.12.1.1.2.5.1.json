@@ -1,6 +1,6 @@
 {
   "major": "LibKa0s-Options-1.0",
-  "versionKey": "40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.1.1.2.4.1",
+  "versionKey": "40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.1.1.2.5.1",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Options", "minor": 40 },
@@ -25,11 +25,12 @@
     { "file": "OptionsSkinPickerQueue", "minor": 1 },
     { "file": "OptionsSkinPickerRows", "minor": 1 },
     { "file": "OptionsSwitch", "minor": 2 },
-    { "file": "OptionsMedia", "minor": 4 },
+    { "file": "OptionsMedia", "minor": 5 },
     { "file": "OptionsIconChooser", "minor": 1 }
   ],
   "members": [
     { "name": "APPEARANCE_STRINGS", "kind": "table" },
+    { "name": "CreateMediaPicker", "kind": "function" },
     { "name": "KEYBIND_STRINGS", "kind": "table" },
     { "name": "LAYOUT", "kind": "table" },
     { "name": "New", "kind": "function" },

@@ -215,6 +215,57 @@ test("media: a sound row's play button plays that sound, and a click on it is no
   assertEqual(chose, 0)
 end)
 
+-- ── the public maker (minor 5, LIB-LKST-17) ─────────────────────────────────────────────────
+
+test("media: CreateMediaPicker makes the picker for a kind, its LSM30_* or its own type name", function()
+  local _, _, lib = env()
+  assertEqual(lib.MODULES.OptionsMedia, 5)
+  for name, want in pairs({ font = "Ka0sMedia_Font", LSM30_Statusbar = "Ka0sMedia_Statusbar",
+                            Ka0sMedia_Sound = "Ka0sMedia_Sound", border = "Ka0sMedia_Border" }) do
+    local w = lib.CreateMediaPicker(name)
+    assertTrue(w ~= nil, name .. " makes a picker")
+    assertEqual(w.type, want, name)
+  end
+  local viaColon = lib:CreateMediaPicker("font")
+  assertEqual(viaColon and viaColon.type, "Ka0sMedia_Font", "a colon call reads the same")
+  local calls = 0
+  lib.__PreloadFonts = function() calls = calls + 1; return 0 end
+  lib:CreateMediaPicker("font", { lazy = true })
+  assertEqual(calls, 0, "and passes its opts on")
+end)
+
+test("media: CreateMediaPicker answers nil for no media kind, and with no stock Dropdown to build on", function()
+  local _, _, lib = env()
+  assertNil(lib.CreateMediaPicker("SomeHostDropdown"), "the caller draws its own row")
+  assertNil(lib.CreateMediaPicker(nil))
+  local _, _, bare = env({ noBase = true })
+  assertNil(bare.CreateMediaPicker("font"), "nothing to build on")
+end)
+
+test("media: CreateMediaPicker's lazy option leaves the faces for the first open", function()
+  local _, _, lib = env()
+  local calls = 0
+  lib.__PreloadFonts = function() calls = calls + 1; return 0 end
+  lib.CreateMediaPicker("font")
+  assertEqual(calls, 1, "a plain picker preloads on acquiring, as a settings row does")
+  local lazy = lib.CreateMediaPicker("font", { lazy = true })
+  assertEqual(calls, 1, "a lazy one does not")
+  lazy:SetList({ ["Ka0s Fira Sans"] = "Ka0s Fira Sans" }, { "Ka0s Fira Sans" })
+  lazy.pullout:Open()
+  assertEqual(calls, 2, "its first open does")
+  assertFalse(lib.__mediaLazy == true, "the lazy flag never outlives the call")
+end)
+
+test("media: CreateMediaPicker takes the host's AceGUI handle when given one", function()
+  local _, _, lib, ace = env()
+  local asked = 0
+  local handle = setmetatable({ Create = function(_, wtype) asked = asked + 1; return ace:Create(wtype) end },
+    { __index = ace })
+  local w = lib.CreateMediaPicker("statusbar", { ace = handle })
+  assertEqual(asked, 1)
+  assertEqual(w.type, "Ka0sMedia_Statusbar")
+end)
+
 -- ── faces load first ─────────────────────────────────────────────────────────────────────────
 
 test("media: faces are preloaded before the rows draw, and a load dresses them again next frame", function()

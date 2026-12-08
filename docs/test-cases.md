@@ -5050,7 +5050,7 @@ Total.
 - switched all: with both any and all on one node, both must hold
 - switched all: OptionsSwitch minor 2 carries the AND form
 
-### test_options_media.lua (38)
+### test_options_media.lua (42)
 
 - media: lib.__MediaWidgetType maps a kind, its LSM30_* and its own type name to one type
 - media: no stock Dropdown registered, so no picker, and the caller draws a plain Dropdown
@@ -5065,6 +5065,10 @@ Total.
 - media: a key LSM cannot resolve keeps the plain face and raises nothing
 - media: statusbar, border and background entries draw a swatch of that art
 - media: a sound row's play button plays that sound, and a click on it is not a pick
+- media: CreateMediaPicker makes the picker for a kind, its LSM30_* or its own type name
+- media: CreateMediaPicker answers nil for no media kind, and with no stock Dropdown to build on
+- media: CreateMediaPicker's lazy option leaves the faces for the first open
+- media: CreateMediaPicker takes the host's AceGUI handle when given one
 - media: faces are preloaded before the rows draw, and a load dresses them again next frame
 - media: a picker drawn in the tick that preloaded its face dresses again next frame
 - media: a swatch picker on an acquire asks for no next frame
@@ -7122,7 +7126,7 @@ Total.
 | test_shell_band.lua | 8 |
 | test_header_band.lua | 11 |
 | test_options_switched.lua | 25 |
-| test_options_media.lua | 38 |
+| test_options_media.lua | 42 |
 | test_options_icon_chooser.lua | 20 |
 | test_options_combat.lua | 33 |
 | test_options_combat_debug.lua | 16 |
@@ -7207,4 +7211,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6073** |
+| **Total** | **6077** |
