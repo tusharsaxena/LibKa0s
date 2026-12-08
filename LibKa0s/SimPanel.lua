@@ -92,6 +92,8 @@ local SIM_PANEL_MINOR = 12
 -- `text.link`), where it lit gold; a row still hovers gold (HOVER_GOLD, `text.accent`).
 -- Minor 12 (LIB-ABT-13 of Ka0sAddonsCommonTasks docs/2026-12-08-COLLECTION_SWEEP/): `d.panel.onShown(shown)`
 -- is called once per edge of the window's own shown flag, whatever moved it (THE SHOWN EDGE below).
+-- Still minor 12 (LIB-RNG-3, same bundle): `d.panel.close` reaches the renderer, so `close = false`
+-- draws no close mark and keeps the frame off UISpecialFrames (SimPanelRender minor 5).
 -- Paired on the SHELL's minor as well as this file's own, as SimTimeline.lua is.
 if lib.__panelMinor and lib.__panelMinor >= SIM_PANEL_MINOR
   and lib.__panelShellMinor == lib.MINOR then return end
@@ -625,6 +627,8 @@ local function renderer(P)
     rows = function() return compose(P) end,
     onClick = function(row) act(P, row) end,
     check = panelField(P, "check"),
+    -- Minor 12 (LIB-RNG-3): false pins the panel. Not panelField, whose `and/or` turns false into nil.
+    close = type(d.panel) ~= "table" or d.panel.close ~= false,
     tooltip = showTip,
     footer = footer(P),
   })

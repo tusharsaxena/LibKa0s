@@ -1,12 +1,12 @@
 {
   "major": "LibKa0s-Sim-1.0",
-  "versionKey": "7.3.12.4",
+  "versionKey": "7.3.12.5",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Sim", "minor": 7 },
     { "file": "SimTimeline", "minor": 3 },
     { "file": "SimPanel", "minor": 12 },
-    { "file": "SimPanelRender", "minor": 4 }
+    { "file": "SimPanelRender", "minor": 5 }
   ],
   "members": [
     { "name": "CROWD_MAX", "kind": "number" },

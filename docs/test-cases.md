@@ -6061,6 +6061,14 @@ Total.
 - sim panel shown: the instance's ShowPanel is the library's own (no host wrapper needed)
 - sim panel shown: onShown must be a function
 
+### test_sim_panel_close.lua (5)
+
+- sim panel close: SimPanelRender minor 5 or later
+- sim panel close: close = false draws no close mark and keeps the panel off UISpecialFrames
+- sim panel close: the default (absent, or true) keeps the close mark and the Escape close
+- sim panel close: a pinned panel still hides through HidePanel
+- sim panel close: close must be a boolean
+
 ### test_sim_isolation.lua (11)
 
 - sim iso: two hosts' seams are separate objects over separate tables
@@ -7210,6 +7218,7 @@ Total.
 | test_sim_panel_controls.lua | 19 |
 | test_sim_panel_render.lua | 36 |
 | test_sim_panel_shown.lua | 9 |
+| test_sim_panel_close.lua | 5 |
 | test_sim_isolation.lua | 11 |
 | test_sim_stub.lua | 6 |
 | test_sim_host.lua | 7 |
@@ -7260,4 +7269,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6114** |
+| **Total** | **6119** |

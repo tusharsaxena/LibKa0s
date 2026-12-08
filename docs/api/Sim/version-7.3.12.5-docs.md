@@ -1,4 +1,4 @@
-# `LibKa0s-Sim-1.0` — version 7.3.12.4
+# `LibKa0s-Sim-1.0` — version 7.3.12.5
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Sim surface points here rather than restating it. It describes the
@@ -8,20 +8,43 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Sim-1.0` |
-| Files and minors | `Sim.lua` **7** · `SimTimeline.lua` **3** · `SimPanel.lua` **12** · `SimPanelRender.lua` **4** |
-| Version key | `<Sim>.<SimTimeline>.<SimPanel>.<SimPanelRender>` = `7.3.12.4` |
+| Files and minors | `Sim.lua` **7** · `SimTimeline.lua` **3** · `SimPanel.lua` **12** · `SimPanelRender.lua` **5** |
+| Version key | `<Sim>.<SimTimeline>.<SimPanel>.<SimPanelRender>` = `7.3.12.5` |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 6.3.11.4](./version-6.3.11.4-docs.md) (v1.120.0 – v1.128.0) — the step window told no host when it was shown or hidden, so a host that needed to know wrapped the instance's `ShowPanel` and hooked the frame by its global name. |
+| Supersedes | [version 6.3.11.4](./version-6.3.11.4-docs.md) (v1.120.0 – v1.128.0) — the step window told no host when it was shown or hidden, and `New` refused `d.panel.close`, so a host wrapped the instance's `ShowPanel`, hooked the frame by its global name, and pinned the panel by hiding its private `closeButton` and editing `UISpecialFrames`. |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (no Core member is called); `SimTimeline.lua` needs nothing beyond the shell; `SimPanel.lua` has an attach-file floor of `LibKa0s-Core-1.0` ≥ 9 and `LibKa0s-Widgets-1.0` present (*The panel*, below) |
-| Confirm in-game | `LibStub("LibKa0s-Sim-1.0").MODULES` → `{ Sim = 7, SimTimeline = 3, SimPanel = 12, SimPanelRender = 4 }` |
+| Confirm in-game | `LibStub("LibKa0s-Sim-1.0").MODULES` → `{ Sim = 7, SimTimeline = 3, SimPanel = 12, SimPanelRender = 5 }` |
+
+## What changed at this version: `d.panel.close` passes through (`LIB-RNG-3`)
+
+**`SimPanelRender.lua` moves 4 -> 5**; `Sim.lua` 7 and `SimPanel.lua` 12 carry it too (the same
+release as `onShown`, below, so neither moves twice). One `d.panel` field is added (**Since 7**):
+`close`. No member moves.
+
+- **`d.panel.close`**, a boolean, default `true`. **`false` pins the panel:** no close mark (the
+  settings mark takes the corner alone) **and** the frame is not put on `UISpecialFrames`, so Escape
+  does not close it either. `HidePanel()` and the stop's hide still do. Any other type raises at
+  `New`, naming `panel.close`. Through version 6.3.11.4 `New` refused the field although the
+  renderer honored `close == false`, and the renderer put the frame on `UISpecialFrames` whatever
+  `close` said.
+- **Why.** preview-mode: a host whose running session no window strip marks builds its step panel
+  with `close = false`, so nothing the player clicks leaves a running session unmarked. Ka0s Range
+  Master (its review F-003) and KickCD pinned it by hiding the frame's private `closeButton` and
+  removing the frame's name from `UISpecialFrames`.
+- **The pin is fixed for the instance**, read when the panel is first built: the panel stays pinned
+  while idle too, closed by the host's own `HidePanel` (a toggle verb, the stop).
+- **What a host owes.** Nothing unless it adopts: pass `close = false` in `d.panel` and delete its
+  own pinning. A suite pinning `MODULES.SimPanelRender` at 4 re-pins 5.
+
+The cases are in `tests/test_sim_panel_close.lua`.
 
 ## What changed at this version: the step window's show/hide notification (`LIB-ABT-13`)
 
-**`Sim.lua` moves 6 -> 7** and **`SimPanel.lua` 11 -> 12**; `SimTimeline.lua` and `SimPanelRender.lua`
-do not move. One `d.panel` field is added (**Since 7**): `onShown`. No library or instance member
-moves, so the member manifest differs only in its version key.
+**`Sim.lua` moves 6 -> 7** and **`SimPanel.lua` 11 -> 12**; `SimTimeline.lua` does not move. One
+`d.panel` field is added (**Since 7**): `onShown`. No library or instance member moves, so the
+member manifest differs only in its version key.
 
 - **`d.panel.onShown(shown)`**, a function: called once each time the step window's own shown flag
   changes, `true` on a show and `false` on a hide, whatever moved it: `ShowPanel` (the bare verb,
@@ -572,7 +595,7 @@ field of the wrong type raises the same way.
 | `L` | no | Locale table. Any `STRINGS` key is overridden through `rawget`, so a locale table whose metatable answers an unknown key with the key does not shadow the built-in line. |
 | `print` | no | `fn(line)`, read at call time. Default: `DEFAULT_CHAT_FRAME:AddMessage`. |
 | `debug` | no | `fn(tag, fmt, ...)`, read at call time, tag `"SIM"`. Default: none. A sink that raises is ignored. |
-| `panel` | no | Presentation only: `title`, `stepLabel`, `stepTip`, `startTip`, `stopTip`, `anchorTo`, `check`, and the notification `onShown` (**Since 7**) (*The panel*, below). Any other key raises: there is no `button` and no `tooltip` (the library draws its own button and uses GameTooltip) and no `store` (the panel position is session-only, nothing is written to SavedVariables). OWNER_SCOPE C.7 and C.11. |
+| `panel` | no | Presentation only: `title`, `stepLabel`, `stepTip`, `startTip`, `stopTip`, `anchorTo`, `check`, `close` (**Since 7**), and the notification `onShown` (**Since 7**) (*The panel*, below). Any other key raises: there is no `button` and no `tooltip` (the library draws its own button and uses GameTooltip) and no `store` (the panel position is session-only, nothing is written to SavedVariables). OWNER_SCOPE C.7 and C.11. |
 
 ### What is read at use, and what is fixed
 
@@ -836,6 +859,7 @@ once.
 | `stepTip` | none | `fn(step, i) -> { lines }`. |
 | `startTip`, `stopTip` | none | `{ lines }`, or a function answering them. |
 | `anchorTo` | none (float) | `fn() -> frame|nil`: the window the panel docks beside. |
+| `close` | `true` | **Since 7** (`SimPanelRender.lua` 5). A boolean. `false` pins the panel: no close mark and not on `UISpecialFrames`, so Escape does not close it; `HidePanel()` still does. Read when the panel is first built. preview-mode's pinned panel. |
 | `onShown` | none | **Since 7.** `fn(shown)`, called once per change of the window's shown flag (*Refresh and visibility*, above). Not presentation but a notification; a function or absent, anything else raises at `New`. |
 | `check` | none (the dot only) | The done mark's texture path, **host-passed** (for example the host's `NS.Icon("confirm")`), drawn over a hidden dot and tinted with the state color. The library draws no icon of its own here, so the set of library-drawn icons does not grow; the host declares the icon it resolves on its own `LibKa0s icons:` line. |
 

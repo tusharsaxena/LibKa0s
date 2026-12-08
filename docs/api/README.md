@@ -651,7 +651,7 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [7.3.12.4](./Sim/version-7.3.12.4-docs.md) | **`Sim.lua` 7** · `SimTimeline.lua` 3 · **`SimPanel.lua` 12** (`d.panel.onShown(shown)`, the step window's show/hide notification; LIB-ABT-13) · `SimPanelRender.lua` 4 | v1.129.0 (unreleased) | **Current** |
+| [7.3.12.5](./Sim/version-7.3.12.5-docs.md) | **`Sim.lua` 7** · `SimTimeline.lua` 3 · **`SimPanel.lua` 12** (`d.panel.onShown(shown)`, the step window's show/hide notification; LIB-ABT-13) · **`SimPanelRender.lua` 5** (`d.panel.close = false` pins the panel: no close mark, off `UISpecialFrames`; LIB-RNG-3) | v1.129.0 (unreleased) | **Current** |
 | [6.3.11.4](./Sim/version-6.3.11.4-docs.md) | **`Sim.lua` 6** (`Sim:Cover(seam, tbl, opts)`: one seam wraps a second host table in place, sharing its providers and guards by key, for a library instance's reads; LibKa0s#111) · `SimTimeline.lua` 3 · `SimPanel.lua` 11 · `SimPanelRender.lua` 4 | v1.120.0 – v1.128.0 | Superseded |
 | [5.3.11.4](./Sim/version-5.3.11.4-docs.md) | **`Sim.lua` 5** (every successful `Start` shows the step panel, `FB2-LK-01`; `SampleCrowd` and `CROWD_MAX`, the sample crowd, and the convention's rule 6 retired, LibKa0s#104, `FB2-LK-03`) · `SimTimeline.lua` 3 · `SimPanel.lua` 11 · `SimPanelRender.lua` 4 | v1.113.0 – v1.119.0 | Superseded |
 | [4.3.11.4](./Sim/version-4.3.11.4-docs.md) | **`Sim.lua` 4** (comment-only: the Forever identity citation moves to the standard's forever-quirks-§4, `FU-LK-REL`) · `SimTimeline.lua` 3 · `SimPanel.lua` 11 · `SimPanelRender.lua` 4 | v1.109.0 – v1.112.0 | Superseded |
