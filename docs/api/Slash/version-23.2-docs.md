@@ -1072,4 +1072,4 @@ moves on re-vendor.
 
 ## Moving to version 24.2
 
-**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `Slash` 23 re-pins it. See [version 24.2](./version-24.2-docs.md).
+**Take it; nothing to change.** The functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. One additive field arrives: a host that refuses its feature verbs while disabled passes `isPerfHeld` (true while its `perf` hold is taken) to refuse them under the perf hold alone with `lib.PERF_HELD_LINE`, `Not available during a performance capture.`; a host that passes nothing gets this version's dispatcher. A suite pinning `Slash` 23 re-pins it. See [version 24.2](./version-24.2-docs.md).

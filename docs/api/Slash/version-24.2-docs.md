@@ -12,7 +12,7 @@
 | Version key | `<Slash>.<SlashParse>`, in load order — the same two numbers `lib.MODULES` reports |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 23.2](./version-23.2-docs.md) (v1.93.0) — the same surface, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 23.2](./version-23.2-docs.md) (v1.93.0) — the same surface plus the perf-hold refusal (`isPerfHeld`, `lib.PERF_HELD_LINE`, `Sl:PerfHeldLine()`), with its unread receivers named `_` |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) |
 | Confirm in-game | `LibStub("LibKa0s-Slash-1.0").MODULES` → `{ Slash = 24, SlashParse = 2 }` |
@@ -41,7 +41,36 @@ this major".
 
 Pinned by `tests/test_gate_clients.lua`.
 
-## What changed at this version
+## What changed at this version: the perf-hold refusal (`LIB-ABT-6`, `LIB-PCS-10`)
+
+`Slash.lua` stays at **24** (already moved on this branch by `LKA-7`, below; v1.129.0 is one
+release). Additive; no floor moves.
+
+- **Descriptor field `isPerfHeld`** (optional, **24**): a function answering true while the host's
+  `perf` hold is taken (`LibKa0s-Lifecycle-1.0`'s `IsHeld("perf")`). Answering true while the addon
+  is **not** disabled, a verb the host ships that is outside `liveVerbs` prints exactly one line,
+  `Not available during a performance capture.`, reaches no handler, and writes one `Cmd` line
+  `refused <verb>: perf` to the descriptor's `debug`. **Both holds taken, the disabled line wins.**
+  The bare command, every live verb and a typo answer as they always do. Asked once per dispatch,
+  never cached. It needs no `brandName` and works with or without `isEnabled`. Absent, the
+  dispatcher is version 23.2's.
+- **`lib.PERF_HELD_LINE`** (**24**): `"Not available during a performance capture."`, the
+  collection's wording (slash-commands, *Which refusal, by hold*), with its trailing period. A host
+  suite pins it with `Kit.assertLibraryConstant(line, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")`.
+- **`lib.STRINGS.PERF_HELD`** (**24**): the same string as a locale key, since the standard makes
+  the line a locale key like any other player-facing string; a host's `L.PERF_HELD` reaches it.
+- **`Sl:PerfHeldLine()`** (**24**): the line the gate prints, through `Sl:Text("PERF_HELD")`, for a
+  host's own call site (a key binding, the launcher's left-click) to print the same line.
+- **Why.** Until 24 the gate read `isEnabled` alone, so under the perf hold alone a feature verb ran
+  and wrote, and no addon could write `slash-commands`' conformance step 7 green (AbsorbTracker's
+  review F-007, PrettyChat's audit PC-111).
+- **What a host owes.** Nothing unless it adopts: pass
+  `isPerfHeld = function() return NS.lifecycle:IsHeld("perf") end` (or the host's own hold check)
+  beside `isEnabled`, and pin the line in `tests/test_disabled.lua` step 7.
+
+The cases are in `tests/test_slash_perfheld.lua`.
+
+## What changed at this version: no implicit `self` (`LKA-7`)
 
 **Lint only; the contract does not move.** `.luacheckrc`'s top-level `ignore = { "212/self", "212/event", "432/self" }` is gone, because the standard's lint section forbids any top-level `ignore` from v2.127.0 (`LKA-7` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, `LK-52` of `docs/audits/2026-12-08/`). In `Slash.lua` (minor 24), every function that declared an implicit `self` and never read it now names that receiver `_`: `function lib.New(_, d)` where it read `function lib:New(d)`, and the same for an instance method that closes over its instance. A host calls each one exactly as before, with a colon, and the receiver lands in `_`. No member, argument, return value, string, chat line or floor moves, so the manifest differs from the previous version's only in the minor.
 
@@ -646,9 +675,10 @@ rendered row depends on which instance rendered it.
 | `lib.CommandRows(prefix, commands, indent)` | **6** | → an array of rendered rows, one per entry: `indent .. lib.FormatRow(prefix .. " " .. entry[1], entry[2])`. `indent` defaults to `""`. |
 | `lib.ParseBool(word)` | **6** | → `true`, `false`, or **`nil` meaning "not a boolean word"** — never "false". Case-insensitive over the exact eight-word set `lib.STRINGS.ERR_BOOL` advertises. |
 | `lib.DISABLED_LINE_FORMAT` | **12** | `"%s is disabled \226\128\148 enable it with \|cFFFFFF00%s\|r"`. Two substitutions: the brand name, and the command **with its leading slash**. Gold `FFFFFF00` on the command — the same gold `lib.FormatRow` gives a command in the help index — an em dash with a single space either side, no trailing colon and no trailing period. |
+| `lib.PERF_HELD_LINE` | **24** | `"Not available during a performance capture."`, the perf-hold refusal (slash-commands, *Which refusal, by hold*). A plain sentence with its trailing period; names no command. The dispatcher prints it through `Sl:PerfHeldLine()`, so a host `L.PERF_HELD` overrides it; pin this constant with `Kit.assertLibraryConstant`. |
 | `lib.LIVE_VERBS` | **12** | The verbs that still answer while disabled. **At 16 it is the standard's thirteen reserved verbs** — `help`, `config`, `version`, `enable`, `disable`, `debug`, `perf`, `diagnostics`, `get`, `set`, `list`, `reset`, `resetall`. At 13 to 15 it was the same set without `diagnostics`, and at 12 it read `{ "enable", "help", "disable" }`. A host MAY narrow it to the verbs it ships. The library ships exactly one default, exported so a host that must name the set names THIS one rather than a copy of it. |
 | `lib.ProfileNames(store)` | **17** | → the store's profile names sorted case-insensitively, and the current one; `{}, nil` for anything that is not a profile store. See [The profile verb](#the-profile-verb). |
-| `lib.STRINGS` | 1 | Every user-visible string, keyed for the descriptor's `L` override. `NO_DEFAULT` from **15**; the nine `PROFILE_*` keys from **17**. |
+| `lib.STRINGS` | 1 | Every user-visible string, keyed for the descriptor's `L` override. `NO_DEFAULT` from **15**; the nine `PROFILE_*` keys from **17**; `PERF_HELD` from **24**. |
 | `lib.MODULES` | 1 | `{ Slash = <minor> }` — the live minor of every file in this major. |
 | `lib:New(descriptor)` | 1 | Build a dispatcher for one host. |
 
@@ -823,6 +853,7 @@ Everything a host supplies to `lib:New(descriptor)`.
 | `colorEncode` | function(r,g,b,a) | no | 4 | → stored. Defaults to `{r=,g=,b=,a=}`. |
 | `isEnabled` | function | no | **12** | → boolean. **Absent, the gate is off** and the dispatcher behaves exactly as at version 11. Present and answering false, the verbs in `liveVerbs` dispatch as usual — as does the bare command, which opens the panel (**13**) — and every other verb the host SHIPS prints the refusal line. A verb with no `commands` entry behind it is not refused at all (**14**). Asked at dispatch time, never cached. |
 | `brandName` | string | **when `isEnabled` is given** | **12** | The addon's brand name in plain text, `Ka0s <Name>` — the same string the LDB object takes as its `label`. Never derived from the TOC `Title`, which may carry color escapes. Missing it alongside `isEnabled` raises at `New`. |
+| `isPerfHeld` | function | no | **24** | → boolean, true while the host's `perf` hold is taken. **Absent, no perf gate**, as at 23. Answering true while `isEnabled` does not answer false, every verb the host SHIPS outside `liveVerbs` prints `PerfHeldLine()` and reaches no handler; the disabled line wins when both holds are taken. Asked at dispatch time, never cached. Needs no `brandName`. |
 | `liveVerbs` | table | no | **12** | Array of the verbs that still answer while disabled. Defaults to `lib.LIVE_VERBS`, which is the standard's reserved verbs from **13**, thirteen of them from **16** (`diagnostics`). It names the verbs that stay live, not the verbs the host registers: from **14** a verb listed here with no `commands` entry behind it is answered as unknown rather than refused. Present so the set is data rather than a hard-coded branch; a host MAY narrow it to the verbs it actually ships. |
 | `profiles` | function | no | **17** | → the host's profile store, or nil. Duck-typed on AceDB-3.0's shape, `GetProfiles(tbl) -> tbl, n`, `GetCurrentProfile()`, `SetProfile(name)`, and never required to be AceDB. Asked at call time, because a host's db is built after its slash file runs. Absent, answering nil, or a store missing a method: `CliProfile` prints `PROFILE_UNAVAILABLE`. |
 | `debug` | function(tag, message) | no | **18** | The host's gated log seam, as Launcher's. Each refusal this module decides writes one `Cmd` line after its chat line: see [Previously, at version 18](#previously-at-version-18). Absent or not a function: no line. |
@@ -839,7 +870,8 @@ Everything `lib:New(descriptor)` returns on the instance.
 
 | Name | Since | Meaning |
 |---|---|---|
-| `OnSlash(msg)` | 1 | The entry point. **From 12**, when `isEnabled` answers false: the verb is lower-cased and aliases resolve as always, every verb in `liveVerbs` dispatches normally, and anything else prints `DisabledLine()` and returns. **From 13** the gate moved AFTER the COMMANDS lookup, so only a verb the host SHIPS is refused; a typo falls through to `unknown command` and the index, per slash-commands-§3. **From 13** the live set is the standard's reserved verbs (twelve; thirteen from **16**, with `diagnostics`) and the bare command runs the host's `config` verb in either state, where at 12 the bare command was refused. **From 14** a verb that is in `liveVerbs` but has no COMMANDS entry behind it — `perf` on an addon holding a no-combat-path exemption — is no longer refused either: it is not one of the host's commands, so it takes the same `unknown command` path it takes while enabled, where 13 answered it with `DisabledLine()`. Enabled, or with no `isEnabled` at all: an empty line runs the host's `config` verb, or prints help when the host has none (**11**; through 10 it always printed help); otherwise the first token is lowercased, mapped through `aliases`, and dispatched. Only the verb is lowercased — `rest` keeps its case, because schema paths are case-sensitive, and its internal spacing, because a color is several tokens. An unknown verb says so and then prints help. |
+| `OnSlash(msg)` | 1 | The entry point. **From 12**, when `isEnabled` answers false: the verb is lower-cased and aliases resolve as always, every verb in `liveVerbs` dispatches normally, and anything else prints `DisabledLine()` and returns. **From 13** the gate moved AFTER the COMMANDS lookup, so only a verb the host SHIPS is refused; a typo falls through to `unknown command` and the index, per slash-commands-§3. **From 13** the live set is the standard's reserved verbs (twelve; thirteen from **16**, with `diagnostics`) and the bare command runs the host's `config` verb in either state, where at 12 the bare command was refused. **From 14** a verb that is in `liveVerbs` but has no COMMANDS entry behind it — `perf` on an addon holding a no-combat-path exemption — is no longer refused either: it is not one of the host's commands, so it takes the same `unknown command` path it takes while enabled, where 13 answered it with `DisabledLine()`. **From 24**, when the descriptor's `isPerfHeld` answers true and the addon is not disabled, a shipped verb outside `liveVerbs` prints `PerfHeldLine()` and returns, at the same place in the order as the disabled gate. Enabled, or with no `isEnabled` at all: an empty line runs the host's `config` verb, or prints help when the host has none (**11**; through 10 it always printed help); otherwise the first token is lowercased, mapped through `aliases`, and dispatched. Only the verb is lowercased — `rest` keeps its case, because schema paths are case-sensitive, and its internal spacing, because a color is several tokens. An unknown verb says so and then prints help. |
+| `PerfHeldLine()` | **24** | The perf-hold refusal line, `Text("PERF_HELD")`: `lib.PERF_HELD_LINE` unless the host's `L` carries `PERF_HELD`. Printed by `OnSlash` for a shipped non-live verb while `isPerfHeld` answers true and the addon is not disabled. |
 | `DisabledLine()` | **12** | The one refusal line, built from `lib.DISABLED_LINE_FORMAT` and the descriptor's `brandName` and `slash`. Every call site — the dispatcher's gate, the help header, the launcher's left-click — calls THIS. The host's own `print` adds `NS.PREFIX` as it does for every other line, so the tag is not built in. |
 | `PrintHelp()` | 1 | The header, then `HelpRows()`, through the descriptor's `print`. **From 12**, when the gate is closed, the refusal line is emitted immediately after the header and before the first row, unindented. |
 | `HelpHeader()` | 1 | `v<version> — slash commands`, plus the alias note when `slashAliases` has one. |

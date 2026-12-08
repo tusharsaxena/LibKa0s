@@ -15,6 +15,7 @@
     { "name": "FormatValue", "kind": "function" },
     { "name": "LIVE_VERBS", "kind": "table" },
     { "name": "New", "kind": "function" },
+    { "name": "PERF_HELD_LINE", "kind": "string" },
     { "name": "ParseBool", "kind": "function" },
     { "name": "ParseValue", "kind": "function" },
     { "name": "ProfileNames", "kind": "function" },

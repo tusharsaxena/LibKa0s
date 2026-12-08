@@ -3830,6 +3830,18 @@ Total.
 - sl debug: a non-function debug field is ignored
 - sl debug: the chat is byte for byte the same with and without a debug sink
 
+### test_slash_perfheld.lua (9)
+
+- sl perf: Slash is at minor 24 or later and exports PERF_HELD_LINE verbatim
+- sl perf: a feature verb under the perf hold alone prints exactly the perf line and writes nothing
+- sl perf: both holds taken, the disabled line wins
+- sl perf: the live verbs and the schema CLI answer normally under the perf hold
+- sl perf: a host that widens liveVerbs to its feature verb keeps it live under the perf hold
+- sl perf: the perf hold released, the feature verb acts again (asked at dispatch, never cached)
+- sl perf: an absent isPerfHeld leaves the dispatcher as it was at minor 23
+- sl perf: isPerfHeld works without isEnabled, and needs no brandName
+- sl perf: a host locale's PERF_HELD reaches the line, as every other Slash string
+
 ### test_launcher.lua (50)
 
 - launcher: New refuses a descriptor missing name, icon or openSettings
@@ -7099,6 +7111,7 @@ Total.
 | test_slash_refusal.lua | 7 |
 | test_slash_profile.lua | 30 |
 | test_slash_debug.lua | 14 |
+| test_slash_perfheld.lua | 9 |
 | test_launcher.lua | 50 |
 | test_launcher_skin.lua | 8 |
 | test_launcher_extras.lua | 16 |
@@ -7234,4 +7247,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6096** |
+| **Total** | **6105** |

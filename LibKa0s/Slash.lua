@@ -67,6 +67,9 @@ lib.STRINGS = {
   PROFILE_SWITCHED     = "Switched to profile '%s'.",
   PROFILE_UNKNOWN      = "No profile named '%s'.",
   PROFILE_DID_YOU_MEAN = "Did you mean '%s'?",
+  -- The perf-hold refusal (minor 24): lib.PERF_HELD_LINE, below, as a locale key. Spelled out
+  -- here because this table is built first; tests/test_slash_perfheld.lua holds the two equal.
+  PERF_HELD            = "Not available during a performance capture.",
 }
 
 -- ── the disabled gate ──────────────────────────────────────────────────────────────────────
@@ -93,6 +96,16 @@ lib.STRINGS = {
 -- the line is default-colored, the dash is an em dash with a single space either side to match the
 -- row formatter, and there is no trailing colon (house style) and no trailing period.
 lib.DISABLED_LINE_FORMAT = "%s is disabled \226\128\148 enable it with |cFFFFFF00%s|r"
+
+-- The perf-hold refusal (minor 24, slash-commands, *Which refusal, by hold*). While a performance
+-- capture holds the addon down and the addon is NOT disabled, a feature verb answers this one line
+-- and nothing more: no `/<slash> enable` (enable is already on, so the advice would be false), no
+-- command at all (the harness releases its own hold when the run ends), and, unlike the disabled
+-- line, a plain sentence that keeps its trailing period. Exported so a host's tests/test_disabled.lua
+-- pins it with Kit.assertLibraryConstant instead of re-spelling it, and mirrored as
+-- `STRINGS.PERF_HELD` above, since the standard makes it a locale key like any other player-facing
+-- string: a host's `L.PERF_HELD` reaches it, and enUS carries it verbatim.
+lib.PERF_HELD_LINE = "Not available during a performance capture."
 
 -- The verbs that still answer while disabled, and the set is DATA rather than a branch buried in
 -- dispatch so that a reader can see the whole of it at once and a suite can assert on it.
@@ -473,6 +486,14 @@ end
 ---                          Absent, or answering nil, CliProfile prints PROFILE_UNAVAILABLE.
 ---   debug        function  optional, minor 18. debug(tag, message), the host's gated log seam, as
 ---                          Launcher's. Each refusal this module decides writes one `Cmd` line.
+---   isPerfHeld   function  optional, minor 24. -> boolean, true while the host's `perf` hold is
+---                          taken (LibKa0s-Lifecycle-1.0's `IsHeld("perf")`). ABSENT means no perf
+---                          gate, exactly as at minor 23. Answering true while the addon is NOT
+---                          disabled, a verb outside `liveVerbs` prints `Sl:PerfHeldLine()` (the
+---                          collection's `Not available during a performance capture.`) and
+---                          reaches no handler; the disabled line wins when both holds are taken.
+---                          The bare command and every live verb are unchanged. Asked at dispatch
+---                          time, never cached. Needs no `brandName`: the line names no addon.
 function lib.New(_, d)
   d = field(d, "table", {})
   checkDescriptor(d)
@@ -481,6 +502,8 @@ function lib.New(_, d)
   -- host that has not adopted the stand-down latch yet passes no `isEnabled`, and its dispatcher
   -- behaves byte for byte as it did at minor 11. There is no half-adopted state to reason about.
   local isEnabled = field(d.isEnabled, "function", nil)
+  -- Minor 24: the perf hold's gate, OFF when absent for the same migration reason as isEnabled.
+  local isPerfHeld = field(d.isPerfHeld, "function", nil)
   local liveVerbs = verbSet(field(d.liveVerbs, "table", lib.LIVE_VERBS))
 
   local strings = field(d.L, "table", nil)
@@ -583,6 +606,12 @@ function lib.New(_, d)
   --- the `enable` that just worked.
   local function disabled()
     return isEnabled ~= nil and not isEnabled()
+  end
+
+  --- The perf-hold refusal (minor 24): one line, the collection's wording, through the host's L
+  --- when it carries `PERF_HELD`. The host's own `print` adds the tag, as for DisabledLine.
+  function Sl:PerfHeldLine()
+    return self:Text("PERF_HELD")
   end
 
   function Sl:PrintHelp()
@@ -853,6 +882,9 @@ function lib.New(_, d)
     -- Asked ONCE per dispatch rather than at each of the exits below, so a host whose
     -- `isEnabled` reads a database cannot have the answer change halfway through one command.
     local isDown = disabled()
+    -- Minor 24: the perf hold, asked once too, and only when the disabled hold is not taken, since
+    -- the disabled line wins when both are (slash-commands, *Which refusal, by hold*).
+    local isPerf = not isDown and isPerfHeld ~= nil and isPerfHeld() and true or false
 
     -- Bare /slash runs the host's `config` verb (minor 11, slash-commands-§4): the settings panel on
     -- its landing page, whose own combat refusal is what a player in a fight sees. `help` is the
@@ -902,6 +934,10 @@ function lib.New(_, d)
     -- disabled" — a true sentence and the wrong answer, since it tells a player who mistyped that
     -- their spelling was fine.
     if isDown and entry and not liveVerbs[cmd] then return refuse(self:DisabledLine(), cmd, "disabled") end
+    -- The perf hold alone (minor 24): the same verbs, the same placement after the lookup, and the
+    -- perf line in place of the disabled one, because `enabled` is on and `/<slash> enable` would
+    -- be false advice.
+    if isPerf and entry and not liveVerbs[cmd] then return refuse(self:PerfHeldLine(), cmd, "perf") end
 
     if entry then return entry[3](rest) end
 

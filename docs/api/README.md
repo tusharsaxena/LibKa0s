@@ -474,7 +474,7 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [24.2](./Slash/version-24.2-docs.md) | **`Slash.lua` 24** · `SlashParse.lua` 2 (lint only: each unread receiver written `_`, no surface change; LKA-7) | v1.129.0 (unreleased) | **Current** |
+| [24.2](./Slash/version-24.2-docs.md) | **`Slash.lua` 24** · `SlashParse.lua` 2 (the perf-hold refusal: descriptor `isPerfHeld`, `lib.PERF_HELD_LINE`, `Sl:PerfHeldLine()`, LIB-ABT-6 + LIB-PCS-10; each unread receiver written `_`, LKA-7) | v1.129.0 (unreleased) | **Current** |
 | [23.2](./Slash/version-23.2-docs.md) | **`Slash.lua` 23** (`clients` validated at registration, `WFP-RV2-LK`) · `SlashParse.lua` 2 | v1.93.0 | Superseded |
 | [22.2](./Slash/version-22.2-docs.md) | **`Slash.lua` 22** (a `commands` entry may carry `clients`, `WFP-LK-04`) · `SlashParse.lua` 2 | v1.92.0 | Superseded |
 | [21.2](./Slash/version-21.2-docs.md) | `Slash.lua` 21 · `SlashParse.lua` 2 | v1.84.0 | Superseded |
