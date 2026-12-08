@@ -221,6 +221,12 @@ Versions in this block: `LibKa0s-Core-1.0` key **21.3** (Core minor 21, CorePixe
 - The first release run, `docs/automated-tests/20261208-173207/`, read five functions above CCN 15, all written in this release; the tag's gate is zero (`automated-tests-§3`). Each is split with no behavior change, and no minor or kit revision moves again: `Sl.OnSlash` (19) hands the perf-hold read to `perfHeldNow` and both hold refusals to `gateRefused` (Slash minor 24, already moved); `Browser.Open` (17) asks `Src.TabFor` directly, which already answers nil for a nil icon (IconBrowser minor 4, already moved; the file stays at 1104 lines); `Kit.flushNotes` (16) moves its per-child test to `flushNext` and `M.__fire` (17) its matching and ordering to `fireHits` and `hitOrder` (kit revision 72, already this release's; `tests/_kit/` re-synced); the band case of `tests/test_register.lua` (19) reads each cell through `bandCellFault`.
 - Tests: none new; the existing cases for each (`tests/test_slash_perfheld.lua` and the Slash gate suites, `tests/test_icon_browser*.lua`, `tests/test_kit_flush_notes.lua`, `tests/test_mock_record.lua`, `tests/test_register.lua`) pass unchanged.
 
+Release gate (`docs/automated-tests/20261208-174215/`): lint pass, 0/0 in 483 files;
+tests pass, 6191 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Refreshed — Sim 7, SimPanel 12 and SimPanelRender 5 (`8bd0e938`, `783508b9`: `panel.onShown` and `panel.close`, both opt-in) re-read against `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` (`test_sim_panel_shown.lua` and `test_sim_panel_close.lua` new) and `docs/api/Sim/version-7.3.12.5-docs.md`; Widgets 32 (`de79080c`) touches the Footer's hairline and not `W.TestStrip`, so `tests/test_widgets_teststrip.lua` and every test-mode strip are unchanged. Hosts for step 8: AbsorbTracker, RangeMaster and KickCD, as adopters.
+
 ## v1.128.0 — 2026-12-07
 
 Opened 2026-12-07 on `feat/2026-12-07-lh-suite-hook`: Ka0s Loot History's open items after its #48/#44/#40 merge (that repo's plan `docs/superpowers/plans/2026-12-07-open-items.md`, task K1): a public per-suite hook in the test kit, so its leak-gate release stops reading kit internals, and a thinner, softer toast glow.

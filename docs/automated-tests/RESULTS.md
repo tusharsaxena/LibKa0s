@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261208-174215`](20261208-174215/) | `06292add` | clean | 1.128.0 → 1.129.0 | 0/0 | 483 | 6187/4/6191 | skip | 142089 | 20072 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261208-173207`](20261208-173207/) | `4819cd20` | clean | 1.128.0 → 1.129.0 | 0/0 | 483 | 6187/4/6191 | skip | 142076 | 20066 | 6.9 | 2.2 | 19 | 5 | **green** |
 | [`20261207-143532`](20261207-143532/) | `f97e3704` | clean | 1.127.0 → 1.128.0 | 0/0 | 457 | 5993/4/5997 | skip | 137912 | 19429 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261204-115349`](20261204-115349/) | `5fc0ec5f` | clean | 1.126.0 → 1.127.0 | 0/0 | 456 | 5982/4/5986 | skip | 137639 | 19403 | 6.9 | 2.2 | 15 | 0 | **green** |
@@ -256,10 +257,10 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **6191 cases** — 6187 passed, 0 failed, 4 skipped. The generated inventory
-[`20261208-173207/test-cases.md`](20261208-173207/test-cases.md) is the authority on which cases existed at this run;
+[`20261208-174215/test-cases.md`](20261208-174215/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **5997 → 6191** since the previous run.
+Unchanged from the previous run at 6191 cases.
 
 **4 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -283,8 +284,8 @@ never asked.
 
 ## Complexity watch list
 
-Current as of [`20261208-173207`](20261208-173207/) — **this run's measurement, not its diff.** Max CCN **19** across 20066
-functions, **5** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261208-174215`](20261208-174215/) — **this run's measurement, not its diff.** Max CCN **15** across 20072
+functions, **0** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -296,11 +297,8 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 
 | Function | CCN | Location | Disposition |
 |---|---|---|---|
-| `Sl.OnSlash` | 19 | `LibKa0s/Slash.lua` | **Peel next: fixed before the tag (`LK-REL-129`), in the commit after this bundle; the release gate needs 0 over CCN 15.** |
-| `Browser.Open` | 17 | `LibKa0s/IconBrowser.lua` | **Peel next: fixed before the tag (`LK-REL-129`), in the commit after this bundle; the release gate needs 0 over CCN 15.** |
-| `(anonymous)` | 19 | `tests/test_register.lua` | **Peel next: fixed before the tag (`LK-REL-129`), in the commit after this bundle; the release gate needs 0 over CCN 15.** |
-| `Kit.flushNotes` | 16 | `testkit/flush_notes.lua` | **Peel next: fixed before the tag (`LK-REL-129`), in the commit after this bundle; the release gate needs 0 over CCN 15.** |
-| `M.__fire` | 17 | `testkit/mock_record.lua` | **Peel next: fixed before the tag (`LK-REL-129`), in the commit after this bundle; the release gate needs 0 over CCN 15.** |
+
+None.
 
 ### Files by `layout-§1` band
 
