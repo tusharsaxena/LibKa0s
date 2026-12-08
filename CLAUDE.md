@@ -183,8 +183,8 @@ Measured 2026-12-08, the band holds twelve payload files and no suite: `LibKa0s/
 **Out of the band, with a standing trigger.** Four payload files left the band on a named seam and
 carry a trigger should they grow back: `LibKa0s/Perf.lua` (999; trigger 1000 lines; next seam the
 report sections, `addFpsLines` through `lib.__budgetOver`), `LibKa0s/Widgets.lua` (999; trigger 1000
-lines; next seam the search box), `LibKa0s/Slash.lua` (922; trigger 1000 lines; next seam the profile
-verb, `lib.ProfileNames`, `Sl:ProfileSwitch` and `Sl:CliProfile`) and `LibKa0s/DebugLog.lua` (727;
+lines; next seam the search box), `LibKa0s/Slash.lua` (970; trigger 1000 lines; next seam the profile
+verb, `lib.ProfileNames`, `Sl:ProfileSwitch` and `Sl:CliProfile`) and `LibKa0s/DebugLog.lua` (732;
 trigger 1000 lines; next seam the logging half, `append` through `CopyText`). `Perf.lua` and
 `Widgets.lua` are one line under theirs.
 
