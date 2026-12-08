@@ -73,8 +73,8 @@ local function withArt(O, inactiveH, activeH, fn)
     local f = real(kind, ...)
     rawset(f, "CreateTexture", function()
       local t, atlas = {}, nil
-      function t:SetAtlas(name) atlas = name end
-      function t:GetHeight()
+      function t.SetAtlas(_, name) atlas = name end
+      function t.GetHeight(_)
         if atlas and atlas:find("Active", 1, true) then return activeH end
         return inactiveH
       end

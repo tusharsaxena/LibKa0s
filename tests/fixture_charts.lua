@@ -40,7 +40,7 @@ function KNOWN:SetFontObject(obj)
   self.__fontSize = nil
 end
 function KNOWN:GetFontObject() return self.__fontObject end
-function KNOWN:GetFrameLevel() return 1 end
+function KNOWN.GetFrameLevel(_) return 1 end
 
 local region
 

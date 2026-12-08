@@ -26,28 +26,28 @@ return function(mocks)
   local function newRoot(owner)
     local menu = { owner = owner, titles = {}, entries = {} }
     local root = {}
-    function root:CreateTitle(text)
+    function root.CreateTitle(_, text)
       menu.titles[#menu.titles + 1] = text
       return {}
     end
-    function root:CreateCheckbox(text, isSelected, setSelected, data)
+    function root.CreateCheckbox(_, text, isSelected, setSelected, data)
       local entry = { text = text, isSelected = isSelected, setSelected = setSelected,
         data = data, enabled = true }
       local element = {}
-      function element:SetEnabled(on) entry.enabled = on and true or false end
-      function element:IsEnabled() return entry.enabled end
+      function element.SetEnabled(_, on) entry.enabled = on and true or false end
+      function element.IsEnabled(_) return entry.enabled end
       menu.entries[#menu.entries + 1] = entry
       return element
     end
 
     --- A plain button (Open skin selector): an entry that runs `onClick` when clicked.
-    function root:CreateButton(text, onClick)
+    function root.CreateButton(_, text, onClick)
       local entry = { text = text, isSelected = function() return false end, button = true,
         setSelected = function() return onClick() end, enabled = true }
       menu.entries[#menu.entries + 1] = entry
       local element = {}
-      function element:SetEnabled(on) entry.enabled = on and true or false end
-      function element:IsEnabled() return entry.enabled end
+      function element.SetEnabled(_, on) entry.enabled = on and true or false end
+      function element.IsEnabled(_) return entry.enabled end
       return element
     end
 

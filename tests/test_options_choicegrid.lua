@@ -184,8 +184,8 @@ test("widgets: ChoiceGrid cells are ordinary checkboxes, never radios and never 
   local ace = O.AceGUI
   local realCreate = ace.Create
   local checkBoxes = {}
-  ace.Create = function(self, wtype)
-    local w = realCreate(self, wtype)
+  ace.Create = function(gui, wtype)
+    local w = realCreate(gui, wtype)
     if wtype == "CheckBox" then
       -- red under: choiceCell calling SetType("radio") again -- the owner wants a checkbox that
       -- BEHAVES like a radio (one choice per row), not the widget itself turned into one (G-1)

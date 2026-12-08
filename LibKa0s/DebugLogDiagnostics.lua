@@ -47,7 +47,7 @@
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 if not lib then return end
 
-local DIAG_MINOR = 16
+local DIAG_MINOR = 17
 -- Minor 16 (Ka0s TradeCraft's plan, Task 0b): the identity header names LibKa0s-Recipes-1.0 among the
 -- running majors, directly after ForeverDB. No member change.
 -- Minor 15 (LibKa0s#124, LK-124B of Ka0sAddonsCommonTasks docs/2026-11-30-LIBKA0S_ISSUES_112_125): the
@@ -160,7 +160,7 @@ local function probeNumber(v) return v + 0 == v end
 
 --- True only for a number that can be compared and added. A secret number raises on both, so the
 --- client's own test is asked first where it exists, and the arithmetic is pcall'd either way.
-function Out:readable(v)
+function Out.readable(_, v)
   if type(v) ~= "number" then return false end
   if type(issecretvalue) == "function" then
     local ok, secret = pcall(issecretvalue, v)
@@ -616,7 +616,7 @@ end
 function lib.__installDiagnostics(D, ctx)
   --- The report as data: `{ lines = { { tag, msg }, ... }, dropped = n, capped = bool,
   --- capsHit = bool }`. Writes nothing, anywhere.
-  function D:BuildDiagnostics(spec) return build(D, ctx, spec) end
+  function D.BuildDiagnostics(_, spec) return build(D, ctx, spec) end
 
   --- A report (minor 11): `fn(out)` writes the body, `out(line)` one line (any value, through the
   --- console's `safeToString`), collected before anything is written. A body that writes nothing
@@ -627,18 +627,18 @@ function lib.__installDiagnostics(D, ctx)
   --- `REPORT_WRITTEN` line through the descriptor's `print`. A raising body still writes what it
   --- collected, plus one `<title> failed: <err>` line, and still points. Never touches the logging
   --- flag and never clears. Returns the lines written, the header included.
-  function D:Report(tag, title, fn) return runReport(D, ctx, tag, title, fn) end
+  function D.Report(_, tag, title, fn) return runReport(D, ctx, tag, title, fn) end
 
   --- `value` as report lines, rendered through the console's `safeToString` (minor 11): see
   --- `lib.Serialize`. A method, so a host's library-absent stub answers it as `Serialize(_, v)`.
-  function D:Serialize(value, opts) return serialize(value, opts, ctx.safeToString) end
+  function D.Serialize(_, value, opts) return serialize(value, opts, ctx.safeToString) end
 
   --- Build the report and append it to the console: every line through the ungated append, one
   --- repaint at the end, the console shown if it was hidden, and one chat line naming the count.
   --- Never clears. With logging off it first turns logging on through SetEnabled (minor 2), unless
   --- the descriptor sets `diagnosticsEnablesLogging = false`; it never turns logging off. Returns
   --- the number of report lines written (the enable line and the summary are SetEnabled's).
-  function D:RunDiagnostics(spec)
+  function D.RunDiagnostics(_, spec)
     if ctx.d.diagnosticsEnablesLogging ~= false and not D:IsEnabled() then D:SetEnabled(true) end
     local report = build(D, ctx, spec)
     for _, line in ipairs(report.lines) do ctx.append(line[1], line[2]) end
@@ -653,7 +653,7 @@ function lib.__installDiagnostics(D, ctx)
   --- the report (tested FIRST, case-insensitively), `on` and `off` set the flag, and anything else
   --- answers false so the host keeps its own fallback — its window toggle, its usage line, or its
   --- own topic words. Optional: the standard requires the behavior, not this call.
-  function D:DebugVerb(rest)
+  function D.DebugVerb(_, rest)
     local word = (type(rest) == "string" and rest or ""):match("^%s*(%S*)"):lower()
     if word == "diagnostics" then
       D:RunDiagnostics()

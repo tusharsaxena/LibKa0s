@@ -315,8 +315,8 @@ end)
 local function statusBar(alpha)
   local fill = { SetTexture = function() end, SetVertexColor = function() end }
   return {
-    SetStatusBarTexture = function(self, path) fill:SetTexture(path) end,
-    SetStatusBarColor = function(self, r, g, b, a) fill:SetVertexColor(r, g, b, a) end,
+    SetStatusBarTexture = function(_, path) fill:SetTexture(path) end,
+    SetStatusBarColor = function(_, r, g, b, a) fill:SetVertexColor(r, g, b, a) end,
     GetStatusBarTexture = function() return fill end,
     GetAlpha = function() return alpha or 1 end,
   }, fill

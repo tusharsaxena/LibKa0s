@@ -82,7 +82,7 @@ local function referenceStub(brand)
     return true
   end
 
-  function stubLib:New(d)
+  function stubLib.New(_, d)
     local S, depth = {}, 0
     local rows = d.rows
     -- writeThrough: one synthetic row per listed path, built once. It has no validate, normalize,

@@ -33,8 +33,8 @@ local function env(spec)
   for _, f in ipairs(files) do Loader.load("LibKa0s/" .. f .. ".lua", nil, m) end
   local ace = m.__libs["AceGUI-3.0"]
   local create = ace.Create
-  ace.Create = function(self, wtype)
-    local w = create(self, wtype)
+  ace.Create = function(gui, wtype)
+    local w = create(gui, wtype)
     if wtype == "CheckBox" then
       function w:SetDescription(v) self.desc = v; return self end
     end

@@ -127,7 +127,7 @@ if not lib then return end
 -- for the gear and every right-click (the strip's, each mark's, and a docked test strip's), over
 -- `settings`, `onSettings` and `onRightClick`; `spec.place`, the opt-in placement (WidgetsDragPlace.lua);
 -- and the X is OPTIONAL on a HUD anchor (Q5: there, lock is the close), so a host may omit `onClose`.
-local DRAG_MINOR = 18
+local DRAG_MINOR = 19
 -- Paired on the SHELL's minor as well as this file's own: a handle that attached to an older shell
 -- would publish `lib.DragHandle` beside a `lib.MODULES` the shell owns, and nothing would say the
 -- two came from different vendored copies.
@@ -835,7 +835,7 @@ local function dhAttachMethods(handle, spec)
   --- What each side of the label keeps clear on this strip: DRAG_HANDLE.RESERVE for the "?", plus
   --- HELP_HIT + CLOSE_GAP for the X and again for the gear (minor 15). Published so a host that reasons about the
   --- strip's width reads the number rather than restating the arithmetic.
-  function handle:Reserve()
+  function handle.Reserve(_)
     return dhReserve(spec)
   end
 

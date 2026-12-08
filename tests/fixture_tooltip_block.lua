@@ -75,7 +75,7 @@ function F.tip(opts)
               __minWidth = nil, __spacing = nil, __font = font, forbidden = opts.forbidden }
   function t:GetName() if opts.unnamed then return nil end return opts.secretName or self.__name end
   function t:IsForbidden() return self.forbidden == true end
-  function t:GetObjectType() return "GameTooltip" end
+  function t.GetObjectType(_) return "GameTooltip" end
   function t:GetEffectiveScale() return self.__scale or 1 end
   function t:IsShown() return self.__shown end
   function t:Show() self.__shown = true end
@@ -99,7 +99,7 @@ function F.tip(opts)
     line(self.__n, "TextRight").__text = rt
     self.__lines[self.__n] = { text = l, right = rt, r = lr, g = lg, b = lb, rr = rr, rg = rg, rb = rb }
   end
-  function t:HasScript(s)
+  function t.HasScript(_, s)
     if s == "OnTooltipCleared" then return not opts.noCleared end
     return s == "OnHide"
   end
@@ -125,10 +125,10 @@ function F.tip(opts)
   function t:SetCustomLineSpacing(s) self.__spacing = s end
   function t:GetItem() return nil, self.__link end
   --- The line `k` font strings (made when absent).
-  function t:Left(k) return line(k, "TextLeft") end
-  function t:Right(k) return line(k, "TextRight") end
+  function t.Left(_, k) return line(k, "TextLeft") end
+  function t.Right(_, k) return line(k, "TextRight") end
   --- Every global this tooltip made, removed.
-  function t:Dispose()
+  function t.Dispose(_)
     for k = 1, 64 do
       rawset(_G, name .. "TextLeft" .. k, nil)
       rawset(_G, name .. "TextRight" .. k, nil)

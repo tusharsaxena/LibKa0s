@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Charts-1.0` |
 | Files and minors | `Charts.lua` minor **3** · `ChartsRender.lua` minor **2** |
 | Shipped in | v1.108.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 2.1](./version-2.1-docs.md) (v1.105.0 – v1.107.0) — a host's `fill` stood in for a bar of data when it named no `barFill`, so the bars were drawn flat under every skin, and no chart bar wore the skin's gloss (LibKa0s#97). |
-| Superseded by | — |
+| Superseded by | [version 4.2](./version-4.2-docs.md) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (`NEEDS_CORE = 1`) |
 | Optional at call time | `LibKa0s-Pool-1.0` (the default `host.pool`), `LibKa0s-Skin-1.0` (`host.owner`), `LibKa0s-Tooltip-1.0` (where a tooltip opens, `ctx:PlaceTip`), `GameTooltip` (the default tooltip) |
 | Confirm in-game | `LibStub("LibKa0s-Charts-1.0").MODULES` → `{ Charts = 3, ChartsRender = 2 }` |
@@ -220,3 +220,7 @@ until it adopts. `ChartsRender.lua` is paired on the shell's minor (`__renderMin
 
 None as of v1.84.0's first cut. Loot History and DPS Race adopt it at their re-vendor
 (Ka0sAddonsCommonTasks `docs/2026-10-31-FINDINGS_REMEDIATION/M2_LIBRARY_RELEASE.md`, step 4).
+
+## Moving to version 4.2
+
+**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `Charts` 3 re-pins it. See [version 4.2](./version-4.2-docs.md).

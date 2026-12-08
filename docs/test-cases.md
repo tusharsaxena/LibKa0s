@@ -450,7 +450,7 @@ Total.
 
 ### test_lifecycle_debug.lua (14)
 
-- lc debug: Lifecycle is at minor 3
+- lc debug: Lifecycle is at minor 4
 - lc debug: the first hold writes one stand-down line with the hold and the set, before standDown
 - lc debug: the last release writes one stand-up line with the empty set, before standUp
 - lc debug: Set routes to the same lines as Hold and Release
@@ -970,7 +970,7 @@ Total.
 - verdict gear: Retail rebuilds on your spec change alone; Forever on talents and levels
 - verdict gear: the first lazy read announces nothing; an item still loading is unknown, then rebuilt
 - verdict gear: stand-down drops pending refresh, and nothing fires until the stand-up
-- verdict gear: VerdictGear is at minor 2 and the shell at minor 3 (the lazy stand-up, then the read seam)
+- verdict gear: VerdictGear is at minor 2 and the shell at minor 4 (the lazy stand-up, then the read seam)
 - verdict gear: StandUp{ lazy = true } keeps the handlers and reads and announces nothing
 - verdict gear: after a lazy stand-up the first Judge reads your gear, quietly, once
 - verdict gear: after a lazy stand-up each first gear ask (Snapshot, Candidate, Signature) reads quietly
@@ -985,7 +985,7 @@ Total.
 - verdict instances: each instance's signature is its own snapshot's, and a cache is never shared
 - verdict instances: a newer copy of the shell keeps every instance's host and methods
 - verdict instances: a read the host hands over replaces the library's, looked up at each call
-- verdict instances: the shell is at minor 3 (the read seam, LibKa0s#111)
+- verdict instances: the shell is at minor 4 (the read seam, LibKa0s#111)
 - verdict instances: a host that names one read gets its own for it and lib.Reads for the rest
 - verdict instances: an instance reads a newer lib.Reads, and a name added after New
 - verdict instances: a Sim-covered read answers the seam's provider while a session runs, with no host copy
@@ -1954,7 +1954,7 @@ Total.
 
 ### test_icon_browser_lease.lua (18)
 
-- icon browser lease: IconBrowser.lua is at minor 3, with ValidFileId, Resolve and Lease
+- icon browser lease: IconBrowser.lua is at minor 4, with ValidFileId, Resolve and Lease
 - icon browser lease: ValidFileId takes a positive whole number and nothing else
 - icon browser lease: Resolve answers a usable pick as it is, untinted
 - icon browser lease: Resolve falls back to the default on every unusable pick
@@ -2825,7 +2825,7 @@ Total.
 
 ### test_widgets_draghandle_anchor.lua (46)
 
-- anchor: WidgetsDragPlace is at minor 2, WidgetsDragHandle 18, Widgets 31
+- anchor: WidgetsDragPlace is at minor 2, WidgetsDragHandle 19, Widgets 31
 - anchor: AnchorSide puts the anchor under a display growing up and on top of every other
 - anchor: a compound direction decides by its vertical part
 - anchor: an explicit side wins, and a getter growth is read
@@ -6444,6 +6444,13 @@ Total.
 - prose: no non-ASCII byte reaches a player, the em dash excepted
 - prose: no retired §N.M section reference in the shipped library or the shipped kit
 
+### test_lintconfig.lua (4)
+
+- lintconfig: .luacheckrc sets no top-level ignore
+- lintconfig: .luacheckrc switches no warning class off wholesale
+- lintconfig: every files[...] ignore is narrowed to a file or a name
+- lintconfig: no source file carries a bare inline luacheck ignore
+
 ### test_register.lua (2)
 
 - every deviation id the register cites is assigned by a bundle in docs/audits/
@@ -6470,7 +6477,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 71
+- the kit is revision 72
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -7082,6 +7089,7 @@ Total.
 | test_versioning.lua | 10 |
 | test_kitsync.lua | 12 |
 | test_prose.lua | 6 |
+| test_lintconfig.lua | 4 |
 | test_register.lua | 2 |
 | test_kit_inventory.lua | 42 |
 | test_kit_eol.lua | 26 |
@@ -7100,4 +7108,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5994** |
+| **Total** | **5998** |

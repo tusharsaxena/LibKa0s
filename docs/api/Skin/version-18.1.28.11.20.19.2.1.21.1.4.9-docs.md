@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Skin-1.0` |
 | Files and minors | `Skin.lua` **18** · `SkinOwnerTokens.lua` **1** · `SkinDefs.lua` **28** · `SkinDefsOthers.lua` **11** · `SkinPaint.lua` **20** · `SkinPaintExtras.lua` **19** · `SkinPaintHud.lua` **2** · `SkinAceConfirm.lua` **1** · `SkinPaintControls.lua` **21** · `SkinPaintNav.lua` **1** · `SkinEUI.lua` **4** · `SkinAce.lua` **9** |
 | Shipped in | v1.112.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 18.1.28.10.20.19.2.1.20.1.4.9](./version-18.1.28.10.20.19.2.1.20.1.4.9-docs.md) (v1.109.0) — a disabled primary Button kept its primary fill under the disabled label; High Contrast drew its HUD shadow 2, -2 |
-| Superseded by | — |
+| Superseded by | [version 19.1.28.11.20.19.2.1.21.1.4.10](./version-19.1.28.11.20.19.2.1.21.1.4.10-docs.md) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (`NEEDS_CORE = 1`). Core members are used optionally, resolved at call time: `SkinEUI.lua`'s `SafeRegisterEvent` (with a Core that lacks it no `ADDON_LOADED` / `PLAYER_LOGIN` retry frame is made, and owners register with EllesmereUI only at `RegisterOwner`), and from `SkinPaintExtras.lua` 18 Core 16's pixel edges (with a Core that lacks them `P.px` answers its `n` and no edge is re-sized on a scale change) |
 | Confirm in-game | `LibStub("LibKa0s-Skin-1.0").MODULES` → `{ Skin = 18, SkinOwnerTokens = 1, SkinDefs = 28, SkinDefsOthers = 11, SkinPaint = 20, SkinPaintExtras = 19, SkinPaintHud = 2, SkinAceConfirm = 1, SkinPaintControls = 21, SkinPaintNav = 1, SkinEUI = 4, SkinAce = 9 }` |
 
@@ -2260,3 +2260,7 @@ the LibStub race later keeps every owner, record and facade; the resolve cache a
 - `addonName`: no consumer as of v1.83.0, kept because the scan counts a read of the Options descriptor inside a Skin file; it is `lib:New`'s `addonName`, which is passed there.
 - `thirdPartySkinAddons`: no consumer as of v1.83.0, kept because the `d` read here is EllesmereUI's saved table in `SkinEUI.lua`, not a host descriptor, so no host can pass it.
 - `thirdPartySkinsOff`: no consumer as of v1.83.0, kept because the `d` read here is EllesmereUI's saved table in `SkinEUI.lua`, not a host descriptor, so no host can pass it.
+
+## Moving to version 19.1.28.11.20.19.2.1.21.1.4.10
+
+**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `Skin` 18 or `SkinAce` 9 re-pins it. See [version 19.1.28.11.20.19.2.1.21.1.4.10](./version-19.1.28.11.20.19.2.1.21.1.4.10-docs.md).

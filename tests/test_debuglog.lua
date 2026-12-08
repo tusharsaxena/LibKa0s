@@ -864,7 +864,7 @@ end)
 test("dbg: a wider host close button pushes settings, Clear and Copy out of its way", function()
   local D = newLog{ makeCloseButton = function()
     local b = T.mocks.__stubFrame()
-    function b:GetWidth() return 24 end
+    function b.GetWidth(_) return 24 end
     return b
   end }
   D:Show()

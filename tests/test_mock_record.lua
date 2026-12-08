@@ -243,8 +243,8 @@ test("record: __fireUnconditional reaches the handler of the latest registration
   local M = buildMocks()
   local seen = {}
   local t = {}
-  function t:First() seen[#seen + 1] = "first" end
-  function t:Second() seen[#seen + 1] = "second" end
+  function t.First(_) seen[#seen + 1] = "first" end
+  function t.Second(_) seen[#seen + 1] = "second" end
   M.__libs["AceEvent-3.0"]:Embed(t)
   t:RegisterEvent("PLAYER_REGEN_DISABLED", "First")
   t:RegisterEvent("PLAYER_REGEN_DISABLED", "Second")
@@ -268,7 +268,7 @@ test("record: a second Embed in the same build keeps what __fireUnconditional ca
   local M = buildMocks()
   local hits = 0
   local t = {}
-  function t:OnCombatStart() hits = hits + 1 end
+  function t.OnCombatStart(_) hits = hits + 1 end
   M.__libs["AceEvent-3.0"]:Embed(t)
   t:RegisterEvent("PLAYER_REGEN_DISABLED", "OnCombatStart")
   t:UnregisterAllEvents()

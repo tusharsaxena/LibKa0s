@@ -19,7 +19,7 @@ local NEEDS_CORE = 1
 if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary; module absent
 
 -- Minor 21 (LibKa0s#59): /list and resetall skip a schema `note` row.
-local MAJOR, MINOR = "LibKa0s-Slash-1.0", 23
+local MAJOR, MINOR = "LibKa0s-Slash-1.0", 24
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -473,7 +473,7 @@ end
 ---                          Absent, or answering nil, CliProfile prints PROFILE_UNAVAILABLE.
 ---   debug        function  optional, minor 18. debug(tag, message), the host's gated log seam, as
 ---                          Launcher's. Each refusal this module decides writes one `Cmd` line.
-function lib:New(d)
+function lib.New(_, d)
   d = field(d, "table", {})
   checkDescriptor(d)
 
@@ -502,7 +502,7 @@ function lib:New(d)
   --- host's locale table answers an unknown key WITH THE KEY (anti-patterns #2), so a plain index
   --- accepts that synthesized string and these STRINGS become unreachable (it shipped that way in a
   --- consumer's perf panel). rawget asks whether the host actually put a value here.
-  function Sl:Text(key)
+  function Sl.Text(_, key)
     local v = strings and rawget(strings, key)
     if type(v) == "string" then return v end
     return lib.STRINGS[key]
@@ -515,7 +515,7 @@ function lib:New(d)
   --- actually in effect, most usefully. Applied at exactly three sites: a list row, a get echo and
   --- a set echo. Never on reset or resetall: an explanation of what a value means is noise stapled
   --- to an acknowledgment that the value went away.
-  function Sl:SetRowAnnotator(fn)
+  function Sl.SetRowAnnotator(_, fn)
     annotator = type(fn) == "function" and fn or nil
   end
 
@@ -553,11 +553,11 @@ function lib:New(d)
   -- ── help ─────────────────────────────────────────────────────────────────────────────────
 
   --- The chat form: indented, because each row sits under a header.
-  function Sl:HelpRows() return lib.CommandRows(d.slash, d.commands, "  ") end
+  function Sl.HelpRows(_) return lib.CommandRows(d.slash, d.commands, "  ") end
 
   --- The panel form: identical colors and spacing, no indent. A landing page renders each row as
   --- its own label, where a leading indent reads as a mistake rather than as structure.
-  function Sl:LandingRows() return lib.CommandRows(d.slash, d.commands, "") end
+  function Sl.LandingRows(_) return lib.CommandRows(d.slash, d.commands, "") end
 
   function Sl:HelpHeader()
     local version = type(d.version) == "function" and d.version() or "?"
@@ -574,7 +574,7 @@ function lib:New(d)
   --- The host's own `print` adds NS.PREFIX exactly as it does for every other line, so the tag is
   --- not built in here: a line that carried its own tag would double it in every host that prints
   --- it correctly.
-  function Sl:DisabledLine()
+  function Sl.DisabledLine(_)
     return lib.DISABLED_LINE_FORMAT:format(tostring(d.brandName or d.slash), d.slash .. " enable")
   end
 

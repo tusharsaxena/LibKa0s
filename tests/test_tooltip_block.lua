@@ -165,9 +165,9 @@ test("ShownItemID reads a shown tooltip's GetItem link, or its own Item data", f
   tip.__shown = false
   assertNil(TB.ShownItemID(tip), "hidden")
   local data = F.tip()
-  function data:GetTooltipData() return { type = 0, id = 2589 } end
+  function data.GetTooltipData(_) return { type = 0, id = 2589 } end
   assertEqual(TB.ShownItemID(data), 2589)
-  function data:GetTooltipData() return { type = 1, id = 133 } end
+  function data.GetTooltipData(_) return { type = 1, id = 133 } end
   assertNil(TB.ShownItemID(data), "a spell tooltip's id is a spell id")
   assertNil(TB.ShownItemID(F.tip({ forbidden = true })))
 end)

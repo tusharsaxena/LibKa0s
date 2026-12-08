@@ -198,8 +198,8 @@ if not mocks.LibStub:GetLibrary("LibDBIcon-1.0", true) then
   local ICON = mocks.LibStub:NewLibrary("LibDBIcon-1.0", 1)
   ICON.__buttons = {}
   function ICON:Register(name, object, db) self.__buttons[name] = { object = object, db = db } end
-  function ICON:Show() end
-  function ICON:Hide() end
+  function ICON.Show(_) end
+  function ICON.Hide(_) end
 end
 
 local seq = 0

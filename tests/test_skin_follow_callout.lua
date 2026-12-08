@@ -322,8 +322,8 @@ local function skinnedArrow(record, hudText)
   return FA.newArrow({ skin = "TestAddon" }, function(m)
     m.STANDARD_TEXT_FONT = "Fonts\\GAME.TTF"
     local Skin = m.LibStub:NewLibrary("LibKa0s-Skin-1.0", 1)
-    function Skin:Color() return nil end
-    function Skin:For()
+    function Skin.Color(_) return nil end
+    function Skin.For(_)
       return {
         HudFontSize = function(size) return size end,
         HudTextColor = function() if hudText then return hudText[1], hudText[2], hudText[3], 1 end end,

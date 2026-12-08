@@ -18,7 +18,7 @@
 -- Minors 12-19, each in its API document (docs/api/Core/): RaiseStaticPopups, the skin owner's facade,
 -- the grip tint, pixel edges (CorePixel.lua since 17), the settings-opener registry, skinBands.
 -- Minor 20 (FB-LK-01): ClassColor/ResolveColor's `standIn` and FollowColor, class -> skin -> swatch.
-local MAJOR, MINOR = "LibKa0s-Core-1.0", 20
+local MAJOR, MINOR = "LibKa0s-Core-1.0", 21
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -932,7 +932,7 @@ end
 ---
 --- The returned printer's methods are plain functions, not methods: a host does
 --- `local print = NS.Print` at file scope and calls it bare, so they must not need a self.
-function lib:New(d)
+function lib.New(_, d)
   d = type(d) == "table" and d or {}
 
   local prefix = d.prefix

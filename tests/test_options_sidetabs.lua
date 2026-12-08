@@ -229,12 +229,12 @@ end
 local function body(height)
   local rec = { points = {}, laid = 0 }
   local frame = { height = height }
-  function frame:ClearAllPoints() rec.points = {} end
-  function frame:SetPoint(p, rel, relP, x, y) rec.points[p] = { rel = rel, relP = relP, x = x, y = y } end
-  function frame:Show() rec.shown = true end
+  function frame.ClearAllPoints(_) rec.points = {} end
+  function frame.SetPoint(_, p, rel, relP, x, y) rec.points[p] = { rel = rel, relP = relP, x = x, y = y } end
+  function frame.Show(_) rec.shown = true end
   local b = { frame = frame }
-  function b:SetWidth(w) rec.width = w end
-  function b:DoLayout() rec.laid = rec.laid + 1 end
+  function b.SetWidth(_, w) rec.width = w end
+  function b.DoLayout(_) rec.laid = rec.laid + 1 end
   return b, rec
 end
 

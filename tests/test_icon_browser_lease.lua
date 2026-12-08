@@ -31,9 +31,9 @@ end
 
 -- ── the minor ───────────────────────────────────────────────────────────────────────────────
 
-test("icon browser lease: IconBrowser.lua is at minor 3, with ValidFileId, Resolve and Lease", function()
+test("icon browser lease: IconBrowser.lua is at minor 4, with ValidFileId, Resolve and Lease", function()
   local _, IB = env()
-  assertEqual(IB.MODULES.IconBrowser, 3)
+  assertEqual(IB.MODULES.IconBrowser, 4)
   assertEqual(type(IB.ValidFileId), "function")
   assertEqual(type(IB.Resolve), "function")
   assertEqual(type(IB.Lease), "function")

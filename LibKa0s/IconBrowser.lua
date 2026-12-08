@@ -74,7 +74,7 @@ if not lib then return end   -- the shell refused (no Core or Media): nothing to
 -- or nothing), IB.ValidFileId, IB.Resolve (a stored pick to its texture, tint and whether it fell back)
 -- and IB.Lease (the host seam: built on first ask, closed on stand-down, a profile change and the
 -- settings window hiding). See THE LEASE at the end of this file.
-local BROWSER_MINOR = 3
+local BROWSER_MINOR = 4
 -- Paired on the SHELL's minor as well as this file's own, as WidgetsCopyWindow.lua is.
 if lib.__browserMinor and lib.__browserMinor >= BROWSER_MINOR
   and lib.__browserShellMinor == lib.MINOR then return end
@@ -812,7 +812,7 @@ end
 --- Choose hands out only a plain FileDataID, lib.ValidFileId) }. Only `owner` and `helpers` are
 --- required.
 --- @return table browser
-function lib:New(spec)
+function lib.New(_, spec)
   if type(spec) ~= "table" or type(spec.owner) ~= "string" or spec.owner == "" then
     error("LibKa0s-IconBrowser-1.0 New: spec.owner, the host's folder, is required", 2)
   end

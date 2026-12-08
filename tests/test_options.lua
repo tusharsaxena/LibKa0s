@@ -714,7 +714,7 @@ local function namedScrollFixture()
     localstatus = { offset = 0 },
   }
   scroll.content.original_width = 400
-  function scroll:FixScroll() end
+  function scroll.FixScroll(_) end
   function scroll:SetScroll(v) self.scrolledTo = v end
 
   local function cleanup()

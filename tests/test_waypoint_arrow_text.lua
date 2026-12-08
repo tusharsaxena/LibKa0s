@@ -202,7 +202,7 @@ end)
 test("arrow text: the player's font, size, flags and shadow", function()
   local a = arrowWithFace(nil, function(m)
     local LSM = m.LibStub:NewLibrary("LibSharedMedia-3.0", 1)
-    function LSM:Fetch(kind, name) if kind == "font" and name == "Mono" then return "Fonts\\MONO.TTF" end end
+    function LSM.Fetch(_, kind, name) if kind == "font" and name == "Mono" then return "Fonts\\MONO.TTF" end end
   end)
   a:Configure({ fontFromSkin = false, font = "Mono", fontSize = 20, fontFlags = "THICKOUTLINE",
     fontShadow = false })
@@ -234,8 +234,8 @@ end)
 local function skinned(record)
   return arrowWithFace({ skin = "TestAddon" }, function(m)
     local Skin = m.LibStub:NewLibrary("LibKa0s-Skin-1.0", 1)
-    function Skin:Color() return nil end
-    function Skin:For()
+    function Skin.Color(_) return nil end
+    function Skin.For(_)
       return {
         HudFontSize = function(size, fromSkin) return fromSkin and size * 2 or size end,
         HudFont = function(fs, opts)
@@ -245,7 +245,7 @@ local function skinned(record)
       }
     end
     local LSM = m.LibStub:NewLibrary("LibSharedMedia-3.0", 1)
-    function LSM:Fetch(_, name) if name == "Mono" then return "Fonts\\MONO.TTF" end end
+    function LSM.Fetch(_, _, name) if name == "Mono" then return "Fonts\\MONO.TTF" end end
   end)
 end
 
@@ -269,8 +269,8 @@ test("arrow text: the text never takes the skin's Text role, so a skin switch ca
   local calls = 0
   local a = arrowWithFace({ skin = "TestAddon" }, function(m)
     local Skin = m.LibStub:NewLibrary("LibKa0s-Skin-1.0", 1)
-    function Skin:Color() return nil end
-    function Skin:For() return { Text = function() calls = calls + 1 end } end
+    function Skin.Color(_) return nil end
+    function Skin.For(_) return { Text = function() calls = calls + 1 end } end
   end)
   pointAhead(a, 100)
   a:SetProvider(function() return nil, 0 end, "x")

@@ -177,7 +177,7 @@ local function stubFrame(track, events)
   -- Geometry and naming must return real values, not the frame (fidelity rule 2). Deliberately NOT
   -- defining the setters (SetSize/SetWidth/...): tests spy on those by rawsetting a recorder and
   -- rawsetting nil to restore, which would erase an explicit definition for good.
-  function f:GetName() return nil end
+  function f.GetName(_) return nil end
   -- GEOMETRY IS RECORDED HERE, AND ANSWERED ONLY WHERE A TEST ASKED FOR IT. `__geomLive` is the
   -- whole opt-in, one word wide. The kit-wide flip, every frame answering what was recorded on it,
   -- was planned from revision 15 and is RETIRED at revision 35: it would churn some 308 consumer
@@ -401,7 +401,7 @@ return function()
   -- unreachable and the case passes either way.
   M.__settingsClosed = 0
   M.SettingsPanel = newFrame():Hide()    -- closed until opened, as in the client
-  function M.SettingsPanel:Close() M.__settingsClosed = M.__settingsClosed + 1 end
+  function M.SettingsPanel.Close(_) M.__settingsClosed = M.__settingsClosed + 1 end
 
   M.Settings = {
     RegisterCanvasLayoutCategory = function(panel)

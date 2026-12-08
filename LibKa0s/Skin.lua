@@ -132,7 +132,7 @@ if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary
 -- Forever client and Ka0s Default on Retail; a choice with no skin, and an unregistered owner, take it.
 -- `DEFAULT` stays Ka0s Default, the base every skin's tokens lay over and the draw fallback for a key
 -- no skin registers.
-local MAJOR, MINOR = "LibKa0s-Skin-1.0", 18
+local MAJOR, MINOR = "LibKa0s-Skin-1.0", 19
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -310,7 +310,7 @@ end
 --- on a client that is neither, the answer is Ka0s Default. A host's profile defaults read it, so a
 --- new profile, a reset and a profile with no stored skin all land on the client's default.
 --- @return string
-function lib:DefaultSkin()
+function lib.DefaultSkin(_)
   local compat = LibStub and LibStub("LibKa0s-Compat-1.0", true)
   local key = compat and type(compat.ClientKey) == "function" and compat.ClientKey()
   local skin = key and lib.CLIENT_DEFAULTS[key]
@@ -355,7 +355,7 @@ end
 -- file takes no owner token, and a primitive's slot remap leaves every slot as it was.
 lib.__tokenHelpers = { kindOf = kindOf, overlay = overlay, report = report }
 
-function lib:__Remap(_, T) return T end
+function lib.__Remap(_, _, T) return T end
 
 --- Register `owner` (the addon folder name) at the consumer's file load. `opts.get()` answers the
 --- profile's `{ source, skin }`; `opts.set(source, skin, ignore, media)` writes it (copy to every
@@ -849,7 +849,7 @@ end
 --- resolved (`ResolveSkin`), or, while EllesmereUI paints the owner, the table SkinEUI.lua derives
 --- from EllesmereUI's accent, panel color and font. What the Skin tab's "Skin's default" entries name.
 --- Shared: never write to it. Internal.
-function lib:__BaseTokens(owner)
+function lib.__BaseTokens(_, owner)
   return (baseOf(owner))
 end
 
@@ -858,7 +858,7 @@ end
 --- Ka0s Default, for a key no skin registers, and for an owner on `eui` before EllesmereUI paints
 --- it: the live fallback). An unregistered owner answers `lib.DEFAULT`. Minor 7 (LK-05 of the
 --- skinning rollout); public since minor 8 (R-9), lib-level and never a facade member.
-function lib:DrawsKey(owner)
+function lib.DrawsKey(_, owner)
   local _, key = baseOf(owner)
   return key
 end
@@ -869,7 +869,7 @@ lib.__DrawsKey = lib.DrawsKey
 --- over it (minor 6) where they resolve, its font outline mode applied (minor 9), and its owner
 --- tokens over that (minor 7). Shared: never write to it. An unregistered owner reads Ka0s Default.
 --- Internal (SkinPaint.lua's P.T and `Token` read it); a host reads tokens through `Token` and `Color`.
-function lib:__Tokens(owner)
+function lib.__Tokens(_, owner)
   local base, key = baseOf(owner)
   local t = withOutline(owner, withOverrides(owner, base))
   if not lib.__withOwnTokens then return t end

@@ -51,7 +51,7 @@ if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary
 -- attach line, no member: O.SkinPicker and O.HideSkinPicker are that file's.
 -- Minor 39 (LibKa0s#123, LK-123): lib:New attaches OptionsIconChooser.lua, the icon chooser row. One
 -- attach line, no member: O.IconChooser is that file's.
-local MAJOR, MINOR = "LibKa0s-Options-1.0", 39
+local MAJOR, MINOR = "LibKa0s-Options-1.0", 40
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -428,7 +428,7 @@ end
 ---   colorDecode(stored)        optional. -> r, g, b, a. Defaults to the {r=,g=,b=,a=} shape.
 ---   colorEncode(r, g, b, a)    optional. -> stored. Defaults to the same.
 ---   debug(tag, fmt, ...)       optional. Developer log line.
-function lib:New(d)
+function lib.New(_, d)
   -- The one field validated here, deliberately and alone. The rest of the descriptor surfaces a
   -- page-build away with a stack that names the missing callback, whereas a nil mainPanelName just
   -- yields CreateFrame("Frame", nil): an anonymous canvas that /framestack cannot attribute to the

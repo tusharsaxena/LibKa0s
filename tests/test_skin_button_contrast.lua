@@ -88,8 +88,8 @@ local function spy(alpha)
   local o = { calls = {} }
   local function rec(method) return function(self, ...) self.calls[#self.calls + 1] = { method, select("#", ...), ... } end end
   o.SetTextColor, o.SetVertexColor = rec("SetTextColor"), rec("SetVertexColor")
-  function o:GetTextColor() return 1, 1, 1, alpha end
-  function o:GetVertexColor() return 1, 1, 1, alpha end
+  function o.GetTextColor(_) return 1, 1, 1, alpha end
+  function o.GetVertexColor(_) return 1, 1, 1, alpha end
   return o
 end
 

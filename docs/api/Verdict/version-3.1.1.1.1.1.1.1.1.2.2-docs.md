@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Verdict-1.0` |
 | Files and minors | `Verdict.lua` minor **3** · `VerdictConstants.lua` minor **1** · `VerdictClassData.lua` minor **1** · `VerdictTierTokens.lua` minor **1** · `VerdictEvaluate.lua` minor **1** · `VerdictReads.lua` minor **1** · `VerdictCollect.lua` minor **1** · `VerdictFacts.lua` minor **1** · `VerdictScore.lua` minor **1** · `VerdictGear.lua` minor **2** · `VerdictSettings.lua` minor **2** (the ten secondaries paired on `Verdict.lua`'s minor) |
 | Shipped in | v1.120.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 2.1.1.1.1.1.1.1.1.2.2](./version-2.1.1.1.1.1.1.1.1.2.2-docs.md) (unreleased, superseded before v1.120.0) — `v.R` resolved each read by a bare `__index`, so no seam could wrap the instance's reads and a host whose simulator had to see them handed over a copy of every read |
-| Superseded by | — |
+| Superseded by | [version 4.1.1.1.1.1.1.1.1.2.2](./version-4.1.1.1.1.1.1.1.1.2.2-docs.md) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `LibKa0s-Compat-1.0`, `LibKa0s-Item-1.0` and `LibKa0s-Role-1.0` read at call time by the reads, each optional |
 | Confirm in-game | `LibStub("LibKa0s-Verdict-1.0").MODULES` → `{ Verdict = 3, VerdictConstants = 1, VerdictClassData = 1, VerdictTierTokens = 1, VerdictEvaluate = 1, VerdictReads = 1, VerdictCollect = 1, VerdictFacts = 1, VerdictScore = 1, VerdictGear = 2, VerdictSettings = 2 }` |
 
@@ -210,3 +210,7 @@ The events, by client (`EventsFor(client)` answers the same set): `PLAYER_EQUIPM
 Retail; `TRAIT_CONFIG_UPDATED`, `CHARACTER_POINTS_CHANGED` and `PLAYER_LEVEL_UP` on WoW Forever.
 
 The member manifest is [`members-3.1.1.1.1.1.1.1.1.2.2.json`](./members-3.1.1.1.1.1.1.1.1.2.2.json).
+
+## Moving to version 4.1.1.1.1.1.1.1.1.2.2
+
+**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `Verdict` 3 re-pins it. See [version 4.1.1.1.1.1.1.1.1.2.2](./version-4.1.1.1.1.1.1.1.1.2.2-docs.md).

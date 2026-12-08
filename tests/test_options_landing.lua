@@ -160,7 +160,7 @@ test("widgets: a POOLED frame gains ONE logo texture, and hides it when released
   local pooled  = T.mocks.__makeAceGUIWidget("SimpleGroup")
   local made    = 0
   local tex
-  function pooled.frame:CreateTexture()
+  function pooled.frame.CreateTexture(_)
     made = made + 1
     tex = textureStub()
     return tex

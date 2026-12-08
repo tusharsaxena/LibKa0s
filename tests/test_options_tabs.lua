@@ -192,22 +192,22 @@ local function instrument(O, artHeight, activeHeight, fn)
     -- The frame's OWN anchors, which the kit's base stub no-ops. The content panel's whole
     -- correctness is where its four corners land, so they have to be observable -- and so is every
     -- tab's y offset, which is what the selection-invariance case reads.
-    function f:SetPoint(point, rel, relPoint, x, y)
+    function f.SetPoint(_, point, rel, relPoint, x, y)
       rec.points[point] = { rel = rel, relPoint = relPoint, x = x, y = y }
     end
-    function f:SetHitRectInsets(l, r, t, b) rec.hit = { l, r, t, b } end
-    function f:CreateTexture()
+    function f.SetHitRectInsets(_, l, r, t, b) rec.hit = { l, r, t, b } end
+    function f.CreateTexture(_)
       local t, atlas = {}, nil
-      function t:SetAtlas(name) atlas = name; rec.atlases[#rec.atlases + 1] = name end
-      function t:GetHeight()
+      function t.SetAtlas(_, name) atlas = name; rec.atlases[#rec.atlases + 1] = name end
+      function t.GetHeight(_)
         if not artHeight then return nil end
         if atlas and atlas:find("Active", 1, true) then return activeHeight end
         return artHeight
       end
-      function t:SetPoint() end
-      function t:SetTexCoord() end
-      function t:SetColorTexture() end
-      function t:SetGradient() end
+      function t.SetPoint(_) end
+      function t.SetTexCoord(_) end
+      function t.SetColorTexture(_) end
+      function t.SetGradient(_) end
       return t
     end
     return f

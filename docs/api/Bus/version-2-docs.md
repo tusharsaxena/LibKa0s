@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Bus-1.0` |
 | Files and minors | `Bus.lua` minor **2** |
 | Shipped in | v1.56.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 1](./version-1-docs.md) |
-| Superseded by | — |
+| Superseded by | [version 3](./version-3-docs.md) |
 | Confirm in-game | `LibStub("LibKa0s-Bus-1.0").MODULES` → `{ Bus = 2 }` |
 
 ## What changed at this version
@@ -388,3 +388,7 @@ A host's test suite holds that stub to the live surface with
 5. **`UnregisterAll*` called with several targets** (`t.UnregisterAllMessages(t, other)`, a form
    CallbackHandler accepts) forgets only the record of the first when it is the target itself; the
    raw call still unregisters all of them. No consumer uses the multi-target form.
+
+## Moving to version 3
+
+**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `Bus` 2 re-pins it. See [version 3](./version-3-docs.md).
