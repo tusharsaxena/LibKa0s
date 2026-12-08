@@ -26,8 +26,8 @@ resolved for the first time; a constructor is any `New*` (Sim's `NewSeam`, Pool'
 `desc`) and argument position (Charts' second) replace `d.<field>` and the first argument; and a host's own constructor
 wrapper (`NS.NewCallout(d)`, `NS.NewToast(d)`) and no-argument getter (`engine()`, `blockLib()`, `NS.ExportLib()`) are
 learned as receivers. So Callout's five descriptor fields and fourteen of Toast's, which earlier runs read by hand, are
-now the scan's own calls (Toast's `stackGrow` is still read by hand): 26 carried host lists the scan now sees in full
-were dropped, and three of them, Sim's `HidePanel`, `IsPanelShown` and `ResetPanelPosition`, were read again by hand
+now the scan's own calls (Toast's `stackGrow` is still read by hand, and the repair below read nine more again for Quick
+Comms, whose `NS.NewToast{...}` the scan does not follow): 26 carried host lists the scan now sees in full were dropped, and three of them, Sim's `HidePanel`, `IsPanelShown` and `ResetPanelPosition`, were read again by hand
 because the scan also counts Bank Ledger's library-absent stub as a call. A row that moved for that reason
 moved because of the method, not because a host adopted anything.
 
@@ -35,11 +35,12 @@ moved because of the method, not because a host adopted anything.
 (most in Verdict, Feed, IconBrowser, Callout, Widgets and Export). Each was searched for by name in the twenty-one
 snapshots (`libs/` and `tests/_kit/` excluded) and in this library's own files, and read at every hit. Each verdict is a
 row of the run's `verdicts.tsv`, and both tables were rendered by the same `census-render.lua`, so no generated row was
-edited by hand. **Sixty-eight rows found consumers the scan cannot see**, each marked *read by hand*, and the shapes
+edited by hand. **Seventy-one rows found consumers the scan cannot see** (68 at that read, three more at the repair
+below), each marked *read by hand*, and the shapes
 repeat: a feed or browser held in a table slot or a field (`feeds[fid]`, `cell.bar`, `self._autocomplete`), a spec handed
 through a call (`NS.ChartsHost()`, `IB.Lease(spec())`), a forwarder by name (Quick Comms' `pass("SetTab")`), a facade
 member forwarding here (Skin's `S.Escape`), or a reader handed on (Item Search's `IS.Reader()` into a view's `db`). **The
-other 193 are zero**, and with the strip dock's `clear` (below) that makes 194: 150 are read inside the library only, 30 have no reader outside their own definition and the
+other 190 are zero**, and with the strip dock's `clear` (below) that makes 191: 148 are read inside the library only, 29 have no reader outside their own definition and the
 library's suite, 11 are descriptor fields no host passes, two are scan artifacts (Recipes' `build` and `rows` are
 `lib.__data`, not a descriptor), and one is a **host duplicate**: Loot History's `paletteMap`
 (`modules/AnalyticsFormat.lua:146`) is the Charts context's `paletteMap`, recorded in that run's `DECLINES.md` under the
@@ -49,24 +50,53 @@ owner's 2026-12-08 ruling that a host duplicate is a decline, not an issue.
 (a key assignment for a descriptor field, a member access otherwise); 64 sites had moved and were relocated to the
 nearest such line in the same file, 13 had no such line left and were dropped (most of them the strip dock's `clear` and
 `gap`, which the hosts no longer pass), and the scan's own hosts were added to 24 lists it now partly sees. Against
-the v1.109.0 page, besides the 487 new rows: 25 rows went from thin to consumed, most of them new hosts (TradeCraft,
-Item Search and Character Ledger on WaypointArrow, Toast, IconBrowser and Sim) and Combat Trail's toast fields, now
-visible through its wrapper; ten went from zero to thin (WaypointArrow `lib.MapWorldPos` and `lib.PlayerWorldPos`,
+the v1.109.0 page, besides the 487 new rows: 26 rows went from thin to consumed, most of them new hosts (TradeCraft,
+Item Search and Character Ledger on WaypointArrow, Toast, IconBrowser and Sim), Combat Trail's toast fields, now
+visible through its wrapper, and Toast's `stack`, which Quick Comms passes (read at the repair); ten went from zero to thin (WaypointArrow `lib.MapWorldPos` and `lib.PlayerWorldPos`,
 Media `lib.Background`, Skin `lib.SCHEMA`, Widgets `lib.BarShade`, Options `CHROME_GAP`, Perf's `L` and `onChange`,
 Sim's `Run` and `Unwrapped`); eight went from consumed to thin (Options `SkinNotice`, Widgets `lib.DRAG_HANDLE`, DebugLog's
 `onClear`, and Widgets' `anchorTo`, `font`, `gap`, `width` and `height`); and two went to zero: Callout
 `lib.MoveToSkin` (no host names it at the branch tips; v1.109.0 read Combat Trail's `core/Database.lua:104`) and the strip dock's `clear`.
 
+**The repair: every thin and zero row read again.** The review of the first commit found the hand read had stopped at
+the UNREAD rows, so a row the scan saw one or two hosts for kept the scan's blind spots: Recipes' `lib.Get` and
+`lib.ByReagent` named Trade Craft alone, but Item Search calls both through the reader it hands on (`IS.PruneLearned`
+calls `R.Get` with `R = shippedRecipes()`, `NS.Recipes`, at `modules/ItemSearch.lua:340`; `IS.CraftingRows` calls
+`reader.ByReagent` on its context's `recipes` at `modules/ItemSearchModel.lua:474`). So every scan-thin and scan-zero row
+of the six new majors and of the 487 new rows, 457 in all, was searched for by name in the twenty-one snapshots, each
+host's holders of the major's instances were listed, and every member called through one was read at its line, whatever
+its row's count. 59 verdict rows changed; the record, row by row, is `recheck-report.json` beside the data. The shapes:
+a reader or instance handed on or held in a field (Item Search's recipe reader, and ForeverDB's `Spots` as
+`me.spots = db.Spots`; Combat Trail's `self.ctx` and Loot History's `self.charts`, sixteen Charts context rows; Character
+Ledger's `A.toast` and Quick Comms' `TH.toast`, eight Toast instance rows; the preview row Skin Tester keeps in
+`body.toast` and Loot History builds through `NS.PreviewRow`, Feed's `Paint`, `Regions`, `Release` and `owner`; the lease
+Loot History's `leaseOf()` and Quick Comms' `B.Lease()` hand back, IconBrowser's `Browser`, `Open`, `StandDown` and
+`StandUp`; the arrows behind `WP.Instance()`, `(arrow or build())` and `NS.Waypoint:Arrow()`, WaypointArrow's
+`ResetPosition`, `SetTarget` and `Target`); a getter or forwarder the scan does not learn (Character Ledger's
+`C.TipBlock()` for TooltipBlock's `LineFont` and `Mark`, Trade Craft's `lib("LibKa0s-Core-1.0")` for Core's
+`lib.PixelSize`, and its `NS.SkinEscape`, which calls the facade's `Escape`); a descriptor in call-with-table form (Quick
+Comms' `NS.NewToast{...}`, nine Toast fields); and a test-strip spec. The strip dock's `dock`, `handle`, `titleBar`,
+`window`, `target` and `onOffset` gained the new hosts' strips (Character Ledger, Item Search and Trade Craft, each on
+the fields its spec passes), `handle` gained Absorb Tracker, and `dock` the host wrappers that set `opts.dock` (Combat Trail, Drop Watcher and Loot History, which the mechanical re-read had dropped as gone when
+those lines moved); `target` lost Absorb Tracker's `modules/Bar.lua:383` and Aura Master's `modules/Anchors.lua:802`, a
+unit table's key and a local the relocation had matched. Range Master's `gap`, Loot History's `titleBar`, and Absorb
+Tracker's and Drop Watcher's `Skin.OnLooksChanged` (which pointed at their library-absent stubs) were moved to the right
+line with no host change. Three zero rows found a consumer (Feed `Paint` and `Regions`, WaypointArrow `Target`) and 19
+thin rows became consumed; nothing went to zero. Verdict and Export were read and left as they were: Drop Watcher's
+`Sim:Cover` of the instance's reads answers them through its simulator, and no host line calls one; Loot History's
+`formats` is its export view's field, not the window descriptor's.
+
 | Verdict at v1.129.0 | Exports |
 |---|---|
-| consumed (three or more hosts) | 419 (24 read by hand) |
-| thin (one or two hosts) | 406 (83 read by hand) |
+| consumed (three or more hosts) | 438 (52 read by hand) |
+| thin (one or two hosts) | 390 (103 read by hand) |
 | zero, a verdict carried from v1.109.0 | 293 (288 documented, 5 deliberate host copies) |
-| zero, read at v1.129.0 | 194 (150 read inside the library only, 30 with no reader, 11 descriptor fields no host passes, 2 scan artifacts, 1 host duplicate) |
+| zero, read at v1.129.0 | 191 (148 read inside the library only, 29 with no reader, 11 descriptor fields no host passes, 2 scan artifacts, 1 host duplicate) |
 | **total** | **1312** (484 lib-level, 507 instance, 321 descriptor fields, across thirty-one majors) |
 
-The run's data, `summary.tsv`, `hits.tsv` (kept this time), `verdicts.tsv`, `issues.tsv`, both rendered tables and
-`doclines.tsv`, is in `Ka0sAddonsCommonTasks/docs/2026-12-08-COLLECTION_SWEEP/plan-data/census-v1.129.0/`, beside the
+The run's data, `summary.tsv`, `hits.tsv.gz` (kept this time, gzipped: 36 MB unpacked), `verdicts.tsv`, `issues.tsv`,
+both rendered tables, `doclines.tsv`, and the two hand-read records, `hand-read-report.json` and the repair's
+`recheck-report.json`, is in `Ka0sAddonsCommonTasks/docs/2026-12-08-COLLECTION_SWEEP/plan-data/census-v1.129.0/`, beside the
 patched tool. Thirteen "no consumer" lines in the live API documents (Media, Options, Perf, Sim, Skin and Widgets) name
 an export that now has a consumer, and each gained a note naming it. As at v1.109.0, the zero rows this run read are not written into the documents as
 new lines; this page and `doclines.tsv` carry them. Everything from the v1.109.0 stamp below the next rule to *Method* is the earlier pages' text, kept as
@@ -694,8 +724,10 @@ header and nothing else:
 The roster read is unchanged; the run printed the twenty-one folders it read before scanning. The steps below are the
 v1.83.0 method, as amended by these six changes. The blind spots that remain are the ones step 5 and the last paragraph
 name, plus a holder the scan still does not learn: a table slot (`feeds[fid]`), a field (`cell.bar`,
-`self._autocomplete`), a function body longer than one `return`, and a descriptor handed through a call
-(`NS.ChartsHost()`, `IB.Lease(spec())`).
+`self._autocomplete`, `self.ctx`, `A.toast`), a function body longer than one `return` (`C.TipBlock()`,
+`WP.Instance()`), a getter that takes an argument (`lib("LibKa0s-Core-1.0")`), a reader handed on as a parameter
+(`R.Get`, `ctx.recipes`), a constructor called with a table and no parentheses (`NS.NewToast{...}`), and a descriptor
+handed through a call (`NS.ChartsHost()`, `IB.Lease(spec())`) or set field by field on a wrapper's `opts`.
 
 **The v1.83.0 run** used the v1.75.0 copy of the tool unchanged, with the sixteen-addon roster it reads from `ADDONS.md`,
 and rendered with `census-render.lua table|zero|doclines . v1.83.0 16`. Its data, `summary.tsv`, `hits.tsv` and the carried
@@ -913,8 +945,6 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Feed | `lib.STRATA` | read by another library file: `Callout.lua:739` | call 0 · name-only 110 · test 133 | zero — kept, documented |
 | Feed | `lib.WIDTH` | read by another library file: `Callout.lua:648` | call 0 · name-only 56 · test 65 | zero — kept, documented |
 | Feed | `IsLocked` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 26 · def 9 · test 40 | zero — kept, documented |
-| Feed | `Paint` (instance) | internal only: read at `Feed.lua:287` | call 0 · name-only 142 · def 26 · test 80 | zero — kept, documented |
-| Feed | `Regions` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 16 · test 68 | zero — kept, documented |
 | Feed | `Repaint` (instance) | read by another library file: `Skin.lua:480` | call 0 · name-only 13 · def 6 · test 17 | zero — kept, documented |
 | Feed | `RepaintAll` (instance) | no host calls it; the library's own suite is its only reader | call 0 · def 1 | zero — kept, documented |
 | Feed | `Update` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 46 · def 23 · test 236 | zero — kept, documented |
@@ -1036,7 +1066,6 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | WaypointArrow | `SetProvider` (instance) | read by another library file: `Sim.lua:229` | call 0 · name-only 9 · def 7 · test 20 | zero — kept, documented |
 | WaypointArrow | `Stats` (instance) | read by another library file: `RecipesForever.lua:288` | call 0 · name-only 44 · def 17 · test 539 | zero — kept, documented |
 | WaypointArrow | `Suspended` (instance) | no host calls it; the library's own suite is its only reader | call 0 · def 1 · test 6 | zero — kept, documented |
-| WaypointArrow | `Target` (instance) | read by another library file: `IconBrowserSources.lua:101` | call 0 · name-only 8 · def 5 · test 328 | zero — kept, documented |
 | WaypointArrow | `arrive` (descriptor) | no descriptor passes it (Skill Master's one `Arrow:New`, modules/WaypointArrow.lua:209) | call 0 | zero — kept, documented |
 | WaypointArrow | `canDrag` (descriptor) | no descriptor passes it; the omission is recorded at the call | call 0 | zero — kept, documented |
 | WaypointArrow | `far` (descriptor) | no descriptor passes it | call 0 | zero — kept, documented |
@@ -1279,7 +1308,7 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 ## Every export
 
 Consumers lists each calling host with its first production call when there are three or fewer,
-and the host names otherwise. Every hit with its file and line is in a run's `hits.tsv` (the v1.129.0 run's is `census-v1.129.0/hits.tsv` in the 2026-12-08 bundle, the v1.83.0 run's is `census-v1.83.0/hits.tsv` in the 2026-10-31 bundle, the v1.75.0 run's `census-v1.75.0/hits.tsv` in the 2026-10-22 bundle; the v1.71.0 run's was not kept, see [Method](#method)). A row read by hand names the call site that reading found. Hits for an
+and the host names otherwise. Every hit with its file and line is in a run's `hits.tsv` (the v1.129.0 run's is `census-v1.129.0/hits.tsv.gz` in the 2026-12-08 bundle, gzipped, the v1.83.0 run's is `census-v1.83.0/hits.tsv` in the 2026-10-31 bundle, the v1.75.0 run's `census-v1.75.0/hits.tsv` in the 2026-10-22 bundle; the v1.71.0 run's was not kept, see [Method](#method)). A row read by hand names the call site that reading found. Hits for an
 export called by three or more hosts are capped there at five per host per class, and the counts
 here are uncapped.
 
@@ -1294,7 +1323,7 @@ here are uncapped.
 | Core | `lib.MakeResizable` | 10: BankLedger, CharacterLedger, CombatTrail, DropWatcher, ItemSearch, LibKa0sSkinTester, LootHistory, MultiMeters, OutfitterReborn, QuickComms | call 11 · name-only 18 · def 2 · stub 10 · test 55 | consumed (10) |
 | Core | `lib.New` | all 21 | call 21 · name-only 281 · def 49 · stub 33 · test 1240 | consumed (21) |
 | Core | `lib.OpenSettings` | AuraMaster `settings/PresetPicker.lua:488` | call 1 · name-only 26 · def 11 · test 65 | thin (1) |
-| Core | `lib.PixelSize` | DropWatcher `modules/IconStyle.lua:149` | call 1 · name-only 2 · def 1 · test 20 | thin (1) |
+| Core | `lib.PixelSize` | DropWatcher `modules/IconStyle.lua:149`; TradeCraft `modules/MatsBarSlot.lua:126` | call 1 · name-only 2 · def 1 · test 20 | thin (2, read by hand) |
 | Core | `lib.PixelStop` | PremadeGroupsFilterExtension `core/CoreSetup.lua:105` | call 1 · name-only 1 · def 1 · stub 1 · test 2 | thin (1) |
 | Core | `lib.RGBA` | ConsumableMaster `core/CoreSetup.lua:163`; MultiMeters `core/CoreSetup.lua:243`; QuickComms `settings/SchemaMembers.lua:447` | call 4 · name-only 7 · stub 2 · test 49 | consumed (3) |
 | Core | `lib.RaiseStaticPopups` | 5: AuraMaster, CombatTrail, LootHistory, OutfitterReborn, RangeMaster | call 6 · name-only 4 · stub 2 · test 7 | consumed (5) |
@@ -1347,8 +1376,8 @@ here are uncapped.
 | TooltipBlock | `Hang` (instance) | ItemSearch `modules/ItemSearchTip.lua:1002` | call 2 | thin (1) |
 | TooltipBlock | `Held` (instance) | none | call 0 · name-only 3 · def 2 · test 89 | zero — kept, documented |
 | TooltipBlock | `Hung` (instance) | none | call 0 · test 9 | zero — kept, documented |
-| TooltipBlock | `LineFont` (instance) | ItemSearch `modules/ItemSearchTip.lua:1107`; LootHistory `modules/HoldingsTip.lua:493` | call 4 · name-only 2 · test 4 | thin (2) |
-| TooltipBlock | `Mark` (instance) | ItemSearch `modules/ItemSearchTip.lua:1230`; LootHistory `modules/HoldingsTip.lua:519`; TradeCraft `modules/Tooltip.lua:319` | call 3 · name-only 49 · def 5 · stub 20 · test 155 | consumed (3) |
+| TooltipBlock | `LineFont` (instance) | CharacterLedger `modules/Chrome.lua:239`; ItemSearch `modules/ItemSearchTip.lua:1107`; LootHistory `modules/HoldingsTip.lua:493` | call 4 · name-only 2 · test 4 | consumed (3, read by hand) |
+| TooltipBlock | `Mark` (instance) | 4: CharacterLedger, ItemSearch, LootHistory, TradeCraft | call 3 · name-only 49 · def 5 · stub 20 · test 155 | consumed (4, read by hand) |
 | TooltipBlock | `Marked` (instance) | ItemSearch `modules/ItemSearchTip.lua:1134`; LootHistory `modules/HoldingsTip.lua:513`; TradeCraft `modules/Tooltip.lua:313` | call 5 · name-only 2 · def 1 · test 4 | consumed (3) |
 | TooltipBlock | `MinWidth` (instance) | CharacterLedger `modules/Chrome.lua:221` | call 0 · name-only 10 · def 5 · test 29 | thin (1, read by hand) |
 | TooltipBlock | `ReleaseAll` (instance) | ItemSearch `modules/ItemSearchTip.lua:1277`; LootHistory `modules/HoldingsTip.lua:736`; TradeCraft `modules/Tooltip.lua:529` | call 3 · name-only 82 · def 14 · test 57 | consumed (3) |
@@ -1477,7 +1506,7 @@ here are uncapped.
 | ForeverDB | `lib.RewardFrom` | ItemSearch `modules/ItemSearchModel.lua:613` | call 0 · name-only 1 · def 3 · test 3 | thin (1, read by hand) |
 | ForeverDB | `lib.SearchItems` | ItemSearch `modules/ItemSearch.lua:155` | call 1 · name-only 2 · def 3 · test 7 | thin (1) |
 | ForeverDB | `lib.SkinnedFrom` | ItemSearch `modules/ItemSearchModel.lua:546`; TradeCraft `modules/Classify.lua:108` | call 2 · name-only 1 · def 3 · test 3 | thin (2, read by hand) |
-| ForeverDB | `lib.Spots` | TradeCraft `core/WaypointSetup.lua:48` | call 2 · name-only 2 · def 1 · test 7 | thin (1) |
+| ForeverDB | `lib.Spots` | ItemSearch `modules/ItemSearch.lua:384`; TradeCraft `core/WaypointSetup.lua:48` | call 2 · name-only 2 · def 1 · test 7 | thin (2, read by hand) |
 | ForeverDB | `lib.StartsQuest` | ItemSearch `modules/ItemSearchModel.lua:614` | call 0 · name-only 1 · def 1 · test 2 | thin (1, read by hand) |
 | ForeverDB | `lib.Status` | ItemSearch `modules/ItemSearch.lua:108`; TradeCraft `modules/Diagnostics.lua:71` | call 3 · name-only 27 · def 18 · test 221 | thin (2) |
 | ForeverDB | `lib.TrainerSpells` | none | call 0 | zero — kept, documented |
@@ -1486,10 +1515,10 @@ here are uncapped.
 | ForeverDB | `lib.WorldToMap` | none | call 0 | zero — kept, documented |
 | Recipes | `lib.Build` | ItemSearch `modules/Diagnostics.lua:64`; TradeCraft `modules/Diagnostics.lua:78` | call 2 · name-only 81 · def 80 · test 511 | thin (2) |
 | Recipes | `lib.ByMade` | TradeCraft `modules/Classify.lua:120` | call 2 · test 11 | thin (1) |
-| Recipes | `lib.ByReagent` | TradeCraft `modules/ReagentCard.lua:133` | call 3 · name-only 1 · test 18 | thin (1) |
+| Recipes | `lib.ByReagent` | ItemSearch `modules/ItemSearchModel.lua:474`; TradeCraft `modules/ReagentCard.lua:133` | call 3 · name-only 1 · test 18 | thin (2, read by hand) |
 | Recipes | `lib.Count` | ItemSearch `modules/Diagnostics.lua:64`; TradeCraft `modules/Diagnostics.lua:78` | call 3 · name-only 38 · def 28 · test 487 | thin (2) |
 | Recipes | `lib.GatherNode` | ItemSearch `modules/ItemSearchModel.lua:125`; TradeCraft `modules/Classify.lua:97` | call 3 · test 11 | thin (2) |
-| Recipes | `lib.Get` | TradeCraft `core/Compat.lua:698` | call 5 · name-only 622 · def 62 · stub 19 · test 2693 | thin (1) |
+| Recipes | `lib.Get` | ItemSearch `modules/ItemSearch.lua:340`; TradeCraft `core/Compat.lua:698` | call 5 · name-only 622 · def 62 · stub 19 · test 2693 | thin (2, read by hand) |
 | Recipes | `build` (descriptor) | none | call 0 | zero — kept, documented |
 | Recipes | `rows` (descriptor) | none | call 0 | zero — kept, documented |
 | Verdict | `lib.C` | ItemSearch `core/Constants.lua:230` | call 1 · name-only 50 · def 2 · test 3351 | thin (1) |
@@ -1625,40 +1654,40 @@ here are uncapped.
 | Toast | `lib.STACK_GAP` | DropWatcher `core/ToastSetup.lua:36` | call 1 | thin (1) |
 | Toast | `lib.STRATA` | none | call 0 · name-only 110 · test 133 | zero — kept, documented |
 | Toast | `lib.WIDTH` | none | call 0 · name-only 56 · test 65 | zero — kept, documented |
-| Toast | `Attach` (instance) | DropWatcher `modules/Toast.lua:393` | call 2 · name-only 29 · def 21 · test 87 | thin (1) |
-| Toast | `Clear` (instance) | CombatTrail `modules/BestToast.lua:482`; DropWatcher `modules/Toast.lua:741`; TradeCraft `modules/Tracker.lua:461` | call 4 · name-only 63 · def 28 · stub 21 · test 697 | consumed (3) |
+| Toast | `Attach` (instance) | DropWatcher `modules/Toast.lua:393`; QuickComms `modules/AutoThank_Toast.lua:95` | call 2 · name-only 29 · def 21 · test 87 | thin (2, read by hand) |
+| Toast | `Clear` (instance) | 5: CharacterLedger, CombatTrail, DropWatcher, QuickComms, TradeCraft | call 4 · name-only 63 · def 28 · stub 21 · test 697 | consumed (5, read by hand) |
 | Toast | `Current` (instance) | CombatTrail `modules/BestToast.lua:323`; DropWatcher `modules/Toast.lua:643` | call 2 · name-only 63 · def 13 · test 441 | thin (2) |
 | Toast | `Dismiss` (instance) | DropWatcher `modules/Toast.lua:628` | call 1 · name-only 4 · def 5 · test 18 | thin (1) |
 | Toast | `Frame` (instance) | DropWatcher `modules/Toast.lua:816` | call 1 · name-only 84 · def 38 · stub 3 · test 1453 | thin (1) |
 | Toast | `FrameFor` (instance) | DropWatcher `modules/Toast.lua:290` | call 1 · name-only 13 · def 5 · test 221 | thin (1) |
-| Toast | `Hold` (instance) | DropWatcher `modules/Toast.lua:580` | call 2 · name-only 4 · def 6 · stub 38 · test 180 | thin (1) |
+| Toast | `Hold` (instance) | DropWatcher `modules/Toast.lua:580`; QuickComms `modules/AutoThank_Toast.lua:376` | call 2 · name-only 4 · def 6 · stub 38 · test 180 | thin (2, read by hand) |
 | Toast | `Pause` (instance) | DropWatcher `modules/Toast.lua:633` | call 1 · name-only 7 · def 4 · test 43 | thin (1) |
-| Toast | `Preview` (instance) | CombatTrail `modules/BestToast.lua:454` | call 1 · name-only 177 · def 9 · test 1114 | thin (1) |
-| Toast | `Refresh` (instance) | CombatTrail `modules/BestToast.lua:475`; DropWatcher `modules/Toast.lua:762` | call 3 · name-only 411 · def 85 · stub 1 · test 1199 | thin (2) |
-| Toast | `Release` (instance) | DropWatcher `modules/Toast.lua:580` | call 2 · name-only 24 · def 11 · stub 37 · test 240 | thin (1) |
-| Toast | `Remove` (instance) | CombatTrail `modules/BestToast.lua:406`; DropWatcher `modules/Toast.lua:612` | call 7 · name-only 25 · def 15 · test 158 | thin (2) |
+| Toast | `Preview` (instance) | CombatTrail `modules/BestToast.lua:454`; QuickComms `modules/AutoThank_Toast.lua:357` | call 1 · name-only 177 · def 9 · test 1114 | thin (2, read by hand) |
+| Toast | `Refresh` (instance) | CharacterLedger `modules/Alerts.lua:484`; CombatTrail `modules/BestToast.lua:475`; DropWatcher `modules/Toast.lua:762` | call 3 · name-only 411 · def 85 · stub 1 · test 1199 | consumed (3, read by hand) |
+| Toast | `Release` (instance) | DropWatcher `modules/Toast.lua:580`; QuickComms `modules/AutoThank_Toast.lua:310` | call 2 · name-only 24 · def 11 · stub 37 · test 240 | thin (2, read by hand) |
+| Toast | `Remove` (instance) | 4: CharacterLedger, CombatTrail, DropWatcher, QuickComms | call 7 · name-only 25 · def 15 · test 158 | consumed (4, read by hand) |
 | Toast | `ResetPosition` (instance) | CombatTrail `modules/BestToast.lua:478`; DropWatcher `modules/Toast.lua:790` | call 2 · name-only 19 · def 22 · test 35 | thin (2) |
 | Toast | `Resume` (instance) | DropWatcher `modules/Toast.lua:636` | call 1 · name-only 29 · def 58 · test 342 | thin (1) |
 | Toast | `SetStack` (instance) | DropWatcher `modules/Toast.lua:777` | call 1 · def 4 | thin (1) |
-| Toast | `Show` (instance) | CombatTrail `modules/BestToast.lua:393`; DropWatcher `modules/Toast.lua:598`; TradeCraft `modules/Tracker.lua:106` | call 5 · name-only 689 · def 31 · stub 24 · test 2460 | consumed (3) |
+| Toast | `Show` (instance) | 5: CharacterLedger, CombatTrail, DropWatcher, QuickComms, TradeCraft | call 5 · name-only 689 · def 31 · stub 24 · test 2460 | consumed (5, read by hand) |
 | Toast | `Stats` (instance) | CombatTrail `modules/BestToast.lua:491`; DropWatcher `modules/Toast.lua:579` | call 7 · name-only 37 · def 17 · test 539 | thin (2) |
 | Toast | `Visible` (instance) | DropWatcher `modules/Toast.lua:285` | call 1 · name-only 10 · def 13 · test 116 | thin (1) |
-| Toast | `build` (descriptor) | 4: CharacterLedger, CombatTrail, DropWatcher, TradeCraft | call 4 | consumed (4) |
+| Toast | `build` (descriptor) | 5: CharacterLedger, CombatTrail, DropWatcher, QuickComms, TradeCraft | call 4 | consumed (5, read by hand) |
 | Toast | `debug` (descriptor) | CharacterLedger `modules/Alerts.lua:474`; CombatTrail `modules/BestToast.lua:370` | call 2 | thin (2) |
-| Toast | `defaultPosition` (descriptor) | DropWatcher `modules/Toast.lua:562` | call 1 | thin (1) |
-| Toast | `draggable` (descriptor) | CharacterLedger `modules/Alerts.lua:470`; CombatTrail `modules/BestToast.lua:367`; DropWatcher `modules/Toast.lua:567` | call 3 | consumed (3) |
-| Toast | `duration` (descriptor) | CharacterLedger `modules/Alerts.lua:469`; CombatTrail `modules/BestToast.lua:363`; DropWatcher `modules/Toast.lua:563` | call 3 | consumed (3) |
-| Toast | `getPosition` (descriptor) | CharacterLedger `modules/Alerts.lua:472`; CombatTrail `modules/BestToast.lua:368`; DropWatcher `modules/Toast.lua:568` | call 3 | consumed (3) |
+| Toast | `defaultPosition` (descriptor) | DropWatcher `modules/Toast.lua:562`; QuickComms `modules/AutoThank_Toast.lua:246` | call 1 | thin (2, read by hand) |
+| Toast | `draggable` (descriptor) | 4: CharacterLedger, CombatTrail, DropWatcher, QuickComms | call 3 | consumed (4, read by hand) |
+| Toast | `duration` (descriptor) | 4: CharacterLedger, CombatTrail, DropWatcher, QuickComms | call 3 | consumed (4, read by hand) |
+| Toast | `getPosition` (descriptor) | 4: CharacterLedger, CombatTrail, DropWatcher, QuickComms | call 3 | consumed (4, read by hand) |
 | Toast | `height` (descriptor) | CombatTrail `modules/BestToast.lua:362`; DropWatcher `modules/Toast.lua:552` | call 2 | thin (2) |
-| Toast | `maxQueue` (descriptor) | DropWatcher `modules/Toast.lua:553` | call 1 | thin (1) |
-| Toast | `name` (descriptor) | 4: CharacterLedger, CombatTrail, DropWatcher, TradeCraft | call 4 | consumed (4) |
+| Toast | `maxQueue` (descriptor) | DropWatcher `modules/Toast.lua:553`; QuickComms `modules/AutoThank_Toast.lua:238` | call 1 | thin (2, read by hand) |
+| Toast | `name` (descriptor) | 5: CharacterLedger, CombatTrail, DropWatcher, QuickComms, TradeCraft | call 4 | consumed (5, read by hand) |
 | Toast | `owner` (descriptor) | 5: CharacterLedger, CombatTrail, DropWatcher, QuickComms, TradeCraft | call 8 | consumed (5) |
 | Toast | `scale` (descriptor) | CombatTrail `modules/BestToast.lua:364`; DropWatcher `modules/Toast.lua:564` | call 2 | thin (2) |
-| Toast | `setPosition` (descriptor) | CharacterLedger `modules/Alerts.lua:473`; CombatTrail `modules/BestToast.lua:369`; DropWatcher `modules/Toast.lua:569` | call 3 | consumed (3) |
+| Toast | `setPosition` (descriptor) | 4: CharacterLedger, CombatTrail, DropWatcher, QuickComms | call 3 | consumed (4, read by hand) |
 | Toast | `sound` (descriptor) | CharacterLedger `modules/Alerts.lua:465`; CombatTrail `modules/BestToast.lua:365`; DropWatcher `modules/Toast.lua:565` | call 3 | consumed (3) |
 | Toast | `soundFile` (descriptor) | CombatTrail `modules/BestToast.lua:366` | call 1 | thin (1) |
 | Toast | `soundKit` (descriptor) | none | call 0 | zero — kept, documented |
-| Toast | `stack` (descriptor) | CharacterLedger `modules/Alerts.lua:462`; DropWatcher `modules/Toast.lua:556` | call 2 | thin (2) |
+| Toast | `stack` (descriptor) | CharacterLedger `modules/Alerts.lua:462`; DropWatcher `modules/Toast.lua:556`; QuickComms `modules/AutoThank_Toast.lua:236` | call 2 | consumed (3, read by hand) |
 | Toast | `stackGap` (descriptor) | DropWatcher `modules/Toast.lua:559` | call 1 | thin (1) |
 | Toast | `stackGrow` (descriptor) | DropWatcher `modules/Toast.lua:557`; QuickComms `modules/AutoThank_Toast.lua:237` | call 1 | thin (2, read by hand) |
 | Toast | `width` (descriptor) | CharacterLedger `modules/Alerts.lua:462`; CombatTrail `modules/BestToast.lua:361`; DropWatcher `modules/Toast.lua:551` | call 3 | consumed (3) |
@@ -1692,12 +1721,12 @@ here are uncapped.
 | Feed | `Get` (instance) | LootHistory `modules/ToastFeed.lua:264` | call 0 · name-only 627 · def 62 · stub 19 · test 2693 | thin (1, read by hand) |
 | Feed | `Hold` (instance) | LootHistory `modules/ToastFeed.lua:428` | call 0 · name-only 6 · def 6 · stub 38 · test 180 | thin (1, read by hand) |
 | Feed | `IsLocked` (instance) | none | call 0 · name-only 26 · def 9 · test 40 | zero — kept, documented |
-| Feed | `Paint` (instance) | none | call 0 · name-only 142 · def 26 · test 80 | zero — kept, documented |
+| Feed | `Paint` (instance) | LibKa0sSkinTester `modules/ShowroomWidgets.lua:334`; LootHistory `settings/PanelToastLayout.lua:551` | call 0 · name-only 142 · def 26 · test 80 | thin (2, read by hand) |
 | Feed | `Preview` (instance) | LootHistory `modules/ToastFeed.lua:193` | call 0 · name-only 178 · def 9 · test 1114 | thin (1, read by hand) |
 | Feed | `Push` (instance) | LootHistory `modules/ToastFeed.lua:103` | call 0 · name-only 5 · def 2 · test 66 | thin (1, read by hand) |
 | Feed | `Refresh` (instance) | LootHistory `modules/ToastFeed.lua:192` | call 0 · name-only 414 · def 85 · stub 1 · test 1199 | thin (1, read by hand) |
-| Feed | `Regions` (instance) | none | call 0 · name-only 16 · test 68 | zero — kept, documented |
-| Feed | `Release` (instance) | LootHistory `modules/ToastFeed.lua:439` | call 0 · name-only 26 · def 11 · stub 37 · test 240 | thin (1, read by hand) |
+| Feed | `Regions` (instance) | LootHistory `settings/PanelToastLayout.lua:514` | call 0 · name-only 16 · test 68 | thin (1, read by hand) |
+| Feed | `Release` (instance) | LibKa0sSkinTester `modules/ShowroomWidgets.lua:345`; LootHistory `modules/ToastFeed.lua:439` | call 0 · name-only 26 · def 11 · stub 37 · test 240 | thin (2, read by hand) |
 | Feed | `Repaint` (instance) | none | call 0 · name-only 13 · def 6 · test 17 | zero — kept, documented |
 | Feed | `RepaintAll` (instance) | none | call 0 · def 1 | zero — kept, documented |
 | Feed | `SetClickThrough` (instance) | LootHistory `modules/ToastFeed.lua:427` | call 0 · name-only 3 · def 1 · test 4 | thin (1, read by hand) |
@@ -1716,7 +1745,7 @@ here are uncapped.
 | Feed | `onEnter` (descriptor) | LootHistory `modules/ToastFeed.lua:62` | call 0 | thin (1, read by hand) |
 | Feed | `onLeave` (descriptor) | LootHistory `modules/ToastFeed.lua:63` | call 0 | thin (1, read by hand) |
 | Feed | `onMoved` (descriptor) | LootHistory `modules/ToastFeed.lua:64` | call 0 | thin (1, read by hand) |
-| Feed | `owner` (descriptor) | LootHistory `core/FeedSetup.lua:45` | call 4 | thin (1) |
+| Feed | `owner` (descriptor) | LibKa0sSkinTester `modules/ShowroomWidgets.lua:340`; LootHistory `core/FeedSetup.lua:45` | call 4 | thin (2, read by hand) |
 | Feed | `strata` (descriptor) | LootHistory `modules/ToastFeed.lua:55` | call 0 | thin (1, read by hand) |
 | Feed | `strings` (descriptor) | LootHistory `modules/ToastFeed.lua:67` | call 0 | thin (1, read by hand) |
 | Callout | `lib.ANIMS` | none | call 0 | zero — kept, documented |
@@ -1865,18 +1894,18 @@ here are uncapped.
 | WaypointArrow | `IsShown` (instance) | CharacterLedger `modules/WaypointArrow.lua:229` | call 1 · name-only 583 · def 17 · stub 43 · test 4810 | thin (1) |
 | WaypointArrow | `MenuItems` (instance) | none | call 0 · test 3 | zero — kept, documented |
 | WaypointArrow | `OpenMenu` (instance) | none | call 0 · name-only 11 · def 4 · test 38 | zero — kept, documented |
-| WaypointArrow | `ResetPosition` (instance) | CharacterLedger `modules/WaypointArrow.lua:371` | call 1 · name-only 20 · def 22 · test 35 | thin (1) |
+| WaypointArrow | `ResetPosition` (instance) | CharacterLedger `modules/WaypointArrow.lua:371`; ItemSearch `modules/ItemSearchWaypoint.lua:243` | call 1 · name-only 20 · def 22 · test 35 | thin (2, read by hand) |
 | WaypointArrow | `Resume` (instance) | TradeCraft `core/WaypointSetup.lua:157` | call 1 · name-only 29 · def 58 · test 342 | thin (1) |
 | WaypointArrow | `SampleShown` (instance) | none | call 0 | zero — kept, documented |
 | WaypointArrow | `SetLocked` (instance) | none | call 0 · name-only 21 · def 13 · test 75 | zero — kept, documented |
 | WaypointArrow | `SetPosition` (instance) | none | call 0 · name-only 7 · def 3 · test 27 | zero — kept, documented |
 | WaypointArrow | `SetProvider` (instance) | none | call 0 · name-only 9 · def 7 · test 20 | zero — kept, documented |
-| WaypointArrow | `SetTarget` (instance) | CharacterLedger `modules/WaypointArrow.lua:274` | call 1 · name-only 2 | thin (1) |
+| WaypointArrow | `SetTarget` (instance) | CharacterLedger `modules/WaypointArrow.lua:274`; ItemSearch `modules/ItemSearchWaypoint.lua:222`; TradeCraft `core/WaypointSetup.lua:135` | call 1 · name-only 2 | consumed (3, read by hand) |
 | WaypointArrow | `ShowSample` (instance) | CharacterLedger `modules/WaypointArrow.lua:328` | call 2 · name-only 2 · def 1 · test 7 | thin (1) |
 | WaypointArrow | `Stats` (instance) | none | call 0 · name-only 44 · def 17 · test 539 | zero — kept, documented |
 | WaypointArrow | `Suspend` (instance) | TradeCraft `core/WaypointSetup.lua:155` | call 1 · name-only 15 · def 64 · test 250 | thin (1) |
 | WaypointArrow | `Suspended` (instance) | none | call 0 · def 1 · test 6 | zero — kept, documented |
-| WaypointArrow | `Target` (instance) | none | call 0 · name-only 8 · def 5 · test 328 | zero — kept, documented |
+| WaypointArrow | `Target` (instance) | TradeCraft `modules/Diagnostics.lua:127` | call 0 · name-only 8 · def 5 · test 328 | thin (1, read by hand) |
 | WaypointArrow | `Update` (instance) | CharacterLedger `modules/WaypointArrow.lua:232` | call 1 · name-only 45 · def 23 · test 236 | thin (1) |
 | WaypointArrow | `addon` (descriptor) | CharacterLedger `modules/WaypointArrow.lua:210`; ItemSearch `modules/ItemSearchWaypoint.lua:170`; TradeCraft `core/WaypointSetup.lua:97` | call 3 | consumed (3) |
 | WaypointArrow | `arrive` (descriptor) | none | call 0 | zero — kept, documented |
@@ -1915,29 +1944,29 @@ here are uncapped.
 | Charts | `lib.tipText` | none | call 0 · test 45 | zero — kept, documented |
 | Charts | `lib.truncate` | CombatTrail `modules/Results_Insights.lua:490` | call 1 · test 5 | thin (1) |
 | Charts | `PlaceTip` (instance) | CombatTrail `core/ChartsSetup.lua:28`; LootHistory `modules/AnalyticsCharts.lua:29` | call 0 · name-only 3 · test 14 | thin (2, read by hand) |
-| Charts | `Pool` (instance) | DropWatcher `modules/InsightsSections.lua:126` | call 7 · name-only 200 · test 181 | thin (1) |
-| Charts | `ReleaseAll` (instance) | DropWatcher `modules/WindowInsights.lua:304` | call 1 · name-only 84 · def 14 · test 57 | thin (1) |
+| Charts | `Pool` (instance) | CombatTrail `modules/Results_Insights.lua:411`; DropWatcher `modules/InsightsSections.lua:126`; LootHistory `modules/Analytics.lua:252` | call 7 · name-only 200 · test 181 | consumed (3, read by hand) |
+| Charts | `ReleaseAll` (instance) | CombatTrail `modules/Results_Insights.lua:979`; DropWatcher `modules/WindowInsights.lua:304`; LootHistory `modules/Analytics.lua:634` | call 1 · name-only 84 · def 14 · test 57 | consumed (3, read by hand) |
 | Charts | `Reskin` (instance) | none | call 0 · name-only 21 · def 14 · test 138 | zero — kept, documented |
-| Charts | `acquire` (instance) | DropWatcher `modules/InsightsSections.lua:126` | call 1 · name-only 3 · def 10 · test 21 | thin (1) |
+| Charts | `acquire` (instance) | CombatTrail `modules/Results_Insights.lua:485`; DropWatcher `modules/InsightsSections.lua:126` | call 1 · name-only 3 · def 10 · test 21 | thin (2, read by hand) |
 | Charts | `bindBarText` (instance) | none | call 0 | zero — kept, documented |
-| Charts | `card` (instance) | CombatTrail `modules/Results_Insights.lua:778`; DropWatcher `modules/WindowInsights.lua:145` | call 2 · name-only 43 · def 2 · stub 5 · test 1068 | thin (2) |
-| Charts | `listPanel` (instance) | CombatTrail `modules/Results_Insights.lua:787`; DropWatcher `modules/InsightsSections.lua:98` | call 2 · name-only 3 · def 1 | thin (2) |
+| Charts | `card` (instance) | CombatTrail `modules/Results_Insights.lua:778`; DropWatcher `modules/WindowInsights.lua:145`; LootHistory `modules/FarmInsightsView.lua:221` | call 2 · name-only 43 · def 2 · stub 5 · test 1068 | consumed (3, read by hand) |
+| Charts | `listPanel` (instance) | CombatTrail `modules/Results_Insights.lua:787`; DropWatcher `modules/InsightsSections.lua:98`; LootHistory `modules/Analytics.lua:241` | call 2 · name-only 3 · def 1 | consumed (3, read by hand) |
 | Charts | `paletteColor` (instance) | DropWatcher `modules/InsightsSections.lua:207` | call 1 · name-only 2 · def 1 · test 16 | thin (1) |
 | Charts | `paletteMap` (instance) | none | call 0 · def 1 | zero — host duplicate → DECLINES.md |
 | Charts | `placeAxisLine` (instance) | none | call 0 | zero — kept, documented |
-| Charts | `placeHeader` (instance) | DropWatcher `modules/InsightsSections.lua:150` | call 1 · name-only 1 · def 2 · stub 1 · test 1 | thin (1) |
+| Charts | `placeHeader` (instance) | CombatTrail `modules/Results_Insights.lua:513`; DropWatcher `modules/InsightsSections.lua:150` | call 1 · name-only 1 · def 2 · stub 1 · test 1 | thin (2, read by hand) |
 | Charts | `placeScale` (instance) | none | call 0 | zero — kept, documented |
-| Charts | `renderBarSection` (instance) | DropWatcher `modules/InsightsSections.lua:159` | call 1 · name-only 12 · test 1 | thin (1) |
-| Charts | `renderLegend` (instance) | DropWatcher `modules/InsightsSections.lua:167` | call 1 · name-only 5 | thin (1) |
-| Charts | `renderListPanel` (instance) | DropWatcher `modules/InsightsSections.lua:223` | call 1 · name-only 4 | thin (1) |
-| Charts | `renderRangeSection` (instance) | DropWatcher `modules/InsightsSections.lua:256` | call 1 · name-only 1 | thin (1) |
-| Charts | `renderStackedBarSection` (instance) | DropWatcher `modules/InsightsSections.lua:166` | call 1 · name-only 4 | thin (1) |
-| Charts | `renderStrip` (instance) | DropWatcher `modules/InsightsSections.lua:267` | call 1 · name-only 7 | thin (1) |
-| Charts | `sectionDivider` (instance) | DropWatcher `modules/InsightsSections.lua:97` | call 1 · name-only 1 · test 1 | thin (1) |
-| Charts | `sectionHeader` (instance) | CombatTrail `modules/Results_Insights.lua:782`; DropWatcher `modules/InsightsSections.lua:96` | call 2 · name-only 7 · test 1 | thin (2) |
-| Charts | `setCard` (instance) | DropWatcher `modules/WindowInsights.lua:278` | call 1 · name-only 2 | thin (1) |
+| Charts | `renderBarSection` (instance) | CombatTrail `modules/Results_Insights.lua:434`; DropWatcher `modules/InsightsSections.lua:159`; LootHistory `modules/Analytics.lua:338` | call 1 · name-only 12 · test 1 | consumed (3, read by hand) |
+| Charts | `renderLegend` (instance) | CombatTrail `modules/Results_Insights.lua:414`; DropWatcher `modules/InsightsSections.lua:167`; LootHistory `modules/Analytics.lua:545` | call 1 · name-only 5 | consumed (3, read by hand) |
+| Charts | `renderListPanel` (instance) | CombatTrail `modules/Results_Insights.lua:590`; DropWatcher `modules/InsightsSections.lua:223`; LootHistory `modules/Analytics.lua:526` | call 1 · name-only 4 | consumed (3, read by hand) |
+| Charts | `renderRangeSection` (instance) | CombatTrail `modules/Results_Insights.lua:448`; DropWatcher `modules/InsightsSections.lua:256` | call 1 · name-only 1 | thin (2, read by hand) |
+| Charts | `renderStackedBarSection` (instance) | CombatTrail `modules/Results_Insights.lua:564`; DropWatcher `modules/InsightsSections.lua:166`; LootHistory `modules/Analytics.lua:567` | call 1 · name-only 4 | consumed (3, read by hand) |
+| Charts | `renderStrip` (instance) | CombatTrail `modules/Results_Insights.lua:411`; DropWatcher `modules/InsightsSections.lua:267`; LootHistory `modules/Analytics.lua:461` | call 1 · name-only 7 | consumed (3, read by hand) |
+| Charts | `sectionDivider` (instance) | DropWatcher `modules/InsightsSections.lua:97`; LootHistory `modules/AnalyticsCharts.lua:53` | call 1 · name-only 1 · test 1 | thin (2, read by hand) |
+| Charts | `sectionHeader` (instance) | CombatTrail `modules/Results_Insights.lua:782`; DropWatcher `modules/InsightsSections.lua:96`; LootHistory `modules/Analytics.lua:214` | call 2 · name-only 7 · test 1 | consumed (3, read by hand) |
+| Charts | `setCard` (instance) | CombatTrail `modules/Results_Insights.lua:967`; DropWatcher `modules/WindowInsights.lua:278`; LootHistory `modules/FarmInsightsView.lua:293` | call 1 · name-only 2 | consumed (3, read by hand) |
 | Charts | `showTip` (instance) | CombatTrail `modules/Results_Insights.lua:466` | call 1 · def 5 · test 3 | thin (1) |
-| Charts | `strip` (instance) | CombatTrail `modules/Results_Insights.lua:785`; DropWatcher `modules/InsightsSections.lua:99` | call 2 · name-only 85 · def 6 · stub 14 · test 3326 | thin (2) |
+| Charts | `strip` (instance) | CombatTrail `modules/Results_Insights.lua:785`; DropWatcher `modules/InsightsSections.lua:99`; LootHistory `modules/Analytics.lua:238` | call 2 · name-only 85 · def 6 · stub 14 · test 3326 | consumed (3, read by hand) |
 | Charts | `barFill` (descriptor) | CombatTrail `core/ChartsSetup.lua:66`; LootHistory `modules/AnalyticsCharts.lua:43` | call 1 | thin (2, read by hand) |
 | Charts | `colors` (descriptor) | CombatTrail `core/ChartsSetup.lua:68` | call 0 | thin (1, read by hand) |
 | Charts | `fill` (descriptor) | CombatTrail `core/ChartsSetup.lua:65` | call 0 | thin (1, read by hand) |
@@ -1972,7 +2001,7 @@ here are uncapped.
 | Skin | `lib.DEFAULT` | CombatTrail `core/SkinSetup.lua:166`; LootHistory `core/SkinSetup.lua:901` | call 2 · name-only 14 · stub 21 · test 59 | thin (2) |
 | Skin | `lib.DefaultSkin` | all 21 | call 21 · test 44 | consumed (21) |
 | Skin | `lib.DrawsKey` | PremadeGroupsFilterExtension `modules/Diagnostics.lua:103` | call 1 · test 5 | thin (1) |
-| Skin | `lib.Escape` | 4: CombatTrail, PartyFrameEnhanced, RangeMaster, WhatGroup | call 0 · name-only 10 · def 2 · stub 18 · test 308 | consumed (4, read by hand) |
+| Skin | `lib.Escape` | 5: CombatTrail, PartyFrameEnhanced, RangeMaster, TradeCraft, WhatGroup | call 0 · name-only 10 · def 2 · stub 18 · test 308 | consumed (5, read by hand) |
 | Skin | `lib.FROM_SKIN` | PartyFrameEnhanced `core/SkinSetup.lua:152` | call 1 · name-only 16 · stub 65 · test 64 | thin (1) |
 | Skin | `lib.FollowOnce` | 8: AbsorbTracker, AuraMaster, ConsumableMaster, DropWatcher, KickCD, MultiMeters, PartyFrameEnhanced, QuickComms | call 16 · test 11 | consumed (8) |
 | Skin | `lib.For` | all 21 | call 21 · name-only 26 · def 5 · test 240 | consumed (21) |
@@ -2089,12 +2118,12 @@ here are uncapped.
 | Widgets | `applySkin` (descriptor) | none | call 0 | zero — kept, documented |
 | Widgets | `backdrop` (descriptor) | none | call 0 | zero — kept, documented |
 | Widgets | `clear` (descriptor) | none | call 0 | zero — kept, documented |
-| Widgets | `dock` (descriptor) | 7: AbsorbTracker, AuraMaster, BankLedger, KickCD, MultiMeters, OutfitterReborn, RangeMaster | call 0 | consumed (7, read by hand) |
+| Widgets | `dock` (descriptor) | 13: AbsorbTracker, AuraMaster, BankLedger, CharacterLedger, CombatTrail, DropWatcher, ItemSearch, KickCD, LootHistory, MultiMeters, OutfitterReborn, RangeMaster, TradeCraft | call 0 | consumed (13, read by hand) |
 | Widgets | `editWidth` (descriptor) | MultiMeters `modules/Export_Modal.lua:350` | call 1 | thin (1) |
 | Widgets | `font` (descriptor) | BankLedger `modules/Export.lua:285`; MultiMeters `modules/Export_Modal.lua:348` | call 2 | thin (2) |
 | Widgets | `fontSize` (descriptor) | MultiMeters `modules/Export_Modal.lua:349` | call 1 | thin (1) |
-| Widgets | `gap` (descriptor) | RangeMaster `modules/Container.lua:596` | call 0 | thin (1, read by hand) |
-| Widgets | `handle` (descriptor) | AuraMaster `modules/Anchors.lua:1278`; KickCD `modules/SimStrip.lua:93`; RangeMaster `modules/Container.lua:690` | call 0 | consumed (3, read by hand) |
+| Widgets | `gap` (descriptor) | RangeMaster `modules/Container.lua:691` | call 0 | thin (1, read by hand) |
+| Widgets | `handle` (descriptor) | 5: AbsorbTracker, AuraMaster, KickCD, RangeMaster, TradeCraft | call 0 | consumed (5, read by hand) |
 | Widgets | `height` (descriptor) | LibKa0sSkinTester `modules/ShowroomWidgets.lua:222`; MultiMeters `modules/Export_Modal.lua:346` | call 2 | thin (2) |
 | Widgets | `hoverXs` (descriptor) | none | call 0 | zero — kept, documented |
 | Widgets | `inset` (descriptor) | none | call 0 | zero — kept, documented |
@@ -2102,15 +2131,15 @@ here are uncapped.
 | Widgets | `makeCloseButton` (descriptor) | none | call 0 | zero — kept, documented |
 | Widgets | `markers` (descriptor) | none | call 0 | zero — kept, documented |
 | Widgets | `name` (descriptor) | BankLedger `modules/Export.lua:283`; LibKa0sSkinTester `modules/ShowroomWidgets.lua:221`; MultiMeters `modules/Export_Modal.lua:344` | call 3 | consumed (3) |
-| Widgets | `onOffset` (descriptor) | 4: BankLedger, DropWatcher, LootHistory, MultiMeters | call 0 | consumed (4, read by hand) |
+| Widgets | `onOffset` (descriptor) | 6: BankLedger, DropWatcher, ItemSearch, LootHistory, MultiMeters, TradeCraft | call 0 | consumed (6, read by hand) |
 | Widgets | `onSettings` (descriptor) | none | call 0 | zero — kept, documented |
 | Widgets | `scrollName` (descriptor) | none | call 0 | zero — kept, documented |
 | Widgets | `series` (descriptor) | none | call 0 | zero — kept, documented |
-| Widgets | `target` (descriptor) | 5: AbsorbTracker, AuraMaster, DropWatcher, KickCD, RangeMaster | call 0 | consumed (5, read by hand) |
+| Widgets | `target` (descriptor) | 4: DropWatcher, KickCD, RangeMaster, TradeCraft | call 0 | consumed (4, read by hand) |
 | Widgets | `title` (descriptor) | BankLedger `modules/Export.lua:284`; LibKa0sSkinTester `modules/ShowroomWidgets.lua:222`; MultiMeters `modules/Export_Modal.lua:347` | call 3 | consumed (3) |
-| Widgets | `titleBar` (descriptor) | 6: BankLedger, CombatTrail, DropWatcher, LootHistory, MultiMeters, OutfitterReborn | call 0 | consumed (6, read by hand) |
+| Widgets | `titleBar` (descriptor) | 9: BankLedger, CharacterLedger, CombatTrail, DropWatcher, ItemSearch, LootHistory, MultiMeters, OutfitterReborn, TradeCraft | call 0 | consumed (9, read by hand) |
 | Widgets | `width` (descriptor) | LibKa0sSkinTester `modules/ShowroomWidgets.lua:222`; MultiMeters `modules/Export_Modal.lua:345` | call 2 | thin (2) |
-| Widgets | `window` (descriptor) | 5: BankLedger, CombatTrail, DropWatcher, LootHistory, MultiMeters | call 0 | consumed (5, read by hand) |
+| Widgets | `window` (descriptor) | 8: BankLedger, CharacterLedger, CombatTrail, DropWatcher, ItemSearch, LootHistory, MultiMeters, TradeCraft | call 0 | consumed (8, read by hand) |
 | Widgets | `xMax` (descriptor) | none | call 0 | zero — kept, documented |
 | Widgets | `xMin` (descriptor) | none | call 0 | zero — kept, documented |
 | Widgets | `yMax` (descriptor) | none | call 0 | zero — kept, documented |
@@ -2422,14 +2451,14 @@ here are uncapped.
 | IconBrowser | `lib.ValidColor` | LootHistory `modules/HoldingsTip.lua:168`; OutfitterReborn `modules/IconBrowserSetup.lua:68`; QuickComms `modules/Library.lua:288` | call 4 · name-only 2 · def 1 · test 6 | consumed (3) |
 | IconBrowser | `lib.ValidFileId` | OutfitterReborn `modules/IconBrowserSetup.lua:77` | call 1 · name-only 2 · def 1 · test 8 | thin (1) |
 | IconBrowser | `lib.WOWHEAD_ICONS` | none | call 0 · test 2 | zero — kept, documented |
-| IconBrowser | `Browser` (instance) | OutfitterReborn `modules/IconBrowserSetup.lua:205` | call 1 · name-only 160 · def 3 · stub 9 · test 765 | thin (1) |
+| IconBrowser | `Browser` (instance) | LootHistory `settings/PanelTooltip.lua:245`; OutfitterReborn `modules/IconBrowserSetup.lua:205`; QuickComms `settings/IconBrowser.lua:82` | call 1 · name-only 160 · def 3 · stub 9 · test 765 | consumed (3, read by hand) |
 | IconBrowser | `Built` (instance) | none | call 0 · name-only 1 · def 1 · test 57 | zero — kept, documented |
 | IconBrowser | `Cancel` (instance) | LootHistory `settings/PanelTooltip.lua:285`; OutfitterReborn `modules/IconBrowserSetup.lua:248`; QuickComms `settings/IconBrowser.lua:99` | call 3 · name-only 160 · def 14 · stub 10 · test 177 | consumed (3, read by hand) |
 | IconBrowser | `Choose` (instance) | QuickComms `settings/IconBrowser.lua:98` | call 0 · test 118 | thin (1, read by hand) |
 | IconBrowser | `IsOpen` (instance) | OutfitterReborn `modules/IconBrowserSetup.lua:251`; QuickComms `settings/IconBrowser.lua:100` | call 1 · name-only 12 · def 9 · test 183 | thin (2, read by hand) |
 | IconBrowser | `IsStoodDown` (instance) | LootHistory `settings/PanelTooltip.lua:413` | call 1 · name-only 432 · def 20 · stub 2 · test 303 | thin (1) |
 | IconBrowser | `LinkWindow` (instance) | QuickComms `settings/IconBrowser.lua:110` | call 0 · test 3 | thin (1, read by hand) |
-| IconBrowser | `Open` (instance) | OutfitterReborn `modules/IconBrowserSetup.lua:194`; QuickComms `settings/IconBrowser.lua:97` | call 1 · name-only 97 · def 32 · stub 5 · test 994 | thin (2, read by hand) |
+| IconBrowser | `Open` (instance) | LootHistory `settings/PanelToastElement.lua:345`; OutfitterReborn `modules/IconBrowserSetup.lua:194`; QuickComms `settings/IconBrowser.lua:97` | call 1 · name-only 97 · def 32 · stub 5 · test 994 | consumed (3, read by hand) |
 | IconBrowser | `ProfileChanged` (instance) | QuickComms `settings/IconBrowser.lua:127` | call 1 | thin (1) |
 | IconBrowser | `Revalidate` (instance) | QuickComms `settings/IconBrowser.lua:126` | call 1 · test 1 | thin (1) |
 | IconBrowser | `ScrollTo` (instance) | QuickComms `settings/IconBrowser.lua:107` | call 0 · name-only 5 · def 3 · test 8 | thin (1, read by hand) |
@@ -2439,8 +2468,8 @@ here are uncapped.
 | IconBrowser | `SetGlyphSet` (instance) | QuickComms `settings/IconBrowser.lua:104` | call 0 | thin (1, read by hand) |
 | IconBrowser | `SetSearch` (instance) | QuickComms `settings/IconBrowser.lua:105` | call 0 · test 4 | thin (1, read by hand) |
 | IconBrowser | `SetTab` (instance) | LootHistory `settings/PanelTooltip.lua:326`; QuickComms `settings/IconBrowser.lua:102` | call 0 · name-only 6 · def 1 · test 19 | thin (2, read by hand) |
-| IconBrowser | `StandDown` (instance) | OutfitterReborn `modules/IconBrowserSetup.lua:256` | call 1 · name-only 61 · def 44 · stub 32 · test 125 | thin (1) |
-| IconBrowser | `StandUp` (instance) | OutfitterReborn `modules/IconBrowserSetup.lua:260` | call 1 · name-only 48 · def 29 · stub 34 · test 96 | thin (1) |
+| IconBrowser | `StandDown` (instance) | LootHistory `settings/PanelTooltip.lua:294`; OutfitterReborn `modules/IconBrowserSetup.lua:256` | call 1 · name-only 61 · def 44 · stub 32 · test 125 | thin (2, read by hand) |
+| IconBrowser | `StandUp` (instance) | LootHistory `settings/PanelTooltip.lua:300`; OutfitterReborn `modules/IconBrowserSetup.lua:260` | call 1 · name-only 48 · def 29 · stub 34 · test 96 | thin (2, read by hand) |
 | IconBrowser | `State` (instance) | LootHistory `settings/PanelTooltip.lua:324`; QuickComms `settings/IconBrowser.lua:108` | call 0 · name-only 896 · def 10 · stub 49 · test 2895 | thin (2, read by hand) |
 | IconBrowser | `Widgets` (instance) | QuickComms `settings/IconBrowser.lua:109` | call 0 · name-only 59 · test 628 | thin (1, read by hand) |
 | IconBrowser | `L` (descriptor) | QuickComms `settings/IconBrowser.lua:66` | call 1 | thin (1) |
@@ -2622,9 +2651,12 @@ At v1.129.0 the tool was the copy in
 bounded runner, past its default 900-second limit, hence the raised `KA0S_KIT_TIMEOUT_S`. At v1.109.0 the v1.83.0 copy
 ran the same way against each addon's `master`, in eight minutes. Copy the tool out of a frozen bundle before changing
 it, and write a run's output to a folder of its own, never into a frozen bundle. Render from inside the output folder
-with `lua census-render.lua table|zero|doclines . <stamp> <roster size>`.
+with `lua census-render.lua table|zero|doclines . <stamp> <roster size>`; the renderer reads `hits.tsv`, so a kept run
+whose hits are stored gzipped (`hits.tsv.gz`, v1.129.0) is unpacked into a scratch copy first.
 
-Then read every export whose verdict moved, every new export, and every call hit that sits in a host's degradation stub,
+Then read every export whose verdict moved, every new export, every thin or zero row of a new major or a new export
+(not only the UNREAD ones: a host that hands a reader on or holds an instance in a field hides behind one scanned host
+as well as behind none), and every call hit that sits in a host's degradation stub,
 and update `verdicts.tsv` and this page together. A carried `hand_hosts` list is re-checked against the new snapshots:
 a site still counts when its line names the export. The tool classifies hits, but only reading the code settles a
 verdict.
