@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Launcher-1.0` |
 | Files and minors | `Launcher.lua` minor **12** |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 11](./version-11-docs.md) (v1.105.0) — the same surface, with its unread receivers declared as an implicit `self` |
 | Superseded by | — |

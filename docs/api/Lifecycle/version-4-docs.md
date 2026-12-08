@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Lifecycle-1.0` |
 | Files and minors | `Lifecycle.lua` minor **4** |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 3](./version-3-docs.md) (v1.65.0) — the same surface, with its unread receivers declared as an implicit `self` |
 | Superseded by | — |

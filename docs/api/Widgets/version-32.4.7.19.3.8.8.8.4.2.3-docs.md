@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **32** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **8** · `WidgetsHeader.lua` **4** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 31.4.7.18.3.8.8.7.4.2.2](./version-31.4.7.18.3.8.8.7.4.2.2-docs.md) (v1.126.0) — its unread receivers named `_`, a drag handle with no host guard that compared a secret scale or width (`LKA-25`), the Footer's `opts.pixelStopAt` (the pixel watch stops at the host's window), and `place.width` (the width a placed handle and its docked strips take, stated by the host) |
 | Superseded by | — |

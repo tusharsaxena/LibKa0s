@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Bus-1.0` |
 | Files and minors | `Bus.lua` minor **3** |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 2](./version-2-docs.md) (v1.56.0) — the same surface, with its unread receivers declared as an implicit `self` |
 | Superseded by | — |

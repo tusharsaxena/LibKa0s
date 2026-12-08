@@ -12,7 +12,7 @@
 | First released in | v1.128.0 |
 | Status | Superseded |
 | Supersedes | [version 70](version-70-docs.md) — no per-suite hook, so a host that released what a finished suite left behind before the leak gate measured it had to wrap `Kit.test` and read the registry through `Kit.__tests()`, an internal |
-| Superseded by | [version 72](version-72-docs.md) (v1.129.0, unreleased) — the mocks name an unread receiver `_` (lint only) |
+| Superseded by | [version 72](version-72-docs.md) (v1.129.0) — the mocks name an unread receiver `_` (lint only) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `71` |
 

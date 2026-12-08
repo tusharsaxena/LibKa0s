@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-DebugLog-1.0` |
 | Files and minors | `DebugLog.lua` minor **24** · `DebugLogDiagnostics.lua` minor **17** · `DebugLogGates.lua` minor **2** · `DebugLogWindow.lua` minor **5** |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 23.16.1.5](./version-23.16.1.5-docs.md) (v1.127.0) — the same surface without the unchanged-pass suffix (descriptor `unchangedSuffix`, `lib.UNCHANGED_SUFFIX_FORMAT`), and with its unread receivers declared as an implicit `self` |
 | Superseded by | — |

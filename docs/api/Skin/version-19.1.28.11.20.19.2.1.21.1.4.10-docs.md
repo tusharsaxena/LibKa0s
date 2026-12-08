@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Skin-1.0` |
 | Files and minors | `Skin.lua` **19** · `SkinOwnerTokens.lua` **1** · `SkinDefs.lua` **28** · `SkinDefsOthers.lua` **11** · `SkinPaint.lua` **20** · `SkinPaintExtras.lua` **19** · `SkinPaintHud.lua` **2** · `SkinAceConfirm.lua` **1** · `SkinPaintControls.lua` **21** · `SkinPaintNav.lua` **1** · `SkinEUI.lua` **4** · `SkinAce.lua` **10** |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 18.1.28.11.20.19.2.1.21.1.4.9](./version-18.1.28.11.20.19.2.1.21.1.4.9-docs.md) (v1.112.0) — the same surface without `Escape` and the facade's `S.Escape`, and with its unread receivers declared as an implicit `self` |
 | Superseded by | — |

@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor 5 · `FeedModel.lua` minor 8 (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **8** (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor 3 (paired on `Feed.lua`'s minor) |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 5.8.7.3.3.3](./version-5.8.7.3.3.3-docs.md) (v1.128.0) — the glow's four ADD strips each ran the full length of their side, so every corner was lit twice, and a glow at `glowIntensity` 0 kept the clock running for nothing it drew |
 | Superseded by | — |

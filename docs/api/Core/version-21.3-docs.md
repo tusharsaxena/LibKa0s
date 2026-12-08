@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Core-1.0` |
 | Files and minors | `Core.lua` minor **21** · `CorePixel.lua` minor **3** |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 20.2](./version-20.2-docs.md) (v1.123.0) — its unread receivers named `_`, a pixel watch that stops where the host says (`PixelStop`, `RefreshPixels`), and a frame size compared before it was asked whether it is secret |
 | Superseded by | — |

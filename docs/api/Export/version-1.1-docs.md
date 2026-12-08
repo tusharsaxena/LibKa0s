@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Export-1.0` |
 | Files and minors | `Export.lua` minor **1** · `ExportWindow.lua` minor **1** |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | — (the first version of this major) |
 | Superseded by | — |

@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Toast-1.0` |
 | File | `Toast.lua` minor **5** |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 4](./version-4-docs.md) (v1.88.0 – v1.128.0) — a builder's returned width or height, or a size field, was compared before it was asked whether it is secret |
 | Superseded by | — |

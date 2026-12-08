@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-IconBrowser-1.0` |
 | Files and minors | `IconBrowserSources.lua` minor **1** · `IconBrowserWindow.lua` minor **3** · `IconBrowser.lua` minor **4** · `IconBrowserLease.lua` minor **1** (new) |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 1.3.3](./version-1.3.3-docs.md) (v1.123.0) — the surface less `req.fileIdOnly` and `spec.onPickerOpen` / `onPickerClose`, with its swatch's picker tracking hooked on the pooled frame, its unread receivers declared as an implicit `self`, and the stored pick and the lease inside `IconBrowser.lua` |
 | Superseded by | — |

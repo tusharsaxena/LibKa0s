@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Charts-1.0` |
 | Files and minors | `Charts.lua` minor **4** · `ChartsRender.lua` minor **2** |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 3.2](./version-3.2-docs.md) (v1.108.0) — the same surface, with its unread receivers declared as an implicit `self` |
 | Superseded by | — |

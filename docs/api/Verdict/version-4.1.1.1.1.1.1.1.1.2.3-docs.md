@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Verdict-1.0` |
 | Files and minors | `Verdict.lua` minor **4** · `VerdictConstants.lua` minor **1** · `VerdictClassData.lua` minor **1** · `VerdictTierTokens.lua` minor **1** · `VerdictEvaluate.lua` minor **1** · `VerdictReads.lua` minor **1** · `VerdictCollect.lua` minor **1** · `VerdictFacts.lua` minor **1** · `VerdictScore.lua` minor **1** · `VerdictGear.lua` minor **2** · `VerdictSettings.lua` minor **3** (the ten secondaries paired on `Verdict.lua`'s minor) |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 3.1.1.1.1.1.1.1.1.2.2](./version-3.1.1.1.1.1.1.1.1.2.2-docs.md) (v1.120.0) — the same surface, with its unread receivers declared as an implicit `self` and each editor tab's note 6 px above its grid |
 | Superseded by | — |

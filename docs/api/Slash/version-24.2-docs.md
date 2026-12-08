@@ -10,7 +10,7 @@
 | Major | `LibKa0s-Slash-1.0` |
 | Files and minors | `Slash.lua` **24** · `SlashParse.lua` **2** |
 | Version key | `<Slash>.<SlashParse>`, in load order — the same two numbers `lib.MODULES` reports |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 23.2](./version-23.2-docs.md) (v1.93.0) — the same surface plus the perf-hold refusal (`isPerfHeld`, `lib.PERF_HELD_LINE`, `Sl:PerfHeldLine()`), with its unread receivers named `_` |
 | Superseded by | — |

@@ -10,7 +10,7 @@
 | Major | `LibKa0s-Sim-1.0` |
 | Files and minors | `Sim.lua` **7** · `SimTimeline.lua` **3** · `SimPanel.lua` **12** · `SimPanelRender.lua` **5** |
 | Version key | `<Sim>.<SimTimeline>.<SimPanel>.<SimPanelRender>` = `7.3.12.5` |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 6.3.11.4](./version-6.3.11.4-docs.md) (v1.120.0 – v1.128.0) — the step window told no host when it was shown or hidden, and `New` refused `d.panel.close`, so a host wrapped the instance's `ShowPanel`, hooked the frame by its global name, and pinned the panel by hiding its private `closeButton` and editing `UISpecialFrames`. |
 | Superseded by | — |

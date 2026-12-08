@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Recipes-1.0` |
 | Files and minors | `Recipes.lua` minor **2** · `RecipesForever.lua` minor **1** (`DATA_MINOR`, generated) · `GatherNodes.lua` minor **1** (`GATHER_MINOR`) |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 1.1.1](./version-1.1.1-docs.md) (v1.127.0 to v1.128.0) — every empty list was one shared table that raised on assignment but let `table.insert` and `rawset` write through to every later caller |
 | Superseded by | — |

@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-TooltipBlock-1.0` |
 | Files and minors | `TooltipBlock.lua` minor **2** |
-| Shipped in | v1.129.0 (unreleased) |
+| Shipped in | v1.129.0 |
 | Status | **Current** |
 | Supersedes | [version 1](./version-1-docs.md) (v1.123.0 to v1.128.0) — the same surface, with `block:LineFont` reading the string's font, its object and that object's font up to three times each per call |
 | Superseded by | — |
