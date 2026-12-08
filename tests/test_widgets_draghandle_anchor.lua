@@ -84,8 +84,8 @@ end
 
 -- ── the versions ─────────────────────────────────────────────────────────────────────────────
 
-test("anchor: WidgetsDragPlace is at minor 2, WidgetsDragHandle 19, Widgets 32", function()
-  assertEqual(W.MODULES.WidgetsDragPlace, 2)
+test("anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 32", function()
+  assertEqual(W.MODULES.WidgetsDragPlace, 3)
   assertEqual(W.MODULES.WidgetsDragHandle, 19)
   assertEqual(W.MODULES.Widgets, 32)
   assertEqual(W.__placeShellMinor, W.MINOR, "paired on the live shell")
@@ -246,6 +246,145 @@ test("anchor: a frame extent re-places on its size change, without a width re-fi
   ext:__fire("OnSizeChanged")
   mocks.InCombatLockdown = saved
   assertEqual(h:GetWidth(), 500, "combat: anchored, not re-measured")
+end)
+
+-- ── place.width (WidgetsDragPlace minor 3, LibKa0s#131) ─────────────────────────────────────────
+--
+-- The host states the width: `place.width`, a number or a getter in the handle's UI units, read on
+-- every placement. It REPLACES the extent read for the floor (ApplyWidth's max rule still holds), and
+-- a docked strip sizes to the engine's read of the handle, else the width the library last gave the
+-- handle, else `place.width`, else the extent. On a secret anchor (Aura Master's containers on an
+-- engine frame) every read is secret: a `Kit.secret` wrapper is a table here, which `finite` rejects
+-- as the client's `issecretvalue` does.
+
+--- Make `f`'s width read secret.
+local function secretWidth(f) rawset(f, "GetWidth", function() return Kit.secret(999) end) end
+
+test("anchor: place.width floors the width where the extent is narrower", function()
+  local h = anchor({ width = 300 }, nil, { 800, 400, 840, 600 })
+  h:Place()
+  assertEqual(h:GetWidth(), 300)
+end)
+
+test("anchor: place.width never makes the handle narrower than its label (max rule)", function()
+  local h = anchor({ width = 10 })
+  h:Place()
+  assertEqual(h:GetWidth(), h:Measure())
+end)
+
+test("anchor: place.width replaces the extent read, which is never called", function()
+  local h, ext = anchor({ width = 260 })
+  local calls = 0
+  rawset(ext, "GetWidth", function() calls = calls + 1; return 300 end)
+  h:Place()
+  assertEqual(calls, 0, "the extent's width is not read for the floor")
+  assertEqual(h:GetWidth(), math.max(260, h:Measure()))
+end)
+
+test("anchor: place.width as a getter is read on every placement", function()
+  local v = 200
+  local h = anchor({ width = function() return v end }, nil, { 800, 400, 840, 600 })
+  h:Place()
+  assertEqual(h:GetWidth(), 200)
+  v = 320
+  h:Place()
+  assertEqual(h:GetWidth(), 320, "a configuration change follows without a rebuild")
+end)
+
+test("anchor: a place.width getter that raises falls back to the extent", function()
+  local h = anchor({ width = function() error("no config yet") end })
+  h:Place()
+  assertEqual(h:GetWidth(), 300, "the extent's width, as without width")
+end)
+
+test("anchor: a secret place.width is asked about before anything inspects it", function()
+  local s = Kit.secret(500)
+  local h = anchor({ width = function() return s end })
+  local log = asClient(function() h:Place() end)
+  assertTrue(#log > 0, "the secret width was read")
+  for i = 1, #log do assertEqual(log[i], "issecretvalue", "never type() first, read " .. i) end
+  assertEqual(h:GetWidth(), 300, "a rejected width counts as none: the extent's")
+end)
+
+test("anchor: a negative or non-finite place.width is ignored", function()
+  for _, v in ipairs({ -1, 0 / 0, math.huge, -math.huge, "300" }) do
+    local h = anchor({ width = v })
+    h:Place()
+    assertEqual(h:GetWidth(), 300, tostring(v) .. ": the extent's width")
+  end
+end)
+
+test("anchor: on a secret anchor the docked strip takes the width the handle was given", function()
+  local h, ext = anchor({ width = 300 })
+  local s = strip(h)
+  h:Show(); s:Show()
+  secretWidth(ext); secretWidth(h)
+  h:Place()
+  assertEqual(h.__w, 300, "the handle was given the host's width")
+  assertEqual(s:GetWidth(), 300, "and the strip matches it, never zero")
+end)
+
+test("anchor: on a secret anchor a handle that overhangs gives the strip its own width", function()
+  local h, ext = anchor({ width = 20 })
+  local s = strip(h)
+  h:Show(); s:Show()
+  secretWidth(ext); secretWidth(h)
+  h:Place()
+  assertTrue(h:Measure() > 20, "the label is wider than the block")
+  assertEqual(s:GetWidth(), h:Measure(), "the test strip matches the drag strip, not the block")
+end)
+
+test("anchor: a strip whose handle was never fitted takes place.width, never zero", function()
+  local h, ext = anchor({ width = 300 })
+  h:Hide()
+  local s = strip(h)
+  secretWidth(ext); secretWidth(h)
+  s:Show()
+  s:Place()
+  assertNil(h.__appliedWidth, "the handle was never fitted")
+  assertEqual(s:GetWidth(), 300, "the host's width")
+end)
+
+test("anchor: a host's own SetWidth after a fit drops the remembered width", function()
+  local v = 300
+  local h, ext = anchor({ width = function() return v end })
+  local s = strip(h)
+  h:Show(); s:Show()
+  h:Place()
+  assertEqual(h.__appliedWidth, 300, "the fit is remembered")
+  h:SetWidth(77)
+  assertNil(h.__appliedWidth, "the host's own width drops it")
+  v = 250
+  secretWidth(ext); secretWidth(h)
+  s:Place()
+  assertEqual(s:GetWidth(), 250, "secret reads fall through to place.width, not a stale fit")
+end)
+
+test("anchor: in combat a placement keeps the last applied width for the strip", function()
+  local v = 300
+  local h, ext = anchor({ width = function() return v end })
+  local s = strip(h)
+  h:Show(); s:Show()
+  h:Place()
+  v = 250
+  secretWidth(h)
+  local saved = mocks.InCombatLockdown
+  mocks.InCombatLockdown = function() return true end
+  local ok, err = pcall(function() ext:__fire("OnSizeChanged") end)
+  mocks.InCombatLockdown = saved
+  if not ok then error(err, 0) end
+  assertEqual(h.__w, 300, "combat: no re-fit")
+  assertEqual(s:GetWidth(), 300, "the strip keeps the handle's last applied width")
+end)
+
+test("anchor: without place.width plain geometry is unchanged", function()
+  local h = anchor()
+  local s = strip(h)
+  h:Show(); s:Show()
+  h:Place()
+  assertEqual(h:GetWidth(), 300, "the extent's width")
+  assertEqual(s:GetWidth(), h:GetWidth(), "the strip reads the handle")
+  assertEqual(h.__appliedWidth, 300, "the fit is remembered, read only when the handle's width does not")
 end)
 
 -- ── the strip and the flip ───────────────────────────────────────────────────────────────────

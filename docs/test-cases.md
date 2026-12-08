@@ -2847,9 +2847,9 @@ Total.
 - draghandle right-click: a strip with settings = false and no onRightClick registers nothing
 - draghandle right-click: the minor and its module row moved
 
-### test_widgets_draghandle_anchor.lua (46)
+### test_widgets_draghandle_anchor.lua (59)
 
-- anchor: WidgetsDragPlace is at minor 2, WidgetsDragHandle 19, Widgets 32
+- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 32
 - anchor: AnchorSide puts the anchor under a display growing up and on top of every other
 - anchor: a compound direction decides by its vertical part
 - anchor: an explicit side wins, and a getter growth is read
@@ -2863,6 +2863,19 @@ Total.
 - anchor: a secret top edge where the stack would clip means no flip, and no raise
 - anchor: an extent getter names the frame measured
 - anchor: a frame extent re-places on its size change, without a width re-fit in combat
+- anchor: place.width floors the width where the extent is narrower
+- anchor: place.width never makes the handle narrower than its label (max rule)
+- anchor: place.width replaces the extent read, which is never called
+- anchor: place.width as a getter is read on every placement
+- anchor: a place.width getter that raises falls back to the extent
+- anchor: a secret place.width is asked about before anything inspects it
+- anchor: a negative or non-finite place.width is ignored
+- anchor: on a secret anchor the docked strip takes the width the handle was given
+- anchor: on a secret anchor a handle that overhangs gives the strip its own width
+- anchor: a strip whose handle was never fitted takes place.width, never zero
+- anchor: a host's own SetWidth after a fit drops the remembered width
+- anchor: in combat a placement keeps the last applied width for the strip
+- anchor: without place.width plain geometry is unchanged
 - anchor: the strip stacks beyond the handle on the same side, as wide as it
 - anchor: with the handle hidden (locked) the strip takes the handle's slot
 - anchor: the strip never covers the display
@@ -6988,7 +7001,7 @@ Total.
 | test_widgets_draghandle_fit.lua | 10 |
 | test_widgets_draghandle_marks.lua | 7 |
 | test_widgets_draghandle_rightclick.lua | 9 |
-| test_widgets_draghandle_anchor.lua | 46 |
+| test_widgets_draghandle_anchor.lua | 59 |
 | test_widgets_linechart_math.lua | 21 |
 | test_widgets_linechart.lua | 22 |
 | test_widgets_autocomplete.lua | 37 |
@@ -7157,4 +7170,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6031** |
+| **Total** | **6044** |

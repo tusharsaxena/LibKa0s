@@ -1,6 +1,6 @@
 {
   "major": "LibKa0s-Widgets-1.0",
-  "versionKey": "32.4.7.19.3.8.8.8.4.2.2",
+  "versionKey": "32.4.7.19.3.8.8.8.4.2.3",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Widgets", "minor": 32 },
@@ -13,7 +13,7 @@
     { "file": "WidgetsCopyWindow", "minor": 8 },
     { "file": "WidgetsHeader", "minor": 4 },
     { "file": "WidgetsBar", "minor": 2 },
-    { "file": "WidgetsDragPlace", "minor": 2 }
+    { "file": "WidgetsDragPlace", "minor": 3 }
   ],
   "members": [
     { "name": "AUTOCOMPLETE", "kind": "table" },
