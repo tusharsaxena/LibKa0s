@@ -173,6 +173,13 @@ Versions in this block: `LibKa0s-Core-1.0` key **21.3** (Core minor 21, CorePixe
 - Tests: `tests/test_feed_glow.lua` (new, three cases; two red under FeedRow 7: the inset at thickness 4 and the re-inset on Refresh; the row's border keeps full-length strips); `tests/test_feed.lua` re-pins FeedRow.
 - **What a consumer owes:** nothing; a suite pinning `MODULES.FeedRow` at 7 re-pins 8. Confirm on a live client with a highlighted Loot History toast at glow thickness 4: no bright corner dots.
 
+### Feed: the allocation claims measured, and a zero glow sleeps (LKA-23)
+
+- **The claims, measured** (`F-009` of `docs/reviews/2026-12-08/`): `Feed.lua`'s header says a push allocates nothing once the pools are warm, and a glowing sticky row keeps the clock armed every frame; neither had been measured. `tests/test_feed_alloc.lua` (new, three cases) quiets the bench's own recorders (the paint recorder's setters, the universal frame's per-lookup closures) and measures the library alone: 40 warm pushes of new keys, 40 merges into a live row, and 100 ticks with one glowing sticky row allocate nothing (under 0.01 KB each; a planted table in `Push` or a string in the tick turns them red). The header stands as written, so `Feed.lua` does not move.
+- **FeedRow minor 8** (already moved by `LKA-24` on this branch, not bumped again; [docs](docs/api/Feed/version-5.8.8.3.3.3-docs.md)): at `glowIntensity = 0` the breath peaks at alpha 0, so a highlighted row kept the clock running for a glow that drew nothing. A zero peak is now no glow: the holder hides and the row needs no tick, so a feed of sticky rows at that setting sleeps. A breathing glow still keeps the clock, by design, and its tick is the measured one above. Line-neutral: `FeedRow.lua` stays at 999.
+- Tests: `tests/test_feed_glow.lua` gains *at glowIntensity 0 the glow is off, and a sticky highlighted row lets the clock sleep* (red before the change: the holder shown and the clock armed).
+- **What a consumer owes:** nothing; a suite pinning a shown glow holder at `glowIntensity = 0` re-pins.
+
 ## v1.128.0 — 2026-12-07
 
 Opened 2026-12-07 on `feat/2026-12-07-lh-suite-hook`: Ka0s Loot History's open items after its #48/#44/#40 merge (that repo's plan `docs/superpowers/plans/2026-12-07-open-items.md`, task K1): a public per-suite hook in the test kit, so its leak-gate release stops reading kit internals, and a thinner, softer toast glow.

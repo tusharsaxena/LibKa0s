@@ -11,13 +11,13 @@
 | Files and minors | `Feed.lua` minor 5 · `FeedModel.lua` minor 8 (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor **8** (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor 3 (paired on `Feed.lua`'s minor) |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 5.8.7.3.3.3](./version-5.8.7.3.3.3-docs.md) (v1.128.0) — the glow's four ADD strips each ran the full length of their side, so every corner was lit twice |
+| Supersedes | [version 5.8.7.3.3.3](./version-5.8.7.3.3.3-docs.md) (v1.128.0) — the glow's four ADD strips each ran the full length of their side, so every corner was lit twice, and a glow at `glowIntensity` 0 kept the clock running for nothing it drew |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 5, FeedModel = 8, FeedRow = 8, FeedRowFit = 3, FeedInput = 3, FeedPreview = 3 }` |
 
-## What changed at this version: no glow corner is lit twice (`LKA-24`)
+## What changed at this version: no glow corner is lit twice (`LKA-24`), a zero glow sleeps, and the push allocation measured (`LKA-23`)
 
 `FeedRow.lua` moves 7 -> **8**; the shell and the other secondaries are unchanged. No member or
 style key is added.
@@ -31,9 +31,20 @@ style key is added.
   `glowThickness` over the bottom (`TOPLEFT 0, -size` / `BOTTOMLEFT 0, size`), so the four strips tile
   the ring once. A `Refresh` that changes the thickness re-insets them. The row's own border and the
   icon's edges are alpha-blended and keep their full-length strips.
+- **A zero glow is no glow** (FeedRow **8**; `F-009` of the same review, `LKA-23`). A highlighted
+  row keeps the clock armed for its breath, every frame while it glows. At `glowIntensity = 0` the
+  breath peaks at alpha 0, so the clock ran for a glow that drew nothing; from **8** a zero peak hides
+  the holder and needs no tick, so a feed of sticky rows at that setting sleeps. A breathing glow
+  still keeps the clock: the breath is per-frame by design, and what it costs per tick is measured
+  below.
+- **The allocation claims are measured** (`LKA-23`). The header's "a push allocates nothing once the
+  pools are warm" was never measured; `tests/test_feed_alloc.lua` now measures it, with the bench's
+  own recorders quieted so the count is the library's: 40 warm pushes of new keys, 40 merges into a
+  live row, and 100 ticks with one glowing sticky row each allocate nothing (under 0.01 KB in all),
+  and a planted allocation in `Push` or in the tick turns each red. The claim stands as written.
 
 **What a consumer owes at its re-vendor:** nothing in code. A host suite that pinned the glow's side
-strips at full height re-pins. Confirm on a live client: a highlighted toast at `glowThickness = 4`
+strips at full height, or a shown glow holder at `glowIntensity = 0`, re-pins. Confirm on a live client: a highlighted toast at `glowThickness = 4`
 shows no bright corner dots.
 
 ## What changed at version 5.8.7.3.3.3: the glow's thickness and intensity (v1.128.0)
@@ -482,7 +493,8 @@ keys additively.
 The library stores the host's `payload` untouched (it never reads into it) and hands it back to
 `content`, `merge`, the callbacks and `Get`. `content` fills a **reused flat spec**: one spec table
 per pooled row, wiped before each call (its three `lines` tables kept and wiped too), so a push or a
-merge allocates nothing once the pools are warm.
+merge allocates nothing once the pools are warm (measured from version 5.8.8.3.3.3 by
+`tests/test_feed_alloc.lua`).
 
 | Spec field | Type | Drawn as | Since |
 |---|---|---|---|
@@ -653,7 +665,7 @@ clamped to 0..1.
 | Countdown bar's shape | `barHeight` (`2`, clamped to 1..12), `barPosition` (`"bottom"`; or `"top"`), `barFrom` (`"left"`; or `"right"`), `barDirection` (`"drain"`; or `"fill"`) | A bar `barHeight` px high on the row's foot or its top inner edge, anchored at its left or right edge, each inset by the border's size (`BOTTOMLEFT`, `TOPLEFT`, `BOTTOMRIGHT` or `TOPRIGHT` at `±borderSize`). On the pixel grid (FeedRow **4**): where the client answers `PixelUtil.GetPixelToUIUnitFactor()` and the row an effective scale, `barHeight` stays UI units and draws as `max(1, round(barHeight × pixels per UI unit))` **whole physical pixels**, and the inset the nearest whole number of them (the bar's track the same), so every bar of one height draws the same thickness on every row; otherwise UI units, unsnapped. `"drain"` draws `frac` of the inner width, `"fill"` draws `1 - frac`; a `frac` of 0 or none (the fade, a sticky row, `timerBar` off) hides it either way. Set on every repaint, so a `Refresh` re-anchors and re-sizes it. The row reserves no space for it | FeedModel **3**, FeedRow **2** |
 | Countdown bar's track | `barTrack` (`false`), `barTrackColorFromSkin`, `barTrackColor` (`{0, 0, 0, 0.5}`) | A flat texture behind the bar (the bar's draw layer, one sublevel under it) across the whole inner width, anchored at both inner edges on the bar's edge, at its height; made the first time `barTrack` is on. The color: from skin the `bar.bg` token, else `barTrackColor`. Shown while the countdown runs (`frac` over 0, whichever the direction, so a filling bar starts on an empty track), hidden with the bar | FeedModel **3**, FeedRow **2** |
 | Icon | `iconZoom` (`0.07`, 0..0.3), `iconAlpha` (`1`, 0..1), `iconBorderFromSkin`, `iconBorderStyle` (nil: `"Solid"`), `iconBorderSize` (`1`), `iconBorderColor` (`{0, 0, 0, 1}`) (FeedModel **7**, FeedRow **6**) | The crop `iconZoom` on every side, set before the skin's call; the texture at `iconAlpha`. From skin: `S.IconBorder(holder, { fromSkin = true, hud = true, zoom = iconZoom })` draws the HUD's icon edge. Off the skin: no `S.IconBorder` call, the skin's edge holder hidden, and the icon's own edge drawn as the row's border is, `iconBorderStyle` (`"none"`/`"None"`, `"Solid"` flat edges, or an LSM `border` on the backdrop over the icon) `iconBorderSize` thick in `spec.iconBorderColor`, else `iconBorderColor`. A `spec.tint` draws a 1 px edge of its own in the tint over the skin's edge, never over the own edge, with the badge on the same frame | **1** |
-| Glow | `glowColorFromSkin`, `glowColor` (`{1, 0.82, 0, 1}`), `glowThickness` (`2`, whole UI units 1..4, unsnapped) and `glowIntensity` (`0.7`, 0..1) (FeedModel **8**, FeedRow **7**) | ADD-blend `WHITE8X8` strips on a holder over the row (skinning-§1's overlay rule), at the top of the row's level band (*Frame layering*), shown while `spec.highlight` is set. From FeedRow **8** the side strips are inset by the thickness top and bottom, so the four strips tile the ring and no corner is lit twice. The color: `spec.highlight` when it is a color; else, from skin, `S.GlowColor()`, then the `sem.gold` token; else `glowColor`. The strips are `glowThickness` UI units wide, not snapped to the pixel grid. Its alpha breathes `p/2 + p/2 * sin(clock * 4)` on the clock for a peak `p` = `glowIntensity`, so the default is `0.35 + 0.35 * sin(clock * 4)`. No `LibKa0s-Glow-1.0` (it needs LibCustomGlow) | **1** |
+| Glow | `glowColorFromSkin`, `glowColor` (`{1, 0.82, 0, 1}`), `glowThickness` (`2`, whole UI units 1..4, unsnapped) and `glowIntensity` (`0.7`, 0..1) (FeedModel **8**, FeedRow **7**) | ADD-blend `WHITE8X8` strips on a holder over the row (skinning-§1's overlay rule), at the top of the row's level band (*Frame layering*), shown while `spec.highlight` is set. From FeedRow **8** the side strips are inset by the thickness top and bottom, so the four strips tile the ring and no corner is lit twice, and a `glowIntensity` of 0 is no glow at all (the holder hidden, no tick). The color: `spec.highlight` when it is a color; else, from skin, `S.GlowColor()`, then the `sem.gold` token; else `glowColor`. The strips are `glowThickness` UI units wide, not snapped to the pixel grid. Its alpha breathes `p/2 + p/2 * sin(clock * 4)` on the clock for a peak `p` = `glowIntensity`, so the default is `0.35 + 0.35 * sin(clock * 4)`. No `LibKa0s-Glow-1.0` (it needs LibCustomGlow) | **1** |
 
 **A live skin switch.** On the first build the library subscribes `OnLooksChanged` on the owner's
 facade and runs `RepaintAll` from it; the host wires nothing. A `style` change is the host's
@@ -683,8 +695,9 @@ One clock drives every row: an **unparented** frame (a hidden UI never stops a c
 (`Stats().awake`). A feed at rest costs nothing (performance-§2). A tick is the time since the last
 one, capped at `MAX_DT`, so a loading-screen hitch never skips a row's life. A row needs a tick while
 it enters, holds with a countdown and is not paused, fades, drops, slides toward a new Y, pulses,
-glows, or has a settle re-read due; so a feed showing only sticky, unhighlighted rows sleeps, and so
-does a frozen one with no pulse or glow. Every member that can make work (`Push`, a merge, `Dismiss`,
+glows (from FeedRow **8**, a glow at a peak above 0), or has a settle re-read due; so a feed showing
+only sticky, unhighlighted rows sleeps, and so does a frozen one with no pulse or glow. A breathing
+glow keeps the clock every frame by design; that tick allocates nothing (`tests/test_feed_alloc.lua`). Every member that can make work (`Push`, a merge, `Dismiss`,
 an unfreeze, `Release`, `Refresh`) wakes it. There are no AnimationGroups.
 
 Each row's `t` advances by the tick only while it is not paused; the pulse and the glow run even

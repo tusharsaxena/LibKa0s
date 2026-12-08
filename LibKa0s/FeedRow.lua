@@ -88,7 +88,7 @@
 -- and the bar on whole physical pixels (F34, F38); 6 the corner count, the icon's zoom, alpha and own
 -- edge, barAlpha in every color (#43); 7 glowThickness and glowIntensity, re-applied in Restyle (plan
 -- 2026-12-07 K1), every default drawn as minor 6 drew it; 8 the glow's ADD side strips inset by its
--- thickness, so no corner is lit twice (LKA-24, docs/2026-12-08-COLLECTION_SWEEP).
+-- thickness so no corner is lit twice (LKA-24), and a zero glowIntensity no glow and no clock (LKA-23).
 
 local lib = LibStub and LibStub("LibKa0s-Feed-1.0", true)
 if not lib then return end
@@ -891,7 +891,7 @@ end
 
 local function paintGlow(R, S, st)
   local hl = R.spec.highlight
-  local on = hl ~= nil and hl ~= false
+  local on = hl ~= nil and hl ~= false and (st.glowIntensity or GLOW_PEAK) > 0   -- a zero peak: no glow, no clock
   local r, g, b, a = glowColor(R, S, st)
   R.glowOn, R.glowR, R.glowG, R.glowB, R.glowA = on, r, g, b, a
   R.glowHolder:SetShown(on)

@@ -1374,11 +1374,18 @@ Total.
 - feed style: barAlpha applies under barColorFromSkin
 - feed style: barAlpha applies to the swatch
 
-### test_feed_glow.lua (3)
+### test_feed_glow.lua (4)
 
 - feed glow: at thickness 4 the side strips are inset by 4 top and bottom, so no corner is drawn twice
 - feed glow: a Refresh to a new thickness re-insets the side strips
 - feed glow: the row's own alpha-blended border keeps its full-length strips
+- feed glow: at glowIntensity 0 the glow is off, and a sticky highlighted row lets the clock sleep
+
+### test_feed_alloc.lua (3)
+
+- feed alloc: a push of a new key allocates nothing once the pools are warm
+- feed alloc: a merge into a live row allocates nothing once the pools are warm
+- feed alloc: 100 ticks with one glowing sticky row allocate nothing
 
 ### test_feed_motion.lua (17)
 
@@ -7064,7 +7071,8 @@ Total.
 | test_feed_model.lua | 37 |
 | test_feed_style.lua | 49 |
 | test_feed_style_43.lua | 14 |
-| test_feed_glow.lua | 3 |
+| test_feed_glow.lua | 4 |
+| test_feed_alloc.lua | 3 |
 | test_feed_motion.lua | 17 |
 | test_feed_input.lua | 23 |
 | test_feed_close.lua | 11 |
@@ -7301,4 +7309,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6139** |
+| **Total** | **6143** |

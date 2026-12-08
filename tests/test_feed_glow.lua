@@ -71,3 +71,22 @@ test("feed glow: the row's own alpha-blended border keeps its full-length strips
   assertEqual(points(edges[3]), "TOPLEFT:0,0 BOTTOMLEFT:0,0", "the left edge runs the full height")
   assertEqual(points(edges[4]), "TOPRIGHT:0,0 BOTTOMRIGHT:0,0", "the right edge too")
 end)
+
+-- LKA-23 (F-009 of docs/reviews/2026-12-08/): a glowing row keeps the clock for its breath, but at
+-- glowIntensity 0 the breath peaks at alpha 0 and draws nothing, so the clock ran every frame for an
+-- invisible glow. From FeedRow minor 8 a zero peak is no glow: the holder hides and a sticky row lets
+-- the clock sleep. A breathing glow still keeps it (tests/test_feed_alloc.lua measures that tick).
+-- red under: FeedRow minor 8 before LKA-23 (the holder shown and the clock armed at peak 0)
+test("feed glow: at glowIntensity 0 the glow is off, and a sticky highlighted row lets the clock sleep", function()
+  local feed = F.feed({ content = copyContent, style = function() return { glowIntensity = 0 } end,
+    motion = { smooth = false } })
+  feed:Push("s", { title = "S", highlight = true }, { sticky = true })
+  F.settle(feed, 2)
+  local holder = glowParts(row(feed))
+  assertTrue(not holder:IsShown(), "a zero peak shows no glow")
+  assertTrue(not feed:Stats().awake, "nothing left to animate: the clock sleeps")
+  local lit = F.feed({ content = copyContent, motion = { smooth = false } })
+  lit:Push("s", { title = "S", highlight = true }, { sticky = true })
+  F.settle(lit, 2)
+  assertTrue(lit:Stats().awake, "a breathing glow keeps the clock")
+end)
