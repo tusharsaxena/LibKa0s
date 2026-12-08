@@ -8,8 +8,8 @@ AbsorbTracker `4d0ac330`, AuraMaster `37fe8015`, BankLedger `e3800cdb`, Characte
 `01493161`, ConsumableMaster `bab96cd7`, DropWatcher `34e715ac`, ItemSearch `b7cd4440`, KickCD `9423726e`,
 LibKa0sSkinTester `f5cfec29`, LootHistory `8ec2a0c1`, MultiMeters `49ccb564`, OutfitterReborn `3684bb55`, PanelMaster
 `97428523`, PartyFrameEnhanced `2f358d0d`, PremadeGroupsFilterExtension `9e6de566`, PrettyChat `35cb96e2`, QuickComms
-`2d76a8d6`, RangeMaster `d5e6035e`, TradeCraft `b79282a5` and WhatGroup `d99c04ff` (LootHistory's branch moved to
-`5f9d949d` before this page was written, a README-only commit that changes no measured file). That run is `ISS-LK129`
+`2d76a8d6`, RangeMaster `d5e6035e`, TradeCraft `b79282a5` and WhatGroup `d99c04ff` (LootHistory's branch has since moved to
+`9361b814`, two documentation-only commits after the snapshot, `README.md`, `docs/browser.md` and `docs/module-map.md`, that change no measured file). That run is `ISS-LK129`
 of `Ka0sAddonsCommonTasks/docs/2026-12-08-COLLECTION_SWEEP` ([#129](https://github.com/tusharsaxena/LibKa0s/issues/129)).
 Ka0s Item Search and Ka0s TradeCraft are new to the census since v1.109.0. Skill Master was renamed Character Ledger, so
 every carried host list says `CharacterLedger` where v1.109.0's said `SkillMaster`.
@@ -40,7 +40,7 @@ below), each marked *read by hand*, and the shapes
 repeat: a feed or browser held in a table slot or a field (`feeds[fid]`, `cell.bar`, `self._autocomplete`), a spec handed
 through a call (`NS.ChartsHost()`, `IB.Lease(spec())`), a forwarder by name (Quick Comms' `pass("SetTab")`), a facade
 member forwarding here (Skin's `S.Escape`), or a reader handed on (Item Search's `IS.Reader()` into a view's `db`). **The
-other 190 are zero**, and with the strip dock's `clear` (below) that makes 191: 148 are read inside the library only, 29 have no reader outside their own definition and the
+other 190 are zero**, and with the strip dock's `clear` (below) that makes 191: 136 are read inside the library only, 41 have no reader outside their own definition and the
 library's suite, 11 are descriptor fields no host passes, two are scan artifacts (Recipes' `build` and `rows` are
 `lib.__data`, not a descriptor), and one is a **host duplicate**: Loot History's `paletteMap`
 (`modules/AnalyticsFormat.lua:146`) is the Charts context's `paletteMap`, recorded in that run's `DECLINES.md` under the
@@ -86,12 +86,29 @@ thin rows became consumed; nothing went to zero. Verdict and Export were read an
 `Sim:Cover` of the instance's reads answers them through its simulator, and no host line calls one; Loot History's
 `formats` is its export view's field, not the window descriptor's.
 
+**The second repair: the zero rows' library-internal evidence re-read.** The next review found that 40 zero rows cited
+"read by another library file" at a line that only shared the export's name: a recipe string in `RecipesForever.lua` for
+Export's `lib.Plain`, Verdict's own `C.SLOTS` for Feed's `lib.SLOTS`, a settings-label key for Feed's `lib.HOLD`, other
+majors' frames and globals for Callout, WaypointArrow, Widgets and Verdict instance members. Every library-internal row
+this run wrote, all 148 and Sim's `lib.SAMPLE`, was opened at its cited line and kept only where the line reads that
+major's export through that major's own receiver (`lib`, `self`, an instance, `v.R`, or a file's own LibStub lookup of
+the major); otherwise the export's own files were searched for the receiver-qualified name. 29 of the 40 have a real
+reader in their own major (Feed's six constants in `FeedModel.lua` and `Feed.lua`, six Callout members in
+`CalloutSettings.lua`, Verdict's `Debug` and four reads through `v.R`, IconBrowser's `lib.Resolve` in Options' icon
+chooser), and twelve rows, eleven of the 40 and Options' `IconChooserLease` (whose cited line only aliases it for the
+suite), have no reader but the library's suite, so the split is 136 and 41 where it was 148 and 29. Four Verdict reads
+are read through `lib.Reads` rather than an instance's `v.R`, and say so; Verdict's `PawnIsReady` and `PawnItemData` now
+cite their `v.R` reads. Sim's `lib.SAMPLE` no longer claims host-test readers (the Bank Ledger and Character Ledger
+suites name it in comments only), and the strip dock's seven descriptor rows cite `dockOf` (`Widgets.lua:753-761`). No
+host set moved: the every-export table re-renders byte for byte; the zero table's 48 evidence cells changed. The record
+is `recheck-report.json`'s `recheck_2`.
+
 | Verdict at v1.129.0 | Exports |
 |---|---|
 | consumed (three or more hosts) | 438 (52 read by hand) |
 | thin (one or two hosts) | 390 (103 read by hand) |
 | zero, a verdict carried from v1.109.0 | 293 (288 documented, 5 deliberate host copies) |
-| zero, read at v1.129.0 | 191 (148 read inside the library only, 29 with no reader, 11 descriptor fields no host passes, 2 scan artifacts, 1 host duplicate) |
+| zero, read at v1.129.0 | 191 (136 read inside the library only, 41 with no reader, 11 descriptor fields no host passes, 2 scan artifacts, 1 host duplicate) |
 | **total** | **1312** (484 lib-level, 507 instance, 321 descriptor fields, across thirty-one majors) |
 
 The run's data, `summary.tsv`, `hits.tsv.gz` (kept this time, gzipped: 36 MB unpacked), `verdicts.tsv`, `issues.tsv`,
@@ -829,7 +846,7 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | TooltipBlock | `lib.RULE_INSET` | internal only: read at `TooltipBlock.lua:648` | call 0 · name-only 1 · test 1 | zero — kept, documented |
 | TooltipBlock | `lib.RULE_TEXTURE` | internal only: read at `TooltipBlock.lua:640` | call 0 · name-only 3 · test 1 | zero — kept, documented |
 | TooltipBlock | `lib.RULE_TOKEN` | internal only: read at `TooltipBlock.lua:646` | call 0 | zero — kept, documented |
-| TooltipBlock | `Color` (instance) | read by another library file: `Callout.lua:445` | call 0 · name-only 176 · def 7 · stub 22 · test 487 | zero — kept, documented |
+| TooltipBlock | `Color` (instance) | internal only: read at `TooltipBlock.lua:504` | call 0 · name-only 176 · def 7 · stub 22 · test 487 | zero — kept, documented |
 | TooltipBlock | `Held` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 3 · def 2 · test 89 | zero — kept, documented |
 | TooltipBlock | `Hung` (instance) | no host calls it; the library's own suite is its only reader | call 0 · test 9 | zero — kept, documented |
 | TooltipBlock | `ResetWidth` (instance) | no host calls it; the library's own suite is its only reader | call 0 | zero — kept, documented |
@@ -858,7 +875,7 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Verdict | `Client` (instance) | no host calls it; the library's own suite is its only reader | call 0 · def 1 · test 45 | zero — kept, documented |
 | Verdict | `CollectionsChanged` (instance) | internal only: read at `VerdictCollect.lua:276` | call 0 | zero — kept, documented |
 | Verdict | `Config` (instance) | internal only: read at `VerdictGear.lua:447` | call 0 · name-only 83 · def 9 · test 87 | zero — kept, documented |
-| Verdict | `Debug` (instance) | read by another library file: `DebugLog.lua:123` | call 0 · name-only 1116 · stub 82 · test 706 | zero — kept, documented |
+| Verdict | `Debug` (instance) | internal only: read at `Verdict.lua:234` | call 0 · name-only 1116 · stub 82 · test 706 | zero — kept, documented |
 | Verdict | `DebugOnce` (instance) | internal only: read at `VerdictScore.lua:346` | call 0 · name-only 52 · def 3 · stub 35 · test 46 | zero — kept, documented |
 | Verdict | `Events` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 5 · def 1 · test 42 | zero — kept, documented |
 | Verdict | `GetDetailedItemLevel` (instance) | internal only: read at `VerdictFacts.lua:193` | call 0 · name-only 3 · def 1 · test 3 | zero — kept, documented |
@@ -867,13 +884,13 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Verdict | `GetItemStats` (instance) | internal only: read at `VerdictFacts.lua:273` | call 0 · test 14 | zero — kept, documented |
 | Verdict | `GetItemUniqueness` (instance) | internal only: read at `VerdictFacts.lua:238` | call 0 · test 1 | zero — kept, documented |
 | Verdict | `GetItemUpgradeInfo` (instance) | internal only: read at `VerdictFacts.lua:228` | call 0 · def 1 · test 6 | zero — kept, documented |
-| Verdict | `GlobalString` (instance) | internal only: read at `VerdictReads.lua:95` | call 0 · name-only 7 · def 1 · test 16 | zero — kept, documented |
+| Verdict | `GlobalString` (instance) | internal only: read at `VerdictReads.lua:95`, through `lib.Reads` (the default reads' own `globalString`), not through an instance's `v.R` | call 0 · name-only 7 · def 1 · test 16 | zero — kept, documented |
 | Verdict | `InventoryItemLevel` (instance) | internal only: read at `VerdictGear.lua:136` | call 0 · name-only 1 · def 2 · test 5 | zero — kept, documented |
 | Verdict | `InventoryItemLink` (instance) | internal only: read at `VerdictGear.lua:129` | call 0 · name-only 11 · def 3 · test 25 | zero — kept, documented |
 | Verdict | `IsCosmeticItem` (instance) | internal only: read at `VerdictCollect.lua:203` | call 0 · name-only 3 · def 1 · test 15 | zero — kept, documented |
 | Verdict | `IsItemBindToAccount` (instance) | internal only: read at `VerdictFacts.lua:288` | call 0 · test 3 | zero — kept, documented |
 | Verdict | `IsItemBindToAccountUntilEquip` (instance) | internal only: read at `VerdictFacts.lua:286` | call 0 · test 2 | zero — kept, documented |
-| Verdict | `IsSecret` (instance) | read by another library file: `IconBrowserSources.lua:208` | call 0 · name-only 276 · def 1 · test 137 | zero — kept, documented |
+| Verdict | `IsSecret` (instance) | internal only: read at `VerdictFacts.lua:223` | call 0 · name-only 276 · def 1 · test 137 | zero — kept, documented |
 | Verdict | `IsStoodDown` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 433 · def 20 · stub 2 · test 303 | zero — kept, documented |
 | Verdict | `IsToy` (instance) | internal only: read at `VerdictCollect.lua:210` | call 0 | zero — kept, documented |
 | Verdict | `ItemClassRestriction` (instance) | internal only: read at `VerdictFacts.lua:258` | call 0 | zero — kept, documented |
@@ -883,15 +900,15 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Verdict | `ItemPrimaryStats` (instance) | internal only: read at `VerdictFacts.lua:274` | call 0 | zero — kept, documented |
 | Verdict | `ItemUseText` (instance) | internal only: read at `VerdictFacts.lua:253` | call 0 · def 1 · test 3 | zero — kept, documented |
 | Verdict | `JudgeFacts` (instance) | internal only: read at `VerdictGear.lua:476` | call 0 · test 1 | zero — kept, documented |
-| Verdict | `LoadItem` (instance) | read by another library file: `OptionsIdList.lua:369` | call 0 · name-only 7 · def 3 · test 26 | zero — kept, documented |
+| Verdict | `LoadItem` (instance) | internal only: read at `VerdictFacts.lua:419` | call 0 · name-only 7 · def 3 · test 26 | zero — kept, documented |
 | Verdict | `MountCollected` (instance) | internal only: read at `VerdictCollect.lua:227` | call 0 | zero — kept, documented |
 | Verdict | `MountFromItem` (instance) | internal only: read at `VerdictCollect.lua:206` | call 0 | zero — kept, documented |
 | Verdict | `OnGearDeferEnd` (instance) | internal only: read at `VerdictGear.lua:532` | call 0 | zero — kept, documented |
 | Verdict | `OnGearEvent` (instance) | internal only: read at `VerdictGear.lua:515` | call 0 | zero — kept, documented |
 | Verdict | `PawnClassScales` (instance) | internal only: read at `VerdictScore.lua:266` | call 0 | zero — kept, documented |
 | Verdict | `PawnCustomScale` (instance) | internal only: read at `VerdictScore.lua:282` | call 0 | zero — kept, documented |
-| Verdict | `PawnIsReady` (instance) | internal only: read at `VerdictReads.lua:770` | call 0 · name-only 3 · def 1 · test 22 | zero — kept, documented |
-| Verdict | `PawnItemData` (instance) | internal only: read at `VerdictReads.lua:795` | call 0 | zero — kept, documented |
+| Verdict | `PawnIsReady` (instance) | internal only: read at `VerdictScore.lua:355` | call 0 · name-only 3 · def 1 · test 22 | zero — kept, documented |
+| Verdict | `PawnItemData` (instance) | internal only: read at `VerdictScore.lua:264` | call 0 | zero — kept, documented |
 | Verdict | `PawnItemValue` (instance) | internal only: read at `VerdictScore.lua:267` | call 0 · name-only 1 · def 1 · test 6 | zero — kept, documented |
 | Verdict | `PawnScaleForSpec` (instance) | internal only: read at `VerdictScore.lua:243` | call 0 · name-only 1 · def 1 · test 12 | zero — kept, documented |
 | Verdict | `PawnUpgradeInfo` (instance) | internal only: read at `VerdictScore.lua:229` | call 0 | zero — kept, documented |
@@ -906,16 +923,16 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Verdict | `ProfessionSkillLines` (instance) | internal only: read at `VerdictCollect.lua:218` | call 0 | zero — kept, documented |
 | Verdict | `QualityFromLink` (instance) | internal only: read at `VerdictFacts.lua:204` | call 0 · name-only 1 · def 3 · test 9 | zero — kept, documented |
 | Verdict | `ReadGear` (instance) | internal only: read at `VerdictGear.lua:313` | call 0 | zero — kept, documented |
-| Verdict | `ReadTooltipLine` (instance) | internal only: read at `VerdictReads.lua:227` | call 0 · name-only 2 · def 1 · test 1 | zero — kept, documented |
+| Verdict | `ReadTooltipLine` (instance) | internal only: read at `VerdictReads.lua:227`, through `lib.Reads` (the default `InventoryItemLevel`), not through an instance's `v.R` | call 0 · name-only 2 · def 1 · test 1 | zero — kept, documented |
 | Verdict | `RecipeKnown` (instance) | internal only: read at `VerdictCollect.lua:239` | call 0 | zero — kept, documented |
 | Verdict | `RequestSpellLoad` (instance) | internal only: read at `VerdictFacts.lua:416` | call 0 | zero — kept, documented |
 | Verdict | `ScheduleGear` (instance) | internal only: read at `VerdictGear.lua:123` | call 0 · test 1 | zero — kept, documented |
-| Verdict | `SpecName` (instance) | internal only: read at `VerdictSettings.lua:437` | call 0 · name-only 9 · def 3 · test 7 | zero — kept, documented |
-| Verdict | `TalentTreeNames` (instance) | internal only: read at `VerdictSettings.lua:437` | call 0 | zero — kept, documented |
+| Verdict | `SpecName` (instance) | internal only: read at `VerdictSettings.lua:437`, by name through the strip's `read` (a host's `spec.reads`, else `lib.Reads`), not through an instance's `v.R` | call 0 · name-only 9 · def 3 · test 7 | zero — kept, documented |
+| Verdict | `TalentTreeNames` (instance) | internal only: read at `VerdictSettings.lua:437`, by name through the strip's `read` (a host's `spec.reads`, else `lib.Reads`), not through an instance's `v.R` | call 0 | zero — kept, documented |
 | Verdict | `TierTokenSlot` (instance) | internal only: read at `VerdictFacts.lua:267` | call 0 · test 2 | zero — kept, documented |
 | Verdict | `ToyCollected` (instance) | internal only: read at `VerdictCollect.lua:235` | call 0 | zero — kept, documented |
-| Verdict | `UnitClass` (instance) | read by another library file: `Core.lua:470` | call 0 · name-only 24 · def 5 · stub 5 · test 110 | zero — kept, documented |
-| Verdict | `UnitLevel` (instance) | read by another library file: `Perf.lua:442` | call 0 · name-only 6 · def 3 · test 75 | zero — kept, documented |
+| Verdict | `UnitClass` (instance) | internal only: read at `VerdictGear.lua:151` | call 0 · name-only 24 · def 5 · stub 5 · test 110 | zero — kept, documented |
+| Verdict | `UnitLevel` (instance) | internal only: read at `VerdictGear.lua:162` | call 0 · name-only 6 · def 3 · test 75 | zero — kept, documented |
 | Toast | `lib.DURATION` | name-only hits are host constants of the same name | call 0 · name-only 5 · test 25 | zero — kept, documented |
 | Toast | `lib.HEIGHT` | name-only hits are host constants of the same name | call 0 · name-only 41 · test 122 | zero — kept, documented |
 | Toast | `lib.MAX_QUEUE` | name-only hits are host constants of the same name | call 0 · name-only 5 · test 7 | zero — kept, documented |
@@ -926,11 +943,11 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Feed | `lib.DROP_FADE` | internal only: read at `FeedModel.lua:414` | call 0 | zero — kept, documented |
 | Feed | `lib.ENTER_TIME` | internal only: read at `FeedModel.lua:193` | call 0 | zero — kept, documented |
 | Feed | `lib.FADE_TIME` | internal only: read at `FeedModel.lua:195` | call 0 | zero — kept, documented |
-| Feed | `lib.GAP` | read by another library file: `ExportWindow.lua:54` | call 0 · name-only 97 · test 296 | zero — kept, documented |
-| Feed | `lib.HOLD` | read by another library file: `CalloutSettings.lua:162` | call 0 · name-only 21 · test 54 | zero — kept, documented |
+| Feed | `lib.GAP` | internal only: read at `FeedModel.lua:180` | call 0 · name-only 97 · test 296 | zero — kept, documented |
+| Feed | `lib.HOLD` | internal only: read at `FeedModel.lua:194` | call 0 · name-only 21 · test 54 | zero — kept, documented |
 | Feed | `lib.ICON_SIZE` | internal only: read at `FeedModel.lua:182` | call 0 · name-only 2 | zero — kept, documented |
 | Feed | `lib.MAX_DT` | internal only: read at `Feed.lua:587` | call 0 | zero — kept, documented |
-| Feed | `lib.MAX_QUEUE` | read by another library file: `Toast.lua:392` | call 0 · name-only 5 · test 7 | zero — kept, documented |
+| Feed | `lib.MAX_QUEUE` | internal only: read at `FeedModel.lua:271` | call 0 · name-only 5 · test 7 | zero — kept, documented |
 | Feed | `lib.MERGE_WINDOW` | internal only: read at `FeedModel.lua:198` | call 0 | zero — kept, documented |
 | Feed | `lib.NUDGE_LIMIT` | internal only: read at `FeedModel.lua:171` | call 0 | zero — kept, documented |
 | Feed | `lib.NUDGE_MAX` | internal only: read at `FeedModel.lua:171` | call 0 · test 2 | zero — kept, documented |
@@ -940,12 +957,12 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Feed | `lib.SHOWN` | internal only: read at `FeedModel.lua:176` | call 0 · stub 1 · test 97 | zero — kept, documented |
 | Feed | `lib.SHOWN_MAX` | internal only: read at `FeedModel.lua:176` | call 0 · test 3 | zero — kept, documented |
 | Feed | `lib.SLIDE_TIME` | internal only: read at `Feed.lua:318` | call 0 | zero — kept, documented |
-| Feed | `lib.SLOTS` | read by another library file: `VerdictConstants.lua:222` | call 0 · name-only 26 · test 54 | zero — kept, documented |
+| Feed | `lib.SLOTS` | internal only: read at `FeedModel.lua:134` | call 0 · name-only 26 · test 54 | zero — kept, documented |
 | Feed | `lib.SLOT_INSET` | internal only: read at `FeedModel.lua:292` | call 0 | zero — kept, documented |
-| Feed | `lib.STRATA` | read by another library file: `Callout.lua:739` | call 0 · name-only 110 · test 133 | zero — kept, documented |
-| Feed | `lib.WIDTH` | read by another library file: `Callout.lua:648` | call 0 · name-only 56 · test 65 | zero — kept, documented |
+| Feed | `lib.STRATA` | internal only: read at `Feed.lua:576` | call 0 · name-only 110 · test 133 | zero — kept, documented |
+| Feed | `lib.WIDTH` | internal only: read at `FeedModel.lua:177` | call 0 · name-only 56 · test 65 | zero — kept, documented |
 | Feed | `IsLocked` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 26 · def 9 · test 40 | zero — kept, documented |
-| Feed | `Repaint` (instance) | read by another library file: `Skin.lua:480` | call 0 · name-only 13 · def 6 · test 17 | zero — kept, documented |
+| Feed | `Repaint` (instance) | no host or library file calls it; the library's own suite (`tests/test_feed.lua`) is its only reader | call 0 · name-only 13 · def 6 · test 17 | zero — kept, documented |
 | Feed | `RepaintAll` (instance) | no host calls it; the library's own suite is its only reader | call 0 · def 1 | zero — kept, documented |
 | Feed | `Update` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 46 · def 23 · test 236 | zero — kept, documented |
 | Feed | `Visible` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 11 · def 13 · test 116 | zero — kept, documented |
@@ -982,18 +999,18 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Callout | `lib.TTS` | internal only (Callout.lua:282, CalloutSettings.lua:446) | call 0 | zero — kept, documented |
 | Callout | `lib.WIDTH` | internal only; the name hits are other tables' `WIDTH` | call 0 · name-only 56 · test 65 | zero — kept, documented |
 | Callout | `BuildSettings` (instance) | internal only: read at `CalloutSettings.lua:744` | call 0 · def 1 · test 2 | zero — kept, documented |
-| Callout | `Frame` (instance) | read by another library file: `Charts.lua:324` | call 0 · name-only 85 · def 38 · stub 3 · test 1453 | zero — kept, documented |
+| Callout | `Frame` (instance) | no host or library file calls it; the library's own suite (`tests/fixture_callout.lua`) is its only reader | call 0 · name-only 85 · def 38 · stub 3 · test 1453 | zero — kept, documented |
 | Callout | `GetColor` (instance) | internal only: read at `CalloutSettings.lua:556` | call 0 · def 1 | zero — kept, documented |
 | Callout | `GetGlowColor` (instance) | no host calls it; the library's own suite is its only reader | call 0 · def 1 · test 2 | zero — kept, documented |
-| Callout | `Locked` (instance) | read by another library file: `Launcher.lua:120` | call 0 · def 1 · test 355 | zero — kept, documented |
-| Callout | `Look` (instance) | read by another library file: `OptionsAppearance.lua:128` | call 0 · name-only 20 · def 5 · test 107 | zero — kept, documented |
-| Callout | `Preview` (instance) | read by another library file: `OptionsSkinPicker.lua:183` | call 0 · name-only 178 · def 9 · test 1114 | zero — kept, documented |
-| Callout | `ResetPosition` (instance) | read by another library file: `WaypointArrow.lua:1002` | call 0 · name-only 21 · def 22 · test 35 | zero — kept, documented |
-| Callout | `Set` (instance) | read by another library file: `DebugLogDiagnostics.lua:278` | call 0 · name-only 353 · def 36 · stub 47 · test 3824 | zero — kept, documented |
-| Callout | `SetColor` (instance) | read by another library file: `IconBrowser.lua:448` | call 0 · name-only 8 · def 4 · test 9 | zero — kept, documented |
-| Callout | `SettingsRows` (instance) | read by another library file: `WaypointArrowSettings.lua:454` | call 0 · name-only 6 · def 3 · test 1 | zero — kept, documented |
+| Callout | `Locked` (instance) | internal only: read at `CalloutSettings.lua:610` | call 0 · def 1 · test 355 | zero — kept, documented |
+| Callout | `Look` (instance) | internal only: read at `CalloutSettings.lua:563` | call 0 · name-only 20 · def 5 · test 107 | zero — kept, documented |
+| Callout | `Preview` (instance) | no host or library file calls it; the library's own suite (`tests/test_callout_settings.lua`) is its only reader | call 0 · name-only 178 · def 9 · test 1114 | zero — kept, documented |
+| Callout | `ResetPosition` (instance) | internal only: read at `CalloutSettings.lua:671` | call 0 · name-only 21 · def 22 · test 35 | zero — kept, documented |
+| Callout | `Set` (instance) | internal only: read at `CalloutSettings.lua:330` | call 0 · name-only 353 · def 36 · stub 47 · test 3824 | zero — kept, documented |
+| Callout | `SetColor` (instance) | internal only: read at `CalloutSettings.lua:490` | call 0 · name-only 8 · def 4 · test 9 | zero — kept, documented |
+| Callout | `SettingsRows` (instance) | internal only: read at `CalloutSettings.lua:905` | call 0 · name-only 6 · def 3 · test 1 | zero — kept, documented |
 | Callout | `SettingsTabs` (instance) | no host calls it; the library's own suite is its only reader | call 0 · def 1 | zero — kept, documented |
-| Callout | `Stats` (instance) | read by another library file: `RecipesForever.lua:288` | call 0 · name-only 44 · def 17 · test 539 | zero — kept, documented |
+| Callout | `Stats` (instance) | no host or library file calls it; the library's own suite (`tests/test_callout.lua`) is its only reader | call 0 · name-only 44 · def 17 · test 539 | zero — kept, documented |
 | Callout | `Suspended` (instance) | no host calls it; the library's own suite is its only reader | call 0 · def 1 · test 6 | zero — kept, documented |
 | Callout | `TestCountdown` (instance) | internal only: read at `CalloutSettings.lua:667` | call 0 · def 1 | zero — kept, documented |
 | Callout | `TtsVoices` (instance) | internal only: read at `CalloutSettings.lua:428` | call 0 · def 1 | zero — kept, documented |
@@ -1053,18 +1070,18 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | WaypointArrow | `lib.TEXT_ROOM` | internal only | call 0 | zero — kept, documented |
 | WaypointArrow | `lib.TextPositionValues` | internal only; Skill Master takes the row through `SettingsRows` | call 0 | zero — kept, documented |
 | WaypointArrow | `lib.UNITS` | internal only; Skill Master's `UNITS` (settings/Trainers.lua:75) is a settings word | call 0 · name-only 11 · test 62 | zero — kept, documented |
-| WaypointArrow | `Apply` (instance) | read by another library file: `CalloutRoute.lua:194` | call 0 · name-only 88 · def 39 · test 983 | zero — kept, documented |
-| WaypointArrow | `Colors` (instance) | read by another library file: `CalloutSettings.lua:173` | call 0 · name-only 1 · def 1 · test 28 | zero — kept, documented |
+| WaypointArrow | `Apply` (instance) | internal only: read at `WaypointArrow.lua:1118` | call 0 · name-only 88 · def 39 · test 983 | zero — kept, documented |
+| WaypointArrow | `Colors` (instance) | no host or library file calls it; the library's own suite (`tests/test_waypoint_arrow.lua`) is its only reader | call 0 · name-only 1 · def 1 · test 28 | zero — kept, documented |
 | WaypointArrow | `Configure` (instance) | internal only: read at `WaypointArrow.lua:1130` | call 0 · def 1 · test 4 | zero — kept, documented |
-| WaypointArrow | `Get` (instance) | read by another library file: `CalloutSettings.lua:329` | call 0 · name-only 627 · def 62 · stub 19 · test 2693 | zero — kept, documented |
+| WaypointArrow | `Get` (instance) | no host or library file calls it; the library's own suite (`tests/test_waypoint_arrow.lua`) is its only reader | call 0 · name-only 627 · def 62 · stub 19 · test 2693 | zero — kept, documented |
 | WaypointArrow | `GetPosition` (instance) | no host calls it; the library's own suite is its only reader | call 0 | zero — kept, documented |
 | WaypointArrow | `MenuItems` (instance) | no host calls it; the library's own suite is its only reader | call 0 · test 3 | zero — kept, documented |
 | WaypointArrow | `OpenMenu` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 11 · def 4 · test 38 | zero — kept, documented |
 | WaypointArrow | `SampleShown` (instance) | no host calls it; the library's own suite is its only reader | call 0 | zero — kept, documented |
-| WaypointArrow | `SetLocked` (instance) | read by another library file: `Callout.lua:967` | call 0 · name-only 21 · def 13 · test 75 | zero — kept, documented |
+| WaypointArrow | `SetLocked` (instance) | internal only: read at `WaypointArrow.lua:1001` | call 0 · name-only 21 · def 13 · test 75 | zero — kept, documented |
 | WaypointArrow | `SetPosition` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 7 · def 3 · test 27 | zero — kept, documented |
-| WaypointArrow | `SetProvider` (instance) | read by another library file: `Sim.lua:229` | call 0 · name-only 9 · def 7 · test 20 | zero — kept, documented |
-| WaypointArrow | `Stats` (instance) | read by another library file: `RecipesForever.lua:288` | call 0 · name-only 44 · def 17 · test 539 | zero — kept, documented |
+| WaypointArrow | `SetProvider` (instance) | no host or library file calls it; the library's own suite (`tests/test_waypoint_arrow.lua`) is its only reader | call 0 · name-only 9 · def 7 · test 20 | zero — kept, documented |
+| WaypointArrow | `Stats` (instance) | no host or library file calls it; the library's own suite (`tests/test_waypoint_arrow.lua`) is its only reader | call 0 · name-only 44 · def 17 · test 539 | zero — kept, documented |
 | WaypointArrow | `Suspended` (instance) | no host calls it; the library's own suite is its only reader | call 0 · def 1 · test 6 | zero — kept, documented |
 | WaypointArrow | `arrive` (descriptor) | no descriptor passes it (Skill Master's one `Arrow:New`, modules/WaypointArrow.lua:209) | call 0 | zero — kept, documented |
 | WaypointArrow | `canDrag` (descriptor) | no descriptor passes it; the omission is recorded at the call | call 0 | zero — kept, documented |
@@ -1138,17 +1155,17 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Widgets | `lib.OwnerWarnings` | no reader at all, inside the library or out (Widgets.lua:231; Charts.lua:420 cites it in a comment): kept for the published surface | call 0 | zero — kept, documented |
 | Widgets | `lib.SnapNearest` | internal only: read at `WidgetsDragPlace.lua:406` | call 0 | zero — kept, documented |
 | Widgets | `lib.SnapRect` | internal only: read at `WidgetsDragPlace.lua:480` | call 0 | zero — kept, documented |
-| Widgets | `IsShown` (instance) | read by another library file: `Callout.lua:1046` | call 0 · name-only 584 · def 17 · stub 43 · test 4810 | zero — kept, documented |
-| Widgets | `Layout` (instance) | read by another library file: `Feed.lua:313` | call 0 · name-only 86 · def 27 · stub 1 · test 490 | zero — kept, documented |
+| Widgets | `IsShown` (instance) | no host or library file calls it; the library's own suite (`tests/test_widgets_autocomplete.lua`) is its only reader | call 0 · name-only 584 · def 17 · stub 43 · test 4810 | zero — kept, documented |
+| Widgets | `Layout` (instance) | internal only: read at `WidgetsBar.lua:477` | call 0 · name-only 86 · def 27 · stub 1 · test 490 | zero — kept, documented |
 | Widgets | `LayoutMarks` (instance) | internal only: read at `WidgetsBar.lua:410` | call 0 | zero — kept, documented |
 | Widgets | `LayoutSegments` (instance) | internal only: read at `WidgetsBar.lua:402` | call 0 | zero — kept, documented |
 | Widgets | `PaintMarks` (instance) | internal only: read at `WidgetsBar.lua:476` | call 0 · name-only 1 · def 1 | zero — kept, documented |
 | Widgets | `Park` (instance) | internal only: read at `WidgetsBar.lua:630` | call 0 · name-only 6 · def 3 · test 25 | zero — kept, documented |
 | Widgets | `RedrawTimer` (instance) | internal only: read at `WidgetsBar.lua:484` | call 0 | zero — kept, documented |
-| Widgets | `Refresh` (instance) | read by another library file: `SimPanel.lua:719` | call 0 · name-only 414 · def 85 · stub 1 · test 1199 | zero — kept, documented |
-| Widgets | `Release` (instance) | read by another library file: `Lifecycle.lua:178` | call 0 · name-only 26 · def 11 · stub 37 · test 240 | zero — kept, documented |
-| Widgets | `Repaint` (instance) | read by another library file: `Skin.lua:480` | call 0 · name-only 13 · def 6 · test 17 | zero — kept, documented |
-| Widgets | `SetEnabled` (instance) | read by another library file: `DebugLogDiagnostics.lua:642` | call 0 · name-only 84 · def 8 · stub 45 · test 422 | zero — kept, documented |
+| Widgets | `Refresh` (instance) | internal only: read at `WidgetsAutocomplete.lua:395` | call 0 · name-only 414 · def 85 · stub 1 · test 1199 | zero — kept, documented |
+| Widgets | `Release` (instance) | internal only: read at `WidgetsAutocomplete.lua:486` | call 0 · name-only 26 · def 11 · stub 37 · test 240 | zero — kept, documented |
+| Widgets | `Repaint` (instance) | internal only: read at `WidgetsBar.lua:524` | call 0 · name-only 13 · def 6 · test 17 | zero — kept, documented |
+| Widgets | `SetEnabled` (instance) | no host or library file calls it; the library's own suite (`tests/test_widgets_autocomplete.lua`) is its only reader | call 0 · name-only 84 · def 8 · stub 45 · test 422 | zero — kept, documented |
 | Widgets | `applySkin` (descriptor) | no host passes it since v1.80.0 | call 0 | zero — kept, documented |
 | Widgets | `backdrop` (descriptor) | no `CopyWindow` descriptor passes it | call 0 | zero — kept, documented |
 | Widgets | `clear` (descriptor) | no host passes it; every host keeps the default (`Widgets.lua:663`) | call 0 | zero — kept, documented |
@@ -1168,11 +1185,11 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Export | `lib.FORMATS` | internal only: read at `ExportWindow.lua:104` | call 0 · test 1 | zero — kept, documented |
 | Export | `lib.FORMAT_LABEL` | internal only: read at `ExportWindow.lua:81` | call 0 | zero — kept, documented |
 | Export | `lib.IsBook` | internal only: read at `Export.lua:387` | call 0 | zero — kept, documented |
-| Export | `lib.Plain` | read by another library file: `RecipesForever.lua:779` | call 0 · name-only 3 · def 2 · stub 4 · test 91 | zero — kept, documented |
-| Export | `lib.WINDOW` | read by another library file: `IconBrowserWindow.lua:107` | call 0 · name-only 56 · stub 6 · test 121 | zero — kept, documented |
+| Export | `lib.Plain` | internal only: read at `Export.lua:111` | call 0 · name-only 3 · def 2 · stub 4 · test 91 | zero — kept, documented |
+| Export | `lib.WINDOW` | internal only: read at `ExportWindow.lua:56` | call 0 · name-only 56 · stub 6 · test 121 | zero — kept, documented |
 | Export | `lib.WINDOW_STRINGS` | internal only: read at `ExportWindow.lua:88` | call 0 | zero — kept, documented |
-| Export | `Export` (instance) | read by another library file: `DebugLogDiagnostics.lua:104` | call 0 · name-only 31 · def 2 · stub 1 · test 686 | zero — kept, documented |
-| Export | `GetChoice` (instance) | read by another library file: `OptionsAppearance.lua:354` | call 0 · name-only 10 · test 147 | zero — kept, documented |
+| Export | `Export` (instance) | internal only: read at `ExportWindow.lua:350` | call 0 · name-only 31 · def 2 · stub 1 · test 686 | zero — kept, documented |
+| Export | `GetChoice` (instance) | no host or library file calls it; the library's own suite (`tests/test_export_window.lua`) is its only reader | call 0 · name-only 10 · test 147 | zero — kept, documented |
 | Export | `formats` (descriptor) | no host passes it; every host keeps the default (`ExportWindow.lua:104`) | call 0 | zero — kept, documented |
 | Export | `strings` (descriptor) | no host passes it; every host keeps the default (`ExportWindow.lua:87`) | call 0 | zero — kept, documented |
 | DebugLog | `lib.AT_ENABLE_MAX` | tuning constant | call 0 · test 1 | zero — kept, documented |
@@ -1216,7 +1233,7 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Options | `FONT_FLAGS_SORT` (instance) | MultiMeters settings/Schema_Compose.lua:184 | call 0 · stub 4 · test 18 | zero — deliberate host copy |
 | Options | `ID_NAME_HINT` (instance) | reached through `IdInput` | call 0 · stub 26 · test 4 | zero — kept, documented |
 | Options | `IconChooserIsStoodDown` (instance) | no host calls it; the library's own suite is its only reader | call 0 · stub 11 · test 11 | zero — kept, documented |
-| Options | `IconChooserLease` (instance) | internal only: read at `OptionsIconChooser.lua:234` | call 0 · stub 11 · test 11 | zero — kept, documented |
+| Options | `IconChooserLease` (instance) | no host or library file calls it (`OptionsIconChooser.lua:234` only aliases it as `O.__iconChooserLease`, the suite's name); the library's own suite (`tests/test_options_icon_chooser.lua`) is its only reader | call 0 · stub 11 · test 11 | zero — kept, documented |
 | Options | `IconChooserStandDown` (instance) | no host calls it; the library's own suite is its only reader | call 0 · stub 8 · test 11 | zero — kept, documented |
 | Options | `IconChooserStandUp` (instance) | no host calls it; the library's own suite is its only reader | call 0 · stub 8 · test 11 | zero — kept, documented |
 | Options | `KeybindRows` (instance) | stubs only | call 0 · stub 33 · test 34 | zero — kept, documented |
@@ -1229,10 +1246,10 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Options | `VISIBILITY_VALUES` (instance) | MultiMeters settings/Schema_Compose.lua:602-611 records why | call 0 · stub 4 · test 18 | zero — deliberate host copy |
 | Options | `afterRestoreAll` (descriptor) | no descriptor passes it | call 0 | zero — kept, documented |
 | IconBrowser | `lib.BUILTIN_TABS` | internal only | call 0 · test 3 | zero — kept, documented |
-| IconBrowser | `lib.FALLBACK_ICON` | read by another library file: `OptionsIconChooser.lua:94` | call 0 · name-only 5 · test 6 | zero — kept, documented |
+| IconBrowser | `lib.FALLBACK_ICON` | internal only: read at `IconBrowserLease.lua:67` | call 0 · name-only 5 · test 6 | zero — kept, documented |
 | IconBrowser | `lib.GLYPH_LABELS` | internal only | call 0 · test 2 | zero — kept, documented |
 | IconBrowser | `lib.MacroIcons` | internal only | call 0 · test 4 | zero — kept, documented |
-| IconBrowser | `lib.Resolve` | read by another library file: `FeedRow.lua:642` | call 0 · name-only 129 · def 22 · stub 21 · test 409 | zero — kept, documented |
+| IconBrowser | `lib.Resolve` | internal only: read at `OptionsIconChooser.lua:115`, Options' icon chooser, through `LibStub("LibKa0s-IconBrowser-1.0")` (`OptionsIconChooser.lua:96`) | call 0 · name-only 129 · def 22 · stub 21 · test 409 | zero — kept, documented |
 | IconBrowser | `lib.SKIN_TOKENS` | internal only; the name hits are each host's own `NS.SKIN_TOKENS` | call 0 · name-only 34 · stub 20 · test 61 | zero — kept, documented |
 | IconBrowser | `lib.STRINGS` | no host reads the table by name; the name hits are other majors' `STRINGS` | call 0 · name-only 1 · stub 5 · test 196 | zero — kept, documented |
 | IconBrowser | `lib.Sources` | internal only | call 0 · name-only 9 · def 2 · test 68 | zero — kept, documented |
@@ -1289,7 +1306,7 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Perf | `decorate` (descriptor) | no descriptor passes it | call 0 | zero — kept, documented |
 | Perf | `onSettings` (descriptor) | no descriptor passes it | call 0 | zero — kept, documented |
 | Perf | `ring` (descriptor) | no descriptor passes it | call 0 | zero — kept, documented |
-| Sim | `lib.SAMPLE` | internal only; read by host tests only (BankLedger, DropWatcher, CharacterLedger), which hold their library-absent fallbacks to it | call 0 · name-only 7 · test 16 | zero — kept, documented |
+| Sim | `lib.SAMPLE` | internal only: read at `Sim.lua:432` (`Sample` copies from it); no host or host test reads it in code (Bank Ledger's and Character Ledger's suites name it in comments only) | call 0 · name-only 7 · test 16 | zero — kept, documented |
 | Sim | `lib.STRINGS` | no host reads the table by name; LootHistory settings/Slash.lua:233 is LibKa0s-Slash-1.0's `lib.STRINGS` | call 0 · name-only 1 · stub 5 · test 196 | zero — kept, documented |
 | Sim | `PanelRows` (instance) | reached through the library's step panel; the host defs are library-absent stubs | call 0 · name-only 2 · def 6 · test 47 | zero — kept, documented |
 | Sim | `Pause` (instance) | BankLedger's and MultiMeters' only "calls" are their library-absent stubs (core/SimSetup.lua:98-101 and :132-135, host contract H9), plain assignments the block detector misses; the other name hits are hosts' own stubs and other tables' members | call 2 · name-only 6 · def 4 · test 43 | zero — kept, documented (read by hand) |
