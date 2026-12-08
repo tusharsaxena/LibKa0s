@@ -96,7 +96,7 @@ so there is nothing here for them to measure yet.
 **Consumer census, v1.67.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these:
 
 - `lib.DEFAULT_RING`: no consumer as of v1.67.0, kept because it is the capture ring's depth (10) when the descriptor omits `ring`, which every host does.
-- `lib.EncodeJSON`: no consumer as of v1.67.0, kept because `dump` encodes through it; host suites call it to assert a record round-trips.
+- `lib.EncodeJSON`: no consumer as of v1.67.0, kept because `dump` encodes through it; host suites call it to assert a record round-trips. **It has a consumer from v1.129.0**: CharacterLedger `core/PerfSetup.lua:10` (thin, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `lib.SCHEMA`: no consumer as of v1.67.0, kept because it stamps every record and is what `docs/record-schema.md` versions; host suites assert it.
 - `lib.STRINGS`: no consumer as of v1.67.0, kept because it is the English fallback for every perf string.
 
@@ -128,9 +128,9 @@ written against minor 1 keeps working unmodified against any later minor.
 
 **Consumer census, v1.67.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these:
 
-- `L`: no consumer as of v1.67.0, kept because no host localizes the perf strings yet; it is the only route for one that does.
+- `L`: no consumer as of v1.67.0, kept because no host localizes the perf strings yet; it is the only route for one that does. **It has a consumer from v1.129.0**: TradeCraft `core/PerfSetup.lua:59` (thin, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `decorate`: no consumer as of v1.67.0, kept because every host takes the library's panel chrome; the hook is for a host that draws its own.
-- `onChange`: no consumer as of v1.67.0, kept because it is the hook for a host that republishes perf state on its own bus; none does.
+- `onChange`: no consumer as of v1.67.0, kept because it is the hook for a host that republishes perf state on its own bus; none does. **It has a consumer from v1.129.0**: ItemSearch `core/PerfSetup.lua:50` (thin, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `ring`: no consumer as of v1.67.0, kept because every host takes the default depth of 10.
 
 `slash`, `title` and `showLog` exist specifically because this library serves more than one host.
@@ -354,7 +354,7 @@ Everything `lib:New(descriptor)` returns on the instance.
 - `Context`: no consumer as of v1.67.0, kept because `start` snapshots it and `report` prints it.
 - `ContextLines`: no consumer as of v1.67.0, kept because the chat ack and the report render `Context()` through it.
 - `EXPERIMENTS`: no consumer as of v1.67.0, kept because `Measure` maps `a`/`b` to an arm through it.
-- `EncodeJSON`: no consumer as of v1.67.0, kept because the instance mirror of `lib.EncodeJSON`.
+- `EncodeJSON`: no consumer as of v1.67.0, kept because the instance mirror of `lib.EncodeJSON`. **It has a consumer from v1.129.0**: CharacterLedger `core/PerfSetup.lua:10` (thin, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `FormatReport`: no consumer as of v1.67.0, kept because `report` renders through it; host suites call it.
 - `HidePanel`: no consumer as of v1.67.0, kept because the panel's own close and the perf verbs hide through it.
 - `IsPanelShown`: no consumer as of v1.67.0, kept because the perf verbs read it; host suites assert it.

@@ -2367,7 +2367,7 @@ What `chart:SetData(data)` takes. Every field is **Since 1**.
 LootHistory's `NS.MakeLineChart` seam. No host calls, reads or passes by name the ten below:
 
 - `lib.ChartMath`: no consumer as of v1.69.0, kept because a host that draws decorations against the plot needs the chart's own tick, budget and nearest-index math; LootHistory aligns its in/out strip through the instance's `XToPixel` instead.
-- `lib.LINE_CHART`: no consumer as of v1.69.0, kept because it is the published chrome a host reads to line anything up with the plot rather than restating the paddings.
+- `lib.LINE_CHART`: no consumer as of v1.69.0, kept because it is the published chrome a host reads to line anything up with the plot rather than restating the paddings. **It has a consumer from v1.129.0**: LootHistory `core/WidgetsSetup.lua:337` (thin, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `hoverXs`: no consumer as of v1.69.0, kept because it is the only way a host turns the hover on; LootHistory builds it in `TimelineModel.lua` and hands it through the seam's table, which the census scan cannot see as a literal pass.
 - `integer`: no consumer as of v1.69.0, kept because a count axis needs a y step of 1 or more; passed as `hoverXs` is.
 - `markers`: no consumer as of v1.69.0, kept because a vertical rule (LootHistory's ledger-start marker) has no other route into the chart; passed as `hoverXs` is.
@@ -2498,7 +2498,7 @@ Read when the handle is made. Every field is **Since 1**.
 **Consumer census, v1.70.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls either member at the
 tag; the two named adopters land after it.
 
-- `lib.Autocomplete`: no consumer as of v1.70.0, a host duplicate: LootHistory's Timeline still hand-rolls the list (`makeSuggestRow` / `RenderSuggestions` in `modules/Timeline.lua`). LootHistory adopts it on every tab and deletes the local list, and BankLedger adopts it on its search box (the timeline-ledger plan's tasks B2 and C2).
+- `lib.Autocomplete`: no consumer as of v1.70.0, a host duplicate: LootHistory's Timeline still hand-rolls the list (`makeSuggestRow` / `RenderSuggestions` in `modules/Timeline.lua`). LootHistory adopts it on every tab and deletes the local list, and BankLedger adopts it on its search box (the timeline-ledger plan's tasks B2 and C2). **It has a consumer from v1.129.0**: BankLedger `modules/Browser.lua:219`; LibKa0sSkinTester `modules/ShowroomWidgets.lua:124`; LootHistory `core/WidgetsSetup.lua:355` (consumed, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `lib.AUTOCOMPLETE`: no consumer as of v1.70.0, kept because it is the published chrome and timing constants, so a host cites the list's defaults (debounce, row height, overlap) rather than restating them.
 
 **Consumer census, v1.71.0.** `lib.Autocomplete` now has two hosts, BankLedger's search-box seam

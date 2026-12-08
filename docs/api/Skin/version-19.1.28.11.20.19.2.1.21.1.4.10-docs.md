@@ -2181,7 +2181,7 @@ the LibStub race later keeps every owner, record and facade; the resolve cache a
 - `lib.Owners`: no consumer as of v1.83.0, kept because the library's own `lib.__skinOthers` (`OptionsAppearance.lua`) reads it for every host, for the settings tab's copy button and the skin picker's "Apply to all Ka0s addons", so no host names it.
 - `lib.RegisterSkin`: no consumer as of v1.83.0, kept because the eight other skins register through it in `SkinDefs.lua`, and it is the seam a future skin would take.
 - `lib.Repaint`: no consumer as of v1.83.0, kept because the library runs it on every skin change, so a host reaches it only through `SetChoice`.
-- `lib.SCHEMA`: no consumer as of v1.83.0, kept because it is the token schema the skins and the suite read; the Skin Tester name-only hit is a guarded read of a table of its own.
+- `lib.SCHEMA`: no consumer as of v1.83.0, kept because it is the token schema the skins and the suite read; the Skin Tester name-only hit is a guarded read of a table of its own. **It has a consumer from v1.129.0**: LibKa0sSkinTester `modules/ShowroomValues.lua:210` (thin, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `lib.SOURCES`: no consumer as of v1.83.0, kept because it is the constant behind the settings rows, which the library draws; the one name-only hit, if any, is a host constant of the same name.
 - `lib.Track`: no consumer as of v1.83.0, kept because it registers a frame the library paints itself; the QuickComms hits are its own `Slices.Track`.
 - `lib.VOCAB`: no consumer as of v1.83.0, kept because it is the view surface every host stub is held to by its own test; the stub hits are comments naming it.
@@ -2189,7 +2189,7 @@ the LibStub race later keeps every owner, record and facade; the resolve cache a
 - `lib.byOwner`: no consumer as of v1.83.0, kept because it is state or a helper table the Skin major shares between its own files, public only by the `Kit.publicMembers` rule.
 - `lib.euiFacade`: no consumer as of v1.83.0, kept because it is state or a helper table the Skin major shares between its own files, public only by the `Kit.publicMembers` rule.
 - `lib.euiPainted`: no consumer as of v1.83.0, kept because it is state or a helper table the Skin major shares between its own files, public only by the `Kit.publicMembers` rule.
-- `lib.euiRefused`: no consumer as of v1.83.0, kept because it is state or a helper table the Skin major shares between its own files, public only by the `Kit.publicMembers` rule.
+- `lib.euiRefused`: no consumer as of v1.83.0, kept because it is state or a helper table the Skin major shares between its own files, public only by the `Kit.publicMembers` rule. **It has a consumer from v1.129.0**: CombatTrail `core/SkinSetup.lua:727`; OutfitterReborn `core/SkinSetup.lua:556` (thin, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `lib.euiRegistered`: no consumer as of v1.83.0, kept because it is state or a helper table the Skin major shares between its own files, public only by the `Kit.publicMembers` rule.
 - `lib.facades`: no consumer as of v1.83.0, kept because it is state or a helper table the Skin major shares between its own files, public only by the `Kit.publicMembers` rule.
 - `lib.owners`: no consumer as of v1.83.0, kept because it is state or a helper table the Skin major shares between its own files, public only by the `Kit.publicMembers` rule.

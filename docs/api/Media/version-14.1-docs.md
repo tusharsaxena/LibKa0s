@@ -609,5 +609,5 @@ and normalized line endings on everything, which is right for Lua and wrong for 
 
 - `lib.BACKGROUNDS`: no consumer as of v1.83.0, kept because it is the catalog `Background` reads.
 - `lib.BORDERS`: no consumer as of v1.83.0, kept because it is the catalog `Border` reads.
-- `lib.Background`: no consumer as of v1.83.0, kept because the Skin major reaches it, so no host names it; the name-only hits are host functions of the same name.
+- `lib.Background`: no consumer as of v1.83.0, kept because the Skin major reaches it, so no host names it; the name-only hits are host functions of the same name. **It has a consumer from v1.129.0**: ItemSearch `core/MediaSetup.lua:34` (thin, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `lib.Border`: no consumer as of v1.83.0, kept because the Skin major reaches it, so no host names it; the name-only hits are host functions of the same name.
