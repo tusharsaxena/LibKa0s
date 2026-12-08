@@ -6407,7 +6407,7 @@ Total.
 - parity: a major the surface source cannot resolve fails rather than passes
 - parity: with no surface source registered the gate fails rather than passes
 
-### test_versioning.lua (10)
+### test_versioning.lua (11)
 
 - versioning: every declared major is actually registered
 - versioning: every file in every major registers its live version
@@ -6415,6 +6415,7 @@ Total.
 - versioning: every registered version is a positive integer
 - versioning: file basenames are unique across every major
 - versioning: the changelog accounts for the version every file is at
+- versioning: releasing.md step 2 names every payload file's minor constant, and only those
 - versioning: every paired secondary file records which primary it attached to
 - versioning: every major's live version has its API document on disk
 - versioning: every major's published member manifest matches its live surface
@@ -7086,7 +7087,7 @@ Total.
 | test_mock_screen.lua | 4 |
 | test_mock_foreverdb.lua | 8 |
 | test_surface_parity.lua | 7 |
-| test_versioning.lua | 10 |
+| test_versioning.lua | 11 |
 | test_kitsync.lua | 12 |
 | test_prose.lua | 6 |
 | test_lintconfig.lua | 4 |
@@ -7108,4 +7109,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5998** |
+| **Total** | **5999** |

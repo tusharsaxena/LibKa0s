@@ -127,6 +127,49 @@ test("versioning: the changelog accounts for the version every file is at", func
     "CHANGELOG.md is missing these — a bump and its changelog entry must move together")
 end)
 
+-- docs/releasing.md step 2 names every payload file's minor constant, by its exact name, so a
+-- releaser bumps the right local. It is a hand-typed list, and it drifted: v1.127.0 added the
+-- three Recipes files and the list never named them, while its "one hundred and seven" stayed
+-- behind at 107 of 110 (`LKA-9`, `LK-54` of docs/audits/2026-12-08/). So the list is held to the
+-- manifest both ways, and each constant it names is held to the file's own source.
+-- red under: the v1.128.0 docs/releasing.md, which names no `Recipes.lua`, `RecipesForever.lua`
+-- or `GatherNodes.lua`.
+test("versioning: releasing.md step 2 names every payload file's minor constant, and only those", function()
+  local doc = readFile("docs/releasing.md")
+  local a = doc:find("2. **Bump the minor of every file you changed**", 1, true)
+  local b = a and doc:find("3. **A new module is also a new row", a, true)
+  assertTrue(a ~= nil and b ~= nil, "docs/releasing.md has lost its step 2 or step 3 heading")
+  local step = doc:sub(a, b - 1)
+  local named = {}
+  for const, file in step:gmatch("`([%w_]*MINOR)`%s+in%s+`([%w]+)%.lua`") do named[file] = const end
+  local missing, extra, wrong = {}, {}, {}
+  local declared = {}
+  for _, m in ipairs(majors) do
+    for _, file in ipairs(m.files) do
+      declared[file] = true
+      local const = named[file]
+      if not const then
+        missing[#missing + 1] = file
+      else
+        local src = readFile("LibKa0s/" .. file .. ".lua")
+        local defined = src:find("\nlocal " .. const .. " = %d")
+          or src:find("\nlocal MAJOR, " .. const .. " = ")
+        if not defined then wrong[#wrong + 1] = const .. " in " .. file .. ".lua" end
+      end
+    end
+  end
+  for file in pairs(named) do
+    if not declared[file] then extra[#extra + 1] = file end
+  end
+  table.sort(missing); table.sort(extra); table.sort(wrong)
+  assertEqual(table.concat(missing, ", "), "",
+    "docs/releasing.md step 2 does not name these tests/majors.lua files")
+  assertEqual(table.concat(extra, ", "), "",
+    "docs/releasing.md step 2 names these files, which no tests/majors.lua row lists")
+  assertEqual(table.concat(wrong, ", "), "",
+    "docs/releasing.md step 2 names a constant these files do not declare")
+end)
+
 test("versioning: every paired secondary file records which primary it attached to", function()
   -- The pairing guard's own state. Asserted because a secondary silently attached to a primary from
   -- a different vendored copy is the failure the single-major layout is supposed to make impossible,

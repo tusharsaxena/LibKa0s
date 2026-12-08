@@ -23,6 +23,10 @@ Versions in this block: `LibKa0s-Core-1.0` key **21.2** (Core minor 21); `LibKa0
 - Tests: `tests/test_lintconfig.lua` (new, four cases, ported from AbsorbTracker's suite of the same name: no top-level `ignore`, no warning class switched off wholesale, every `files[...]` ignore narrowed to one file or one name, no bare inline `-- luacheck: ignore`; seen failing on the v1.128.0 `.luacheckrc`); the suites pinning a moved minor re-pin it (`test_lifecycle_debug`, `test_verdict_gear`, `test_verdict_instances`, `test_icon_browser_lease`, `test_widgets_draghandle_anchor`, `test_debuglog_diagnostics`, `test_debuglog_report`, `test_launcher`, `test_options_icon_chooser`, `test_kit_inventory`).
 - Documentation: a new API document and manifest for each of the fourteen majors above (the previous one superseded, with its *Moving to*), `docs/api/testkit/version-72-docs.md` (71 superseded), and their `docs/api/README.md` rows.
 
+### Documentation hygiene (LKA-8 to LKA-13, LKA-1)
+
+- `LKA-9`: `docs/releasing.md` step 2 names `Recipes.lua`, `RecipesForever.lua` and `GatherNodes.lua` with their minor constants, which v1.127.0 added and the list never named, and drops its count ("one hundred and seven", of what are 110 files) for the rule it stood for, every file `tests/majors.lua` lists; *Re-vendoring consumers* likewise says every `.lua` file `LibKa0s.xml` loads. `tests/test_versioning.lua` gains one case holding step 2 to the manifest both ways and each constant it names to the file's own source (seen failing on the v1.128.0 page). `README.md`'s Options row no longer claims a registry fixup the library does not carry: it re-registers no foreign AceGUI type today, as `LibKa0s/Options.lua`'s registry comment says (`LK-54` of `docs/audits/2026-12-08/`).
+
 ## v1.128.0 — 2026-12-07
 
 Opened 2026-12-07 on `feat/2026-12-07-lh-suite-hook`: Ka0s Loot History's open items after its #48/#44/#40 merge (that repo's plan `docs/superpowers/plans/2026-12-07-open-items.md`, task K1): a public per-suite hook in the test kit, so its leak-gate release stops reading kit internals, and a thinner, softer toast glow.
