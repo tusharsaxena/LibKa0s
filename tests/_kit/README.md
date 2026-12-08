@@ -881,6 +881,20 @@ keeps each event's handler as `__kitEver` on the `__events` table's metatable, w
 never clears and `pairs` never sees, and the record wins over a method that merely shares the
 event's name. See `docs/api/testkit/version-39-docs.md`.
 
+From **revision 72** `M.__fire` walks the fired event's own registrations rather than the
+`M.__registrations()` survey, so what one fire allocates no longer grows with registrations for other
+events (an offline perf ceiling measured over it tracked the subscriber count, `LIB-ORB-3`); who it
+reaches, and in what order, are unchanged. The same revision records the **one-way registrations**,
+the ones no stand-down can remove: every `hooksecurefunc` (both forms, still never called through)
+and every frame's `HookScript` (still chained). **`M.__hooks()`** lists them as
+`{ kind, target, name, fn }` in install order (`kind` is `hooksecurefunc` or `HookScript`, `target`
+nil for the global form), and **`M.__fireHooks(filter, ...)`** fires the hooks alone, never what they
+were installed on, and answers how many ran. `filter` is nil (all), a hooked name, or a table of
+`target` / `name` / `kind` that must all match. A `HookScript` hook receives its frame first, a
+`hooksecurefunc` hook `...` verbatim. That is slash-commands-§7 step 6's one-way half in one call:
+`assertEqual(m.__fireHooks("NotifyInspect", "party1"), 1)`, then the three zeros (`LIB-DW-18`). See
+`docs/api/testkit/version-72-docs.md`.
+
 The same revision models **`AceBucket-3.0`** (`RegisterBucketEvent`, `RegisterBucketMessage`,
 `UnregisterBucket`, `UnregisterAllBuckets`), because a bucket is a registration a stand-down has to
 remove and the kit had no model of one. A bucket coalesces onto the kit's one timer queue and does

@@ -176,6 +176,93 @@ test("record: __fire reaches the LIVE set only", function()
   assertEqual(hits, 1)
 end)
 
+--- Bytes `M.__fire(event)` allocates once, with the collector stopped so nothing is freed mid-count.
+local function fireBytes(M, event)
+  collectgarbage("collect")
+  collectgarbage("stop")
+  local before = collectgarbage("count")
+  M.__fire(event)
+  local after = collectgarbage("count")
+  collectgarbage("restart")
+  return (after - before) * 1024
+end
+
+--- A build with one frame registered for EV_TARGET and `n` unrelated subscribers spread across the
+--- four kinds the survey reports: raw frames, per-unit frames, AceEvent targets and buckets.
+local function crowdedBuild(n)
+  local M = buildMocks()
+  local f = M.CreateFrame("Frame")
+  f:SetScript("OnEvent", function() end)
+  f:RegisterEvent("EV_TARGET")
+  local keep = {}
+  for i = 1, n do
+    local g = M.CreateFrame("Frame")
+    g:SetScript("OnEvent", function() end)
+    if i % 2 == 0 then g:RegisterEvent("EV_OTHER_" .. (i % 7)) else g:RegisterUnitEvent("UNIT_OTHER", "player", "target") end
+    local t = { EV_BUS = function() end }
+    M.__libs["AceEvent-3.0"]:Embed(t)
+    t:RegisterEvent("EV_BUS")
+    M.__libs["AceBucket-3.0"]:Embed(t)
+    t:RegisterBucketEvent("EV_BUCKET", 0.2, function() end)
+    keep[#keep + 1] = g
+    keep[#keep + 1] = t
+  end
+  return M, keep
+end
+
+test("record: what __fire allocates is independent of registrations for other events", function()
+  -- red under: revision 71's __fire, which looped over M.__registrations() and so built a sorted row
+  -- for every live registration on every call (LIB-ORB-3: about 896 bytes a registration)
+  local quiet = crowdedBuild(0)
+  local crowded, keep = crowdedBuild(400)
+  assertEqual(crowded.__fire("EV_TARGET"), 1, "the crowd does not change who is reached")
+  local base, busy = fireBytes(quiet, "EV_TARGET"), fireBytes(crowded, "EV_TARGET")
+  assertTrue(busy - base < 1024, string.format(
+    "1600 unrelated registrations moved one fire's allocation by %d bytes (quiet %d, crowded %d)",
+    busy - base, base, busy))
+  assertTrue(#keep == 800, "the crowd stayed alive for the whole count")
+end)
+
+test("record: __fire reaches each registered frame once, in a stable order, buckets ahead", function()
+  -- red under: one dispatch per survey row, which runs a frame registered both raw and per unit twice
+  local M = buildMocks()
+  local order = {}
+  local function frame(tag)
+    local f = M.CreateFrame("Frame")
+    f:SetScript("OnEvent", function(_, event) order[#order + 1] = tag .. ":" .. event end)
+    return f
+  end
+  local a, b = frame("a"), frame("b")
+  a:RegisterEvent("UNIT_AURA")
+  a:RegisterUnitEvent("UNIT_AURA", "player", "target")
+  b:RegisterUnitEvent("UNIT_AURA")
+  local silent = M.CreateFrame("Frame")
+  silent:RegisterEvent("UNIT_AURA")
+  local t = {}
+  M.__libs["AceBucket-3.0"]:Embed(t)
+  t:RegisterBucketEvent({ "UNIT_HEALTH", "UNIT_AURA" }, 0.2, function() end)
+  assertEqual(M.__fire("UNIT_AURA", "player"), 3, "two frames once each and the bucket; a frame with no OnEvent runs nothing")
+  local first = table.concat(order, ",")
+  assertEqual(#order, 2)
+  order = {}
+  M.__fire("UNIT_AURA", "player")
+  assertEqual(table.concat(order, ","), first, "the same order twice")
+  assertEqual(#M.__timers(), 1, "the bucket queued once, not once per watched event")
+end)
+
+test("record: __fire skips a frame whose OnEvent an earlier handler cleared", function()
+  local M = buildMocks()
+  local a, b = M.CreateFrame("Frame"), M.CreateFrame("Frame")
+  local ranB = 0
+  a:SetScript("OnEvent", function() b:SetScript("OnEvent", nil) end)
+  b:SetScript("OnEvent", function() ranB = ranB + 1 end)
+  a:RegisterEvent("PLAYER_LOGIN")
+  b:RegisterEvent("PLAYER_LOGIN")
+  local ran = M.__fire("PLAYER_LOGIN")
+  -- Whichever frame the order put first decides: b either ran before a cleared it, or was skipped.
+  assertEqual(ran, 1 + ranB, "the count is the handlers that actually ran")
+end)
+
 test("record: __fireUnconditional reaches a target whose registration is gone", function()
   -- THE FALSIFICATION HALF. Without it, "no handler ran" is a claim about the harness: an empty
   -- registry dispatches nothing whether the addon stood down or the mock lost the ability to
@@ -275,6 +362,84 @@ test("record: a second Embed in the same build keeps what __fireUnconditional ca
   M.__libs["AceEvent-3.0"]:Embed(t)
   assertEqual(M.__fireUnconditional(t, "PLAYER_REGEN_DISABLED"), 1)
   assertEqual(hits, 1)
+end)
+
+-- ── one-way registrations (revision 72) ────────────────────────────────────────────────────
+
+test("record: __hooks lists every hooksecurefunc and HookScript install, in install order", function()
+  -- red under: revision 71's no-op hooksecurefunc and unrecorded HookScript, which left
+  -- slash-commands-§7 step 6's one-way half a hand-written fire per hook (LIB-DW-18)
+  local M = buildMocks()
+  assertEqual(#M.__hooks(), 0, "a fresh build has installed nothing")
+  local f = M.CreateFrame("Frame")
+  local tbl = { Method = function() end }
+  local g1, g2, g3 = function() end, function() end, function() end
+  M.hooksecurefunc("NotifyInspect", g1)
+  f:HookScript("OnShow", g2)
+  M.hooksecurefunc(tbl, "Method", g3)
+  local rows = M.__hooks()
+  assertEqual(#rows, 3)
+  assertEqual(rows[1].kind .. ":" .. rows[1].name, "hooksecurefunc:NotifyInspect")
+  assertEqual(rows[1].target, nil, "the global form has no target")
+  assertTrue(rows[1].fn == g1)
+  assertEqual(rows[2].kind .. ":" .. rows[2].name, "HookScript:OnShow")
+  assertTrue(rows[2].target == f and rows[2].fn == g2)
+  assertEqual(rows[3].kind .. ":" .. rows[3].name, "hooksecurefunc:Method")
+  assertTrue(rows[3].target == tbl and rows[3].fn == g3)
+  rows[1] = nil
+  assertEqual(#M.__hooks(), 3, "a copy, not the live record")
+end)
+
+test("record: __fireHooks fires the recorded hooks, by name, by fields, or all, and answers a count", function()
+  -- red under: a __fireHooks that calls the frame's whole script chain rather than the hook alone
+  local M = buildMocks()
+  local seen = {}
+  local f = M.CreateFrame("Frame")
+  f:SetScript("OnShow", function() seen[#seen + 1] = "script" end)
+  f:HookScript("OnShow", function(self, a) seen[#seen + 1] = "show:" .. tostring(self == f) .. ":" .. tostring(a) end)
+  f:HookScript("OnHide", function(self) seen[#seen + 1] = "hide:" .. tostring(self == f) end)
+  M.hooksecurefunc("NotifyInspect", function(unit) seen[#seen + 1] = "inspect:" .. tostring(unit) end)
+  assertEqual(M.__fireHooks("NotifyInspect", "party1"), 1)
+  assertEqual(table.concat(seen, ","), "inspect:party1", "the hook gets the hooked call's arguments verbatim")
+  seen = {}
+  assertEqual(M.__fireHooks({ target = f, name = "OnShow" }, 7), 1)
+  assertEqual(table.concat(seen, ","), "show:true:7", "a script hook gets its frame first, and not the script it chained onto")
+  seen = {}
+  assertEqual(M.__fireHooks({ kind = "HookScript" }), 2)
+  assertEqual(table.concat(seen, ","), "show:true:nil,hide:true", "in install order")
+  seen = {}
+  assertEqual(M.__fireHooks(nil, "x"), 3, "no filter fires every hook")
+  assertEqual(M.__fireHooks("NoSuchHook"), 0, "and a name nothing hooked reaches nothing")
+end)
+
+test("record: hooksecurefunc still does not call through, and HookScript still chains", function()
+  -- The record is additive: a suite that relied on the kit's no-op hooksecurefunc keeps it.
+  local M = buildMocks()
+  local calls = 0
+  local tbl = { Method = function() return "orig" end }
+  M.hooksecurefunc(tbl, "Method", function() calls = calls + 1 end)
+  assertEqual(tbl.Method(), "orig", "the hooked function is left alone")
+  assertEqual(calls, 0)
+  local f, order = M.CreateFrame("Frame"), {}
+  f:SetScript("OnShow", function() order[#order + 1] = "a" end)
+  f:HookScript("OnShow", function() order[#order + 1] = "b" end)
+  f:__fire("OnShow")
+  assertEqual(table.concat(order, ","), "a,b")
+end)
+
+test("record: a hooked frame nobody holds is not kept alive by the hook record", function()
+  local M = buildMocks()
+  local probe = setmetatable({}, { __mode = "k" })
+  do
+    local f = M.CreateFrame("Frame")
+    f:HookScript("OnShow", function() end)
+    M.hooksecurefunc(f, "Show", function() end)
+    probe[f] = true
+  end
+  collectgarbage("collect")
+  collectgarbage("collect")
+  assertEqual(next(probe), nil, "the record must not be the frame's last reference")
+  assertEqual(#M.__hooks(), 0, "and a collected frame's hooks leave the record with it")
 end)
 
 -- ── timers ─────────────────────────────────────────────────────────────────────────────────

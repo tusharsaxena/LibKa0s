@@ -6238,7 +6238,7 @@ Total.
 - ace: AceDB's OnProfileCopied carries the SOURCE profile's key, as AceDB-3.0 fires it
 - mock_ace: AceDB's ResetProfile fires OnProfileReset with the database alone
 
-### test_mock_record.lua (42)
+### test_mock_record.lua (49)
 
 - record: a fresh build has registered nothing
 - record: a raw frame:RegisterEvent is recorded, by frame and by name
@@ -6251,6 +6251,9 @@ Total.
 - record: a bucket fires on its interval, through the one timer queue
 - record: a bucket unregistered before its tick does NOT call back
 - record: __fire reaches the LIVE set only
+- record: what __fire allocates is independent of registrations for other events
+- record: __fire reaches each registered frame once, in a stable order, buckets ahead
+- record: __fire skips a frame whose OnEvent an earlier handler cleared
 - record: __fireUnconditional reaches a target whose registration is gone
 - record: __fireUnconditional drives an AceEvent handler too
 - record: __fireUnconditional reaches a method-name handler after UnregisterAllEvents
@@ -6258,6 +6261,10 @@ Total.
 - record: __fireUnconditional reaches the handler of the latest registration
 - record: __fireUnconditional answers 0, and does not raise, when nothing was ever registered
 - record: a second Embed in the same build keeps what __fireUnconditional can reach
+- record: __hooks lists every hooksecurefunc and HookScript install, in install order
+- record: __fireHooks fires the recorded hooks, by name, by fields, or all, and answers a count
+- record: hooksecurefunc still does not call through, and HookScript still chains
+- record: a hooked frame nobody holds is not kept alive by the hook record
 - record: the timer queue is both the pending array and the live set
 - record: a canceled ticker leaves the live set
 - record: a repeating AceTimer stays live across a tick, and leaves on cancel
@@ -7095,7 +7102,7 @@ Total.
 | test_glyph_guard.lua | 12 |
 | test_mock_base.lua | 33 |
 | test_mock_ace.lua | 40 |
-| test_mock_record.lua | 42 |
+| test_mock_record.lua | 49 |
 | test_mock_events.lua | 22 |
 | test_mock_resize.lua | 6 |
 | test_mock_client.lua | 13 |
@@ -7128,4 +7135,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6006** |
+| **Total** | **6013** |
