@@ -10,9 +10,9 @@
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **5** |
 | Shipped in | v1.127.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 4](./version-4-docs.md) (shipped in v1.117.0) — the source lookups read only the base addon's capped rows even with ForeverDB_Full loaded, and `vendx`'s stock was not read |
-| Superseded by | — |
+| Superseded by | [version 6](./version-6-docs.md) (v1.129.0) — `Available()` refuses the base load in combat with `"combat"`, not kept |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 5 }` |
 
@@ -489,3 +489,12 @@ a table:
   did; the Full state and `sources` are in `Status()` for a host's own diagnostics to print.
 - **Any copy of the data.** This major reads the live global and copies only the fields it answers.
 - **Events.** ForeverDB is static data; nothing here watches anything.
+
+## Moving to version 6
+
+**Take it; one answer to handle.** `Available()` answers `false, "combat"` where it would have
+loaded the base addon in combat, and keeps nothing, so the next call out of combat loads; a lookup
+in combat before the first load answers nothing. A host that guarded its first lookup with its own
+`InCombatLockdown()` check may drop it (Ka0s TradeCraft's `modules/Classify.lua`); a host that read
+any non-true answer as "ForeverDB is not here" for the session should read `"combat"` as "ask again
+later" instead. A suite pinning `ForeverDB` 5 re-pins it. See [version 6](./version-6-docs.md).

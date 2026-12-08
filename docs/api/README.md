@@ -224,7 +224,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [5](./ForeverDB/version-5-docs.md) | **`ForeverDB.lua` 5** (Full-aware source lookups: `ItemSources`, `SkinnedFrom`, `VendorPrice` and `VendorPriceAt` read ForeverDB_Full's uncapped rows while it is loaded; `ItemSources` gains `origin` and `vendorInfo` with `vendx`'s stock; `Status().sources`; Ka0s TradeCraft M0a) | v1.127.0 | **Current** |
+| [6](./ForeverDB/version-6-docs.md) | **`ForeverDB.lua` 6** (`Available()` refuses the base load in combat with `"combat"`, never kept; no member moves; LKA-21) | v1.129.0 (unreleased) | **Current** |
+| [5](./ForeverDB/version-5-docs.md) | **`ForeverDB.lua` 5** (Full-aware source lookups: `ItemSources`, `SkinnedFrom`, `VendorPrice` and `VendorPriceAt` read ForeverDB_Full's uncapped rows while it is loaded; `ItemSources` gains `origin` and `vendorInfo` with `vendx`'s stock; `Status().sources`; Ka0s TradeCraft M0a) | v1.127.0 – v1.128.0 | Superseded |
 | [4](./ForeverDB/version-4-docs.md) | **`ForeverDB.lua` 4** (spots from ForeverDB_Full's `spz` and the base `spw` world coordinates through `WorldToMap`, with an origin; `VendorPriceAt` and `vendx` prices; `FullStatus`, `LoadFull`, `FullCost`; `ISR3-LK-01`) | v1.117.0 – v1.126.0 | Superseded |
 | [3](./ForeverDB/version-3-docs.md) | **`ForeverDB.lua` 3** (objects with names: `Object`; Drop Watcher the one consumer; `ISF-LK-01`) | v1.116.0 | Superseded |
 | [2](./ForeverDB/version-2-docs.md) | **`ForeverDB.lua` 2** (Item Search's lookups: `SearchItems`, `QuestsForItem`, `RewardFrom`, `StartsQuest`, `SkinnedFrom`; `IS-LK-01`) | v1.115.0 | Superseded |

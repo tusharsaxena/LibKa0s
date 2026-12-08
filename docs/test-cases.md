@@ -670,9 +670,9 @@ Total.
 - item: LoadItem fires the callback once the item is loaded
 - item: LoadItem is inert without an id or without the API
 
-### test_foreverdb.lua (32)
+### test_foreverdb.lua (35)
 
-- foreverdb: registers minor 5 with exactly its public members
+- foreverdb: registers minor 6 with exactly its public members
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
 - foreverdb: loading the library loads nothing; the first lookup is the load
@@ -685,6 +685,9 @@ Total.
 - foreverdb: without DoesAddOnExist, GetAddOnInfo's MISSING reason decides
 - foreverdb: already loaded by another addon, nothing loads it again
 - foreverdb: the answer is kept for the session, and __reset asks again
+- foreverdb: in combat the base load is refused with combat, not kept, and loads once out of it
+- foreverdb: in combat an addon already loaded by another addon still answers
+- foreverdb: off WoW Forever the answer is client, in combat too
 - foreverdb: NPC maps the row's positions and the faction
 - foreverdb: Item maps the row's first eight positions
 - foreverdb: Object answers the row's name, and no answer without one (minor 3)
@@ -7030,7 +7033,7 @@ Total.
 | test_schema_batch.lua | 22 |
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
-| test_foreverdb.lua | 32 |
+| test_foreverdb.lua | 35 |
 | test_foreverdb_lookups.lua | 24 |
 | test_foreverdb_spots.lua | 21 |
 | test_recipes.lua | 11 |
@@ -7291,4 +7294,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6133** |
+| **Total** | **6136** |
