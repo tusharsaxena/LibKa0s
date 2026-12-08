@@ -1,4 +1,4 @@
-# `LibKa0s-Options-1.0` — version 40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.1.1.2.5.1
+# `LibKa0s-Options-1.0` — version 40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.2.1.2.5.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Options surface points here rather than restating it. It describes the
@@ -8,14 +8,14 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Options-1.0` |
-| Files and minors | `Options.lua` **40** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **47** · `OptionsFlow.lua` **3** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **18** · `OptionsTabbed.lua` **3** · `OptionsHeader.lua` **1** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **21** · `OptionsComposeMaster.lua` **1** · `OptionsScroll.lua` **13** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **8** · `OptionsSkinPicker.lua` **12** · `OptionsSkinPickerQueue.lua` **1** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **5** · `OptionsIconChooser.lua` **1** |
+| Files and minors | `Options.lua` **40** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **47** · `OptionsFlow.lua` **3** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **18** · `OptionsTabbed.lua` **3** · `OptionsHeader.lua` **1** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **21** · `OptionsComposeMaster.lua` **1** · `OptionsScroll.lua` **13** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **8** · `OptionsSkinPicker.lua` **12** · `OptionsSkinPickerQueue.lua` **2** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **5** · `OptionsIconChooser.lua` **1** |
 | Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>` = `39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1` |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.124.0) — the surface less `TextRow`'s `gapBelow`, `Section`'s `gapAbove`, the spacer record, function tooltips and `CreateMediaPicker`, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.124.0) — the surface less `TextRow`'s `gapBelow`, `Section`'s `gapAbove`, the spacer record, function tooltips, `CreateMediaPicker` and `SkinNoticeArm`, with its unread receivers declared as an implicit `self` |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `OptionsWidgets.lua` additionally requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 14.14.3.3. `OptionsRegistry.lua`, `OptionsIds.lua`, `OptionsIdList.lua` and `OptionsCombat.lua` declare no floor of their own, and neither do `OptionsDrawer.lua`, `OptionsKeybinds.lua` and `OptionsAppearance.lua` (which reads `LibKa0s-Skin-1.0` at call time, not as a floor). `O.IdList` uses `LibKa0s-Item-1.0`'s `LoadItem` when it is present, looked up at call time; it is not a floor, and without it an uncached item stays unnamed. `O.IdInput`'s pre-warm and name lookup use it too, and fall back to `C_Item.RequestLoadItemDataByID` with `C_Timer.After` without it; `OptionsNav.lua` requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 25.31.5.7.4.1. |
-| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 40, OptionsRegistry = 5, OptionsWidgets = 47, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 18, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 8, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 1, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 5, OptionsIconChooser = 1 }` |
+| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 40, OptionsRegistry = 5, OptionsWidgets = 47, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 18, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 8, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 2, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 5, OptionsIconChooser = 1 }` |
 
 ## What changed at this version: a note's gap below it (`ISS-LK127`, LibKa0s#127)
 
@@ -44,6 +44,14 @@ Cases: `tests/test_options_tooltip_fn.lua` (new, eleven), `tests/test_options_co
 - **What a consumer owes at its re-vendor:** nothing. LibKa0sSkinTester (M6) replaces `acquirePicker`'s `O.__MediaWidgetType` / `O.__createLazyMedia` pair in `modules/ShowroomControls.lua` with `O.CreateMediaPicker(kind, { lazy = true, ace = AceGUI })`, keeping its nil fallback.
 
 Cases: `tests/test_options_media.lua` (four: the kinds and names, a colon call passing its opts; nil for no kind and no stock Dropdown; `lazy`; the host's handle).
+
+## What changed at this version, too: `O.SkinNoticeArm` (`LIB-PCS-25`)
+
+`OptionsSkinPickerQueue.lua` 1 -> **2**, and `Options.lua` (already at 40 on this release) gains one attach line, `lib.__AttachSkinNoticeArm(O)`, after the skin picker's. One instance member, **`O.SkinNoticeArm(spec, store, opts)`**, the skin notice's combat retry owned by the library: a handle whose `Ask()` replaces a host's `MaybeShowSkinNotice` body and whose `Cancel()` is its stand-down arm. See [`O.SkinNoticeArm`](#oskinnoticearmspec-store-opts--handle). It lives in the queue's file because `OptionsSkinPicker.lua` sits one line under its band trigger (1399 of 1400). `O.SkinNotice` itself is unchanged and still arms no timer. The lib-level manifest is unchanged (an instance member).
+
+- **What a consumer owes at its re-vendor:** nothing unless it adopts. M6 adopters: the fourteen addons carrying `NOTICE_RETRY` in `core/SkinSetup.lua` (AuraMaster, BankLedger, CombatTrail, ConsumableMaster, DpsRace, KickCD, LootHistory, MultiMeters, OutfitterReborn, PanelMaster, PartyFrameEnhanced, PrettyChat, QuickComms, WhatGroup) replace the block with the snippet above. A host whose stand-down already cancels through its own seam passes it: QuickComms `schedule = function(d, fn) return NS.addon:ScheduleTimer(fn, d) end, cancel = function(h) NS.addon:CancelTimer(h) end`; LootHistory `schedule = NS.After` (whose handle `Cancel`s), or the default and `notice.Cancel()` from `NS.StandDown`. AuraMaster keeps its separate `offerTimer` and calls `notice.Cancel()` from `NS.CancelSkinOffers`.
+
+Cases: `tests/test_options_skin_notice_arm.lua` (new, eleven).
 
 ## What changed at this version, too: lint (`LKA-7`)
 
@@ -2663,6 +2671,7 @@ Everything `lib:New(descriptor)` returns on the instance.
 | `AppearanceRows(ctx, spec, parent)` | **A1** | Draws the Appearance rows into `parent` (default the page's scroll) and returns the view, or nil when degraded. For a host-built strip's body. |
 | `SkinPicker(spec)` | **P1** | Shows the skin picker (one up at a time across every Ka0s addon, a window per owner) and answers its frame; `nil, "queued"` while another owner's picker is up or the queue waits out combat (it shows when that one closes, or when combat ends); nil when degraded. See [The skin picker](#the-skin-picker-optionsskinpickerlua-minor-2). |
 | `HideSkinPicker()` | **P1** | Takes this instance's owners out of the picker queue (no `onClose`) and dismisses its window when it is the one up (`spec.onClose` runs, a pending preview is put back). |
+| `SkinNoticeArm(spec, store, opts)` | **Q2** (`OptionsSkinPickerQueue.lua` minor 2) | The one-time skin notice with its combat retry owned by the library: answers a handle `{ Ask, Cancel, Pending }`. `Ask()` is one ask (`SkinNotice`'s answers, plus `nil, "standdown"`), arming **one** cancelable retry on `"combat"`; `Cancel()` is the host's stand-down arm. See [`O.SkinNoticeArm`](#oskinnoticearmspec-store-opts--handle). |
 | `SkinVerb(spec)` | **P3** | The `/<slash> skin` verb's act (`LK-11`): `SkinPicker(spec)` on demand, whatever the profile's seen flag says (the host passes its first-run spec), saying why when nothing shows. In combat nothing shows and `VERB_COMBAT` prints on every call (`nil, "combat"`); queued, `VERB_QUEUED` (`nil, "queued"`); no picker to show, `VERB_UNAVAILABLE` (`nil, "unavailable"`). See [`O.SkinVerb(spec)`](#oskinverbspec). |
 | `Drawer(ctx, spec)` | **D1** | A header bar (chevron, name gold while set, one-line summary) that opens a bordered box joined under it, filled by `spec.body(ctx, box)` with ordinary rows. See [The drawer](#the-drawer). |
 | `NavRail(ctx, spec)` | **N1** | The pinned nav rail, the first level of a page that edits one instance out of many (options-ui-§13): `spec = { entries = { { key, label, tooltip } }, value, onSelect, width }`, `width` 120 by default. Draw after `PageBanner`, before `TabStrip`. Records `ctx.railWidth`, which `lib.__railInset` turns into the inset the strip, the content panel and the scroll start at. Entries pooled per page, released on every call; the selected entry disabled; a click refused in combat by the library; `onSelect` pcall'd. The selection is the host's, as `SubTabStrip`'s is. Returns the entry buttons in rail order, or nil having drawn nothing (an empty list releases the rail, `railWidth` 0). |
@@ -4076,6 +4085,43 @@ It returns one line per entry **drawn**, in entry order; an entry that failed to
 through `lib.STRINGS.ROW_FAILED` against that entry's id and costs that entry alone: the shared row
 is rolled back to what it held before, and the entries after it keep packing. It returns nil,
 drawing nothing, with no AceGUI.
+
+## `O.SkinNoticeArm(spec, store, opts)` → handle
+
+**Since `OptionsSkinPickerQueue.lua` minor 2** (`LIB-PCS-25`, PrettyChat's review U-1). `O.SkinNotice`
+answers `nil, "combat"` and arms nothing, so every host carried the same block (`NOTICE_RETRY` in
+fourteen addons' `core/SkinSetup.lua`): record only while stood down, and on `"combat"` arm one
+cancelable 5 s retry that the stand-down puts out. This is that block, owned by the library. Building
+the handle shows and asks nothing.
+
+| Argument | Meaning |
+|---|---|
+| `spec` | The picker spec `SkinNotice` hands `SkinPicker`, or a function answering it, called on every ask (the retry's included). |
+| `store` | `SkinNotice`'s `{ get, set }` over the host's account-wide `skinNotice` number. |
+| `opts.isStoodDown` | Optional `function() -> bool`. True: `Ask` cancels any retry and records only (`SkinNotice(nil, store, true)`), answering `nil, "standdown"`. |
+| `opts.retry` | Seconds between asks in combat; default **5**. |
+| `opts.schedule` | Optional `function(delay, fn) -> handle`, the host's own cancelable seam (an AceTimer, a lifecycle `After`). Default `C_Timer.NewTimer`; with neither, no retry is armed. A scheduler that runs `fn` at once is never recursed into. |
+| `opts.cancel` | Optional `function(handle)`, how `schedule`'s handle is put out. Default `handle:Cancel()`. |
+
+| Handle member | Meaning |
+|---|---|
+| `Ask()` → frame, why | One ask now. Out of combat, `SkinNotice`'s answer (and any armed retry is put out). In combat `nil, "combat"`, with **one** retry armed however often it is asked; the retry asks again when it fires and re-arms while combat lasts. A raising `spec` builder or `isStoodDown` is reported through `geterrorhandler` and answers `nil, "unavailable"`. |
+| `Cancel()` | Put out the armed retry. The host's stand-down arm (slash-commands-§7); idempotent. A stood-up host's next combat ask arms a fresh one. |
+| `Pending()` → bool | Whether a retry is armed. |
+
+A retry that fires while `isStoodDown` answers true does **nothing**, records nothing included, so a
+host that forgot to `Cancel` still writes nothing from a timer.
+
+```lua
+local notice   -- built on first use: NS.Helpers (the Options instance) may arrive after this file
+function NS.MaybeShowSkinNotice()
+  local O = NS.Helpers
+  if not (O and type(O.SkinNoticeArm) == "function" and noticeGlobal()) then return nil, "unavailable" end
+  notice = notice or O.SkinNoticeArm(NS.SkinPickerSpec, noticeStore, { isStoodDown = NS.IsStoodDown })
+  return notice.Ask()
+end
+function NS.CancelSkinNoticeRetry() if notice then notice.Cancel() end end   -- the stand-down calls it
+```
 
 ## Function tooltips (W47)
 

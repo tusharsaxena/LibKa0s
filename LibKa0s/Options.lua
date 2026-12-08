@@ -1275,6 +1275,7 @@ function lib.New(_, d)
     if lib.__AttachKeybinds then lib.__AttachKeybinds(O, d) end
     if lib.__AttachAppearance then lib.__AttachAppearance(O, d) end   -- minor 33: the Appearance tab
     if lib.__AttachSkinPicker then lib.__AttachSkinPicker(O, d) end   -- minor 34: the skin picker
+    if lib.__AttachSkinNoticeArm then lib.__AttachSkinNoticeArm(O) end   -- minor 40: the notice's retry
     if lib.__AttachSkinAce then lib.__AttachSkinAce(O, d) end   -- minor 32: O.AceGUI's rows
     if lib.__AttachIconChooser then lib.__AttachIconChooser(O, d) end   -- minor 39: the icon chooser
   end

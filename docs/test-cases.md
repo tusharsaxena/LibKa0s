@@ -4847,6 +4847,20 @@ Total.
 - skin notice: in combat nothing is claimed or recorded, and the next ask after it shows
 - skin notice: a store without both halves is refused
 
+### test_options_skin_notice_arm.lua (11)
+
+- skin notice arm: OptionsSkinPickerQueue is at minor 2 and every instance carries SkinNoticeArm
+- skin notice arm: out of combat Ask shows the notice exactly as SkinNotice does, and arms nothing
+- skin notice arm: in combat Ask arms ONE retry, and the retry after combat shows it
+- skin notice arm: Cancel puts the retry out, so nothing fires on a stood-down addon
+- skin notice arm: a stood-down host records only, and a retry that fires stood down does nothing
+- skin notice arm: a stand-down while a retry waits cancels it on the next ask
+- skin notice arm: a spec function is built on every ask, the retry's included
+- skin notice arm: the host's own scheduler and canceler are used when given
+- skin notice arm: with no timer to arm, a combat ask answers combat and never recurses
+- skin notice arm: a raising isStoodDown or spec builder costs the ask, not the host
+- skin notice arm: a scheduler that runs at once never recurses, and arms nothing
+
 ### test_options_idsuggest.lua (29)
 
 - IdInput suggestions: exact, then prefix, then a word, then anywhere; shorter first
@@ -7114,6 +7128,7 @@ Total.
 | test_options_skin_picker_rows.lua | 53 |
 | test_options_skin_verb.lua | 7 |
 | test_options_skin_notice.lua | 6 |
+| test_options_skin_notice_arm.lua | 11 |
 | test_options_idsuggest.lua | 29 |
 | test_options_idsuggest_frames.lua | 15 |
 | test_options_idlist_remove.lua | 8 |
@@ -7211,4 +7226,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6077** |
+| **Total** | **6088** |
