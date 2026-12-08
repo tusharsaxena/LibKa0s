@@ -12,6 +12,15 @@ is offered for a major and discards the rest, so of the copies vendored across e
 exactly one wins. A released change that does not bump its file's minor therefore does not ship — any
 host already carrying the old copy keeps running it, and nothing errors to say so.
 
+**Branch names.** Every branch this repo merges is `feat/<YYYY-MM-DD>-<topic>` (`versioning-git`),
+a patch fix and a chore included: there is no `fix/` or `chore/` prefix. Five merged branches
+since 2026-10-07 were named outside it, `feat/drawer-widget` (v1.73.0),
+`fix/2026-10-23-sim-picker-step-delay`, `fix/2026-10-23-sim-tooltips-pushed-loot`,
+`chore/2026-10-28-skin-screenshots-vnn` and `fix/2026-12-02-dragplace-secret-compare` (v1.124.1)
+(`LKA-15` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, `LK-51` of
+`docs/audits/2026-12-08/`). Merged history is not rewritten; the names are recorded here so the
+next one is not.
+
 ## Order of operations
 
 1. **Make the change**, with its test. Green gate: `lua tests/run.lua` and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` (0/0).
@@ -224,7 +233,13 @@ host already carrying the old copy keeps running it, and nothing errors to say s
    bundles jump 1.23.0 to 1.25.0, and there is a released version of this library whose test record
    does not. Six more followed it: `v1.28.0`, `v1.29.0`, `v1.36.0`, `v1.36.1`, `v1.54.1` and
    `v1.54.2` carry no bundle, the last two tagged five minutes apart. They are not backfilled; the
-   `grep -l` line above is what stops a seventh.
+   `grep -l` line above was meant to stop a seventh, and seven more went out anyway: `v1.73.0`,
+   `v1.75.1`, `v1.75.2`, `v1.92.0`, `v1.93.0`, `v1.94.0` and `v1.124.1` (`LKA-14` of
+   Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, `LK-50` of `docs/audits/2026-12-08/`).
+   Those are not backfilled either, because a bundle taken now would measure a different tree. The
+   rule binds **every** tag, a patch tag included: three of the seven (`v1.75.1`, `v1.75.2`,
+   `v1.124.1`) are patch tags, which is where the step is easiest to skip. The first release after the gap names
+   it in its `ANALYSIS.md`.
 
    **The release-notes line.** `automated-tests-§3` requires the perf skip to be stated in the
    release notes when a repo ships no `tests/perf.lua`, and from v1.47.0 on it came and went with
