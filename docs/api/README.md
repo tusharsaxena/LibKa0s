@@ -235,7 +235,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [1.1.1](./Recipes/version-1.1.1-docs.md) | **`Recipes.lua` 1 · `RecipesForever.lua` 1 · `GatherNodes.lua` 1** (the new major: `Build`, `Get`, `ByReagent`, `ByMade`, `GatherNode`, `Count`, lazy; WoW Forever's recipe table, generated from `wowf` 1.60.1.71139 with `madeMin` / `madeMax`, and the gathering nodes, moved from Ka0s Item Search; Ka0s TradeCraft M0b) | v1.127.0 | **Current** |
+| [2.1.1](./Recipes/version-2.1.1-docs.md) | **`Recipes.lua` 2** · `RecipesForever.lua` 1 · `GatherNodes.lua` 1 (an empty `ByReagent` / `ByMade` answer is a fresh table each call; no member moves; LKA-20) | v1.129.0 (unreleased) | **Current** |
+| [1.1.1](./Recipes/version-1.1.1-docs.md) | **`Recipes.lua` 1 · `RecipesForever.lua` 1 · `GatherNodes.lua` 1** (the new major: `Build`, `Get`, `ByReagent`, `ByMade`, `GatherNode`, `Count`, lazy; WoW Forever's recipe table, generated from `wowf` 1.60.1.71139 with `madeMin` / `madeMax`, and the gathering nodes, moved from Ka0s Item Search; Ka0s TradeCraft M0b) | v1.127.0 – v1.128.0 | Superseded |
 
 ### `LibKa0s-Verdict-1.0`
 

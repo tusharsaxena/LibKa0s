@@ -764,7 +764,7 @@ Total.
 - Recipes: Get returns reagents and madeMin/madeMax
 - Recipes: ByMade reverse index
 - Recipes: ByReagent
-- Recipes: empty answers are one shared, read-only table
+- Recipes: an empty answer survives a host's table.insert, rawset and assignment
 - Recipes: GatherNode by name
 - Recipes: lazy: nothing built before first call
 - Recipes: Enchanting recipe with no made is absent from ByMade
