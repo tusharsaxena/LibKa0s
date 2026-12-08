@@ -151,7 +151,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [1](./TooltipBlock/version-1-docs.md) | **`TooltipBlock.lua` 1** (the new major: content in a tooltip someone else owns; the reads `HookType`, `UnhookType`, `ItemID`, `CurrencyID`, `Writable`, `IsComparison`, `ShownItemID`, `LeftLine`, `RightLine`, `NumLines`; `NewBlock` with `Guard`, `Mark`, `AppendRows`, `Separator`, `LineFont`, `RestoreFonts`, `Hang`, `MinWidth`, `ResetWidth`, `Repaint`, `ReleaseAll`; LibKa0s#124 part 1 and #116, `LK-124B`) | v1.123.0 | **Current** |
+| [2](./TooltipBlock/version-2-docs.md) | **`TooltipBlock.lua` 2** (`block:LineFont` reads the string's font, its object and that object's font once each per call; no member moves; LIB-IS-43) | v1.129.0 (unreleased) | **Current** |
+| [1](./TooltipBlock/version-1-docs.md) | **`TooltipBlock.lua` 1** (the new major: content in a tooltip someone else owns; the reads `HookType`, `UnhookType`, `ItemID`, `CurrencyID`, `Writable`, `IsComparison`, `ShownItemID`, `LeftLine`, `RightLine`, `NumLines`; `NewBlock` with `Guard`, `Mark`, `AppendRows`, `Separator`, `LineFont`, `RestoreFonts`, `Hang`, `MinWidth`, `ResetWidth`, `Repaint`, `ReleaseAll`; LibKa0s#124 part 1 and #116, `LK-124B`) | v1.123.0 – v1.128.0 | Superseded |
 
 ### `LibKa0s-Env-1.0`
 

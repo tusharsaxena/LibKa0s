@@ -244,7 +244,7 @@ Total.
 
 ### test_tooltip_block.lua (23)
 
-- tooltip block: the major is published at minor 1 with its module row
+- tooltip block: the major is published at minor 2 with its module row
 - tooltip block: HookType registers one client post call per data type, resolved by name
 - tooltip block: UnhookType swaps the list: the trampoline stays and calls nothing for the removed fn
 - tooltip block: one hook's error reaches the error handler and the next hook still runs
@@ -268,7 +268,7 @@ Total.
 - tooltip block: a raising onClear reaches the error handler and the other blocks still clear
 - tooltip block: a block made by an older minor takes this minor's methods (one shared metatable)
 
-### test_tooltip_block_paint.lua (21)
+### test_tooltip_block_paint.lua (22)
 
 - tooltip block paint: AppendRows writes single and double lines in their tokens and answers the first index
 - tooltip block paint: AppendRows paints only the first n of a reused array, and uses the call's colorOf first
@@ -282,6 +282,7 @@ Total.
 - tooltip block paint: a skin change repaints the separator of a block whose owner is a skin owner
 - tooltip block paint: Repaint paints every separator again from the block's colors now
 - tooltip block paint: LineFont points the string at the block's role font, never SetFont, and the clear puts it back
+- tooltip block paint: LineFont reads each font once per call, on a first touch and on a warm refill
 - tooltip block paint: LineFont takes a size function of the string's own size (a header offset, a half gap)
 - tooltip block paint: LineFont leaves alone a string at the size, an explicit font, a secret font and no CreateFont
 - tooltip block paint: LineFont draws nothing on a client without CreateFont
@@ -7007,7 +7008,7 @@ Total.
 | test_tooltip_guard.lua | 3 |
 | test_tooltip_follow.lua | 20 |
 | test_tooltip_block.lua | 23 |
-| test_tooltip_block_paint.lua | 21 |
+| test_tooltip_block_paint.lua | 22 |
 | test_env.lua | 9 |
 | test_compat.lua | 64 |
 | test_compat_containers.lua | 30 |
@@ -7280,4 +7281,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6126** |
+| **Total** | **6127** |
