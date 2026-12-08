@@ -1374,6 +1374,12 @@ Total.
 - feed style: barAlpha applies under barColorFromSkin
 - feed style: barAlpha applies to the swatch
 
+### test_feed_glow.lua (3)
+
+- feed glow: at thickness 4 the side strips are inset by 4 top and bottom, so no corner is drawn twice
+- feed glow: a Refresh to a new thickness re-insets the side strips
+- feed glow: the row's own alpha-blended border keeps its full-length strips
+
 ### test_feed_motion.lua (17)
 
 - feed motion: the clock arms on the first push and is nil once every row has gone
@@ -7058,6 +7064,7 @@ Total.
 | test_feed_model.lua | 37 |
 | test_feed_style.lua | 49 |
 | test_feed_style_43.lua | 14 |
+| test_feed_glow.lua | 3 |
 | test_feed_motion.lua | 17 |
 | test_feed_input.lua | 23 |
 | test_feed_close.lua | 11 |
@@ -7294,4 +7301,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6136** |
+| **Total** | **6139** |
