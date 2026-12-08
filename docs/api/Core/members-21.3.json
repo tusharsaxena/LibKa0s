@@ -1,10 +1,10 @@
 {
   "major": "LibKa0s-Core-1.0",
-  "versionKey": "21.2",
+  "versionKey": "21.3",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Core", "minor": 21 },
-    { "file": "CorePixel", "minor": 2 }
+    { "file": "CorePixel", "minor": 3 }
   ],
   "members": [
     { "name": "ApplySkin", "kind": "function" },
@@ -17,8 +17,10 @@
     { "name": "New", "kind": "function" },
     { "name": "OpenSettings", "kind": "function" },
     { "name": "PixelSize", "kind": "function" },
+    { "name": "PixelStop", "kind": "function" },
     { "name": "RGBA", "kind": "function" },
     { "name": "RaiseStaticPopups", "kind": "function" },
+    { "name": "RefreshPixels", "kind": "function" },
     { "name": "RegisterSettingsOpener", "kind": "function" },
     { "name": "ResolveColor", "kind": "function" },
     { "name": "SECRET", "kind": "string" },

@@ -86,6 +86,19 @@ Total.
 - core pixel size: a colon call answers what a dot call does
 - core pixel size: n itself where the client or the frame cannot say
 
+### test_core_pixel_watch.lua (10)
+
+- core pixel watch: with no stop the walk post-hooks the frame and every ancestor (unchanged)
+- core pixel watch: stopAt bounds the walk, inclusive; nothing above it gains a key
+- core pixel watch: stopAt == frame hooks the frame alone
+- core pixel watch: a stopAt not on the chain fails closed: only the watched frame is hooked
+- core pixel watch: PixelStop(root) bounds a later walk made with no stopAt (a widget, a skin repaint)
+- core pixel watch: PixelStop answers the root, refuses a non-frame, and takes a colon call
+- core pixel watch: a stop registered after a walk does not undo hooks already made
+- core pixel watch: the screen hook is made under a stop too, and writes no key on UIParent
+- core pixel watch: a UI scale change (UIParent OnSizeChanged) still reaches the listeners under a stop
+- core pixel watch: RefreshPixels runs every listener once and routes a listener's error to geterrorhandler
+
 ### test_core_resize.lua (26)
 
 - resize: MakeResizable makes the frame resizable and answers the grip it built
@@ -2836,7 +2849,7 @@ Total.
 
 ### test_widgets_draghandle_anchor.lua (46)
 
-- anchor: WidgetsDragPlace is at minor 2, WidgetsDragHandle 19, Widgets 31
+- anchor: WidgetsDragPlace is at minor 2, WidgetsDragHandle 19, Widgets 32
 - anchor: AnchorSide puts the anchor under a display growing up and on top of every other
 - anchor: a compound direction decides by its vertical part
 - anchor: an explicit side wins, and a getter growth is read
@@ -3040,7 +3053,7 @@ Total.
 - TestStrip dock: docking again replaces the dock, and hooks each frame once
 - TestStrip dock: the dock never shows or hides the strip
 
-### test_widgets_footer.lua (25)
+### test_widgets_footer.lua (31)
 
 - Footer: FOOTER publishes HEIGHT 24 and the slot's figures
 - Footer: a write to FOOTER.HEIGHT does not move the next footer
@@ -3067,6 +3080,12 @@ Total.
 - Footer skin: a registered owner's hairline is its divider and its lines its text.muted
 - Footer skin: an owned mark rests in icon.tint and lights in icon.hot
 - Footer skin: an unregistered owner draws the owner-less footer
+- Footer: without pixelStopAt the watch walks every ancestor, as before
+- Footer: opts.pixelStopAt under a non-owned parent leaves that parent's keys unchanged
+- Footer: with pixelStopAt the hairline still re-sizes on a UI scale change
+- Footer: with pixelStopAt the hairline re-sizes on the footer's show after a scale change above the stop
+- Footer: an owned footer with pixelStopAt writes nothing above the stop through a paint and a skin switch
+- Footer: pixelStopAt under a Core without PixelStop draws the hairline and watches nothing
 
 ### test_widgets_bar.lua (24)
 
@@ -3270,7 +3289,7 @@ Total.
 - skin scope: the outline setting re-fits a fitted strip as a skin switch does
 - skin scope: a label set by path that still answers its template object lends the path
 
-### test_widgets_pixel_edges.lua (13)
+### test_widgets_pixel_edges.lua (15)
 
 - pixel edges: the dropdown, the search box and the shared menu are one physical pixel with no skin
 - pixel edges: the autocomplete list is one physical pixel
@@ -3285,6 +3304,8 @@ Total.
 - pixel lines: under a skin the three lines stay one physical pixel through a paint and a switch
 - pixel lines: the line chart's axis, grid, markers, crosshair and series are physical pixels, re-sized
 - pixel lines: an owned line chart keeps physical pixels through a skin switch
+- pixel edges: a Dropdown and a SearchBox under a registered stop write no key above it
+- pixel edges: under a non-flat skin an owned dropdown's holder edge stops at a registered stop
 
 ### test_debuglog.lua (73)
 
@@ -6862,6 +6883,7 @@ Total.
 | test_core.lua | 52 |
 | test_core_follow_color.lua | 9 |
 | test_core_pixel_size.lua | 4 |
+| test_core_pixel_watch.lua | 10 |
 | test_core_resize.lua | 26 |
 | test_tooltip.lua | 32 |
 | test_tooltip_place.lua | 20 |
@@ -6973,7 +6995,7 @@ Total.
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
-| test_widgets_footer.lua | 25 |
+| test_widgets_footer.lua | 31 |
 | test_widgets_bar.lua | 24 |
 | test_skin_follow_bars.lua | 15 |
 | test_skin_follow_callout.lua | 22 |
@@ -6983,7 +7005,7 @@ Total.
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 29 |
 | test_widgets_skin_scope.lua | 20 |
-| test_widgets_pixel_edges.lua | 13 |
+| test_widgets_pixel_edges.lua | 15 |
 | test_debuglog.lua | 73 |
 | test_debuglog_coreskew.lua | 2 |
 | test_debuglog_copytiming.lua | 10 |
@@ -7135,4 +7157,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6013** |
+| **Total** | **6031** |

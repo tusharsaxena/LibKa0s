@@ -28,7 +28,7 @@ test("core pixel size: PixelSize is public and __PixelSize is the same function"
   local _, core = env()
   assertEqual(type(core.PixelSize), "function", "Core answers a public PixelSize")
   assertTrue(core.__PixelSize == core.PixelSize, "__PixelSize stays, as an alias of PixelSize")
-  assertEqual(core.MODULES.CorePixel, 2, "CorePixel reports minor 2")
+  assertTrue(core.MODULES.CorePixel >= 2, "CorePixel minor 2 or later (minor 3 pins itself in test_core_pixel_watch)")
 end)
 
 test("core pixel size: n physical pixels in the frame's UI units, 1 by default", function()

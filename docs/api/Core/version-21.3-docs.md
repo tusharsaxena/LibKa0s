@@ -1,4 +1,4 @@
-# `LibKa0s-Core-1.0` — version 21.2
+# `LibKa0s-Core-1.0` — version 21.3
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Core surface points here rather than restating it. It describes the
@@ -8,20 +8,35 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Core-1.0` |
-| Files and minors | `Core.lua` minor **21** · `CorePixel.lua` minor **2** |
+| Files and minors | `Core.lua` minor **21** · `CorePixel.lua` minor **3** |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 20.2](./version-20.2-docs.md) (v1.123.0) — the same surface, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 20.2](./version-20.2-docs.md) (v1.123.0) — its unread receivers named `_`, and a pixel watch that stops where the host says (`PixelStop`, `RefreshPixels`) |
 | Superseded by | — |
 | Requires | nothing new: `LibKa0s-Skin-1.0` is resolved at call time and is optional |
-| Confirm in-game | `LibStub("LibKa0s-Core-1.0").MODULES` → `{ Core = 21, CorePixel = 2 }` |
+| Confirm in-game | `LibStub("LibKa0s-Core-1.0").MODULES` → `{ Core = 21, CorePixel = 3 }` |
 
 `Since` in the tables below is the Core minor in which the member first appeared. Minors 1 and 2
 were never tagged, so they have no document of their own — a `Since` of 1 or 2 means "present for
 as long as any consumer could have had this major". A member of `CorePixel.lua` says so in its
 `Since` (`CorePixel 2`).
 
-## What changed at this version
+## What changed at this version: the pixel watch stops where the host says (`ISS-LK132`, LibKa0s#132)
+
+Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/` (`ISS-LK132`, the owner's option 1: opt-in). `CorePixel.lua` 2 -> **3**; `Core.lua` 21 (moved by the lint change below, in the same release).
+
+- **Why.** The pixel watch (`__WatchPixels`, reached by every pixel-true Widgets surface: the Footer's hairline, a Dropdown's or SearchBox's edge, the shared menu's rule, a Bar's lines, a LineChart, and the Skin major's `P.pxWatch` edges) post-hooks `SetScale` on the watched frame and on every ancestor. A per-instance `hooksecurefunc` writes a `SetScale` key onto each hooked frame, so a host that hangs a panel off a frame it does not own (a Blizzard frame, another addon's dialog) wrote onto that frame. PremadeGroupsFilterExtension's flat Dropdowns do so today, onto PremadeGroupsFilter's dialog and PVEFrame.
+- **`PixelStop(root)` (Since CorePixel 3).** Records `root` as a pixel stop for the life of the frame, in the library's own weak-keyed table (`__pxStops`); nothing is written on `root`. Answers `root`; a non-frame answers nil and records nothing. Dot or colon call. Every later watch whose walk passes through `root` ends there, **inclusive**, whoever starts it: a widget built without any option, a skin repaint, a line chart. **Register the root before building under it:** a hook already made cannot be unmade (`hooksecurefunc` has no inverse), so a stop registered after its children were built leaves the keys they wrote.
+- **`RefreshPixels()` (Since CorePixel 3).** Runs every pixel-scale listener once, each under `pcall` with an error routed to `geterrorhandler()`. It is the host's re-lay for a scale change above its stop that no hook sees (a third party's `SetScale` on a non-owned ancestor). Cheap: each listener re-lays only what moved. Dot or colon call.
+- **`__WatchPixels(frame, stopAt)` and `__PixelBackdrop(frame, stopAt)`** (internal) take an optional stop. Before hooking anything the walk finds its bound read-only (`GetParent` alone, guard 32): the first frame on the chain that is `stopAt` or a registered stop. It hooks `frame` up to the bound, inclusive, and nothing above it. With no `stopAt` and no registered stop on the chain it walks to the top exactly as before (the default). A `stopAt` that is **not on the chain** (or not a frame) **fails closed**: `frame` alone is hooked, because a foreign write is the one outcome the caller asked to prevent.
+- **The screen hook is made in every case.** `UIParent:HookScript("OnSizeChanged", ...)` writes no Lua key on UIParent, so a UI scale or display-size change still re-lays every pixel surface under a stop, on both clients. A `SetScale` above the stop is picked up on the next screen change, a Footer's next show (Widgets 32's `pixelStopAt`) or `RefreshPixels()`.
+- **Safety.** Above the bound only identity comparisons and table lookups run (`f == stopAt`, `__pxStops[f]`); no scale or geometry is read off a frame the host does not own, and no secret value reaches a comparison this adds. The same code path on Retail and WoW Forever.
+
+`tests/test_core_pixel_watch.lua` (ten cases; nine red under CorePixel 2, the first the characterization of the unchanged default). `tests/test_widgets_pixel_edges.lua` gains two cases (a Dropdown and a SearchBox, and a non-flat skin's holder edge, under a registered stop).
+
+**What a consumer owes at its re-vendor:** nothing unless it hosts pixel-true widgets under a frame it does not own. Such a host calls `Core.PixelStop(root)` once, on its own root frame, **before** building anything under it, feature-detected while an older copy can win LibStub: `local Core = LibStub("LibKa0s-Core-1.0", true); if Core and Core.PixelStop then Core.PixelStop(f) end`. A host whose root's ancestors can change scale while it shows calls `Core.RefreshPixels()` where it already re-reads that scale.
+
+## What changed at this version: lint only (`LKA-7`)
 
 **Lint only; the contract does not move.** `.luacheckrc`'s top-level `ignore = { "212/self", "212/event", "432/self" }` is gone, because the standard's lint section forbids any top-level `ignore` from v2.127.0 (`LKA-7` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, `LK-52` of `docs/audits/2026-12-08/`). In `Core.lua` (minor 21), every function that declared an implicit `self` and never read it now names that receiver `_`: `function lib.New(_, d)` where it read `function lib:New(d)`, and the same for an instance method that closes over its instance. A host calls each one exactly as before, with a colon, and the receiver lands in `_`. No member, argument, return value, string, chat line or floor moves, so the manifest differs from the previous version's only in the minor.
 
@@ -580,7 +595,9 @@ Read straight off the LibStub table — `LibStub("LibKa0s-Core-1.0").SafeToStrin
 | `SafeRegisterUnitEvent(frame, event, rejected, unit1[, unit2])` | **8** | The same through `frame:RegisterUnitEvent`; the unit tokens pass through as given. |
 | `SafeRegisterEvents(target, events[, handler[, rejected]])` | **8** | `SafeRegisterEvent` over each name in the array `events`, one refusal costing only itself. Answers the number that registered. |
 | `FollowColor(stored, classOn, unit, fromSkin, skinReader[, token][, standIn])` | **20** | `r, g, b, a, from`: a class color that resolved, else the skin reader's color while `fromSkin` is true, else the stored swatch; `from` is `"class"`, `"skin"` or `"stored"`. See *What changed at version 20.1*. |
-| `PixelSize(frame[, n])` | **CorePixel 2** | `n` physical pixels (1 by default) in `frame`'s UI units: the client's PixelUtil factor over the frame's effective scale, or `n` itself where either cannot say. Dot or colon call. `__PixelSize`, internal since 16, is the same function, kept as an alias. See *What changed at this version*. |
+| `PixelSize(frame[, n])` | **CorePixel 2** | `n` physical pixels (1 by default) in `frame`'s UI units: the client's PixelUtil factor over the frame's effective scale, or `n` itself where either cannot say. Dot or colon call. `__PixelSize`, internal since 16, is the same function, kept as an alias. See *What changed at this version: a public pixel size*. |
+| `PixelStop(root)` | **CorePixel 3** | Record `root` as a pixel stop: every pixel watch whose walk passes through it ends there, inclusive, so nothing above `root` gains a `SetScale` hook. Answers `root`, or nil for a non-frame. Dot or colon call. Register before building under `root`. See *What changed at this version: the pixel watch stops where the host says*. |
+| `RefreshPixels()` | **CorePixel 3** | Run every pixel-scale listener once, each under `pcall` into `geterrorhandler()`: the re-lay for a scale change above a stop that no hook sees. |
 | `__ResetClassColor()` | **7** | Forget the memoized player color. A suite seam — `__`-prefixed, and a live session cannot need it. |
 | `MakeResizable(frame[, opts])` | **9** (`canResize`, `onResizeStop`, `gripParent`: **10**; `owner`: **14**) | Make `frame` resizable from a bottom-right grip, bounded (min from `opts` or the current size, max `UIParent`'s size, `widthOnly` pins the height), relayout through `opts.onResize` on mouse-up and on every `OnSizeChanged`, persist through `opts.onResizeStop` once per release, gated by `opts.canResize` at every mouse-down, drawn on `opts.gripParent` when given, and the user-placed flag put back so a resize alone never reaches the client's layout cache. Answers the grip (also `frame.resizeGrip`) or `nil`. See [The resize grip](#the-resize-grip). |
 | `RaiseStaticPopups()` | **12** | Raise every shown Blizzard StaticPopup (`StaticPopup1` … `StaticPopup<STATICPOPUP_NUMDIALOGS>`, 4 when that global is not a number), each `Raise` `pcall`'d, and answer how many were raised. Never shows, hides, re-stratas or sets toplevel on a Blizzard frame; a client without the globals raises nothing. Called from the OnShow of DebugLog's console, Perf's panel and Sim's panel. See [What changed at version 12](#what-changed-at-version-12). |

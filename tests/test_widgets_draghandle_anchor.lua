@@ -84,10 +84,10 @@ end
 
 -- ── the versions ─────────────────────────────────────────────────────────────────────────────
 
-test("anchor: WidgetsDragPlace is at minor 2, WidgetsDragHandle 19, Widgets 31", function()
+test("anchor: WidgetsDragPlace is at minor 2, WidgetsDragHandle 19, Widgets 32", function()
   assertEqual(W.MODULES.WidgetsDragPlace, 2)
   assertEqual(W.MODULES.WidgetsDragHandle, 19)
-  assertEqual(W.MODULES.Widgets, 31)
+  assertEqual(W.MODULES.Widgets, 32)
   assertEqual(W.__placeShellMinor, W.MINOR, "paired on the live shell")
 end)
 

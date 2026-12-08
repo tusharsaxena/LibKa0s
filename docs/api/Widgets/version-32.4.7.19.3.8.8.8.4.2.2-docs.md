@@ -1,4 +1,4 @@
-# `LibKa0s-Widgets-1.0` — version 31.4.7.19.3.8.8.8.4.2.2
+# `LibKa0s-Widgets-1.0` — version 32.4.7.19.3.8.8.8.4.2.2
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Widgets surface points here rather than restating it. It describes the
@@ -8,15 +8,29 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Widgets-1.0` |
-| Files and minors | `Widgets.lua` **31** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **8** · `WidgetsHeader.lua` **4** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **2** |
+| Files and minors | `Widgets.lua` **32** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **8** · `WidgetsHeader.lua` **4** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **2** |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 31.4.7.18.3.8.8.7.4.2.2](./version-31.4.7.18.3.8.8.7.4.2.2-docs.md) (v1.126.0) — the same surface, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 31.4.7.18.3.8.8.7.4.2.2](./version-31.4.7.18.3.8.8.7.4.2.2-docs.md) (v1.126.0) — its unread receivers named `_`, and the Footer's `opts.pixelStopAt` (the pixel watch stops at the host's window) |
 | Superseded by | — |
-| Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and are resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
-| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 31, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 8, WidgetsHeader = 4, WidgetsBar = 2, WidgetsDragPlace = 2 }` |
+| Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
+| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 32, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 8, WidgetsHeader = 4, WidgetsBar = 2, WidgetsDragPlace = 2 }` |
 
-## What changed at this version
+## What changed at this version: the Footer's pixel watch stops at the host's window (`ISS-LK132`, LibKa0s#132)
+
+Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/` (`ISS-LK132`, the owner's option 1: opt-in). `Widgets.lua` 31 -> **32**, beside `LibKa0s-Core-1.0`'s CorePixel 3 (`Core.PixelStop`, `Core.RefreshPixels`; the Core document, version 21.3).
+
+- **Why.** Every pixel line and pixel edge here is kept one physical pixel by Core's pixel watch, which post-hooked `SetScale` on the holder and every ancestor: a per-instance `hooksecurefunc` that writes a `SetScale` key onto each, so a footer under a window docked into a frame the host does not own wrote onto that frame.
+- **`Footer(parent, { pixelStopAt = frame })` (Since 32).** A frame, normally the host's window (the footer's `parent` or an ancestor of it). The footer registers it with `Core.PixelStop` and its hairline's watch ends there, inclusive: nothing above it gains a hook. The footer's own `OnShow` re-lay then also re-sizes the hairline, so a scale change above the stop, which no hook sees, is picked up on the next show; a UI scale or display-size change re-sizes it at once (UIParent's `OnSizeChanged`, which writes no key). Without the option: the same walk and the same `OnShow` as at 31.
+- **Under a Core without `PixelStop`** (older than CorePixel 3) the option is **refused safely**: the hairline is drawn one UI unit high (1 or 2 px) and is not watched at all, since an old Core can only walk to the top and the host asked not to write above its stop.
+- **Internal:** `lib.__pixelEdged(frame, stopAt)` and `lib.__pixelLine(texture, holder, horizontal, n, stopAt)` take the stop through to Core (a Core older than CorePixel 3 ignores it on `__pixelEdged`; `__pixelLine` refuses as above).
+- **No per-widget option** on Dropdown, SearchBox, LineChart or Bar: a host that hosts those under a frame it does not own calls `Core.PixelStop(root)` once, on its own root, **before** building under it, and every watch under that root (each widget's, and each skin repaint's `P.pxWatch`) ends there. Re-check trigger: a host needs different stops for siblings under one root.
+
+`tests/test_widgets_footer.lua` gains six cases (the default walk, characterized first; a non-owned parent's keys unchanged; a UI scale change; a scale change above the stop picked up on show; an owned footer through a paint and two skin switches; an old Core), four red under 31. Widgets.lua stays at 999 lines (the minors history in its header was condensed to make room).
+
+**What a consumer owes at its re-vendor:** nothing unless it opts in. A host whose footer sits in its own window may pass `pixelStopAt = parent` to stop post-hooking `UIParent:SetScale` too (TradeCraft's `NS.MakeFooter`: `NS.Widgets.Footer(parent, { owner = addonName, pixelStopAt = parent })`). A suite pinning `Widgets` 31 re-pins it.
+
+## What changed at this version: lint only (`LKA-7`)
 
 **Lint only; the contract does not move.** `.luacheckrc`'s top-level `ignore = { "212/self", "212/event", "432/self" }` is gone, because the standard's lint section forbids any top-level `ignore` from v2.127.0 (`LKA-7` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, `LK-52` of `docs/audits/2026-12-08/`). In `WidgetsDragHandle.lua` (minor 19) and `WidgetsCopyWindow.lua` (minor 8), every function that declared an implicit `self` and never read it now names that receiver `_`: `function lib.New(_, d)` where it read `function lib:New(d)`, and the same for an instance method that closes over its instance. A host calls each one exactly as before, with a colon, and the receiver lands in `_`. No member, argument, return value, string, chat line or floor moves, so the manifest differs from the previous version's only in the minor.
 
@@ -360,6 +374,7 @@ A window's footer in the look Ka0s Combat Trail's HUD and race windows drew: **n
 | `grip` | `true`: the window resizes from the footer's corner, so the right side starts `FOOTER.GRIP` in from the edge, clear of the grip. `foot:SetGrip(on)` moves it either way (a host that hides a locked grip). | The right side starts `FOOTER.PAD` in. |
 | `resize` | A `Core.MakeResizable` opts table: the footer calls `MakeResizable(parent, copy)` with `gripParent` defaulting to the footer and `owner` to `opts.owner`, so the grip is built on the footer, anchored in its bottom-right corner (the window's) and leveled over it, while sizing, bounds, the user-placed flag and `parent.resizeGrip` stay on the window. Implies `grip`. The host's table is not written. The grip is `foot.grip`. | No grip is built. |
 | `inset` | How far in from each side the hairline starts and ends, to meet the window's edge. | `1` |
+| `pixelStopAt` | **Since 32.** A frame (the host's window): registered with `Core.PixelStop`, and the hairline's pixel watch ends there, inclusive, so nothing above it gains a `SetScale` hook; the footer's show re-sizes the hairline. Under a Core without `PixelStop` the hairline is one UI unit and unwatched. | The watch walks every ancestor, as before. |
 | `owner` | A registered skin owner: the hairline takes its `divider`, both lines its `text.muted` (`S.Text(fs, "muted")`, so *Ignore fonts* reaches them), and the marks `icon.tint` at rest and `icon.hot` under the pointer (`S.Mark`), each recorded, so a skin switch repaints them. A window's footer: the settings-panel half of *Ignore* does not apply, and there is no `panel` option. | Ka0s Default's values: the hairline 0.24, 0.24, 0.27 at 0.85 (`Core.SKIN.divider`), the lines 0.7, 0.7, 0.72, the marks 0.7, 0.7, 0.72 at rest and white under the pointer. |
 
 What it builds: a bare `Frame` parented to `parent`, **born shown**, `FOOTER.HEIGHT` tall, anchored BOTTOMLEFT and BOTTOMRIGHT to the window's bottom edge, with no backdrop and no fill (the window's own background shows through). `foot.line` (`ARTWORK` texture, TOPLEFT `inset`, 0 and TOPRIGHT `-inset`, 0, one **physical** pixel high at any UI scale through the shell's pixel line, re-sized on a scale change), `foot.left` (`OVERLAY`, LEFT at `PAD`, its RIGHT at the right line's LEFT `-PAD`, so it truncates), `foot.right` (`OVERLAY`, RIGHT clear of the marks by `PAD`, or at the corner's inset with none), both from `GameFontHighlightSmall`, one line each (word wrap off), `foot.marks` (the Buttons, each with `.icon`), `foot.grip`, and the methods `SetLeft`, `SetRight` and `SetGrip` (and `Relayout`, **Since 30**). From 30 only the shown marks take a slot, and a mark's show or hide re-lays the footer (*What changed at this version*).
@@ -1304,7 +1319,7 @@ library's.
 | `TestStrip(parent, opts)` | **13** (`opts.owner` **Since 16**; the dock fields **Since 27**) | Builds one mode strip, a `Frame` parented to `parent`: an amber band (test mode) or, with `opts.kind = "sim"`, a cyan one (a simulation), an optional host-passed mark and one line of text, born hidden and unanchored. Returns the strip. See *The test-mode strip*. |
 | `TEST_STRIP` | **13** | `{ HEIGHT = 18 }`, the strip's height, published so a host lays out around it. Read-only in effect: a write moves no strip. See *The test-mode strip*. |
 | `DockTestStrip(strip, spec)` | **27** | Docks a strip under a window's title bar (`dock = "title"`) or on a HUD's top edge, flipped under it off-screen (`dock = "hud"`), and gives it `Place`, `BodyOffset` and `IsFlipped`. Answers the strip, or nil for a spec with no usable dock. See *What changed at this version*. |
-| `Footer(parent, opts)` | **27** (shown marks only, `foot:Relayout()` **Since 30**) | Builds a window's footer, a `Frame` across `parent`'s bottom edge: no fill, a hairline, a left and a right line, a mark slot and the grip's corner. Returns the footer. See *What changed at version 27.1.6.13.7.8.5* and *What changed at this version*. |
+| `Footer(parent, opts)` | **27** (shown marks only, `foot:Relayout()` **Since 30**; `opts.pixelStopAt` **Since 32**) | Builds a window's footer, a `Frame` across `parent`'s bottom edge: no fill, a hairline, a left and a right line, a mark slot and the grip's corner. Returns the footer. See *What changed at version 27.1.6.13.7.8.5* and *What changed at this version*. |
 | `FOOTER` | **27** | `{ HEIGHT = 24, PAD = 8, GRIP = 22, MARK = 16, MARK_ART = 12, MARK_GAP = 4 }`. Read-only in effect. |
 | `HeaderButtons(bar, spec)` | `WidgetsHeader` **1** | A window's header marks, left to right extras, settings, close. See *What changed at this version*. |
 | `HeaderButton(parent, spec)` | `WidgetsHeader` **1** | One header mark: art, word or glyph, the one paint path, an optional tooltip above it. |

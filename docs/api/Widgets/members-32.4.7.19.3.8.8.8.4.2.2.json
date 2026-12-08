@@ -1,9 +1,9 @@
 {
   "major": "LibKa0s-Widgets-1.0",
-  "versionKey": "31.4.7.19.3.8.8.8.4.2.2",
+  "versionKey": "32.4.7.19.3.8.8.8.4.2.2",
   "generator": "tools/gen-api-members.lua",
   "modules": [
-    { "file": "Widgets", "minor": 31 },
+    { "file": "Widgets", "minor": 32 },
     { "file": "WidgetsDropdown", "minor": 4 },
     { "file": "WidgetsReorder", "minor": 7 },
     { "file": "WidgetsDragHandle", "minor": 19 },

@@ -12,7 +12,7 @@
 | Shipped in | v1.126.0 |
 | Status | Superseded |
 | Supersedes | [version 31.4.7.18.3.8.8.7.3.2.2](./version-31.4.7.18.3.8.8.7.3.2.2-docs.md) (v1.124.1) — a header mark rested in `icon.tint` always, so a host that showed a state on a mark could only badge it |
-| Superseded by | [version 31.4.7.19.3.8.8.8.4.2.2](./version-31.4.7.19.3.8.8.8.4.2.2-docs.md) |
+| Superseded by | [version 32.4.7.19.3.8.8.8.4.2.2](./version-32.4.7.19.3.8.8.8.4.2.2-docs.md) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and are resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 31, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 18, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 7, WidgetsHeader = 4, WidgetsBar = 2, WidgetsDragPlace = 2 }` |
 
@@ -2595,6 +2595,6 @@ visual fidelity as unverified.
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws `CopyWindow` its own way; every host left it at the skinning rollout for the skin owner path.
 
-## Moving to version 31.4.7.19.3.8.8.8.4.2.2
+## Moving to version 32.4.7.19.3.8.8.8.4.2.2
 
-**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `WidgetsDragHandle` 18 or `WidgetsCopyWindow` 7 re-pins it. See [version 31.4.7.19.3.8.8.8.4.2.2](./version-31.4.7.19.3.8.8.8.4.2.2-docs.md).
+**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. `Widgets.lua` 32 adds the Footer's `opts.pixelStopAt`, opt-in: without it every footer watches as before. A suite pinning `Widgets` 31, `WidgetsDragHandle` 18 or `WidgetsCopyWindow` 7 re-pins it. See [version 32.4.7.19.3.8.8.8.4.2.2](./version-32.4.7.19.3.8.8.8.4.2.2-docs.md).

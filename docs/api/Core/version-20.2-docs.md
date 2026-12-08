@@ -12,7 +12,7 @@
 | Shipped in | v1.123.0 |
 | Status | Superseded |
 | Supersedes | [version 20.1](./version-20.1-docs.md) (v1.112.0) — no public pixel-size read: a host that wanted one physical pixel in a frame's UI units reached for the internal `__PixelSize` |
-| Superseded by | [version 21.2](./version-21.2-docs.md) |
+| Superseded by | [version 21.3](./version-21.3-docs.md) |
 | Requires | nothing new: `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Core-1.0").MODULES` → `{ Core = 20, CorePixel = 2 }` |
 
@@ -703,6 +703,6 @@ minor 3 is the only release in this major's history to have moved them. A host t
 gets the new look for free; a host that copied the old values keeps the old look and no longer
 matches the collection.
 
-## Moving to version 21.2
+## Moving to version 21.3
 
-**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `Core` 20 re-pins it. See [version 21.2](./version-21.2-docs.md).
+**Take it; nothing to change.** The functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. `CorePixel.lua` 3 adds `PixelStop(root)` and `RefreshPixels()`, opt-in: with no stop registered every pixel watch walks exactly as before. A host that hangs pixel-true widgets off a frame it does not own registers its root with `PixelStop` before building under it. A suite pinning `Core` 20 or `CorePixel` 2 re-pins it. See [version 21.3](./version-21.3-docs.md).
