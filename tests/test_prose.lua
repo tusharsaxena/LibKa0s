@@ -388,6 +388,9 @@ end)
 local AUTHORED_FILES = {
   "docs/api/README.md", "docs/api/CONSUMERS.md", "docs/releasing.md", "README.md",
   "DEPENDENCIES.md", "CLAUDE.md", "docs/adoption-prompt.md", "docs/adoption-report.md",
+  -- The measurement record `LKA-6` moved out of `CLAUDE.md`: a record, but authored here and read
+  -- by every engineer who goes looking for a figure, so it is held to US English like its source.
+  "docs/measurements.md",
 }
 
 -- `tests/test_prose.lua` is this gate: it copies localization-§5's lists whole, so every entry in

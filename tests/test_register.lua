@@ -161,3 +161,33 @@ test("no register row cites the repo's code by line number", function()
   assertEqual(table.concat(offenders, ", "), "",
     "cite these by file and symbol (documentation-§6); a line number goes stale with the next edit")
 end)
+
+-- ── CLAUDE.md is a working brief, not a measurement log ────────────────────────
+
+-- `CLAUDE.md` is loaded into every agent session. By v1.128.0 it had grown to 114 KB, one line of
+-- it 12,088 characters, because every re-measurement of the 1000-1500 band was appended to it as a
+-- dated paragraph; that log is what let a fired trigger sit unread (`LKA-6`, `F-003` of
+-- docs/reviews/2026-12-08/). The history lives in `docs/measurements.md`, a record linked from the
+-- brief. Table rows are not held to the line bound (a register row is one line by construction).
+-- red under: the v1.128.0 `CLAUDE.md` (114,243 bytes, a 12,088-character prose line, no link).
+local BRIEF_BYTES, BRIEF_LINE = 40000, 400
+
+test("CLAUDE.md stays a working brief: under 40 KB, no long prose line, history in docs/measurements.md", function()
+  local body = readFile("CLAUDE.md")
+  assertTrue(#body < BRIEF_BYTES, ("CLAUDE.md is %d bytes; move measurement history to "
+    .. "docs/measurements.md rather than appending it here"):format(#body))
+  local n, long = 0, {}
+  for line in (body .. "\n"):gmatch("([^\n]*)\n") do
+    n = n + 1
+    local text = line:gsub("\r$", "")
+    if text:sub(1, 1) ~= "|" and #text > BRIEF_LINE then
+      long[#long + 1] = ("%d (%d)"):format(n, #text)
+    end
+  end
+  assertEqual(table.concat(long, ", "), "", "prose lines over " .. BRIEF_LINE .. " characters")
+  assertTrue(body:find("(docs/measurements.md)", 1, true) ~= nil,
+    "CLAUDE.md links docs/measurements.md, where the census history lives")
+  local record = io.open("docs/measurements.md", "r")
+  assertTrue(record ~= nil, "docs/measurements.md exists")
+  if record then record:close() end
+end)

@@ -39,6 +39,11 @@ Versions in this block: `LibKa0s-Core-1.0` key **21.2** (Core minor 21); `LibKa0
 - `LKA-15`: `docs/releasing.md` opens with the branch-name rule, `feat/<YYYY-MM-DD>-<topic>` for every branch, a fix or chore included, and records the five merged branches named outside it since 2026-10-07 (`LK-51`). Merged history is not rewritten.
 - `LKA-16`: eight closed issues carried an open-only status label (`LK-40`). Each was closed as completed with a shipped or resolved comment, so each now carries `state:done`: #100, #99, #97, #77 and #44 (were `state:triaged`), #113, #101 and #94 (were `state:untriaged`). A GitHub change only; nothing in the tree moved for it.
 
+### CLAUDE.md is a working brief (LKA-6)
+
+- `CLAUDE.md` drops from 114,243 bytes to under 38 KB, its longest prose line from 12,088 characters to under 110 (`F-003` of `docs/reviews/2026-12-08/`). The dated census paragraphs under *Files over the 1500-line cap* and the measurement history in three register rows (the kit prose gate's and the two `automated-tests-§4` band trackers) move verbatim to the new record [`docs/measurements.md`](docs/measurements.md), linked from `CLAUDE.md` and its Documentation map. What stays is every rule: the cap's scope, the nested heading and the kit gate's wiring, the three terminal states and the audit MUST NOT, the membership-not-figures reading, *A peel here is a release*, the band's terminal states and its shelf life, and the current band as one entry per file (path, today's line count, ruling, seam, trigger), measured 2026-12-08. The two band rows now carry each file's current figure, seam and trigger only. No ruling changes; the band's fired triggers are recorded as fired.
+- Tests: `tests/test_register.lua` gains *CLAUDE.md stays a working brief* (under 40 KB, no prose line over 400 characters, `docs/measurements.md` linked and present; red on the v1.128.0 file), and `tests/test_prose.lua`'s authored-text case reads `docs/measurements.md`.
+
 ## v1.128.0 — 2026-12-07
 
 Opened 2026-12-07 on `feat/2026-12-07-lh-suite-hook`: Ka0s Loot History's open items after its #48/#44/#40 merge (that repo's plan `docs/superpowers/plans/2026-12-07-open-items.md`, task K1): a public per-suite hook in the test kit, so its leak-gate release stops reading kit internals, and a thinner, softer toast glow.
