@@ -137,3 +137,27 @@ test("the register's prose gives the table's own row count", function()
   assertTrue(said ~= nil, "the count word `" .. word .. "` is not one this case can read")
   assertEqual(said, rows, "the prose says " .. word:lower() .. " rows and the table has " .. rows)
 end)
+
+-- ── A row cites code by symbol, never by line ──────────────────────────────────
+
+-- `documentation-§6` (*Citing the repo's own code*): a live doc names a file and a symbol, because
+-- a line number moves with every edit above it and nothing re-reads the row when it does. Three
+-- rows here cited `Media.lua:309`, `Media.lua:293-299` and `Compat.lua:270` / `:289`, and every
+-- one had moved (`LKA-10`, `LK-44` of docs/audits/2026-12-08/): the evidence a ratified
+-- deviation stands on led to the wrong lines. Only the table rows are read; the prose under them
+-- quotes measurements, not citations.
+-- red under: the v1.128.0 register, rows 3 and 5.
+test("no register row cites the repo's code by line number", function()
+  local body = readFile("CLAUDE.md") .. "\n## \n"
+  local section = body:match("\n## Documented deviations\r?\n(.-)\r?\n## ")
+  assertTrue(section ~= nil, "CLAUDE.md has no `## Documented deviations` section to read")
+  local offenders = {}
+  for line in (section .. "\n"):gmatch("([^\n]*)\n") do
+    if line:match("^| `[^`]+` |") then
+      for cite in line:gmatch("[%w_/]+%.lua:%d[%d%-]*") do offenders[#offenders + 1] = cite end
+      for cite in line:gmatch("`(:%d[%d%-]*)`") do offenders[#offenders + 1] = cite end
+    end
+  end
+  assertEqual(table.concat(offenders, ", "), "",
+    "cite these by file and symbol (documentation-§6); a line number goes stale with the next edit")
+end)

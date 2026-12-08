@@ -6452,10 +6452,11 @@ Total.
 - lintconfig: every files[...] ignore is narrowed to a file or a name
 - lintconfig: no source file carries a bare inline luacheck ignore
 
-### test_register.lua (2)
+### test_register.lua (3)
 
 - every deviation id the register cites is assigned by a bundle in docs/audits/
 - the register's prose gives the table's own row count
+- no register row cites the repo's code by line number
 
 ### test_kit_inventory.lua (42)
 
@@ -7091,7 +7092,7 @@ Total.
 | test_kitsync.lua | 12 |
 | test_prose.lua | 6 |
 | test_lintconfig.lua | 4 |
-| test_register.lua | 2 |
+| test_register.lua | 3 |
 | test_kit_inventory.lua | 42 |
 | test_kit_eol.lua | 26 |
 | test_kit_prose.lua | 15 |
@@ -7109,4 +7110,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5999** |
+| **Total** | **6000** |
