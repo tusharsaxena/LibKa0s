@@ -5768,7 +5768,7 @@ Total.
 - sim seam: Live with no debug sink still re-raises
 - sim seam: Unwrapped() is empty straight after NewSeam
 - sim seam: Unwrapped() lists a late-added and a replaced member, sorted
-- sim cover: Sim.lua is at minor 6, and Cover is on the library beside NewSeam
+- sim cover: Sim.lua is at minor 7, and Cover is on the library beside NewSeam
 - sim cover: Cover wraps the table's non-pure functions in place and answers their keys
 - sim cover: Keys() lists the covered keys once, sorted, and SetProvider takes a cover-only key
 - sim cover: Unwrapped() reports a late or replaced member of a covered table
@@ -6049,6 +6049,18 @@ Total.
 - sim panel render: the title band reads settings, close, opening the host's registered settings
 - sim panel render: every title-band control shows a tooltip on enter and hides it on leave
 
+### test_sim_panel_shown.lua (9)
+
+- sim panel shown: Sim minor 7 and SimPanel minor 12 or later
+- sim panel shown: ShowPanel and HidePanel each call onShown once
+- sim panel shown: Escape and the close mark (the frame hidden directly) call onShown
+- sim panel shown: a parent hide (OnHide while still shown) is no edge
+- sim panel shown: in the client's order (OnShow inside Show) the show is still one call
+- sim panel shown: every start shows the window through the same hook
+- sim panel shown: a raising onShown is a debug line, never a failed show
+- sim panel shown: the instance's ShowPanel is the library's own (no host wrapper needed)
+- sim panel shown: onShown must be a function
+
 ### test_sim_isolation.lua (11)
 
 - sim iso: two hosts' seams are separate objects over separate tables
@@ -6105,7 +6117,7 @@ Total.
 - sim sample: the same seed names the same people on both clients, in the same order
 - sim sample: SampleCrowd() reads the client through Compat at call time
 - sim sample: SampleCrowd refuses an unknown client, a bad size and a bad seed at the caller's line
-- sim sample: the shell's minor is 6
+- sim sample: the shell's minor is 7
 
 ### test_sim_start_panel.lua (11)
 
@@ -7197,6 +7209,7 @@ Total.
 | test_sim_panel.lua | 41 |
 | test_sim_panel_controls.lua | 19 |
 | test_sim_panel_render.lua | 36 |
+| test_sim_panel_shown.lua | 9 |
 | test_sim_isolation.lua | 11 |
 | test_sim_stub.lua | 6 |
 | test_sim_host.lua | 7 |
@@ -7247,4 +7260,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6105** |
+| **Total** | **6114** |

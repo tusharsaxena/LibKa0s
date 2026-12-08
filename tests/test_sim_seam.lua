@@ -341,10 +341,10 @@ local function readsFixture()
   return R, calls
 end
 
-test("sim cover: Sim.lua is at minor 6, and Cover is on the library beside NewSeam", function()
+test("sim cover: Sim.lua is at minor 7, and Cover is on the library beside NewSeam", function()
   local _, Sim = env()
-  assertEqual(Sim.MINOR, 6)
-  assertEqual(Sim.MODULES.Sim, 6)
+  assertEqual(Sim.MINOR, 7)
+  assertEqual(Sim.MODULES.Sim, 7)
   assertEqual(type(Sim.Cover), "function")
 end)
 
