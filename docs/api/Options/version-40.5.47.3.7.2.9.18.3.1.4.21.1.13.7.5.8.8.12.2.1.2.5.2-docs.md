@@ -2758,7 +2758,7 @@ Everything `lib:New(descriptor)` returns on the instance.
 
 **Consumer census, v1.67.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these:
 
-- `CHROME_GAP`: no consumer as of v1.67.0, kept because it is published for a host that draws bespoke chrome of its own and has to know where the band ends.
+- `CHROME_GAP`: no consumer as of v1.67.0, kept because it is published for a host that draws bespoke chrome of its own and has to know where the band ends. **It has a consumer from v1.129.0**: QuickComms `settings/CalloutPopup.lua:270` (thin, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `FONT_FLAGS`: no consumer as of v1.67.0, kept because `O.FontGroup` offers it on every composed font row; MultiMeters keeps its own localized list, keyed `NONE` rather than `""`.
 - `FONT_FLAGS_SORT`: no consumer as of v1.67.0, kept because the declared order of `FONT_FLAGS`, read by `O.FontGroup`.
 - `PatchAlwaysShowScrollbar`: no consumer as of v1.67.0, kept because the instance mirror of the lib-level patch, reached through `EnsureScroll`.
@@ -4757,5 +4757,5 @@ it got.
 - `lib.APPEARANCE_STRINGS`: no consumer as of v1.83.0, kept because it holds the default strings a host overrides through `spec.strings`, never by name.
 - `lib.KEYBIND_STRINGS`: no consumer as of v1.83.0, kept because it holds the default strings a host overrides through `spec.strings`, never by name.
 - `lib.SKIN_PICKER_STRINGS`: no consumer as of v1.83.0, kept because it holds the default strings a host overrides through `spec.strings`, never by name.
-- `AppearanceRows`: no consumer as of v1.83.0, kept because `AppearanceTab` calls it; a host takes the tab whole, and the hits are degradation stubs.
+- `AppearanceRows`: no consumer as of v1.83.0, kept because `AppearanceTab` calls it; a host takes the tab whole, and the hits are degradation stubs. **It has a consumer from v1.129.0**: CombatTrail `settings/General.lua:228` (thin, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `KeybindRows`: no consumer as of v1.83.0, kept because `KeybindingsTab` calls it; a host takes the tab whole, and the hits are degradation stubs.
