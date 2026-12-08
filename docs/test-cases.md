@@ -3278,6 +3278,50 @@ Total.
 - header state: a word mark's label rests in the tint
 - header state: WidgetsHeader is at minor 4
 
+### test_export.lua (24)
+
+- export: csv quotes comma, quote, CR and LF and doubles embedded quotes
+- export: csv is byte-identical to the RFC-4180 reference (LootHistory csvField corpus)
+- export: csv ends every line, the last included, with CRLF
+- export: tsv replaces tab, CR and LF in a cell with one space
+- export: markdown escapes pipe and right-aligns RIGHT columns with ---:
+- export: text pads to the widest cell by UTF-8 character, not byte
+- export: text caps a column at maxWidth with an ellipsis
+- export: nil is an empty cell; NaN and infinity are empty cells
+- export: numbers and booleans print as tostring
+- export: a table or function cell is empty, never table: 0x
+- export: Plain strips |c|r, |T|t, |A|a and keeps a link's [name]
+- export: Plain drops |K protected strings and turns || into |
+- export: a secret cell is empty and counted in info.secrets
+- export: the secret guard runs before tostring
+- export: with no canaccessvalue or issecretvalue every value is accessible
+- export: column precedence is export, then text (stripped), then row[key]
+- export: raw sibling follows its column in csv/tsv and is absent in markdown/text by default
+- export: rawLabel defaults to label..Raw
+- export: a book in blocks layout heads each table and separates with one empty line, per format
+- export: a book in sections layout prepends Section; mismatched column keys raise
+- export: header = false omits the header row
+- export: an unknown format raises at the call
+- export: info counts tables, rows and cells
+- export: a FarmList-shaped column table serializes unchanged
+
+### test_export_window.lua (14)
+
+- exportwindow: Window answers nil without addonName or without CreateFrame
+- exportwindow: Open builds nothing and answers false,"widgets" without Dropdown or CopyWindow
+- exportwindow: the frame is built once under its global name and registered in UISpecialFrames
+- exportwindow: one dataset hides the Data set row and shortens the frame
+- exportwindow: the button label follows the chosen format
+- exportwindow: Export(key, format) serializes the dataset and shows it in the copy window
+- exportwindow: the last format is remembered across opens; a missing dataset key falls back to default
+- exportwindow: view.formats restricts and orders the Format menu
+- exportwindow: OnHide closes the shared menu, then calls descriptor.onHide
+- exportwindow: onExport receives format, dataset, chars and counts but never the text
+- exportwindow: isLocked() true blocks the title-bar drag
+- exportwindow: view.anchorTo overrides descriptor.anchorTo for the copy window
+- exportwindow: the header is a companion (close alone)
+- exportwindow: a skinned owner paints the shell and the button; an unregistered owner uses Core's skin
+
 ### test_widgets_reorder.lua (7)
 
 - reorder: a host OnUpdate on a row frame survives a drag start and end
@@ -7155,6 +7199,8 @@ Total.
 | test_skin_follow_shells.lua | 12 |
 | test_header_buttons.lua | 27 |
 | test_header_buttons_state.lua | 19 |
+| test_export.lua | 24 |
+| test_export_window.lua | 14 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 29 |
 | test_widgets_skin_scope.lua | 20 |
@@ -7317,4 +7363,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6147** |
+| **Total** | **6185** |

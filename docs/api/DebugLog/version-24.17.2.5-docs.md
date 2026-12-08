@@ -43,6 +43,10 @@ are added; no instance member moves, so no host's degradation stub has a member 
 
 The cases are in `tests/test_debuglog_unchanged.lua`.
 
+## What changed at this version, too: the identity header names Export (`ISS-LK122`)
+
+**No member change.** `DebugLogDiagnostics.lua` is at minor **17** on this branch already (`LKA-7`), so it does not move again. The new `LibKa0s-Export-1.0` (`Export`, [its document](../Export/version-1.1-docs.md)), the shared export serializer and modal (LibKa0s#122), joins the report's `LibKa0s running:` line in `tests/majors.lua` order, directly after `Widgets`: `Core`, `Tooltip`, `TooltipBlock`, `Env`, `Compat`, `Role`, `Lifecycle`, `Bus`, `Schema`, `Pool`, `Item`, `ForeverDB`, `Recipes`, `Verdict`, `Glow`, `Toast`, `Feed`, `Callout`, `WaypointArrow`, `Charts`, `Media`, `Skin`, `Widgets`, `Export`, `DebugLog`, `Slash`, `Launcher`, `Options`, `IconBrowser`, `Perf`, `Sim`. A major absent from the client is still skipped, so a host whose winning copy has no Export major prints the line it printed. `tests/test_debuglog_diagnostics.lua`'s *the running-minors header covers every major tests/majors.lua ships* holds the list to the manifest.
+
 ## What changed at version 24.17.1.5: the identity header names Recipes (Ka0s TradeCraft)
 
 **No member change.** `DebugLogDiagnostics.lua` moves to minor **16** (the other three files unchanged, so the key moves 23.15.1.5 → 23.16.1.5). The new `LibKa0s-Recipes-1.0` (`Recipes`, [its document](../Recipes/version-1.1.1-docs.md)), WoW Forever's recipe table and gathering nodes moved from Ka0s Item Search (Ka0s TradeCraft's plan, Task 0b), joins the report's `LibKa0s running:` line, in `tests/majors.lua` order, directly after `ForeverDB`: `Core`, `Tooltip`, `TooltipBlock`, `Env`, `Compat`, `Role`, `Lifecycle`, `Bus`, `Schema`, `Pool`, `Item`, `ForeverDB`, `Recipes`, `Verdict`, `Glow`, `Toast`, `Feed`, `Callout`, `WaypointArrow`, `Charts`, `Media`, `Skin`, `Widgets`, `DebugLog`, `Slash`, `Launcher`, `Options`, `IconBrowser`, `Perf`, `Sim`. A major absent from the client is still skipped, so a host whose winning copy has no Recipes major prints the line it printed.

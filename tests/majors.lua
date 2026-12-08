@@ -197,6 +197,14 @@ local MAJORS = {
     },
   },
   {
+    major = "LibKa0s-Export-1.0",
+    files = { "Export", "ExportWindow" },
+    primary = "Export",
+    paired = {
+      { file = "ExportWindow", minorField = "__windowMinor", probeField = "__windowShellMinor" },
+    },
+  },
+  {
     major = "LibKa0s-DebugLog-1.0",
     files = { "DebugLog", "DebugLogDiagnostics", "DebugLogGates", "DebugLogWindow" },
     primary = "DebugLog",

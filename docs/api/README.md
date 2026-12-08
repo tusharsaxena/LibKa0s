@@ -79,6 +79,7 @@ the file you need:
 | `LibKa0s-Media-1.0` | `<Media>.<MediaIcons>` (one number through version 4) | `LibStub("LibKa0s-Media-1.0").MODULES` |
 | `LibKa0s-Skin-1.0` | `<Skin>.<SkinOwnerTokens>.<SkinDefs>.<SkinDefsOthers>.<SkinPaint>.<SkinPaintExtras>.<SkinPaintHud>.<SkinAceConfirm>.<SkinPaintControls>.<SkinPaintNav>.<SkinEUI>.<SkinAce>` (six numbers through 3.3.2.1.1.1, never shipped; nine through 17.1.27.8.19.18.17.4.9, eleven through 18.1.28.10.20.19.2.1.19.4.9) | `LibStub("LibKa0s-Skin-1.0").MODULES` |
 | `LibKa0s-Widgets-1.0` | `<Widgets>.<WidgetsDropdown>.<WidgetsReorder>.<WidgetsDragHandle>.<WidgetsDragHandleTip>.<WidgetsLineChart>.<WidgetsAutocomplete>.<WidgetsCopyWindow>.<WidgetsHeader>.<WidgetsBar>.<WidgetsDragPlace>` (five numbers through 15.1.5.3.3, six through 25.6.13.6.8.5, seven through 27.1.6.13.7.8.5, ten from v1.105.0's 27.2.7.14.1.7.8.6.1.1, eleven from v1.123.0's 31.4.7.18.3.8.8.7.3.2.1) | `LibStub("LibKa0s-Widgets-1.0").MODULES` |
+| `LibKa0s-Export-1.0` | `<Export>.<ExportWindow>` | `LibStub("LibKa0s-Export-1.0").MODULES` |
 | `LibKa0s-DebugLog-1.0` | `<DebugLog>.<DebugLogDiagnostics>.<DebugLogGates>.<DebugLogWindow>` (three numbers through 21.4.1) | `LibStub("LibKa0s-DebugLog-1.0").MODULES` |
 | `LibKa0s-Slash-1.0` | `<Slash>.<SlashParse>` | `LibStub("LibKa0s-Slash-1.0").MODULES` |
 | `LibKa0s-Launcher-1.0` | `<Launcher>` | `LibStub("LibKa0s-Launcher-1.0").MODULES` |
@@ -434,11 +435,17 @@ answers both "what does this version have?" and "when did I get it?".
 | [2](./Widgets/version-2-docs.md) | `Widgets.lua` 2 | v1.11.1 | Superseded |
 | [1](./Widgets/version-1-docs.md) | `Widgets.lua` 1 | v1.11.0 | Superseded |
 
+### `LibKa0s-Export-1.0`
+
+| Version | Files | Shipped in | Status |
+|---|---|---|---|
+| [1.1](./Export/version-1.1-docs.md) | **`Export.lua` 1 · `ExportWindow.lua` 1** (the new major: the serializer `Serialize`, `Cell`, `Plain`, `IsBook`, `FORMATS`, `FORMAT_LABEL` (csv, tsv, Markdown, plain text; secret-safe cells; books in blocks or sections) and the export modal `Window`, with `WINDOW` and `WINDOW_STRINGS`; LibKa0s#122, ISS-LK122) | v1.129.0 (unreleased) | **Current** |
+
 ### `LibKa0s-DebugLog-1.0`
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [24.17.2.5](./DebugLog/version-24.17.2.5-docs.md) | **`DebugLog.lua` 24** · **`DebugLogDiagnostics.lua` 17** · **`DebugLogGates.lua` 2** · `DebugLogWindow.lua` 5 (the change gate's unchanged-pass suffix: descriptor `unchangedSuffix`, `lib.UNCHANGED_SUFFIX_FORMAT`, LIB-CM-17; each unread receiver written `_`, LKA-7) | v1.129.0 (unreleased) | **Current** |
+| [24.17.2.5](./DebugLog/version-24.17.2.5-docs.md) | **`DebugLog.lua` 24** · **`DebugLogDiagnostics.lua` 17** · **`DebugLogGates.lua` 2** · `DebugLogWindow.lua` 5 (the change gate's unchanged-pass suffix: descriptor `unchangedSuffix`, `lib.UNCHANGED_SUFFIX_FORMAT`, LIB-CM-17; each unread receiver written `_`, LKA-7; the identity header names Export, ISS-LK122) | v1.129.0 (unreleased) | **Current** |
 | [23.16.1.5](./DebugLog/version-23.16.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 16** (the identity header names Recipes; Ka0s TradeCraft M0b) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.127.0 | Superseded |
 | [23.15.1.5](./DebugLog/version-23.15.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 15** (the identity header names TooltipBlock; LibKa0s#124, `LK-124B`) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.123.0 – v1.126.0 | Superseded |
 | [23.14.1.5](./DebugLog/version-23.14.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 14** (the identity header names Feed; Loot History #38) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.121.0 – v1.122.0 | Superseded |

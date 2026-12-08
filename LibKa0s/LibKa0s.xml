@@ -67,6 +67,8 @@
 	<Script file="WidgetsHeader.lua"/>
 	<Script file="WidgetsBar.lua"/>
 	<Script file="WidgetsDragPlace.lua"/>
+	<Script file="Export.lua"/>
+	<Script file="ExportWindow.lua"/>
 	<Script file="DebugLog.lua"/>
 	<Script file="DebugLogDiagnostics.lua"/>
 	<Script file="DebugLogGates.lua"/>
