@@ -511,7 +511,7 @@ test("widgets: a box frame that cannot make textures is skipped rather than rais
   local saved = mocks.CreateFrame
   mocks.CreateFrame = function(...)
     local f = saved(...)
-    function f:CreateTexture() return nil end
+    function f.CreateTexture(_) return nil end
     return f
   end
   local ok, err = pcall(function()

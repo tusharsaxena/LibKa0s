@@ -96,7 +96,7 @@ test("draghandle: a frame that cannot make textures is drawn without them rather
   local saved = mocks.CreateFrame
   mocks.CreateFrame = function(...)
     local f = saved(...)
-    function f:CreateTexture() return nil end
+    function f.CreateTexture(_) return nil end
     return f
   end
   local ok, err = pcall(function()

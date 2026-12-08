@@ -66,7 +66,7 @@ local function geomFrame()
   -- A NUMBER, because ReorderList divides the cursor by it. The catch-all below would answer the
   -- frame itself, the library guards on the answer being a number, and the guard rather than the
   -- drag is what every case would then be testing.
-  function f:GetEffectiveScale() return 1 end
+  function f.GetEffectiveScale(_) return 1 end
   -- PARENTAGE IS REAL, because releasing a handle is defined as taking it OFF the host's frame and
   -- the catch-all would answer the frame itself for both of these.
   function f:SetParent(p) self.__parent = p; return self end
@@ -100,7 +100,7 @@ local function geomFrame()
   -- A TEXTURE IS ITS OWN WIDGET. The catch-all would answer CreateTexture with the frame itself,
   -- and this widget sizes a button and then sizes the art inside it — so the button would measure
   -- 12px and every width rule below would be measuring the arrow.
-  function f:CreateTexture() return geomFrame() end
+  function f.CreateTexture(_) return geomFrame() end
   -- THE ROW BOX'S PAINT, recorded rather than swallowed. A box is a fill plus four 1px edges, and
   -- against the catch-all every SetColorTexture would answer the frame itself -- so "did this row
   -- get the dimmed variant?" would be unaskable and every box case below would pass against
@@ -112,7 +112,7 @@ local function geomFrame()
   -- AND SO IS A FONTSTRING, for the SetText rule above to mean anything: answered with the frame
   -- itself, a row's label, its glyph and the button would be one object carrying one `__font`, and
   -- a glyph that never had a face of its own would look like one that did.
-  function f:CreateFontString(_, _, template)
+  function f.CreateFontString(_, _, _, template)
     local fs = geomFrame()
     fs.__objectType = "FontString"
     fs.__template = template

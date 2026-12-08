@@ -160,7 +160,7 @@ test("widgets: a POOLED frame gains ONE logo texture, and hides it when released
   local pooled  = T.mocks.__makeAceGUIWidget("SimpleGroup")
   local made    = 0
   local tex
-  function pooled.frame:CreateTexture()
+  function pooled.frame.CreateTexture(_)
     made = made + 1
     tex = textureStub()
     return tex
@@ -337,4 +337,112 @@ test("widgets: the landing page's text rows carry the same justify guard TextRow
     assertEqual(#made, 2, "the one-liner and the one command row")
     for _, w in ipairs(made) do assertEqual(w.label.justify, "LEFT") end
   end)
+end)
+
+-- ── a note's gap below it, and a heading's gap above it (LibKa0s#127) ───────────────────────
+--
+-- A schema row gets ROW_VSPACER after its line from the flow engine; a TextRow a host draws got
+-- nothing, so a note sat flush on the host-drawn control under it. `gapBelow` is that gap, on the
+-- same scroll, opt-in so no shipped page moves. `gapAbove` is the gap O.Section draws between
+-- sections, for a hand-drawn page where no RenderRows has set ctx.lastGroup.
+
+test("widgets: TextRow gapBelow=true adds one ROW_VSPACER spacer after the label", function()
+  local O, _, ctx = bench()
+  local w, gap = O.TextRow(ctx, "a note", { gapBelow = true })
+  local kids = ctx.scroll.children
+  assertEqual(#kids, 2, "the label and its spacer")
+  assertEqual(kids[1], w)
+  assertEqual(kids[2].type, "SimpleGroup")
+  assertEqual(kids[2].height, O.ROW_VSPACER, "the schema row gap, 8")
+  assertEqual(gap, kids[2], "the spacer is the second return value")
+end)
+
+test("widgets: TextRow gapBelow=<n> adds a spacer of n", function()
+  local O, _, ctx = bench()
+  local _, gap = O.TextRow(ctx, "a note", { gapBelow = 12 })
+  assertEqual(#ctx.scroll.children, 2)
+  assertEqual(gap.height, 12)
+end)
+
+test("widgets: TextRow gapBelow=0, false or nil adds no spacer", function()
+  for _, v in ipairs({ 0, false, "nil" }) do
+    local O, _, ctx = bench()
+    local opts = { gapBelow = v }
+    if v == "nil" then opts.gapBelow = nil end
+    local w, gap = O.TextRow(ctx, "a note", opts)
+    assertEqual(#ctx.scroll.children, 1, "only the label for gapBelow=" .. tostring(v))
+    assertEqual(ctx.scroll.children[1], w)
+    assertNil(gap)
+  end
+end)
+
+test("widgets: TextRow gapBelow with a bad value draws no spacer and does not raise", function()
+  for _, v in ipairs({ -1, "x", 0 / 0, math.huge, {} }) do
+    local O, _, ctx = bench()
+    local ok, w, gap = pcall(O.TextRow, ctx, "a note", { gapBelow = v })
+    assertTrue(ok, "a bad option must not cost the page: " .. tostring(v))
+    assertEqual(#ctx.scroll.children, 1)
+    assertEqual(ctx.scroll.children[1], w)
+    assertNil(gap)
+  end
+end)
+
+test("widgets: TextRow with no scroll returns nil and draws nothing, gapBelow or not", function()
+  local O, _, ctx = bench()
+  local aceGUI = O.AceGUI
+  O.AceGUI = nil
+  local before = ctx.scroll and #ctx.scroll.children or 0
+  local ok, w, gap = pcall(O.TextRow, ctx, "nowhere", { gapBelow = true })
+  O.AceGUI = aceGUI
+  assertTrue(ok)
+  assertNil(w)
+  assertNil(gap)
+  assertEqual(ctx.scroll and #ctx.scroll.children or 0, before, "and no spacer either")
+end)
+
+test("widgets: Section gapAbove emits SECTION_TOP_SPACER with ctx.lastGroup nil", function()
+  local O, _, ctx = bench()
+  ctx.lastGroup = nil
+  O.Section(ctx, "Spells", { gapAbove = true })
+  local kids = ctx.scroll.children
+  assertEqual(#kids, 3)
+  assertEqual(kids[1].type, "SimpleGroup")
+  assertEqual(kids[1].height, 10, "the gap O.Section draws between sections")
+  assertEqual(kids[2].type, "Heading")
+  assertEqual(kids[3].height, 6)
+end)
+
+test("widgets: Section without opts keeps today's rule", function()
+  local O, _, ctx = bench()
+  ctx.lastGroup = nil
+  O.Section(ctx, "First")
+  assertEqual(ctx.scroll.children[1].type, "Heading", "no gap above the first heading")
+  ctx.lastGroup = "First"
+  O.Section(ctx, "Second")
+  local kids = ctx.scroll.children
+  assertEqual(kids[3].height, 10, "the second heading takes its top spacer")
+  assertEqual(kids[4].type, "Heading")
+end)
+
+test("widgets: Section gapAbove with lastGroup set draws one top spacer, not two", function()
+  local O, _, ctx = bench()
+  ctx.lastGroup = "earlier"
+  O.Section(ctx, "Next", { gapAbove = true })
+  local kids = ctx.scroll.children
+  assertEqual(#kids, 3)
+  assertEqual(kids[1].height, 10)
+  assertEqual(kids[2].type, "Heading")
+end)
+
+test("widgets: AddSpacer registers its widget, and a host SimpleGroup is not a spacer", function()
+  local O, _, ctx = bench()
+  local sp = O.AddSpacer(O.EnsureScroll(ctx), 8)
+  assertTrue(O.__isSpacer(sp), "a library spacer is recognized")
+  local holder = O.AceGUI:Create("SimpleGroup")
+  holder:SetLayout(nil)
+  holder:SetFullWidth(true)
+  holder:SetHeight(8)
+  assertFalse(O.__isSpacer(holder), "a host holder of the same shape is not")
+  assertFalse(O.__isSpacer(nil))
+  assertFalse(O.__isSpacer("x"))
 end)

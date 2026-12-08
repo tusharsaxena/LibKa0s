@@ -30,9 +30,9 @@ local function logs(rec) return table.concat(rec.logs, " || ") end
 
 -- ── the version ────────────────────────────────────────────────────────────────────────────
 
-test("lc debug: Lifecycle is at minor 3", function()
-  assertEqual(LC.MINOR, 3)
-  assertEqual(LC.MODULES.Lifecycle, 3)
+test("lc debug: Lifecycle is at minor 4", function()
+  assertEqual(LC.MINOR, 4)
+  assertEqual(LC.MODULES.Lifecycle, 4)
 end)
 
 -- ── the edges ──────────────────────────────────────────────────────────────────────────────

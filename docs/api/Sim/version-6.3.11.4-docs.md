@@ -11,9 +11,9 @@
 | Files and minors | `Sim.lua` **6** · `SimTimeline.lua` **3** · `SimPanel.lua` **11** · `SimPanelRender.lua` **4** |
 | Version key | `<Sim>.<SimTimeline>.<SimPanel>.<SimPanelRender>` = `6.3.11.4` |
 | Shipped in | v1.120.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 5.3.11.4](./version-5.3.11.4-docs.md) (v1.113.0 – v1.119.0) — a seam wrapped one table, the host's Compat, so a read a library instance made on the host's behalf escaped it unless the host copied the read into its Compat. |
-| Superseded by | — |
+| Superseded by | [version 7.3.12.5](./version-7.3.12.5-docs.md) (v1.129.0) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (no Core member is called); `SimTimeline.lua` needs nothing beyond the shell; `SimPanel.lua` has an attach-file floor of `LibKa0s-Core-1.0` ≥ 9 and `LibKa0s-Widgets-1.0` present (*The panel*, below) |
 | Confirm in-game | `LibStub("LibKa0s-Sim-1.0").MODULES` → `{ Sim = 6, SimTimeline = 3, SimPanel = 11, SimPanelRender = 4 }` |
 
@@ -348,7 +348,7 @@ grew from `1` to `1.1`, overwriting the shell's timeline fallbacks with the step
 
 **The in-client simulator's shell.** A host simulates the client by answering every client read
 and every outward action from the simulator while a session runs. The host already routes those
-through its own Compat table (compat-§1), so the simulator's whole reach into the host is one
+through its own Compat table (compat), so the simulator's whole reach into the host is one
 wrap of that table: the seam.
 
 Three hosts simulate this way: DropWatcher wrote the seam first (`core/SimSeam.lua`), and
@@ -1198,3 +1198,7 @@ bodies only define functions; no frame, timer or event registration exists until
 host that never simulates pays parse time and nothing else. Whole-folder vendoring ships the major
 into all fourteen consumers of this payload; the three adopters wire it, and the other eleven pay
 parse time only.
+
+## Moving to version 7.3.12.5
+
+**Take it; nothing to change.** `Sim.lua` 7, `SimPanel.lua` 12 and `SimPanelRender.lua` 5 add two `d.panel` fields. `close = false` pins the panel (no close mark, and off `UISpecialFrames`, so Escape does not close it): a host that hid `frame.closeButton` and edited `UISpecialFrames` passes it and deletes that. `onShown(shown)` is called once per change of the step window's shown flag, whatever moved it (`ShowPanel`, `HidePanel`, the close mark, Escape). A host that wrapped `sim.ShowPanel` or hooked `_G["<name>SimPanel"]` to learn that passes `onShown` instead and deletes both. A suite pinning `Sim` 6, `SimPanel` 11 or `SimPanelRender` 4 re-pins 7, 12 and 5. See [version 7.3.12.5](./version-7.3.12.5-docs.md).

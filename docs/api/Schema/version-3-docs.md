@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Schema-1.0` |
 | Files and minors | `Schema.lua` minor **3** |
 | Shipped in | v1.84.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 2](./version-2-docs.md) — the same surface, with no `note` row |
-| Superseded by | — |
+| Superseded by | [version 4](./version-4-docs.md) |
 | Confirm in-game | `LibStub("LibKa0s-Schema-1.0").MODULES` → `{ Schema = 3 }` |
 
 ## What changed at version 3
@@ -621,3 +621,7 @@ rather than a redesign:
   semantic is now expressible here, so a partial adoption — the primitives, the registry, the
   bracket and `Validate`, with the host's seam kept until it is re-evaluated — no longer rests on a
   semantic the library refuses to carry.
+
+## Moving to version 4
+
+**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `Schema` 3 re-pins it. See [version 4](./version-4-docs.md).

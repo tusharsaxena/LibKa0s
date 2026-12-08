@@ -53,7 +53,7 @@ local function geomFrame()
   function f:GetParent() return self.__parent end
   function f:SetAlpha(a) self.__alpha = a; return self end
   function f:GetAlpha() return self.__alpha or 1 end
-  function f:GetEffectiveScale() return 1 end
+  function f.GetEffectiveScale(_) return 1 end
   function f:ClearAllPoints() self.__points = {}; return self end
   function f:SetPoint(point, rel, relPoint, x, y)
     self.__points[#self.__points + 1] =
@@ -69,8 +69,8 @@ local function geomFrame()
   function f:GetText() return self.__text end
   function f:SetColorTexture(r, g, b, a) self.__colorTexture = { r, g, b, a }; return self end
   -- A TEXTURE IS ITS OWN FRAME, so the color painted on a line's texture is not the line's own.
-  function f:CreateTexture() return geomFrame() end
-  function f:CreateFontString() return geomFrame() end
+  function f.CreateTexture(_) return geomFrame() end
+  function f.CreateFontString(_) return geomFrame() end
   setmetatable(f, { __index = function(_, k)
     if type(k) == "string" and k:match("^%u") then return function() return f end end
     return nil

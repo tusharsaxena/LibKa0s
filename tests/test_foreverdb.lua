@@ -72,10 +72,10 @@ end
 
 -- -- registration and shape -------------------------------------------------------------------
 
-test("foreverdb: registers minor 5 with exactly its public members", function()
+test("foreverdb: registers minor 6 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
-  assertEqual(fdbLib.MINOR, 5)
-  assertEqual(fdbLib.MODULES.ForeverDB, 5)
+  assertEqual(fdbLib.MINOR, 6)
+  assertEqual(fdbLib.MODULES.ForeverDB, 6)
   local names = {}
   for _, member in ipairs(T.publicMembers(fdbLib)) do
     names[#names + 1] = member.name .. ":" .. member.kind
@@ -224,6 +224,52 @@ test("foreverdb: the answer is kept for the session, and __reset asks again", fu
     fdbLib.__reset()
     assertTrue(fdbLib.Available(), "asked again")
     assertEqual(fake.loads, 1, "already loaded, so the second ask loads nothing")
+  end)
+end)
+
+-- LKA-21 (the owner's ruling, 2026-12-08): refusing the 12 MB base load in combat is library policy,
+-- as LoadFull's refusal of ForeverDB_Full already was, so no host re-implements the guard.
+-- red under: ForeverDB minor 5 (Available loads in combat and answers true)
+test("foreverdb: in combat the base load is refused with combat, not kept, and loads once out of it", function()
+  with({ preset = "present" }, function(fake)
+    local savedCombat = mocks.InCombatLockdown
+    mocks.InCombatLockdown = function() return true end
+    local got = pack(fdbLib.Available())
+    local lookup = fdbLib.NPC(I.vendor)
+    mocks.InCombatLockdown = savedCombat
+    assertEqual(got.n, 2, "exactly two values")
+    assertFalse(got[1]); assertEqual(got[2], "combat")
+    assertNil(lookup, "a lookup in combat answers nothing")
+    assertEqual(fake.loads, 0, "nothing loads in combat")
+    local ok, reason = fdbLib.Available()
+    assertTrue(ok, "the refusal was not kept"); assertNil(reason)
+    assertEqual(fake.loads, 1, "loaded once, out of combat")
+    mocks.InCombatLockdown = function() return true end
+    local again = pack(fdbLib.Available())
+    mocks.InCombatLockdown = savedCombat
+    assertTrue(again[1], "a kept answer stands in combat"); assertEqual(fake.loads, 1)
+  end)
+end)
+
+test("foreverdb: in combat an addon already loaded by another addon still answers", function()
+  with({ preset = "present", loaded = true }, function(fake)
+    local savedCombat = mocks.InCombatLockdown
+    mocks.InCombatLockdown = function() return true end
+    local ok, reason = fdbLib.Available()
+    local name = fdbLib.NPC(I.vendor) and fdbLib.NPC(I.vendor).name
+    mocks.InCombatLockdown = savedCombat
+    assertTrue(ok, "no load to refuse"); assertNil(reason)
+    assertEqual(name, "Fixture Vendor"); assertEqual(fake.loads, 0)
+  end)
+end)
+
+test("foreverdb: off WoW Forever the answer is client, in combat too", function()
+  with({ client = "retail" }, function()
+    local savedCombat = mocks.InCombatLockdown
+    mocks.InCombatLockdown = function() return true end
+    local got = pack(fdbLib.Available())
+    mocks.InCombatLockdown = savedCombat
+    assertFalse(got[1]); assertEqual(got[2], "client")
   end)
 end)
 
@@ -499,7 +545,7 @@ test("foreverdb: the diagnostics report prints the ForeverDB line and never load
     local line = lineWith(reportLines(), "ForeverDB: ")
     assertEqual(line, "ForeverDB: present=yes loaded=no version=" .. FDB.VERSION, "not loaded")
     assertEqual(fake.loads, 0, "the report loads nothing")
-    assertTrue(lineWith(reportLines(), "ForeverDB 5") ~= nil, "the major among the running minors")
+    assertTrue(lineWith(reportLines(), "ForeverDB 6") ~= nil, "the major among the running minors")
   end)
   with({ loaded = true }, function(fake)
     local line = lineWith(reportLines(), "ForeverDB: ")

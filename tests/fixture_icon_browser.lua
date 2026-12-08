@@ -5,7 +5,7 @@
 --
 -- Every env() is a fresh client: the mocks with the kit's paint and layer recorders, a stand-in for
 -- SettingsFrameTemplate, and the files the browser reads (Core, Compat, Media, the Skin major, the
--- Widgets copy window, the Options major and the three IconBrowser files), with a registered skin
+-- Widgets copy window, the Options major and the four IconBrowser files), with a registered skin
 -- owner and an Options instance as its helpers. The game icon list is memoized per session, so a
 -- shared environment would hand one case's list to the next.
 --
@@ -75,7 +75,7 @@ local function env(opts)
   files[#files + 1] = "WidgetsDropdown"
   files[#files + 1] = "WidgetsCopyWindow"; files[#files + 1] = "WidgetsHeader"
   for _, f in ipairs(OPTIONS) do files[#files + 1] = f end
-  for _, f in ipairs(opts.files or { "IconBrowserSources", "IconBrowserWindow", "IconBrowser" }) do
+  for _, f in ipairs(opts.files or { "IconBrowserSources", "IconBrowserWindow", "IconBrowser", "IconBrowserLease" }) do
     files[#files + 1] = f
   end
   for _, f in ipairs(files) do Loader.load("LibKa0s/" .. f .. ".lua", nil, m) end
@@ -170,9 +170,30 @@ local function tabButton(B, label)
   return nil
 end
 
+-- AceGUI's ColorPicker as the client builds it (LIB-QCS-15): its frame carries the widget's own
+-- OnClick, set once by the constructor and never by OnAcquire, which hides ColorPickerFrame and shows
+-- it again bound to the widget. Registered on `m`'s AceGUI; answers that OnClick, so a suite can ask
+-- whether a release put it back on the pooled frame.
+local function colorPickerType(m)
+  local AceGUI = m.LibStub("AceGUI-3.0")
+  local function onClick()
+    local f = m.ColorPickerFrame
+    if f then
+      f:Hide()
+      f:Show()
+    end
+  end
+  AceGUI:RegisterWidgetType("ColorPicker", function()
+    local w = m.__makeAceGUIWidget("ColorPicker")
+    w.frame:SetScript("OnClick", onClick)
+    return w
+  end, 29)
+  return onClick
+end
+
 F.MAJOR, F.OWNER, F.SKULL, F.OPENER = MAJOR, OWNER, SKULL, OPENER
 F.env, F.browserOf, F.boot, F.flush, F.openOn = env, browserOf, boot, flush, openOn
 F.cellFor, F.shownCells, F.listed, F.glyph, F.vertex = cellFor, shownCells, listed, glyph, vertex
-F.spells, F.range, F.tabButton = spells, range, tabButton
+F.spells, F.range, F.tabButton, F.colorPickerType = spells, range, tabButton, colorPickerType
 
 return F

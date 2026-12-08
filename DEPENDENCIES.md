@@ -34,12 +34,12 @@ and a client with no installed voice offers none (the suite fakes both, `tests/t
 
 `LibKa0s-ForeverDB-1.0` reads ForeverDB, WoW Forever's optional LoadOnDemand data addon (and
 ForeverDB_Full, only when a host asks for it), but does not carry it: a host lists it in its own
-`## OptionalDeps` (`LibKa0s/ForeverDB.lua:23`), the major loads it on its first lookup, and every
+`## OptionalDeps` (`LibKa0s/ForeverDB.lua`'s header, *ForeverDB is an OPTIONAL runtime dependency*), the major loads it on its first lookup, and every
 lookup answers nil or an empty list on Retail and when it is absent, so there is nothing to install
 here (the suites use the kit's fake, `testkit/mock_foreverdb.lua`, in `tests/test_foreverdb.lua`,
 `tests/test_foreverdb_lookups.lua` and `tests/test_foreverdb_spots.lua`). `LibKa0s-Verdict-1.0`'s
 Pawn scorer is the same shape: Pawn is an optional addon reached only through the instance's reads
-(`LibKa0s/VerdictScore.lua:7`), and without it the scorer falls back to the player's weights or none.
+(`LibKa0s/VerdictScore.lua`'s header, the Pawn adapter), and without it the scorer falls back to the player's weights or none.
 
 ## Development
 
@@ -47,7 +47,7 @@ Four tools. Only the first has a version that matters.
 
 | Tool | Version | Verified with | Why it is needed |
 |---|---|---|---|
-| `lua5.1` | **5.1 exactly — a hard requirement** | Lua 5.1.5 | The headless harness sets each chunk's environment with **`setfenv`** (`testkit/loader.lua:87` and `:106`), which exists only in Lua 5.1. |
+| `lua5.1` | **5.1 exactly — a hard requirement** | Lua 5.1.5 | The headless harness sets each chunk's environment with **`setfenv`** (`testkit/loader.lua`, in `Loader.load` and `Loader.loadSource`), which exists only in Lua 5.1. |
 | `luacheck` | any recent | 1.2.0 | The `lint` suite — `ka0s-bounded luacheck .`, the gating half of the green gate. |
 | `~/.claude/dev-copilot/bin/ka0s-bounded` | any recent | installed dev-copilot plugin | The bounded runner from the dev-copilot plugin. `luacheck` loads no kit, so the bounded-runs hook refuses it bare; long batteries go through it too. It exits 124 at its time limit and 137 when killed. |
 | `lizard` | 1.24.0 | 1.24.0 | The `complexity` suite. Recorded on every run; at the tag it gates (`automated-tests-§3`). The kit's sighted shadow (`testkit/lizard_sighted.lua`, kit revision 35) is written against 1.24.0's Lua reader; another version still runs, and its own blind spots surface as parity failures rather than as a quiet undercount. |
@@ -62,9 +62,9 @@ Also assumed present, and not installed separately on any normal WSL2 / Ubuntu b
 
 | Tool | Why it is needed |
 |---|---|
-| `git` | `tests/test_kitsync.lua` shells out to `git ls-files -s` to assert the runner's `100755` mode in **both** kit copies. The exec bit is not in a file's bytes, so no byte-identity check can ever see it. The kit's line-ending and layout-cap gates list the tracked set with `git ls-files -z` (`testkit/test_eol.lua:130`, `testkit/test_layout_cap.lua:171`), and `tests/test_kit_eol.lua` builds throwaway `git init` repositories as fixtures. |
-| POSIX `ls` | `Kit.assertSuiteInventory` lists `tests/` with `ls -A` via `io.popen` (`testkit/inventory.lua:190`, where kit revision 28 moved the suite inventory), falling back to `dir /b` under cmd.exe. When neither is available the gate **fails** rather than reporting a pass — an empty listing means "could not look", never "empty directory". |
-| POSIX `mktemp`, `mkdir`, `rm`, `pwd` | The kit's own inventory and line-ending suites build scratch repositories on disk through `io.popen` / `os.execute` (`tests/test_kit_inventory.lua:43`, `:58`, `:70`; `tests/test_kit_eol.lua:22`, `:32`, `:81`). |
+| `git` | `tests/test_kitsync.lua` shells out to `git ls-files -s` to assert the runner's `100755` mode in **both** kit copies. The exec bit is not in a file's bytes, so no byte-identity check can ever see it. The kit's line-ending and layout-cap gates list the tracked set with `git ls-files -z` (`testkit/test_eol.lua`'s `trackedAttrs`, `testkit/test_layout_cap.lua`'s `trackedFiles`), and `tests/test_kit_eol.lua` builds throwaway `git init` repositories as fixtures. |
+| POSIX `ls` | `Kit.assertSuiteInventory` lists `tests/` with `ls -A` via `io.popen` (`testkit/inventory.lua`'s `listDir`, where kit revision 28 moved the suite inventory), falling back to `dir /b` under cmd.exe. When neither is available the gate **fails** rather than reporting a pass — an empty listing means "could not look", never "empty directory". |
+| POSIX `mktemp`, `mkdir`, `rm`, `pwd` | The kit's own inventory and line-ending suites build scratch repositories on disk through `io.popen` / `os.execute` (`tests/test_kit_inventory.lua`'s `tempRoot`, `fixture` and `withFixture`; `tests/test_kit_eol.lua`'s `cwd`, `tempRoot` and `gateVerdict`). |
 | `bash` | `testkit/run-automated-tests.sh` is `#!/usr/bin/env bash` and uses `set -uo pipefail` and arrays. |
 | POSIX `find`, `cp` | `testkit/vendor_sync.lua` lists a vendored copy with `find . -type f` (its `localNames`), and so does `tools/prune-icons.lua`, which reuses it; `tests/test_kit_vendor_sync.lua` builds a tagged fixture library and a consumer with `git init`, `cp -r` and `mktemp`. |
 
@@ -138,7 +138,7 @@ Python 3, Pillow and NumPy only, and labels the showcases in the bundled Fira Sa
 | Pillow | Reads the source PNGs and writes the TGAs (`from PIL import Image`, in `icon_cleaner.py`, `bar_textures.py` and `glass_textures.py`); `skin_gallery.py` crops the screenshots and draws the showcase with it | `sudo apt install python3-pil` |
 | NumPy | The recolor, solidify and normalize stages, the bar gradients and the Glass coverage are array work (`import numpy as np`, in `icon_cleaner.py`, `bar_textures.py` and `glass_textures.py`), as is `skin_gallery.py`'s edge search | `sudo apt install python3-numpy` |
 | fontTools | `fonts.py --build`: cuts the static weights of Nunito, Vollkorn, Bitter, Inter and Oxanium from upstream's variable fonts (`fontTools.varLib.instancer`, inside `instance`); and `tools/glyph_safe_set.py`, which reads every shipped face's cmap to regenerate the kit's display-glyph safe set (`--check` reports a stale block). The suite never needs it | `sudo apt install python3-fonttools` |
-| GitHub CLI | Fetches the upstream PNGs through `gh api`, which the script uses in place of raw.githubusercontent.com because that host times out from here often enough to be useless in a script; refreshing the kit's generated client name sets uses it too, by hand: `tools/client_globals_data.lua`'s header fetches Ketho/BlizzardInterfaceResources' `GlobalAPI.lua` and `FrameXML.lua` with `gh api` (`tools/client_globals_data.lua:5-8`), and the script itself is pure Lua 5.1; `tools/seeds/libseeds.py freeze` reads the same files from raw.githubusercontent.com and falls back to `gh api` when that host fails | `sudo apt install gh && gh auth login` |
+| GitHub CLI | Fetches the upstream PNGs through `gh api`, which the script uses in place of raw.githubusercontent.com because that host times out from here often enough to be useless in a script; refreshing the kit's generated client name sets uses it too, by hand: `tools/client_globals_data.lua`'s header fetches Ketho/BlizzardInterfaceResources' `GlobalAPI.lua` and `FrameXML.lua` with `gh api` (the header comment of `tools/client_globals_data.lua`), and the script itself is pure Lua 5.1; `tools/seeds/libseeds.py freeze` reads the same files from raw.githubusercontent.com and falls back to `gh api` when that host fails | `sudo apt install gh && gh auth login` |
 | resvg-py | `icon_cleaner.py` only: renders the Phosphor and Game-icons SVGs to 64×64 (`import resvg_py`, inside `render_svg`). No distro package exists, so it lives in a venv with its own Pillow and NumPy (below) | `python3 -m venv tools/artwork/.venv && tools/artwork/.venv/bin/pip install resvg-py pillow numpy` |
 | `git` | `icon_cleaner.py --fetch` clones Phosphor and Game-icons shallowly at the commits pinned in the script, into `tools/artwork/.cache/src/` | already present (see above) |
 

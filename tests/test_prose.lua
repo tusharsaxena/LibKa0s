@@ -53,9 +53,13 @@ end
 --- inside the scan, where it read as a broken gate rather than as a directory. `LibKa0s/media/` is
 --- the first subdirectory this library has ever shipped and the first to find that out.
 ---
---- The listing does not recurse, so nothing under `media/` is scanned: it holds art, type and their
---- upstream licenses, none of it this collection's prose. A `.lua` added under there would go
---- unscanned — put shipped code in the payload root, where the two gates below can see it.
+--- The listing does not recurse, so this walk reads nothing under `media/`: it holds art, type and
+--- their upstream licenses. A `.lua` added under there would go unscanned — put shipped code in the
+--- payload root, where the two gates below can see it. The `.md` files under `media/` are another
+--- matter: `fonts/FONTS.md` and the voices' `CREDITS.md` are written by this collection and ship in
+--- every consumer's `libs/LibKa0s/media/`, so the British-spelling case reads them through
+--- `mediaDocs()` below (`LKA-13`, `LK-46` of docs/audits/2026-12-08/). The upstream license texts
+--- beside them are `.txt` and stay unread, as quoted external text.
 --- The three shipped files this gate cannot scan, and the reason is the rule itself.
 ---
 --- `testkit/test_prose.lua` IS a prose gate: it carries localization-§5's `BRITISH` list, which the
@@ -229,8 +233,16 @@ for _, word in ipairs(ALLOWED) do ALLOWED_WORDS[word] = true end
 -- AceTimer fake -- AceTimer's handle field is read in `mock_base.lua`'s
 -- AceTimer fake and in the queue that drains it. A path-scoped exemption that follows the code is
 -- the point of scoping it by path: the row expires the moment nothing matches it.
+--
+-- Two more rows are proper nouns, not deviations, so the register carries no row for them
+-- (localization-§5, *Proper nouns already published* and *Quoted external text*): the Ubuntu font
+-- license's own published name in the shipped font notes, and the published name of the University
+-- of Edinburgh's speech technology research center in one voice's credits, each matched with the
+-- words around it so a generic use of the same spelling in the same file still reddens.
 local RATIFIED = {
   ["LibKa0s/Media.lua"] = { "minimise" },
+  ["LibKa0s/media/fonts/FONTS.md"] = { "ubuntu font licence" },
+  ["LibKa0s/media/sounds/callout/female-bella/CREDITS.md"] = { "school of informatics, the centre" },
   ["testkit/client_globals_live.lua"] = { "ful" .. "fil", "lea" .. "rnt" },
   ["testkit/mock_ace.lua"] = { ".cancelled" },
   ["testkit/mock_base.lua"] = { ".cancelled" },
@@ -325,9 +337,33 @@ local function britishHits(ratified, extra, base, lists)
   return hits
 end
 
+--- Every `.md` under `LibKa0s/media/`, at any depth, as a sorted array of paths. Fails rather than
+--- answering an empty list: the payload ships `fonts/FONTS.md`, so an empty walk is a blind gate.
+local function mediaDocs()
+  local paths, p = {}, io.popen('find LibKa0s/media -type f -name "*.md" 2>/dev/null')
+  if p then
+    for line in p:lines() do
+      local path = line:gsub("[\r\n]+$", "")
+      if path ~= "" then paths[#paths + 1] = path end
+    end
+    p:close()
+  end
+  if #paths == 0 then
+    fail("prose gate: found no .md under LibKa0s/media/ (no `find`?); this gate cannot run, and "
+      .. "must not be reported as passing", 2)
+  end
+  table.sort(paths)
+  return paths
+end
+
+-- red under: the v1.128.0 LibKa0s/media/fonts/FONTS.md, whose two generic uses of the British
+-- spelling of "license" the walk above did not reach.
 test("prose: no British spelling in the shipped library, the shipped kit or the store roots",
 function()
-  local hits = britishHits(RATIFIED, SCAN_BACK)
+  local extra = {}
+  for _, path in ipairs(SCAN_BACK) do extra[#extra + 1] = path end
+  for _, path in ipairs(mediaDocs()) do extra[#extra + 1] = path end
+  local hits = britishHits(RATIFIED, extra)
   assertEqual(table.concat(hits, "\n          "), "",
     "localization-§5 mandates US English and anti-patterns #46 names comments explicitly; these "
     .. "spellings ship to every consumer and no consumer can fix them")
@@ -352,6 +388,9 @@ end)
 local AUTHORED_FILES = {
   "docs/api/README.md", "docs/api/CONSUMERS.md", "docs/releasing.md", "README.md",
   "DEPENDENCIES.md", "CLAUDE.md", "docs/adoption-prompt.md", "docs/adoption-report.md",
+  -- The measurement record `LKA-6` moved out of `CLAUDE.md`: a record, but authored here and read
+  -- by every engineer who goes looking for a figure, so it is held to US English like its source.
+  "docs/measurements.md",
 }
 
 -- `tests/test_prose.lua` is this gate: it copies localization-§5's lists whole, so every entry in
@@ -389,6 +428,7 @@ local AUTHORED_RATIFIED = {
     '*normalised*', '`analys`', '`programme`', '*analysed*', '`minimise`', '`minimise.tga`',
     '"minimise"', '`.cancelled`', '".cancelled"', '`iscancelled`', '"iscancelled"', '`synchronis`',
     '*synchronis-*', '`synchronisation`', '*synchronisation*', '*neighbours*',
+    '"ubuntu font licence"', '"school of informatics, the centre"',
   },
 }
 
@@ -672,4 +712,97 @@ test("prose: no retired §N.M section reference in the shipped library or the sh
   assertEqual(table.concat(hits, "\n          "), "",
     "a §N.M reference resolves to nothing in the current standard, and these bytes are vendored "
     .. "into every consumer")
+end)
+
+-- ── No subsection reference into a section that has none (documentation-§6) ──────────────────
+
+-- Eleven of the standard's section files carry no numbered subsections, so any `<file>-§N` against
+-- one of them resolves to nothing by construction, whatever N is; a passage that matters is named
+-- by its heading in words. The live Sim document cited `compat-§1` (`LKA-12`, `LK-43` of
+-- docs/audits/2026-12-08/). The list is the standard's (WowAddonStandards `CLAUDE.md`, measured by
+-- `grep -c '^### [0-9]'` returning 0), copied here because the sibling checkout is optional; if
+-- one of the eleven gains numbered subsections it leaves this list in the same change upstream.
+-- Read: the authored set the British-spelling case above reads (the live API documents included)
+-- and the shipped library and kit.
+-- red under: the v1.128.0 docs/api/Sim/version-6.3.11.4-docs.md (`compat-§1`).
+local UNNUMBERED = {
+  "anti-patterns", "audit-review-history", "compat", "lint", "naming-cheatsheet",
+  "open-evolutions", "packaging", "preview-mode", "public-api", "standalone-windows",
+  "versioning-git",
+}
+
+test("prose: no `<file>-§N` into one of the standard's eleven unnumbered sections", function()
+  local paths = {}
+  for _, path in ipairs(AUTHORED_FILES) do paths[#paths + 1] = path end
+  for _, path in ipairs(authoredFiles()) do
+    if path ~= "tests/test_prose.lua" then paths[#paths + 1] = path end
+  end
+  for _, root in ipairs(SHIPPED) do
+    for _, name in ipairs(listDir(root)) do
+      if name:match("%.lua$") then paths[#paths + 1] = root .. "/" .. name end
+    end
+  end
+  local hits = {}
+  for _, path in ipairs(paths) do
+    local f = io.open(path, "r")
+    if f then
+      local n = 0
+      for line in f:lines() do
+        n = n + 1
+        for _, name in ipairs(UNNUMBERED) do
+          local pat = "%f[%w%-]" .. name:gsub("%-", "%%-") .. "%-\194\167%d"
+          if line:find(pat) then hits[#hits + 1] = path .. ":" .. n .. ": " .. name .. "-\194\167N" end
+        end
+      end
+      f:close()
+    end
+  end
+  assertEqual(table.concat(hits, "\n          "), "",
+    "these sections have no numbered subsections (documentation-\194\1676): cite the bare filename, "
+    .. "and name a passage by its heading in words")
+end)
+
+-- ── A live doc cites code by symbol, or pins the line to a commit (documentation-§6) ──────────
+
+-- *Citing the repo's own code* and *Citing another repo's code*: a present-tense citation names a
+-- path and a symbol or heading, never a bare line, and a historical one pins the commit,
+-- `Repo@<sha>:path:line`, whose line never moves. The live docs carried 51 bare `path:line`
+-- citations and some already pointed at the wrong line (`LKA-11`, `LK-45` of
+-- docs/audits/2026-12-08/; `DEPENDENCIES.md` cited `ForeverDB.lua:23` for a statement that had moved
+-- five lines down). Read: the root and `docs/` pages `CLAUDE.md`'s Documentation map registers as
+-- live prose. `docs/api/CONSUMERS.md` is not: it is a census stamped with the version it measured,
+-- and its host `file:line` cells are that measurement. A token counts as a citation when it carries
+-- `<name>.lua:`, `.py:`, `.sh:` or `.xml:` and a digit; it is pinned when it carries `@<sha>:`.
+-- red under: the v1.128.0 `DEPENDENCIES.md`, `docs/releasing.md` and `docs/adoption-prompt.md`.
+local LIVE_DOCS = {
+  "CLAUDE.md", "README.md", "DEPENDENCIES.md", "docs/releasing.md", "docs/adoption-prompt.md",
+  "docs/adoption-report.md", "docs/validate-seeds.md", "docs/record-schema.md",
+  "docs/fast-gate-adoption-prompt.md", "docs/api/README.md", "docs/skins/README.md",
+  "docs/automated-tests/README.md",
+}
+
+test("prose: no unpinned `path:line` citation in the live docs", function()
+  local hits = {}
+  for _, path in ipairs(LIVE_DOCS) do
+    local f = io.open(path, "r")
+    if not f then
+      hits[#hits + 1] = path .. " — cannot be opened"
+    else
+      local n = 0
+      for line in f:lines() do
+        n = n + 1
+        for token in line:gmatch("[^%s`()%[%],;*]+") do
+          local cites = token:find("%.lua:%d") or token:find("%.py:%d") or token:find("%.sh:%d")
+            or token:find("%.xml:%d")
+          if cites and not token:find("@%x%x%x%x%x%x%x+:") then
+            hits[#hits + 1] = path .. ":" .. n .. ": " .. token
+          end
+        end
+      end
+      f:close()
+    end
+  end
+  assertEqual(table.concat(hits, "\n          "), "",
+    "cite the repo's code by path and symbol, or pin a historical line as `Repo@<sha>:path:line` "
+    .. "(documentation-\194\1676)")
 end)

@@ -109,16 +109,12 @@ read_globals = {
 -- The host's SavedVariables global is named at runtime by the descriptor, so persistence writes
 -- through _G[name]. That is the one sanctioned _G mutation in this library.
 globals = { "_G" }
--- `lib:New(descriptor)` keeps the colon form because that is how every host calls it, but its body
--- deliberately reads `lib` rather than `self`: a LibStub minor upgrade mutates the shared library
--- table in place, and `self` is only whatever table the caller happened to be holding. The implicit
--- self is therefore unused on purpose, and not a warning worth carrying.
--- 432/self is the same fact seen from the inside. A module whose instance carries methods defines
--- them as `function D:Method()` inside the `lib:New` body, so each one's implicit `self` shadows
--- New's own unused implicit `self`. The shadowing is the point — the inner `self` is the instance,
--- which is what every one of those bodies means — and the outer one is exactly what the paragraph
--- above says never to read.
-ignore = { "212/self", "212/event", "432/self" }
+-- No top-level `ignore` (lint, v2.127.0): it reaches every file, so it is a blanket whatever
+-- codes it names. A receiver a calling convention forces and the body never reads -- `lib:New`,
+-- which every host calls with a colon but whose body reads `lib` (a LibStub minor upgrade
+-- mutates the shared table in place), or an instance method that closes over its instance -- is
+-- written `function lib.New(_, descriptor)`: the colon call still lands, and an unused receiver
+-- is a name luacheck already ignores rather than a code silenced for the whole tree.
 
 -- The test tree is linted. Only `tests/_kit/` is excluded, because it is a byte copy of
 -- `testkit/`, which is linted here as source: linting both would report every finding twice, and

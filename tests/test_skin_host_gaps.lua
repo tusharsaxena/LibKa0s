@@ -145,12 +145,12 @@ test("skin host gaps: every skin's bar border style resolves through LibSharedMe
   local fetched = {}
   local LSM = m.LibStub:NewLibrary("LibSharedMedia-3.0", 1)
   LSM.MediaType = { BORDER = "border" }
-  function LSM:Register(kind, key, path)
+  function LSM.Register(_, kind, key, path)
     if kind == "border" and not LSM_OWN[key] then LSM_OWN[key] = path end
     return true
   end
-  function LSM:IsValid(kind, key) return kind == "border" and LSM_OWN[key] ~= nil end
-  function LSM:Fetch(_, key, noDefault)
+  function LSM.IsValid(_, kind, key) return kind == "border" and LSM_OWN[key] ~= nil end
+  function LSM.Fetch(_, _, key, noDefault)
     local path = LSM_OWN[key]
     if path == nil and not noDefault then path = LSM_OWN.None end
     return path ~= "" and path or nil

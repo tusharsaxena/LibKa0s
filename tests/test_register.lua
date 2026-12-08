@@ -137,3 +137,134 @@ test("the register's prose gives the table's own row count", function()
   assertTrue(said ~= nil, "the count word `" .. word .. "` is not one this case can read")
   assertEqual(said, rows, "the prose says " .. word:lower() .. " rows and the table has " .. rows)
 end)
+
+-- ── A row cites code by symbol, never by line ──────────────────────────────────
+
+-- `documentation-§6` (*Citing the repo's own code*): a live doc names a file and a symbol, because
+-- a line number moves with every edit above it and nothing re-reads the row when it does. Three
+-- rows here cited `Media.lua:309`, `Media.lua:293-299` and `Compat.lua:270` / `:289`, and every
+-- one had moved (`LKA-10`, `LK-44` of docs/audits/2026-12-08/): the evidence a ratified
+-- deviation stands on led to the wrong lines. Only the table rows are read; the prose under them
+-- quotes measurements, not citations.
+-- red under: the v1.128.0 register, rows 3 and 5.
+test("no register row cites the repo's code by line number", function()
+  local body = readFile("CLAUDE.md") .. "\n## \n"
+  local section = body:match("\n## Documented deviations\r?\n(.-)\r?\n## ")
+  assertTrue(section ~= nil, "CLAUDE.md has no `## Documented deviations` section to read")
+  local offenders = {}
+  for line in (section .. "\n"):gmatch("([^\n]*)\n") do
+    if line:match("^| `[^`]+` |") then
+      for cite in line:gmatch("[%w_/]+%.lua:%d[%d%-]*") do offenders[#offenders + 1] = cite end
+      for cite in line:gmatch("`(:%d[%d%-]*)`") do offenders[#offenders + 1] = cite end
+    end
+  end
+  assertEqual(table.concat(offenders, ", "), "",
+    "cite these by file and symbol (documentation-§6); a line number goes stale with the next edit")
+end)
+
+-- ── CLAUDE.md is a working brief, not a measurement log ────────────────────────
+
+-- `CLAUDE.md` is loaded into every agent session. By v1.128.0 it had grown to 114 KB, one line of
+-- it 12,088 characters, because every re-measurement of the 1000-1500 band was appended to it as a
+-- dated paragraph; that log is what let a fired trigger sit unread (`LKA-6`, `F-003` of
+-- docs/reviews/2026-12-08/). The history lives in `docs/measurements.md`, a record linked from the
+-- brief. Table rows are not held to the line bound (a register row is one line by construction).
+-- red under: the v1.128.0 `CLAUDE.md` (114,243 bytes, a 12,088-character prose line, no link).
+local BRIEF_BYTES, BRIEF_LINE = 40000, 400
+
+test("CLAUDE.md stays a working brief: under 40 KB, no long prose line, history in docs/measurements.md", function()
+  local body = readFile("CLAUDE.md")
+  assertTrue(#body < BRIEF_BYTES, ("CLAUDE.md is %d bytes; move measurement history to "
+    .. "docs/measurements.md rather than appending it here"):format(#body))
+  local n, long = 0, {}
+  for line in (body .. "\n"):gmatch("([^\n]*)\n") do
+    n = n + 1
+    local text = line:gsub("\r$", "")
+    if text:sub(1, 1) ~= "|" and #text > BRIEF_LINE then
+      long[#long + 1] = ("%d (%d)"):format(n, #text)
+    end
+  end
+  assertEqual(table.concat(long, ", "), "", "prose lines over " .. BRIEF_LINE .. " characters")
+  assertTrue(body:find("(docs/measurements.md)", 1, true) ~= nil,
+    "CLAUDE.md links docs/measurements.md, where the census history lives")
+  local record = io.open("docs/measurements.md", "r")
+  assertTrue(record ~= nil, "docs/measurements.md exists")
+  if record then record:close() end
+end)
+
+-- ── The 1000-1500 band is ruled in one place (automated-tests-§4) ─────────────────────────────
+--
+-- "The 1000–1500 band is dispositioned here and only here": in `docs/automated-tests/RESULTS.md`'s
+-- band table. Until LKA-5 of Ka0sAddonsCommonTasks docs/2026-12-08-COLLECTION_SWEEP this repo ruled
+-- it twice, in that table and in a prose band list in CLAUDE.md, and the two disagreed (a seam, a
+-- row count, a suite measured at 1213 in one and 1294 on disk). The cells also deferred to the
+-- prose ("Accepted: CLAUDE.md's band census") and four of them read "unruled", which is no
+-- disposition at all. This case holds the single home: every band row carries a disposition with
+-- its own trigger, none defers to CLAUDE.md or reads unruled, CLAUDE.md keeps no band list, and every
+-- member the two automated-tests-§4 register rows name is a row the table marks tracked.
+
+--- The band table's rows: { file = path, cell = disposition }.
+local function bandRows()
+  local body = readFile("docs/automated-tests/RESULTS.md")
+  local rows = {}
+  for line in body:gmatch("[^\r\n]+") do
+    local file, cell = line:match("^| 1000.-1500 %(on notice%) | `([^`]+)` | %d+ | (.*) |$")
+    if file then rows[#rows + 1] = { file = file, cell = cell } end
+  end
+  return rows
+end
+
+--- Why a band cell is not a ruling of its own, or nil when it is.
+local function bandCellFault(cell)
+  cell = cell:lower()
+  local function has(s) return cell:find(s, 1, true) ~= nil end
+  if has("unruled") then return "reads unruled" end
+  if has("band census") or has("tenth row") or has("not yet in") then return "defers to CLAUDE.md's prose" end
+  if not (has("accepted") or has("tracked as") or has("peeled") or has("peel next")) then
+    return "carries no disposition"
+  end
+  if not has("peeled") and not has("re-check trigger:") then return "names no re-check trigger of its own" end
+  return nil
+end
+
+test("the band is ruled in RESULTS.md alone: each cell its own disposition and trigger, none deferring", function()
+  local rows = bandRows()
+  assertTrue(#rows > 0, "docs/automated-tests/RESULTS.md has no 1000-1500 band row to read")
+  local bad = {}
+  for _, r in ipairs(rows) do
+    local why = bandCellFault(r.cell)
+    if why then bad[#bad + 1] = r.file .. " " .. why end
+  end
+  assertEqual(table.concat(bad, "; "), "", "every band row is ruled in its own cell")
+
+  -- CLAUDE.md keeps no band list: no bullet under the census heading that names a path and a size.
+  local claude = readFile("CLAUDE.md")
+  local census = claude:match("\n### Files over the 1500%-line cap\r?\n(.-)\r?\n## ")
+  assertTrue(census ~= nil, "CLAUDE.md has no census heading under its register")
+  assertTrue(census:find("\n%- `[^`]+%.lua` %d+") == nil,
+    "CLAUDE.md lists band files with their sizes; their ruling is RESULTS.md's cell, not a second list")
+
+  -- Every member a band register row names is a tracked row in the table.
+  local tracked = {}
+  for _, r in ipairs(rows) do
+    if r.cell:lower():find("tracked as", 1, true) then tracked[r.file] = true end
+  end
+  local section = (claude .. "\n## \n"):match("\n## Documented deviations\r?\n(.-)\r?\n### ")
+  assertTrue(section ~= nil, "CLAUDE.md has no register to read")
+  local missing, members = {}, 0
+  for row in section:gmatch("[^\r\n]+") do
+    if row:find("^| `automated%-tests%-§4` |") then
+      -- The members are the paths before "Each file's seam": what follows is history.
+      local what = row:match("^| [^|]+ | ([^|]+) |")
+      local list = what:match("^(.-)Each file's seam")
+      assertTrue(list ~= nil, "a band register row does not defer its seams to RESULTS.md: " .. what:sub(1, 80))
+      for path in list:gmatch("`(LibKa0s/[%w_]+%.lua)`") do
+        members = members + 1
+        if not tracked[path] then missing[#missing + 1] = path end
+      end
+    end
+  end
+  assertTrue(members > 0, "the band register rows name no member")
+  assertEqual(table.concat(missing, ", "), "",
+    "a band register row names a file the RESULTS.md table does not mark tracked")
+end)

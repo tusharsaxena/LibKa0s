@@ -167,9 +167,9 @@ if not mocks.LibStub("LibDataBroker-1.1", true) then
 end
 if not mocks.LibStub("LibDBIcon-1.0", true) then
   local ICON = mocks.LibStub:NewLibrary("LibDBIcon-1.0", 1)
-  function ICON:Register() end
-  function ICON:Show() end
-  function ICON:Hide() end
+  function ICON.Register(_) end
+  function ICON.Show(_) end
+  function ICON.Hide(_) end
 end
 
 local seq = 0

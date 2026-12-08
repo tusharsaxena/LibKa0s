@@ -53,10 +53,10 @@ end
 
 -- ── the version ──────────────────────────────────────────────────────────────────────────────
 
-test("callout settings: CalloutSettings is at minor 6, paired on the Callout shell's minor", function()
+test("callout settings: CalloutSettings is at minor 7, paired on the Callout shell's minor", function()
   local c, _, _, _, Callout = newCallout()
-  assertEqual(Callout.MODULES.CalloutSettings, 6)
-  assertEqual(Callout.__settingsMinor, 6)
+  assertEqual(Callout.MODULES.CalloutSettings, 7)
+  assertEqual(Callout.__settingsMinor, 7)
   assertEqual(Callout.__settingsShellMinor, Callout.MINOR)
   for _, name in ipairs({ "BuildSettings", "SettingsRows", "SchemaRows", "SettingsTabs", "SettingsTab", "Preview", "TestCountdown", "Look" }) do
     assertEqual(type(c[name]), "function", "an instance has " .. name)

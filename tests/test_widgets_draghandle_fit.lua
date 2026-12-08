@@ -35,9 +35,9 @@ end
 
 --- A handle at effective scale `eff`, under a UIParent at `base`.
 local function strip(eff, base, over)
-  function mocks.UIParent:GetEffectiveScale() return base end
+  function mocks.UIParent.GetEffectiveScale(_) return base end
   local handle = W.DragHandle(geomFrame(), baseSpec(over))
-  function handle:GetEffectiveScale() return eff end
+  function handle.GetEffectiveScale(_) return eff end
   return handle
 end
 

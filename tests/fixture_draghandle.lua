@@ -72,8 +72,8 @@ local function geomFrame()
   -- claim under test is that the label is DRAWN in the same face it is MEASURED in, and that is a
   -- claim about the argument CreateFontString was handed.
   function f:GetStringWidth() return #(self.__text or "") * 6 end
-  function f:CreateTexture() return geomFrame() end
-  function f:CreateFontString(_, _, face) local fs = geomFrame(); fs.__face = face; return fs end
+  function f.CreateTexture(_) return geomFrame() end
+  function f.CreateFontString(_, _, _, face) local fs = geomFrame(); fs.__face = face; return fs end
   -- StartMoving / StopMovingOrSizing, recorded: the whole point of `moveFrame` is that the drag
   -- reaches THAT frame and not the strip, and the catch-all would answer both with the frame.
   function f:StartMoving() self.__moving = true; return self end

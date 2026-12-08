@@ -127,7 +127,7 @@ test("ace: a module takes its prototype, default libraries and default state", f
   local _, AceAddon = fresh()
   local host = AceAddon:NewAddon({}, "Host")
   local created = {}
-  function host:OnModuleCreated(m) created[#created + 1] = m end
+  function host.OnModuleCreated(_, m) created[#created + 1] = m end
   host:SetDefaultModuleLibraries("AceTimer-3.0")
   host:SetDefaultModuleState(false)
   local proto = { Greet = function() return "hi" end }

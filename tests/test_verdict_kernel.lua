@@ -6,53 +6,18 @@
 -- one client's class list, named here in `opts.client` (tests/fixture_verdict.lua), where Drop
 -- Watcher installed that list. The two cases Drop Watcher ran per kit profile (the slot plans and
 -- the ranged weapons) run once per client here, since the client is the caller's.
+--
+-- The WoW Forever list cases (the level-gated armor, the class-wide spec) are
+-- tests/test_verdict_forever.lua's, and the helpers both suites read tests/fixture_verdict_kernel.lua's
+-- (LKA-4 of Ka0sAddonsCommonTasks docs/2026-12-08-COLLECTION_SWEEP).
 
 local T = _G.LK_TEST
 local test, assertEqual, assertTrue, assertNil = T.test, T.assertEqual, T.assertTrue, T.assertNil
-local F = dofile("tests/fixture_verdict.lua")
-
-local function load() return F.kernel("retail") end
-local function loadForever() return F.kernel("forever") end
-
-local _, C0 = load()
-local S, A, W, IC = C0.SLOT, C0.ARMOR_SUBCLASS, C0.WEAPON_SUBCLASS, C0.ITEM_CLASS
-local SF = F.V.C.SlotsFor("forever")   -- with WoW Forever's ranged slot
-local STR, AGI, INT = "ITEM_MOD_STRENGTH_SHORT", "ITEM_MOD_AGILITY_SHORT", "ITEM_MOD_INTELLECT_SHORT"
-
--- An item's facts; `over` replaces or adds fields.
-local function item(ilvl, equipLoc, classID, subClassID, over)
-  local f = { itemID = 1000, ilvl = ilvl, equipLoc = equipLoc, classID = classID, subClassID = subClassID }
-  for k, v in pairs(over or {}) do f[k] = v end
-  return f
-end
-
-local function weapon(ilvl, equipLoc, sub, over) return item(ilvl, equipLoc, IC.WEAPON, sub, over) end
-local function armor(ilvl, equipLoc, sub, over) return item(ilvl, equipLoc, IC.ARMOR, sub, over) end
-
--- A full set of equipped gear: each slot at 600 + its slot id, a one-hand sword in each hand. WoW
--- Forever's slots, the ranged slot among them (Drop Watcher's Forever profile; no Retail plan reads
--- slot 18).
-local function fullGear()
-  local g = {}
-  for _, slot in pairs(SF) do g[slot] = armor(600 + slot, "INVTYPE_HEAD", A.PLATE) end
-  g[S.SHIRT], g[S.TABARD] = nil, nil
-  g[S.MAINHAND] = weapon(600 + S.MAINHAND, "INVTYPE_WEAPON", W.SWORD_1H)
-  g[S.OFFHAND] = weapon(600 + S.OFFHAND, "INVTYPE_WEAPON", W.SWORD_1H)
-  return g
-end
-
-local function who(classFile, specID, over)
-  local c = { classFile = classFile, specID = specID, gear = fullGear() }
-  for k, v in pairs(over or {}) do c[k] = v end
-  return c
-end
-
-local function hasReason(res, key)
-  for _, r in ipairs(res.reasons or {}) do
-    if r.key == key then return true end
-  end
-  return false
-end
+local K = dofile("tests/fixture_verdict_kernel.lua")
+local F, load, loadForever = K.F, K.load, K.loadForever
+local S, A, W, IC, SF = K.S, K.A, K.W, K.IC, K.SF
+local STR, AGI, INT = K.STR, K.AGI, K.INT
+local item, weapon, armor, fullGear, who, hasReason = K.item, K.weapon, K.armor, K.fullGear, K.who, K.hasReason
 
 -- ---------------------------------------------------------------------------------------------
 -- Slot plans
@@ -1009,84 +974,4 @@ test("verdict kernel: heirloom protection keeps a slot holding an heirloom from 
   assertEqual(E.Evaluate(helm, c, { heirloomProtect = true }).verdict, "upgrade")
   c.gear[S.HEAD] = false
   assertEqual(E.Evaluate(helm, c, { heirloomProtect = true }).verdict, "upgrade")
-end)
-
--- ---------------------------------------------------------------------------------------------
--- WoW Forever's list (Forever port design §4.2, §4.5; Review Focus 5)
--- ---------------------------------------------------------------------------------------------
-
--- A Forever Hunter at `level`: the class-wide spec ID (1485) and a talent tree.
-local function hunter(level, over)
-  local c = who("HUNTER", 1485, { tree = 1, level = level })
-  for k, v in pairs(over or {}) do c[k] = v end
-  return c
-end
-
-test("verdict kernel: on Forever a mail drop for a level 30 Hunter is cantUse with reason armorLevel", function()
-  local E = loadForever()
-  local mail = armor(650, "INVTYPE_CHEST", A.MAIL, { stats = { [AGI] = 20 } })
-  local res = E.Evaluate(mail, hunter(30))
-  -- red under: the level-blind armor table, which reads mail as a hunter's at any level (Need: upgrade)
-  assertEqual(res.verdict, "cantUse")
-  assertEqual(res.equip, "cant")
-  assertTrue(hasReason(res, "armorLevel"), "can't use yet")
-  assertEqual(E.Evaluate(mail, hunter(40)).verdict, "upgrade", "from 40 it is the hunter's")
-  local leather = armor(650, "INVTYPE_CHEST", A.LEATHER)
-  assertEqual(E.Evaluate(leather, hunter(30)).verdict, "upgrade", "leather is fine below 40")
-  assertEqual(E.Evaluate(leather, hunter(60)).equip, "ok", "a lighter type stays wearable")
-  local res60 = E.Evaluate(armor(650, "INVTYPE_CHEST", A.PLATE), hunter(60))
-  assertEqual(res60.verdict, "cantUse"); assertTrue(hasReason(res60, "armorType"), "plate is never a hunter's")
-  assertEqual(E.Evaluate(mail, hunter(nil)).equip, "ok", "an unknown level is the cap's type")
-end)
-
-test("verdict kernel: on Forever the item's spec list does not lift the armor level rule", function()
-  local E = loadForever()
-  -- The client's spec list names the Hunter's class-wide spec (1485) for any mail piece: it knows
-  -- the class, not the level (Review Focus 5).
-  local mail = armor(650, "INVTYPE_CHEST", A.MAIL, { specs = { [1485] = true }, specsClass = "HUNTER" })
-  local res = E.Evaluate(mail, hunter(30))
-  -- red under: the spec-list path answering "ok" before the armor table is read (Need: upgrade)
-  assertEqual(res.verdict, "cantUse")
-  assertTrue(hasReason(res, "armorLevel"), "can't use yet")
-  assertEqual(E.Evaluate(mail, hunter(40)).verdict, "upgrade", "from 40 the list's answer stands")
-  local cloak = armor(650, "INVTYPE_CLOAK", A.CLOTH, { specs = { [1485] = true }, specsClass = "HUNTER" })
-  assertEqual(E.Evaluate(cloak, hunter(30)).equip, "ok", "a cloak has no armor level")
-end)
-
-test("verdict kernel: on Forever a relic is its class's alone: libram, idol, totem", function()
-  local E = loadForever()
-  local relic = function(sub) return armor(650, "INVTYPE_RELIC", sub) end
-  local function equip(sub, classFile) return E.Equippability(relic(sub), who(classFile, nil, { level = 60 })) end
-  -- red under: no relic rule, so every relic is unknown (notGear) for every class
-  assertEqual(equip(A.LIBRAM, "PALADIN"), "ok"); assertEqual(equip(A.IDOL, "DRUID"), "ok")
-  assertEqual(equip(A.TOTEM, "SHAMAN"), "ok")
-  local status, why = equip(A.LIBRAM, "DRUID")
-  assertEqual(status, "cant"); assertEqual(why, "relic")
-  assertEqual(equip(A.TOTEM, "WARRIOR"), "cant", "a class with no relic")
-  assertEqual(equip(A.IDOL, nil), "unknown", "no class yet")
-end)
-
--- Retail's class list has no relics (CD.RELIC is nil): a relic stays not gear there, never the
--- Forever-only "relic" reason, which would read "a relic for another class" (DW-FP06 review).
-test("verdict kernel: on Retail's class list a relic is not gear, never the relic reason", function()
-  local E = load()
-  local status, why = E.Equippability(armor(650, "INVTYPE_RELIC", A.LIBRAM), who("PALADIN", 65))
-  assertEqual(status, "unknown"); assertEqual(why, "notGear")
-end)
-
-test("verdict kernel: on Forever an item with Strength for a Hunter is not cantUse by stat", function()
-  local E = loadForever()
-  local helm = armor(650, "INVTYPE_HEAD", A.LEATHER, { stats = { [STR] = 15, [INT] = 10 } })
-  local res = E.Evaluate(helm, hunter(30))
-  -- red under: the hard gate, where an Agility hunter's Strength helm is "can't use: primary stat"
-  assertEqual(res.equip, "ok")
-  assertTrue(res.verdict ~= "cantUse", res.verdict)
-  assertTrue(not hasReason(res, "primaryStat"))
-  local hood = armor(650, "INVTYPE_HEAD", A.CLOTH, { stats = { [STR] = 15 } })
-  assertEqual(E.Evaluate(hood, who("MAGE", nil, { level = 30 })).equip, "ok", "no tree, no spec")
-  -- armor, weapon type and the class list still refuse
-  local axe = weapon(650, "INVTYPE_WEAPON", W.AXE_1H, { stats = { [STR] = 15 } })
-  assertEqual(E.Evaluate(axe, who("MAGE", nil, { level = 30 })).equip, "cant", "a mage's axe")
-  local robe = E.Evaluate(helm, hunter(30, { classFile = "PRIEST" }))
-  assertEqual(robe.equip, "cant", "leather is heavier than a priest's cloth"); assertTrue(hasReason(robe, "armorType"))
 end)

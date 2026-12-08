@@ -408,3 +408,109 @@ rawTest("Footer skin: an unregistered owner draws the owner-less footer", functi
   assertNil(Skin.painted[foot.line], "not handed to a facade")
   assertNil(Skin.painted[foot.left])
 end)
+
+-- ── the pixel stop (Widgets minor 32, CorePixel minor 3; LibKa0s#132) ────────────────────────
+--
+-- The hairline is a pixel line, and its watch post-hooked `SetScale` on every ancestor of the
+-- footer: a host window docked under a frame it does not own wrote a key onto that frame.
+-- `opts.pixelStopAt` registers the host's window as a pixel stop and ends the walk there. The bench:
+-- `PF` a named Blizzard-shaped frame under UIParent (ProfessionsFrame) that the host does not own,
+-- `win` the host's window under it; a `hooksecurefunc` that writes its wrapper onto the table as
+-- the client's does, so "gains a key" is `rawget(f, "SetScale")`; `SetScale` the kit's shared method
+-- otherwise; PixelUtil's factor 0.75 over an effective scale of `scale.v` (1.5 to start).
+
+--- Answers m, Skin, W, Core, scale, PF, win.
+local function stopEnv()
+  local m, Skin, Wl = env()
+  local scale = { v = 1.5 }
+  m.PixelUtil = { GetPixelToUIUnitFactor = function() return 0.75 end }
+  m.hooksecurefunc = function(t, name, fn)
+    local orig = t[name]
+    rawset(t, name, function(...) local r = orig(...); fn(...); return r end)
+  end
+  rawset(m.UIParent, "GetParent", function() return nil end)
+  local make = m.CreateFrame
+  m.CreateFrame = function(kind, name, parent, ...)
+    local f = make(kind, name, parent, ...)
+    rawset(f, "GetParent", function() return parent end)
+    rawset(f, "GetEffectiveScale", function() return scale.v end)
+    return f
+  end
+  local PF = m.CreateFrame("Frame", "ProfessionsFrame", m.UIParent)
+  local win = m.CreateFrame("Frame", "HostWindow", PF)
+  return m, Skin, Wl, m.LibStub("LibKa0s-Core-1.0"), scale, PF, win
+end
+
+local function keyed(f) return rawget(f, "SetScale") ~= nil end
+
+--- The capitalized keys a frame carries, as one sorted string: the API surface a write would change.
+local function capKeys(f)
+  local out = {}
+  for k in pairs(f) do if type(k) == "string" and k:match("^%u") then out[#out + 1] = k end end
+  table.sort(out)
+  return table.concat(out, ",")
+end
+
+rawTest("Footer: without pixelStopAt the watch walks every ancestor, as before", function()
+  local m, _, Wl, _, _, PF, win = stopEnv()
+  local foot = Wl.Footer(win, {})
+  for _, f in ipairs({ foot, win, PF, m.UIParent }) do
+    assertTrue(keyed(f), (f:GetName() or "the footer") .. " carries the SetScale post-hook")
+  end
+  assertEqual(foot.line:GetHeight(), 0.5, "the hairline is one physical pixel")
+end)
+
+rawTest("Footer: opts.pixelStopAt under a non-owned parent leaves that parent's keys unchanged", function()
+  local m, _, Wl, core, _, PF, win = stopEnv()
+  local pfBefore, uiBefore = capKeys(PF), capKeys(m.UIParent)
+  local foot = Wl.Footer(win, { pixelStopAt = win })
+  assertEqual(capKeys(PF), pfBefore, "nothing is written on the frame the host does not own")
+  assertEqual(capKeys(m.UIParent), uiBefore, "nor on UIParent")
+  assertTrue(keyed(foot) and keyed(win), "the footer and the stop, inclusive, are watched")
+  assertTrue(core.__pxStops[win] == true, "the host's window is a registered pixel stop")
+  assertEqual(foot.line:GetHeight(), 0.5, "the hairline is still one physical pixel")
+end)
+
+rawTest("Footer: with pixelStopAt the hairline still re-sizes on a UI scale change", function()
+  local m, _, Wl, _, scale, _, win = stopEnv()
+  local foot = Wl.Footer(win, { pixelStopAt = win })
+  scale.v = 3
+  m.UIParent:__fire("OnSizeChanged", 1280, 720)
+  assertEqual(foot.line:GetHeight(), 0.25, "re-sized through UIParent's OnSizeChanged")
+end)
+
+rawTest("Footer: with pixelStopAt the hairline re-sizes on the footer's show after a scale change above the stop", function()
+  local _, _, Wl, _, scale, PF, win = stopEnv()
+  local foot = Wl.Footer(win, { pixelStopAt = win })
+  scale.v = 3
+  PF:SetScale(0.5)
+  assertTrue(not keyed(PF), "no hook above the stop saw it")
+  assertEqual(foot.line:GetHeight(), 0.5, "so nothing re-sized yet")
+  foot:__fire("OnShow")
+  assertEqual(foot.line:GetHeight(), 0.25, "the footer's show re-sizes its hairline")
+end)
+
+rawTest("Footer: an owned footer with pixelStopAt writes nothing above the stop through a paint and a skin switch", function()
+  local m, Skin, Wl, _, _, PF, win = stopEnv()
+  F.owner(Skin, OWNER, "obsidian")
+  local pfBefore, uiBefore = capKeys(PF), capKeys(m.UIParent)
+  local foot = Wl.Footer(win, { left = "l", owner = OWNER, pixelStopAt = win })
+  Skin:SetChoice(OWNER, "ka0s", "wow")
+  Skin:SetChoice(OWNER, "ka0s", "azeroth")
+  assertEqual(F.rgba(m.__paint(foot.line).color), F.tok(Skin, "azeroth", "divider"), "the switch repainted it")
+  assertEqual(capKeys(PF), pfBefore, "nothing written on the non-owned frame")
+  assertEqual(capKeys(m.UIParent), uiBefore, "nor on UIParent")
+end)
+
+rawTest("Footer: pixelStopAt under a Core without PixelStop draws the hairline and watches nothing", function()
+  local m, _, Wl, core, _, PF, win = stopEnv()
+  core.PixelStop = nil   -- a Core older than CorePixel minor 3
+  local watched = 0
+  local watch = core.__WatchPixels
+  core.__WatchPixels = function(...) watched = watched + 1; return watch(...) end
+  local foot = Wl.Footer(win, { pixelStopAt = win })
+  core.__WatchPixels = watch
+  assertEqual(watched, 0, "an old Core can only walk to the top, so the option refuses the watch")
+  assertEqual(foot.line:GetHeight(), 1, "the hairline is one UI unit")
+  for _, f in ipairs({ foot, win, PF, m.UIParent }) do assertTrue(not keyed(f), "no key anywhere") end
+end)

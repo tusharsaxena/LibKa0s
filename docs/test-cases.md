@@ -86,6 +86,19 @@ Total.
 - core pixel size: a colon call answers what a dot call does
 - core pixel size: n itself where the client or the frame cannot say
 
+### test_core_pixel_watch.lua (10)
+
+- core pixel watch: with no stop the walk post-hooks the frame and every ancestor (unchanged)
+- core pixel watch: stopAt bounds the walk, inclusive; nothing above it gains a key
+- core pixel watch: stopAt == frame hooks the frame alone
+- core pixel watch: a stopAt not on the chain fails closed: only the watched frame is hooked
+- core pixel watch: PixelStop(root) bounds a later walk made with no stopAt (a widget, a skin repaint)
+- core pixel watch: PixelStop answers the root, refuses a non-frame, and takes a colon call
+- core pixel watch: a stop registered after a walk does not undo hooks already made
+- core pixel watch: the screen hook is made under a stop too, and writes no key on UIParent
+- core pixel watch: a UI scale change (UIParent OnSizeChanged) still reaches the listeners under a stop
+- core pixel watch: RefreshPixels runs every listener once and routes a listener's error to geterrorhandler
+
 ### test_core_resize.lua (26)
 
 - resize: MakeResizable makes the frame resizable and answers the grip it built
@@ -231,7 +244,7 @@ Total.
 
 ### test_tooltip_block.lua (23)
 
-- tooltip block: the major is published at minor 1 with its module row
+- tooltip block: the major is published at minor 2 with its module row
 - tooltip block: HookType registers one client post call per data type, resolved by name
 - tooltip block: UnhookType swaps the list: the trampoline stays and calls nothing for the removed fn
 - tooltip block: one hook's error reaches the error handler and the next hook still runs
@@ -255,7 +268,7 @@ Total.
 - tooltip block: a raising onClear reaches the error handler and the other blocks still clear
 - tooltip block: a block made by an older minor takes this minor's methods (one shared metatable)
 
-### test_tooltip_block_paint.lua (21)
+### test_tooltip_block_paint.lua (22)
 
 - tooltip block paint: AppendRows writes single and double lines in their tokens and answers the first index
 - tooltip block paint: AppendRows paints only the first n of a reused array, and uses the call's colorOf first
@@ -269,6 +282,7 @@ Total.
 - tooltip block paint: a skin change repaints the separator of a block whose owner is a skin owner
 - tooltip block paint: Repaint paints every separator again from the block's colors now
 - tooltip block paint: LineFont points the string at the block's role font, never SetFont, and the clear puts it back
+- tooltip block paint: LineFont reads each font once per call, on a first touch and on a warm refill
 - tooltip block paint: LineFont takes a size function of the string's own size (a header offset, a half gap)
 - tooltip block paint: LineFont leaves alone a string at the size, an explicit font, a secret font and no CreateFont
 - tooltip block paint: LineFont draws nothing on a client without CreateFont
@@ -450,7 +464,7 @@ Total.
 
 ### test_lifecycle_debug.lua (14)
 
-- lc debug: Lifecycle is at minor 3
+- lc debug: Lifecycle is at minor 4
 - lc debug: the first hold writes one stand-down line with the hold and the set, before standDown
 - lc debug: the last release writes one stand-up line with the empty set, before standUp
 - lc debug: Set routes to the same lines as Hold and Release
@@ -656,9 +670,9 @@ Total.
 - item: LoadItem fires the callback once the item is loaded
 - item: LoadItem is inert without an id or without the API
 
-### test_foreverdb.lua (32)
+### test_foreverdb.lua (35)
 
-- foreverdb: registers minor 5 with exactly its public members
+- foreverdb: registers minor 6 with exactly its public members
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
 - foreverdb: loading the library loads nothing; the first lookup is the load
@@ -671,6 +685,9 @@ Total.
 - foreverdb: without DoesAddOnExist, GetAddOnInfo's MISSING reason decides
 - foreverdb: already loaded by another addon, nothing loads it again
 - foreverdb: the answer is kept for the session, and __reset asks again
+- foreverdb: in combat the base load is refused with combat, not kept, and loads once out of it
+- foreverdb: in combat an addon already loaded by another addon still answers
+- foreverdb: off WoW Forever the answer is client, in combat too
 - foreverdb: NPC maps the row's positions and the faction
 - foreverdb: Item maps the row's first eight positions
 - foreverdb: Object answers the row's name, and no answer without one (minor 3)
@@ -747,7 +764,7 @@ Total.
 - Recipes: Get returns reagents and madeMin/madeMax
 - Recipes: ByMade reverse index
 - Recipes: ByReagent
-- Recipes: empty answers are one shared, read-only table
+- Recipes: an empty answer survives a host's table.insert, rawset and assignment
 - Recipes: GatherNode by name
 - Recipes: lazy: nothing built before first call
 - Recipes: Enchanting recipe with no made is absent from ByMade
@@ -810,7 +827,7 @@ Total.
 - verdict tier token text: TokenUseSlot reads the class phrase and the set <slot> item, in the words it is handed (TT-1)
 - verdict tier token: a host locale table missing a key reads that key as its own word
 
-### test_verdict_kernel.lua (49)
+### test_verdict_kernel.lua (44)
 
 - verdict kernel: every equip location in SLOT_PLAN compares against its slot (retail)
 - verdict kernel: every equip location in SLOT_PLAN compares against its slot (forever)
@@ -856,6 +873,9 @@ Total.
 - verdict kernel: garbage inside the tables never throws
 - verdict kernel: an internal failure is caught and reported as unknown
 - verdict kernel: heirloom protection keeps a slot holding an heirloom from being called an upgrade
+
+### test_verdict_forever.lua (5)
+
 - verdict kernel: on Forever a mail drop for a level 30 Hunter is cantUse with reason armorLevel
 - verdict kernel: on Forever the item's spec list does not lift the armor level rule
 - verdict kernel: on Forever a relic is its class's alone: libram, idol, totem
@@ -970,7 +990,7 @@ Total.
 - verdict gear: Retail rebuilds on your spec change alone; Forever on talents and levels
 - verdict gear: the first lazy read announces nothing; an item still loading is unknown, then rebuilt
 - verdict gear: stand-down drops pending refresh, and nothing fires until the stand-up
-- verdict gear: VerdictGear is at minor 2 and the shell at minor 3 (the lazy stand-up, then the read seam)
+- verdict gear: VerdictGear is at minor 2 and the shell at minor 4 (the lazy stand-up, then the read seam)
 - verdict gear: StandUp{ lazy = true } keeps the handlers and reads and announces nothing
 - verdict gear: after a lazy stand-up the first Judge reads your gear, quietly, once
 - verdict gear: after a lazy stand-up each first gear ask (Snapshot, Candidate, Signature) reads quietly
@@ -985,7 +1005,7 @@ Total.
 - verdict instances: each instance's signature is its own snapshot's, and a cache is never shared
 - verdict instances: a newer copy of the shell keeps every instance's host and methods
 - verdict instances: a read the host hands over replaces the library's, looked up at each call
-- verdict instances: the shell is at minor 3 (the read seam, LibKa0s#111)
+- verdict instances: the shell is at minor 4 (the read seam, LibKa0s#111)
 - verdict instances: a host that names one read gets its own for it and lib.Reads for the rest
 - verdict instances: an instance reads a newer lib.Reads, and a name added after New
 - verdict instances: a Sim-covered read answers the seam's provider while a session runs, with no host copy
@@ -1001,9 +1021,9 @@ Total.
 - verdict instances: a stood-down instance asks the client for no item
 - verdict instances: Judge twice on a loading item tells the host once
 
-### test_verdict_settings.lua (24)
+### test_verdict_settings.lua (25)
 
-- verdict settings: VerdictSettings is at minor 2, paired on the Verdict shell's minor
+- verdict settings: VerdictSettings is at minor 3, paired on the Verdict shell's minor
 - verdict settings: the six defaults are Drop Watcher's (defaults/Profile.lua comparison)
 - verdict settings: Rows answers the six rows at the host's root, in Drop Watcher's order and shape
 - verdict settings: the rows' checks are Drop Watcher's
@@ -1018,6 +1038,7 @@ Total.
 - verdict settings: the import's line says what came in, or why nothing did
 - verdict settings: Reads.SpecName and Reads.TalentTreeNames answer their absent values
 - verdict settings: Weights draws your class's specs as a sub-strip and one slider per stat
+- verdict settings: each tab's note is followed by one ROW_VSPACER gap, through TextRow's gapBelow (LibKa0s#127)
 - verdict settings: a weight slider hands the whole map to spec.set, for the spec on screen
 - verdict settings: on Forever the strip opens on your top talent tree
 - verdict settings: the Pawn import box replaces the spec on screen's weights and says what came in
@@ -1117,7 +1138,7 @@ Total.
 
 ### test_toast.lua (55)
 
-- toast: the major loads at minor 4 and reports its one file
+- toast: the major loads at minor 5 and reports its one file
 - toast: without Core the major is absent (no NewLibrary)
 - toast: New refuses a descriptor without a builder, naming it
 - toast: a method called on something that is not an instance raises
@@ -1284,7 +1305,7 @@ Total.
 - feed model: exitTime, not fadeTime, times the exit; exit none ends at the hold's end
 - feed model: a drop leaves the way the exit does, over DROP_FADE, from where the row stood
 
-### test_feed_style.lua (63)
+### test_feed_style.lua (49)
 
 - feed style: the container is HIGH, not toplevel, clamped and mouse-off; rows sit above it
 - feed style: overlapping rows and peer feeds sit in distinct level bands (frame-layering-§3)
@@ -1335,6 +1356,9 @@ Total.
 - feed style: the other strings on the line take their width first
 - feed style: the first piece is never dropped, and an overflowing one is bounded to ellipsize
 - feed style: a pooled string bounded by one payload is unbounded for the next
+
+### test_feed_style_43.lua (14)
+
 - feed style: defaults draw as before: the count after the title, the 0.07 crop, the skin's icon edge
 - feed style: countEdge anchors the count at the right edge, the title ellipsizing before it
 - feed style: countEdge bounds a parted title before a plain count, at the same corner
@@ -1349,6 +1373,19 @@ Total.
 - feed style: off the skin a spec.tint draws no ring over the icon's own edge
 - feed style: barAlpha applies under barColorFromSkin
 - feed style: barAlpha applies to the swatch
+
+### test_feed_glow.lua (4)
+
+- feed glow: at thickness 4 the side strips are inset by 4 top and bottom, so no corner is drawn twice
+- feed glow: a Refresh to a new thickness re-insets the side strips
+- feed glow: the row's own alpha-blended border keeps its full-length strips
+- feed glow: at glowIntensity 0 the glow is off, and a sticky highlighted row lets the clock sleep
+
+### test_feed_alloc.lua (3)
+
+- feed alloc: a push of a new key allocates nothing once the pools are warm
+- feed alloc: a merge into a live row allocates nothing once the pools are warm
+- feed alloc: 100 ticks with one glowing sticky row allocate nothing
 
 ### test_feed_motion.lua (17)
 
@@ -1430,6 +1467,13 @@ Total.
 
 - secret first: every payload finite() asks issecretvalue before any comparison
 - secret first: FeedRowFit's width read asks about a secret width before inspecting it
+
+### test_secret_readers.lua (4)
+
+- secret readers: Toast takes a builder's secret width and height as no size, with no raise
+- secret readers: Core's MakeResizable reads a frame's secret size as none, with no raise
+- secret readers: a drag handle with no host guard reads a secret scale as the fallback
+- secret readers: each of the three asks issecretvalue before any comparison
 
 ### test_callout.lua (52)
 
@@ -1556,7 +1600,7 @@ Total.
 
 ### test_callout_settings.lua (34)
 
-- callout settings: CalloutSettings is at minor 6, paired on the Callout shell's minor
+- callout settings: CalloutSettings is at minor 7, paired on the Callout shell's minor
 - callout settings: the rows are Look, Sound then Texts, each path-less and bound to the instance
 - callout settings: the Texts tab has a color per kind, and a text box and a mute per stock key
 - callout settings: text to speech rows are there only while the client lists a voice
@@ -1619,14 +1663,15 @@ Total.
 - callout schema: a stored color is read in either shape
 - callout schema: a host's colorEncode decides the shape the instance writes
 
-### test_callout_layout.lua (17)
+### test_callout_layout.lua (18)
 
-- callout layout: CalloutSettings is at minor 6, and an instance carries SettingsTab
+- callout layout: CalloutSettings is at minor 7, and an instance carries SettingsTab
 - callout layout: SettingsTab answers one host tab, Callout, that draws the side layout
 - callout layout: a Preview heading over the preview block, then side tabs Look and Sound
 - callout layout: Look holds the face rows and the Colors section; no Sound rows, no stock texts
 - callout layout: the Sound side tab draws the voice rows, and the choice holds across a redraw
 - callout layout: the one tab's preview block draws no sample line (minor 5); the rest stays
+- callout layout: the sample line is followed by one ROW_VSPACER gap, not flush on its buttons (LibKa0s#127)
 - callout layout: a Look row writes the host db; the legacy tab's preview repaints
 - callout layout: an Options copy without SideTabs draws Look and Sound under their headings
 - callout layout: an unknown layout answers nil; the layout wins over a tab
@@ -1821,7 +1866,7 @@ Total.
 - skin: Reskin works for a host with no owner, and a card keeps its caller's color
 - skin: setCard puts the owner's face back on the figure
 
-### test_media.lua (49)
+### test_media.lua (38)
 
 - media: ICON_SETS names the three sets, each with a prefix, a folder and a license
 - media: every name in ICONS has a file, and every file has a name, in every set
@@ -1852,6 +1897,18 @@ Total.
 - media: an LSM without the locale bits gets a plain Register
 - media: an LSM without IsValid counts every Register call, as minor 3 did
 - media: no LibSharedMedia is 0 registrations, not an error
+- media: RegisterLSM offers the flat Solid border LSM does not ship, unless it is held
+- media: BORDERS and BACKGROUNDS hold the Glass art, and their paths are extensionless
+- media: the Glass art is uncompressed 32-bit TGA, power-of-two on both axes
+- media: every statusbar, Ka0s Default's bar among them, is a 256x32 32-bit TGA
+- media: every skin's own bar is in TEXTURES, opaque and gray, and tiles along the bar
+- media: RegisterLSM registers the Glass border and background, and counts them
+- media: dash follows the 113 hand-written names, unprefixed, in media/icons
+- media: dash is a white rounded bar as wide as the fat arrow's stem, 12 to 14 of 64 tall
+- media: dash's credit ships beside it: drawn for the library, MIT, by its generator
+
+### test_media_fonts.lua (11)
+
 - media: FONTS carries every skin face beside JetBrains Mono
 - media: each face names its own locales, and only a face with Cyrillic reaches ruRU
 - media: every OFL face ships with its license text beside it
@@ -1863,15 +1920,6 @@ Total.
 - media: the README points at FONTS.md and carries no font license or credit of its own
 - media: RegisterLSM('X') registers 'Ka0s Nunito' under X's own libs folder, each face with its mask
 - media: a ruRU client keeps every Cyrillic face and is refused the western-only ones
-- media: RegisterLSM offers the flat Solid border LSM does not ship, unless it is held
-- media: BORDERS and BACKGROUNDS hold the Glass art, and their paths are extensionless
-- media: the Glass art is uncompressed 32-bit TGA, power-of-two on both axes
-- media: every statusbar, Ka0s Default's bar among them, is a 256x32 32-bit TGA
-- media: every skin's own bar is in TEXTURES, opaque and gray, and tiles along the bar
-- media: RegisterLSM registers the Glass border and background, and counts them
-- media: dash follows the 113 hand-written names, unprefixed, in media/icons
-- media: dash is a white rounded bar as wide as the fat arrow's stem, 12 to 14 of 64 tall
-- media: dash's credit ships beside it: drawn for the library, MIT, by its generator
 
 ### test_icon_browser_sources.lua (26)
 
@@ -1902,11 +1950,12 @@ Total.
 - sources: ColorFrom gives false for white and lowercase hex otherwise
 - sources: ValidColor takes none or six lowercase hex digits; Tint reads one as r, g, b
 
-### test_icon_browser.lua (30)
+### test_icon_browser.lua (33)
 
 - browser: the major gains New, its two files and the four owner tokens
 - browser: New needs the host's folder and its Options instance
 - browser: without the window file the browser does not attach
+- browser: IconBrowser.lua alone builds and refuses a non-FileDataID, with no lease file
 - browser: the window is the template's chrome, titled by the host, above its own catcher
 - browser: the window sits in the host's strata and band; its transients go one strata up
 - browser: a client without the template gets the plain window, the host's title on its band
@@ -1932,6 +1981,8 @@ Total.
 - browser: the swatch tints every glyph; Choose hands a glyph its color, white as none
 - browser: the color picker its swatch opened closes with the browser, and only that one
 - browser: a host's picker tracking is used in place of the browser's
+- browser: the swatch's picker tracking leaves nothing on the frame AceGUI pools
+- browser: onPickerOpen and onPickerClose hand the host the swatch, with no hook of its own
 - icon browser: the window is a companion of the settings row that opened it
 - icon browser: its close shows a tooltip on enter and hides it on leave
 
@@ -1952,9 +2003,10 @@ Total.
 - browser: a stand-down closes it and refuses an open until the stand-up
 - browser: two instances do not share selection or search
 
-### test_icon_browser_lease.lua (18)
+### test_icon_browser_lease.lua (23)
 
-- icon browser lease: IconBrowser.lua is at minor 3, with ValidFileId, Resolve and Lease
+- icon browser lease: IconBrowser.lua is at minor 4 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
+- icon browser lease: the stored pick and the lease live in IconBrowserLease.lua, read at call time
 - icon browser lease: ValidFileId takes a positive whole number and nothing else
 - icon browser lease: Resolve answers a usable pick as it is, untinted
 - icon browser lease: Resolve falls back to the default on every unusable pick
@@ -1963,6 +2015,10 @@ Total.
 - icon browser lease: Resolve never asks the client for its icon lists
 - icon browser lease: a FileDataID-only browser offers no Markers and no Glyphs
 - icon browser lease: a FileDataID-only browser hands out a FileDataID and refuses anything else
+- icon browser lease: one browser is full for one opener and FileDataID-only for the next
+- icon browser lease: a browser built FileDataID-only stays so whatever the request says
+- icon browser lease: a FileDataID-only request with no tab left to show is refused
+- icon browser lease: a lease hands the request's fileIdOnly to its browser
 - icon browser lease: Lease needs the host's folder
 - icon browser lease: nothing is built until the first ask, and only once
 - icon browser lease: a helpers function is read at the first build; nil asks again later
@@ -2084,6 +2140,15 @@ Total.
 - skin owner tokens: under eui a token answers its follow token's EllesmereUI value
 - skin owner tokens: an owner token is no vocabulary entry and needs no SkinDefs change
 - skin owner tokens: a shell bump reattaches this file, so its stub never takes the remap
+
+### test_skin_escape.lua (6)
+
+- skin escape: the member and the facade entry exist
+- skin escape: a channel past 1 is ff, below 0 is 00, and each rounds to the nearest step
+- skin escape: alpha is dropped and a number is written as text
+- skin escape: a token the skin leaves alone answers the text alone, through tostring
+- skin escape: the facade binds the owner, a dot call works, and one owner's token stays its own
+- skin escape: it follows a skin switch, so a caller that caches the string rebuilds it
 
 ### test_skin_remap.lua (12)
 
@@ -2823,9 +2888,9 @@ Total.
 - draghandle right-click: a strip with settings = false and no onRightClick registers nothing
 - draghandle right-click: the minor and its module row moved
 
-### test_widgets_draghandle_anchor.lua (46)
+### test_widgets_draghandle_anchor.lua (59)
 
-- anchor: WidgetsDragPlace is at minor 2, WidgetsDragHandle 18, Widgets 31
+- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 32
 - anchor: AnchorSide puts the anchor under a display growing up and on top of every other
 - anchor: a compound direction decides by its vertical part
 - anchor: an explicit side wins, and a getter growth is read
@@ -2839,6 +2904,19 @@ Total.
 - anchor: a secret top edge where the stack would clip means no flip, and no raise
 - anchor: an extent getter names the frame measured
 - anchor: a frame extent re-places on its size change, without a width re-fit in combat
+- anchor: place.width floors the width where the extent is narrower
+- anchor: place.width never makes the handle narrower than its label (max rule)
+- anchor: place.width replaces the extent read, which is never called
+- anchor: place.width as a getter is read on every placement
+- anchor: a place.width getter that raises falls back to the extent
+- anchor: a secret place.width is asked about before anything inspects it
+- anchor: a negative or non-finite place.width is ignored
+- anchor: on a secret anchor the docked strip takes the width the handle was given
+- anchor: on a secret anchor a handle that overhangs gives the strip its own width
+- anchor: a strip whose handle was never fitted takes place.width, never zero
+- anchor: a host's own SetWidth after a fit drops the remembered width
+- anchor: in combat a placement keeps the last applied width for the strip
+- anchor: without place.width plain geometry is unchanged
 - anchor: the strip stacks beyond the handle on the same side, as wide as it
 - anchor: with the handle hidden (locked) the strip takes the handle's slot
 - anchor: the strip never covers the display
@@ -3029,7 +3107,7 @@ Total.
 - TestStrip dock: docking again replaces the dock, and hooks each frame once
 - TestStrip dock: the dock never shows or hides the strip
 
-### test_widgets_footer.lua (25)
+### test_widgets_footer.lua (31)
 
 - Footer: FOOTER publishes HEIGHT 24 and the slot's figures
 - Footer: a write to FOOTER.HEIGHT does not move the next footer
@@ -3056,6 +3134,12 @@ Total.
 - Footer skin: a registered owner's hairline is its divider and its lines its text.muted
 - Footer skin: an owned mark rests in icon.tint and lights in icon.hot
 - Footer skin: an unregistered owner draws the owner-less footer
+- Footer: without pixelStopAt the watch walks every ancestor, as before
+- Footer: opts.pixelStopAt under a non-owned parent leaves that parent's keys unchanged
+- Footer: with pixelStopAt the hairline still re-sizes on a UI scale change
+- Footer: with pixelStopAt the hairline re-sizes on the footer's show after a scale change above the stop
+- Footer: an owned footer with pixelStopAt writes nothing above the stop through a paint and a skin switch
+- Footer: pixelStopAt under a Core without PixelStop draws the hairline and watches nothing
 
 ### test_widgets_bar.lua (24)
 
@@ -3194,6 +3278,50 @@ Total.
 - header state: a word mark's label rests in the tint
 - header state: WidgetsHeader is at minor 4
 
+### test_export.lua (24)
+
+- export: csv quotes comma, quote, CR and LF and doubles embedded quotes
+- export: csv is byte-identical to the RFC-4180 reference (LootHistory csvField corpus)
+- export: csv ends every line, the last included, with CRLF
+- export: tsv replaces tab, CR and LF in a cell with one space
+- export: markdown escapes pipe and right-aligns RIGHT columns with ---:
+- export: text pads to the widest cell by UTF-8 character, not byte
+- export: text caps a column at maxWidth with an ellipsis
+- export: nil is an empty cell; NaN and infinity are empty cells
+- export: numbers and booleans print as tostring
+- export: a table or function cell is empty, never table: 0x
+- export: Plain strips |c|r, |T|t, |A|a and keeps a link's [name]
+- export: Plain drops |K protected strings and turns || into |
+- export: a secret cell is empty and counted in info.secrets
+- export: the secret guard runs before tostring
+- export: with no canaccessvalue or issecretvalue every value is accessible
+- export: column precedence is export, then text (stripped), then row[key]
+- export: raw sibling follows its column in csv/tsv and is absent in markdown/text by default
+- export: rawLabel defaults to label..Raw
+- export: a book in blocks layout heads each table and separates with one empty line, per format
+- export: a book in sections layout prepends Section; mismatched column keys raise
+- export: header = false omits the header row
+- export: an unknown format raises at the call
+- export: info counts tables, rows and cells
+- export: a FarmList-shaped column table serializes unchanged
+
+### test_export_window.lua (14)
+
+- exportwindow: Window answers nil without addonName or without CreateFrame
+- exportwindow: Open builds nothing and answers false,"widgets" without Dropdown or CopyWindow
+- exportwindow: the frame is built once under its global name and registered in UISpecialFrames
+- exportwindow: one dataset hides the Data set row and shortens the frame
+- exportwindow: the button label follows the chosen format
+- exportwindow: Export(key, format) serializes the dataset and shows it in the copy window
+- exportwindow: the last format is remembered across opens; a missing dataset key falls back to default
+- exportwindow: view.formats restricts and orders the Format menu
+- exportwindow: OnHide closes the shared menu, then calls descriptor.onHide
+- exportwindow: onExport receives format, dataset, chars and counts but never the text
+- exportwindow: isLocked() true blocks the title-bar drag
+- exportwindow: view.anchorTo overrides descriptor.anchorTo for the copy window
+- exportwindow: the header is a companion (close alone)
+- exportwindow: a skinned owner paints the shell and the button; an unregistered owner uses Core's skin
+
 ### test_widgets_reorder.lua (7)
 
 - reorder: a host OnUpdate on a row frame survives a drag start and end
@@ -3259,7 +3387,7 @@ Total.
 - skin scope: the outline setting re-fits a fitted strip as a skin switch does
 - skin scope: a label set by path that still answers its template object lends the path
 
-### test_widgets_pixel_edges.lua (13)
+### test_widgets_pixel_edges.lua (15)
 
 - pixel edges: the dropdown, the search box and the shared menu are one physical pixel with no skin
 - pixel edges: the autocomplete list is one physical pixel
@@ -3274,6 +3402,8 @@ Total.
 - pixel lines: under a skin the three lines stay one physical pixel through a paint and a switch
 - pixel lines: the line chart's axis, grid, markers, crosshair and series are physical pixels, re-sized
 - pixel lines: an owned line chart keeps physical pixels through a skin switch
+- pixel edges: a Dropdown and a SearchBox under a registered stop write no key above it
+- pixel edges: under a non-flat skin an owned dropdown's holder edge stops at a registered stop
 
 ### test_debuglog.lua (73)
 
@@ -3441,6 +3571,16 @@ Total.
 - gates: plain functions, bound bare as hosts bind D.Debug
 - gates: secret-safe, and an unsatisfiable format still lands as D.Debug's does
 - gates: an instance built without DebugLogGates.lua has no gates, and onClear still fires
+
+### test_debuglog_unchanged.lua (7)
+
+- unchanged: DebugLogGates minor 2 and the suffix format exported
+- unchanged: the line after held passes carries the count, and compares without it
+- unchanged: counts are per key
+- unchanged: Clear, turning logging on and DebugForget start the count again
+- unchanged: logging off counts nothing and builds nothing
+- unchanged: absent, DebugChanged writes exactly as at minor 1
+- unchanged: DebugOnce is untouched by the option
 
 ### test_debuglog_descriptor.lua (7)
 
@@ -3776,6 +3916,18 @@ Total.
 - sl debug: with no debug passed, every refusal still answers and nothing raises
 - sl debug: a non-function debug field is ignored
 - sl debug: the chat is byte for byte the same with and without a debug sink
+
+### test_slash_perfheld.lua (9)
+
+- sl perf: Slash is at minor 24 or later and exports PERF_HELD_LINE verbatim
+- sl perf: a feature verb under the perf hold alone prints exactly the perf line and writes nothing
+- sl perf: both holds taken, the disabled line wins
+- sl perf: the live verbs and the schema CLI answer normally under the perf hold
+- sl perf: a host that widens liveVerbs to its feature verb keeps it live under the perf hold
+- sl perf: the perf hold released, the feature verb acts again (asked at dispatch, never cached)
+- sl perf: an absent isPerfHeld leaves the dispatcher as it was at minor 23
+- sl perf: isPerfHeld works without isEnabled, and needs no brandName
+- sl perf: a host locale's PERF_HELD reaches the line, as every other Slash string
 
 ### test_launcher.lua (50)
 
@@ -4156,7 +4308,7 @@ Total.
 - seams: PositionBlock with no onReset has no hook, and never writes to its spec
 - seams: PositionBlock takes the record-backed arm
 
-### test_options_landing.lua (18)
+### test_options_landing.lua (27)
 
 - widgets: TextRow adds a full-width Label carrying the text
 - widgets: TextRow left-justifies by default and honors an explicit justify
@@ -4176,6 +4328,15 @@ Total.
 - widgets: the gap under a landing heading is emitted once, by Section
 - widgets: BuildLandingPage tolerates a nil spec and an empty one
 - widgets: the landing page's text rows carry the same justify guard TextRow owns
+- widgets: TextRow gapBelow=true adds one ROW_VSPACER spacer after the label
+- widgets: TextRow gapBelow=<n> adds a spacer of n
+- widgets: TextRow gapBelow=0, false or nil adds no spacer
+- widgets: TextRow gapBelow with a bad value draws no spacer and does not raise
+- widgets: TextRow with no scroll returns nil and draws nothing, gapBelow or not
+- widgets: Section gapAbove emits SECTION_TOP_SPACER with ctx.lastGroup nil
+- widgets: Section without opts keeps today's rule
+- widgets: Section gapAbove with lastGroup set draws one top spacer, not two
+- widgets: AddSpacer registers its widget, and a host SimpleGroup is not a spacer
 
 ### test_options_ids.lua (35)
 
@@ -4528,7 +4689,7 @@ Total.
 - keybinds sync: a repaint runs in combat, since it only reads
 - keybinds sync: without C_Timer the repaint runs at once
 
-### test_options_appearance.lua (36)
+### test_options_appearance.lua (37)
 
 - appearance: OptionsAppearance is at minor 1 or later and attaches the two members
 - appearance: the Skin major answers an owner's label and writes through its setter
@@ -4536,6 +4697,7 @@ Total.
 - appearance: spec.key, spec.before and spec.strings override
 - appearance: RenderTabbedSchema puts it immediately before Keybindings, and its render draws rows
 - appearance: the rows draw both sources, one choice per skin with swatches, the copy button and the note
+- appearance: a spacer separates the skin section's last note from its choices (LibKa0s#127)
 - appearance: a skin pick moves the Skin major, then writes through the seam, and repaints live
 - appearance: a pick never reaches another owner, and clicking the checked skin keeps it
 - appearance: copy is disabled with its hint while no other owner is loaded
@@ -4790,6 +4952,20 @@ Total.
 - skin notice: in combat nothing is claimed or recorded, and the next ask after it shows
 - skin notice: a store without both halves is refused
 
+### test_options_skin_notice_arm.lua (11)
+
+- skin notice arm: OptionsSkinPickerQueue is at minor 2 and every instance carries SkinNoticeArm
+- skin notice arm: out of combat Ask shows the notice exactly as SkinNotice does, and arms nothing
+- skin notice arm: in combat Ask arms ONE retry, and the retry after combat shows it
+- skin notice arm: Cancel puts the retry out, so nothing fires on a stood-down addon
+- skin notice arm: a stood-down host records only, and a retry that fires stood down does nothing
+- skin notice arm: a stand-down while a retry waits cancels it on the next ask
+- skin notice arm: a spec function is built on every ask, the retry's included
+- skin notice arm: the host's own scheduler and canceler are used when given
+- skin notice arm: with no timer to arm, a combat ask answers combat and never recurses
+- skin notice arm: a raising isStoodDown or spec builder costs the ask, not the host
+- skin notice arm: a scheduler that runs at once never recurses, and arms nothing
+
 ### test_options_idsuggest.lua (29)
 
 - IdInput suggestions: exact, then prefix, then a word, then anywhere; shorter first
@@ -4993,7 +5169,7 @@ Total.
 - switched all: with both any and all on one node, both must hold
 - switched all: OptionsSwitch minor 2 carries the AND form
 
-### test_options_media.lua (38)
+### test_options_media.lua (42)
 
 - media: lib.__MediaWidgetType maps a kind, its LSM30_* and its own type name to one type
 - media: no stock Dropdown registered, so no picker, and the caller draws a plain Dropdown
@@ -5008,6 +5184,10 @@ Total.
 - media: a key LSM cannot resolve keeps the plain face and raises nothing
 - media: statusbar, border and background entries draw a swatch of that art
 - media: a sound row's play button plays that sound, and a click on it is not a pick
+- media: CreateMediaPicker makes the picker for a kind, its LSM30_* or its own type name
+- media: CreateMediaPicker answers nil for no media kind, and with no stock Dropdown to build on
+- media: CreateMediaPicker's lazy option leaves the faces for the first open
+- media: CreateMediaPicker takes the host's AceGUI handle when given one
 - media: faces are preloaded before the rows draw, and a load dresses them again next frame
 - media: a picker drawn in the tick that preloaded its face dresses again next frame
 - media: a swatch picker on an acquire asks for no next frame
@@ -5034,9 +5214,9 @@ Total.
 - media: a Skin tab pick writes through the same seam and keeps the row a picker
 - media: without a picker the Skin tab's rows are stock Dropdowns
 
-### test_options_icon_chooser.lua (20)
+### test_options_icon_chooser.lua (22)
 
-- icon chooser: the Options major gains OptionsIconChooser minor 1 and O.IconChooser
+- icon chooser: the Options major gains OptionsIconChooser (minor 2) and O.IconChooser
 - icon chooser: the label over one row of preview, gap, Choose icon..., clear and swatch
 - icon chooser: no pick draws the default, and there is nothing to clear
 - icon chooser: a glyph is drawn whole and its swatch is live in its color
@@ -5045,6 +5225,7 @@ Total.
 - icon chooser: the clear goes back to the default through choose(nil, nil)
 - icon chooser: the swatch writes a glyph's color, white as none, only when it changed
 - icon chooser: the swatch hides the color picker it opened when it is released
+- icon chooser: the swatch's picker tracking leaves nothing on the frame AceGUI pools
 - icon chooser: in combat nothing opens and nothing is written
 - icon chooser: a combat that starts while the browser is open refuses its Choose
 - icon chooser: with the browser major absent the row is drawn disabled and says why
@@ -5052,6 +5233,7 @@ Total.
 - icon chooser: a FileDataID-only row has no swatch, a game-icons browser and takes ids only
 - icon chooser: the host's own lease is opened with the stored pick and the opener's fields
 - icon chooser: the host's stand-down closes the instance's lease and refuses opens until stand-up
+- icon chooser: a FileDataID-only row hands fileIdOnly to the host's own lease in the request
 - icon chooser: the instance's stand-down leaves a host's own lease alone
 - icon chooser: the words come from spec.L by key, read with rawget, and spec.label
 - icon chooser: a refresh repaints from the store; a released row stops painting
@@ -5236,12 +5418,13 @@ Total.
 - compose sim: Reset all settings closes an open, idle sim window (R7-L1)
 - compose sim: OptionsCompose is at minor 19 or later
 
-### test_options_compose_tooltips.lua (12)
+### test_options_compose_tooltips.lua (13)
 
 - compose tooltips: an entry replaces exactly its leaf's tooltip, every other row byte-identical
 - compose tooltips: a swatch's override ends with the class-color sentence
 - compose tooltips: a companion's override has no class-color sentence appended
 - compose tooltips: an empty, non-string or omitted-leaf entry changes nothing
+- compose tooltips: a function entry is ignored, though a row's own tooltip may be one (LibKa0s#133)
 - compose tooltips: a keys rename keeps the override
 - compose tooltips: labels and tooltips together both apply
 - compose tooltips: a prefixed block keys the override by the leaf, not the path
@@ -5297,6 +5480,20 @@ Total.
 - tooltip skin: the key button's every body line takes gtip.line
 - tooltip skin: a skin with no gtip.line leaves a body line the client's
 - tooltip skin: a skin switch reaches the next hover with no rebuild
+
+### test_options_tooltip_fn.lua (11)
+
+- options tooltip fn: a string tooltip draws exactly as before
+- options tooltip fn: a function tooltip is not called at build
+- options tooltip fn: a function tooltip is called on every hover, and its answer can change
+- options tooltip fn: nil, empty or a non-string answer draws the label alone
+- options tooltip fn: a raising function draws the label alone and debugs once per row
+- options tooltip fn: a raising function with no debug sink raises nothing
+- options tooltip fn: a row's function receives its row, and a function desc reads the same
+- options tooltip fn: every row maker takes a function
+- options tooltip fn: SessionCheckbox and a button pair take a function
+- options tooltip fn: a plain frame through HookScript resolves per hover too
+- options tooltip fn: a secret answer is asked about first, and never compared or drawn
 
 ### test_options_chrome_skin.lua (15)
 
@@ -5658,7 +5855,7 @@ Total.
 - sim seam: Live with no debug sink still re-raises
 - sim seam: Unwrapped() is empty straight after NewSeam
 - sim seam: Unwrapped() lists a late-added and a replaced member, sorted
-- sim cover: Sim.lua is at minor 6, and Cover is on the library beside NewSeam
+- sim cover: Sim.lua is at minor 7, and Cover is on the library beside NewSeam
 - sim cover: Cover wraps the table's non-pure functions in place and answers their keys
 - sim cover: Keys() lists the covered keys once, sorted, and SetProvider takes a cover-only key
 - sim cover: Unwrapped() reports a late or replaced member of a covered table
@@ -5939,6 +6136,26 @@ Total.
 - sim panel render: the title band reads settings, close, opening the host's registered settings
 - sim panel render: every title-band control shows a tooltip on enter and hides it on leave
 
+### test_sim_panel_shown.lua (9)
+
+- sim panel shown: Sim minor 7 and SimPanel minor 12 or later
+- sim panel shown: ShowPanel and HidePanel each call onShown once
+- sim panel shown: Escape and the close mark (the frame hidden directly) call onShown
+- sim panel shown: a parent hide (OnHide while still shown) is no edge
+- sim panel shown: in the client's order (OnShow inside Show) the show is still one call
+- sim panel shown: every start shows the window through the same hook
+- sim panel shown: a raising onShown is a debug line, never a failed show
+- sim panel shown: the instance's ShowPanel is the library's own (no host wrapper needed)
+- sim panel shown: onShown must be a function
+
+### test_sim_panel_close.lua (5)
+
+- sim panel close: SimPanelRender minor 5 or later
+- sim panel close: close = false draws no close mark and keeps the panel off UISpecialFrames
+- sim panel close: the default (absent, or true) keeps the close mark and the Escape close
+- sim panel close: a pinned panel still hides through HidePanel
+- sim panel close: close must be a boolean
+
 ### test_sim_isolation.lua (11)
 
 - sim iso: two hosts' seams are separate objects over separate tables
@@ -5995,7 +6212,7 @@ Total.
 - sim sample: the same seed names the same people on both clients, in the same order
 - sim sample: SampleCrowd() reads the client through Compat at call time
 - sim sample: SampleCrowd refuses an unknown client, a bad size and a bad seed at the caller's line
-- sim sample: the shell's minor is 6
+- sim sample: the shell's minor is 7
 
 ### test_sim_start_panel.lua (11)
 
@@ -6109,6 +6326,14 @@ Total.
 - kit latch: the label leads every failure message
 - kit latch: table registrations are keyed by target, kind, event and unit, or by opts.key
 - kit latch: missing or wrong-typed opts raise naming the field
+
+### test_kit_flush_notes.lua (5)
+
+- flushNotes: a Label then a host-drawn holder is reported (index, text, next type)
+- flushNotes: Label then Label, Label then Heading, and Label then a library spacer are clean
+- flushNotes: the allow set suppresses a listed text and only that one
+- flushNotes: an empty container, a non-table and a trailing Label are clean
+- flushNotes: a holder shaped like a spacer is not one, and no predicate means every gap is missing
 
 ### test_kit_bindings.lua (20)
 
@@ -6227,7 +6452,7 @@ Total.
 - ace: AceDB's OnProfileCopied carries the SOURCE profile's key, as AceDB-3.0 fires it
 - mock_ace: AceDB's ResetProfile fires OnProfileReset with the database alone
 
-### test_mock_record.lua (42)
+### test_mock_record.lua (49)
 
 - record: a fresh build has registered nothing
 - record: a raw frame:RegisterEvent is recorded, by frame and by name
@@ -6240,6 +6465,9 @@ Total.
 - record: a bucket fires on its interval, through the one timer queue
 - record: a bucket unregistered before its tick does NOT call back
 - record: __fire reaches the LIVE set only
+- record: what __fire allocates is independent of registrations for other events
+- record: __fire reaches each registered frame once, in a stable order, buckets ahead
+- record: __fire skips a frame whose OnEvent an earlier handler cleared
 - record: __fireUnconditional reaches a target whose registration is gone
 - record: __fireUnconditional drives an AceEvent handler too
 - record: __fireUnconditional reaches a method-name handler after UnregisterAllEvents
@@ -6247,6 +6475,10 @@ Total.
 - record: __fireUnconditional reaches the handler of the latest registration
 - record: __fireUnconditional answers 0, and does not raise, when nothing was ever registered
 - record: a second Embed in the same build keeps what __fireUnconditional can reach
+- record: __hooks lists every hooksecurefunc and HookScript install, in install order
+- record: __fireHooks fires the recorded hooks, by name, by fields, or all, and answers a count
+- record: hooksecurefunc still does not call through, and HookScript still chains
+- record: a hooked frame nobody holds is not kept alive by the hook record
 - record: the timer queue is both the pending array and the live set
 - record: a canceled ticker leaves the live set
 - record: a repeating AceTimer stays live across a tick, and leaves on cancel
@@ -6407,7 +6639,7 @@ Total.
 - parity: a major the surface source cannot resolve fails rather than passes
 - parity: with no surface source registered the gate fails rather than passes
 
-### test_versioning.lua (10)
+### test_versioning.lua (14)
 
 - versioning: every declared major is actually registered
 - versioning: every file in every major registers its live version
@@ -6415,8 +6647,12 @@ Total.
 - versioning: every registered version is a positive integer
 - versioning: file basenames are unique across every major
 - versioning: the changelog accounts for the version every file is at
+- versioning: releasing.md step 2 names every payload file's minor constant, and only those
 - versioning: every paired secondary file records which primary it attached to
 - versioning: every major's live version has its API document on disk
+- versioning: the adoption prompt's majors index names every registered major
+- versioning: every adoption-prompt index row links its major's api folder
+- versioning: every adoption-prompt index row's Since is a release the changelog heads
 - versioning: every major's published member manifest matches its live surface
 - versioning: a dated changelog heading moves releasing.md's two version pointers with it
 
@@ -6435,7 +6671,7 @@ Total.
 - kitsync: the runner-mode case skips, with a reason, where there is no work tree
 - kitsync: the runner-mode case skips, with a reason, where io.popen is unavailable
 
-### test_prose.lua (6)
+### test_prose.lua (8)
 
 - prose: no British spelling in the shipped library, the shipped kit or the store roots
 - prose: the live API document of a major is its highest version key, compared numerically
@@ -6443,11 +6679,23 @@ Total.
 - prose: the ASCII gate scans LibKa0s/ and not testkit/
 - prose: no non-ASCII byte reaches a player, the em dash excepted
 - prose: no retired §N.M section reference in the shipped library or the shipped kit
+- prose: no `<file>-§N` into one of the standard's eleven unnumbered sections
+- prose: no unpinned `path:line` citation in the live docs
 
-### test_register.lua (2)
+### test_lintconfig.lua (4)
+
+- lintconfig: .luacheckrc sets no top-level ignore
+- lintconfig: .luacheckrc switches no warning class off wholesale
+- lintconfig: every files[...] ignore is narrowed to a file or a name
+- lintconfig: no source file carries a bare inline luacheck ignore
+
+### test_register.lua (5)
 
 - every deviation id the register cites is assigned by a bundle in docs/audits/
 - the register's prose gives the table's own row count
+- no register row cites the repo's code by line number
+- CLAUDE.md stays a working brief: under 40 KB, no long prose line, history in docs/measurements.md
+- the band is ruled in RESULTS.md alone: each cell its own disposition and trigger, none deferring
 
 ### test_kit_inventory.lua (42)
 
@@ -6470,7 +6718,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 71
+- the kit is revision 72
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -6831,6 +7079,7 @@ Total.
 | test_core.lua | 52 |
 | test_core_follow_color.lua | 9 |
 | test_core_pixel_size.lua | 4 |
+| test_core_pixel_watch.lua | 10 |
 | test_core_resize.lua | 26 |
 | test_tooltip.lua | 32 |
 | test_tooltip_place.lua | 20 |
@@ -6838,7 +7087,7 @@ Total.
 | test_tooltip_guard.lua | 3 |
 | test_tooltip_follow.lua | 20 |
 | test_tooltip_block.lua | 23 |
-| test_tooltip_block_paint.lua | 21 |
+| test_tooltip_block_paint.lua | 22 |
 | test_env.lua | 9 |
 | test_compat.lua | 64 |
 | test_compat_containers.lua | 30 |
@@ -6851,14 +7100,15 @@ Total.
 | test_schema_batch.lua | 22 |
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
-| test_foreverdb.lua | 32 |
+| test_foreverdb.lua | 35 |
 | test_foreverdb_lookups.lua | 24 |
 | test_foreverdb_spots.lua | 21 |
 | test_recipes.lua | 11 |
 | test_verdict.lua | 8 |
 | test_verdict_classdata.lua | 18 |
 | test_verdict_tokens.lua | 19 |
-| test_verdict_kernel.lua | 49 |
+| test_verdict_kernel.lua | 44 |
+| test_verdict_forever.lua | 5 |
 | test_verdict_offspec.lua | 14 |
 | test_verdict_reads.lua | 6 |
 | test_verdict_collect.lua | 13 |
@@ -6866,25 +7116,29 @@ Total.
 | test_verdict_score.lua | 19 |
 | test_verdict_gear.lua | 25 |
 | test_verdict_instances.lua | 20 |
-| test_verdict_settings.lua | 24 |
+| test_verdict_settings.lua | 25 |
 | test_verdict_golden.lua | 66 |
 | test_glow.lua | 15 |
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
 | test_feed.lua | 29 |
 | test_feed_model.lua | 37 |
-| test_feed_style.lua | 63 |
+| test_feed_style.lua | 49 |
+| test_feed_style_43.lua | 14 |
+| test_feed_glow.lua | 4 |
+| test_feed_alloc.lua | 3 |
 | test_feed_motion.lua | 17 |
 | test_feed_input.lua | 23 |
 | test_feed_close.lua | 11 |
 | test_feed_preview.lua | 13 |
 | test_secret_first.lua | 2 |
+| test_secret_readers.lua | 4 |
 | test_callout.lua | 52 |
 | test_callout_look.lua | 32 |
 | test_callout_voice.lua | 30 |
 | test_callout_settings.lua | 34 |
 | test_callout_schema.lua | 25 |
-| test_callout_layout.lua | 17 |
+| test_callout_layout.lua | 18 |
 | test_callout_glow.lua | 16 |
 | test_waypoint_arrow.lua | 37 |
 | test_waypoint_arrow_settings.lua | 15 |
@@ -6894,15 +7148,17 @@ Total.
 | test_charts.lua | 15 |
 | test_charts_draw.lua | 15 |
 | test_charts_host.lua | 15 |
-| test_media.lua | 49 |
+| test_media.lua | 38 |
+| test_media_fonts.lua | 11 |
 | test_icon_browser_sources.lua | 26 |
-| test_icon_browser.lua | 30 |
+| test_icon_browser.lua | 33 |
 | test_icon_browser_search.lua | 14 |
-| test_icon_browser_lease.lua | 18 |
+| test_icon_browser_lease.lua | 23 |
 | test_skin.lua | 36 |
 | test_skin_override.lua | 28 |
 | test_skin_outline.lua | 19 |
 | test_skin_owner_tokens.lua | 17 |
+| test_skin_escape.lua | 6 |
 | test_skin_remap.lua | 12 |
 | test_skin_icon_border.lua | 21 |
 | test_skin_stock_default.lua | 9 |
@@ -6932,29 +7188,32 @@ Total.
 | test_widgets_draghandle_fit.lua | 10 |
 | test_widgets_draghandle_marks.lua | 7 |
 | test_widgets_draghandle_rightclick.lua | 9 |
-| test_widgets_draghandle_anchor.lua | 46 |
+| test_widgets_draghandle_anchor.lua | 59 |
 | test_widgets_linechart_math.lua | 21 |
 | test_widgets_linechart.lua | 22 |
 | test_widgets_autocomplete.lua | 37 |
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
-| test_widgets_footer.lua | 25 |
+| test_widgets_footer.lua | 31 |
 | test_widgets_bar.lua | 24 |
 | test_skin_follow_bars.lua | 15 |
 | test_skin_follow_callout.lua | 22 |
 | test_skin_follow_shells.lua | 12 |
 | test_header_buttons.lua | 27 |
 | test_header_buttons_state.lua | 19 |
+| test_export.lua | 24 |
+| test_export_window.lua | 14 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 29 |
 | test_widgets_skin_scope.lua | 20 |
-| test_widgets_pixel_edges.lua | 13 |
+| test_widgets_pixel_edges.lua | 15 |
 | test_debuglog.lua | 73 |
 | test_debuglog_coreskew.lua | 2 |
 | test_debuglog_copytiming.lua | 10 |
 | test_debuglog_diagnostics.lua | 47 |
 | test_debuglog_gates.lua | 20 |
+| test_debuglog_unchanged.lua | 7 |
 | test_debuglog_descriptor.lua | 7 |
 | test_debuglog_plain.lua | 10 |
 | test_debuglog_report.lua | 31 |
@@ -6969,6 +7228,7 @@ Total.
 | test_slash_refusal.lua | 7 |
 | test_slash_profile.lua | 30 |
 | test_slash_debug.lua | 14 |
+| test_slash_perfheld.lua | 9 |
 | test_launcher.lua | 50 |
 | test_launcher_skin.lua | 8 |
 | test_launcher_extras.lua | 16 |
@@ -6981,7 +7241,7 @@ Total.
 | test_options_choicegrid.lua | 22 |
 | test_options_flow.lua | 48 |
 | test_options_flow_seams.lua | 17 |
-| test_options_landing.lua | 18 |
+| test_options_landing.lua | 27 |
 | test_options_ids.lua | 35 |
 | test_options_idlist.lua | 24 |
 | test_options_idlist_layout.lua | 39 |
@@ -6996,7 +7256,7 @@ Total.
 | test_options_keybinds_model.lua | 26 |
 | test_options_keybinds.lua | 30 |
 | test_options_keybinds_sync.lua | 14 |
-| test_options_appearance.lua | 36 |
+| test_options_appearance.lua | 37 |
 | test_options_appearance_overrides.lua | 26 |
 | test_options_skin_picker.lua | 43 |
 | test_options_skin_picker_shared.lua | 10 |
@@ -7006,6 +7266,7 @@ Total.
 | test_options_skin_picker_rows.lua | 53 |
 | test_options_skin_verb.lua | 7 |
 | test_options_skin_notice.lua | 6 |
+| test_options_skin_notice_arm.lua | 11 |
 | test_options_idsuggest.lua | 29 |
 | test_options_idsuggest_frames.lua | 15 |
 | test_options_idlist_remove.lua | 8 |
@@ -7018,8 +7279,8 @@ Total.
 | test_shell_band.lua | 8 |
 | test_header_band.lua | 11 |
 | test_options_switched.lua | 25 |
-| test_options_media.lua | 38 |
-| test_options_icon_chooser.lua | 20 |
+| test_options_media.lua | 42 |
+| test_options_icon_chooser.lua | 22 |
 | test_options_combat.lua | 33 |
 | test_options_combat_debug.lua | 16 |
 | test_options_pullout_close.lua | 24 |
@@ -7027,10 +7288,11 @@ Total.
 | test_options_compose_arm.lua | 12 |
 | test_options_compose_master.lua | 15 |
 | test_options_compose_sim.lua | 19 |
-| test_options_compose_tooltips.lua | 12 |
+| test_options_compose_tooltips.lua | 13 |
 | test_options_reset_tooltip.lua | 7 |
 | test_options_skin.lua | 22 |
 | test_options_tooltip_skin.lua | 9 |
+| test_options_tooltip_fn.lua | 11 |
 | test_options_chrome_skin.lua | 15 |
 | test_icon_rule.lua | 12 |
 | test_options_compose_skin.lua | 25 |
@@ -7052,6 +7314,8 @@ Total.
 | test_sim_panel.lua | 41 |
 | test_sim_panel_controls.lua | 19 |
 | test_sim_panel_render.lua | 36 |
+| test_sim_panel_shown.lua | 9 |
+| test_sim_panel_close.lua | 5 |
 | test_sim_isolation.lua | 11 |
 | test_sim_stub.lua | 6 |
 | test_sim_host.lua | 7 |
@@ -7064,11 +7328,12 @@ Total.
 | test_kit_asserts.lua | 11 |
 | test_kit_secrets.lua | 30 |
 | test_kit_latch.lua | 9 |
+| test_kit_flush_notes.lua | 5 |
 | test_kit_bindings.lua | 20 |
 | test_glyph_guard.lua | 12 |
 | test_mock_base.lua | 33 |
 | test_mock_ace.lua | 40 |
-| test_mock_record.lua | 42 |
+| test_mock_record.lua | 49 |
 | test_mock_events.lua | 22 |
 | test_mock_resize.lua | 6 |
 | test_mock_client.lua | 13 |
@@ -7079,10 +7344,11 @@ Total.
 | test_mock_screen.lua | 4 |
 | test_mock_foreverdb.lua | 8 |
 | test_surface_parity.lua | 7 |
-| test_versioning.lua | 10 |
+| test_versioning.lua | 14 |
 | test_kitsync.lua | 12 |
-| test_prose.lua | 6 |
-| test_register.lua | 2 |
+| test_prose.lua | 8 |
+| test_lintconfig.lua | 4 |
+| test_register.lua | 5 |
 | test_kit_inventory.lua | 42 |
 | test_kit_eol.lua | 26 |
 | test_kit_prose.lua | 15 |
@@ -7100,4 +7366,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **5994** |
+| **Total** | **6188** |

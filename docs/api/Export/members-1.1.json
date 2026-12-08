@@ -1,0 +1,20 @@
+{
+  "major": "LibKa0s-Export-1.0",
+  "versionKey": "1.1",
+  "generator": "tools/gen-api-members.lua",
+  "modules": [
+    { "file": "Export", "minor": 1 },
+    { "file": "ExportWindow", "minor": 1 }
+  ],
+  "members": [
+    { "name": "Cell", "kind": "function" },
+    { "name": "FORMATS", "kind": "table" },
+    { "name": "FORMAT_LABEL", "kind": "table" },
+    { "name": "IsBook", "kind": "function" },
+    { "name": "Plain", "kind": "function" },
+    { "name": "Serialize", "kind": "function" },
+    { "name": "WINDOW", "kind": "table" },
+    { "name": "WINDOW_STRINGS", "kind": "table" },
+    { "name": "Window", "kind": "function" }
+  ]
+}

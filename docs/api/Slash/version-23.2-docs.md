@@ -11,9 +11,9 @@
 | Files and minors | `Slash.lua` **23** · `SlashParse.lua` **2** |
 | Version key | `<Slash>.<SlashParse>`, in load order — the same two numbers `lib.MODULES` reports |
 | Shipped in | v1.93.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 22.2](./version-22.2-docs.md) — `Slash:New` validates `clients` tokens at registration. |
-| Superseded by | — |
+| Superseded by | [version 24.2](./version-24.2-docs.md) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) |
 | Confirm in-game | `LibStub("LibKa0s-Slash-1.0").MODULES` → `{ Slash = 23, SlashParse = 2 }` |
 
@@ -1069,3 +1069,7 @@ that supplies neither runs `CliResetAll` exactly as version 7 did — the same `
 the same order, the same acknowledgment, and no `pcall` on the path. That is pinned in
 `tests/test_slash.lua` and was measured on all ten consumers with the payload dropped in: nothing
 moves on re-vendor.
+
+## Moving to version 24.2
+
+**Take it; nothing to change.** The functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. One additive field arrives: a host that refuses its feature verbs while disabled passes `isPerfHeld` (true while its `perf` hold is taken) to refuse them under the perf hold alone with `lib.PERF_HELD_LINE`, `Not available during a performance capture.`; a host that passes nothing gets this version's dispatcher. A suite pinning `Slash` 23 re-pins it. See [version 24.2](./version-24.2-docs.md).

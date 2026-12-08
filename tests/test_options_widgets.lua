@@ -163,8 +163,8 @@ end)
 local function renderWithBox(path, overrides)
   local O, rec, ctx = bench(overrides)
   local create = O.AceGUI.Create
-  O.AceGUI.Create = function(self, wtype)
-    local w = create(self, wtype)
+  O.AceGUI.Create = function(gui, wtype)
+    local w = create(gui, wtype)
     if wtype ~= "Slider" then return w end
     local eb = T.mocks.CreateFrame("EditBox")
     rawset(eb, "SetText", function(box, v) rawset(box, "__text", tostring(v)) end)
@@ -328,7 +328,7 @@ test("widgets: a tooltip body comes from `tooltip`, with `desc` still accepted",
   -- still renders, so it failed silently and only in game.
   local _, _, _, _, O = render("barColor")
   local seen = {}
-  local fake = { frame = {}, SetCallback = function(self, e, fn) seen[e] = fn end }
+  local fake = { frame = {}, SetCallback = function(_, e, fn) seen[e] = fn end }
   O.AttachTooltip(fake, "Label", "body")
   assertTrue(seen.OnEnter ~= nil, "the tooltip is wired through SetCallback")
 

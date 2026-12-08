@@ -10,9 +10,9 @@
 | Major | `LibKa0s-TooltipBlock-1.0` |
 | Files and minors | `TooltipBlock.lua` minor **1** |
 | Shipped in | v1.123.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | — (the first version of this major) |
-| Superseded by | — |
+| Superseded by | [version 2](./version-2-docs.md) (v1.129.0) — `block:LineFont` reads each font once per call |
 | Requires | LibStub only. No `NEEDS_*` floor: `LibKa0s-Core-1.0` (`PixelSize`, else `__PixelSize`) and `LibKa0s-Skin-1.0` (`Color`, `IsOwner`, `OnLooksChanged`) are looked up at call time, each optional. Client globals (`TooltipDataProcessor`, `Enum.TooltipDataType`, `C_Timer`, `CreateFont`, `issecretvalue`, `geterrorhandler`, `debugprofilestop`) are existence-checked at call time |
 | Confirm in-game | `LibStub("LibKa0s-TooltipBlock-1.0").MODULES` → `{ TooltipBlock = 1 }` |
 
@@ -193,3 +193,10 @@ New at v1.123.0, so there is nothing to move from. **No consumer yet**: the cand
 the font, hang and width helpers. A host feature-detects with
 `LibStub("LibKa0s-TooltipBlock-1.0", true)` while an older copy without the major can still win
 LibStub.
+
+## Moving to version 2
+
+**Take it; nothing to change.** `block:LineFont` takes the same arguments, draws the same strings in
+the same role fonts and answers the same booleans; it reads each font once per call where this
+version read some of them two or three times (`LIB-IS-43`). A suite pinning `TooltipBlock` 1
+re-pins it. See [version 2](./version-2-docs.md).

@@ -237,6 +237,45 @@ test("LineFont points the string at the block's role font, never SetFont, and th
   assertEqual(blk:Held(t), 0)
 end)
 
+-- LIB-IS-43 (Item Search's review F-007 placed the warm hover's added cost in LineFont): a call reads
+-- the string's font object once, the string's font once and its own object's font once, where
+-- minor 1 read them two, two and three times on a first touch.
+-- red under: TooltipBlock minor 1 (cold reads fs 2, own 3, object 2; warm own 2)
+test("LineFont reads each font once per call, on a first touch and on a warm refill", function()
+  local t = tip()
+  t:AddLine("Header")
+  local fs = t:Left(1)
+  local own = fs:GetFontObject()
+  local reads = { fs = 0, own = 0, obj = 0 }
+  local viaString = false
+  local fsGet, ownGet, fsObj = fs.GetFont, own.GetFont, fs.GetFontObject
+  fs.GetFont = function(self)
+    reads.fs = reads.fs + 1
+    viaString = true
+    local a, b, c = fsGet(self)
+    viaString = false
+    return a, b, c
+  end
+  own.GetFont = function(self)
+    if not viaString then reads.own = reads.own + 1 end
+    return ownGet(self)
+  end
+  fs.GetFontObject = function(self) reads.obj = reads.obj + 1; return fsObj(self) end
+  local blk = block()
+  local function plus2(s) return s + 2 end
+  assertTrue(blk:LineFont(t, fs, "header", plus2))
+  assertEqual(reads.fs, 1, "a first touch reads the string's font once")
+  assertEqual(reads.own, 1, "a first touch reads its own object's font once")
+  assertEqual(reads.obj, 1, "a first touch reads the string's font object once")
+  reads.fs, reads.own, reads.obj = 0, 0, 0
+  assertTrue(blk:LineFont(t, fs, "header", plus2))
+  assertEqual(reads.fs, 0, "a warm refill does not read the string's font")
+  assertEqual(reads.own, 1, "a warm refill reads its own object's font once")
+  assertEqual(reads.obj, 1, "a warm refill reads the string's font object once")
+  local _, size = fs:GetFont()
+  assertEqual(size, 14, "drawn at the size function's answer")
+end)
+
 test("LineFont takes a size function of the string's own size (a header offset, a half gap)", function()
   local t = tip()
   t:AddLine("a"); t:AddLine("")

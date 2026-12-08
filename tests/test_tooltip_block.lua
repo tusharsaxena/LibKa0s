@@ -35,10 +35,10 @@ end
 
 -- ── the major ───────────────────────────────────────────────────────────────────────────────
 
-test("the major is published at minor 1 with its module row", function()
+test("the major is published at minor 2 with its module row", function()
   assertTrue(TB ~= nil, "LibKa0s-TooltipBlock-1.0 loads")
-  assertEqual(TB.MINOR, 1)
-  assertEqual(TB.MODULES.TooltipBlock, 1)
+  assertEqual(TB.MINOR, 2)
+  assertEqual(TB.MODULES.TooltipBlock, 2)
   assertEqual(TB.RULE_TEXTURE, "Interface\\Buttons\\WHITE8X8")
   assertEqual(TB.RULE_INSET, 8)
   assertEqual(TB.RULE_TOKEN, "divider")
@@ -165,9 +165,9 @@ test("ShownItemID reads a shown tooltip's GetItem link, or its own Item data", f
   tip.__shown = false
   assertNil(TB.ShownItemID(tip), "hidden")
   local data = F.tip()
-  function data:GetTooltipData() return { type = 0, id = 2589 } end
+  function data.GetTooltipData(_) return { type = 0, id = 2589 } end
   assertEqual(TB.ShownItemID(data), 2589)
-  function data:GetTooltipData() return { type = 1, id = 133 } end
+  function data.GetTooltipData(_) return { type = 1, id = 133 } end
   assertNil(TB.ShownItemID(data), "a spell tooltip's id is a spell id")
   assertNil(TB.ShownItemID(F.tip({ forbidden = true })))
 end)

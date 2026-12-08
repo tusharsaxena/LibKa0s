@@ -10,9 +10,9 @@
 | Major | `LibKa0s-IconBrowser-1.0` |
 | Files and minors | `IconBrowserSources.lua` minor **1** · `IconBrowserWindow.lua` minor **3** · `IconBrowser.lua` minor **3** |
 | Shipped in | v1.123.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 1.3.2](./version-1.3.2-docs.md) (v1.112.0 – v1.122.0) — the same browser without `fileIdOnly`, `ValidFileId`, `Resolve` and `Lease` |
-| Superseded by | — |
+| Superseded by | [version 1.3.4.1](./version-1.3.4.1-docs.md) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 and `LibKa0s-Media-1.0` ≥ 5 (the shell's floors); the browser needs the host's LibKa0s Options instance (`spec.helpers`) and AceGUI-3.0 through it |
 | Optional at call time | `LibKa0s-Compat-1.0` (the macro lists' secret guard), `LibKa0s-Skin-1.0` (the owner's facade and the four owner tokens), `LibKa0s-Widgets-1.0` (`CopyWindow`, the Wowhead link window), `LibKa0s-Tooltip-1.0` (where a tooltip opens) |
 | Confirm in-game | `LibStub("LibKa0s-IconBrowser-1.0").MODULES` → `{ IconBrowserSources = 1, IconBrowserWindow = 3, IconBrowser = 3 }` |
@@ -273,3 +273,7 @@ these Ka0s Default values and the window unskinned.
   handlers (or hands `IB.Lease` its AceDB `db`).
 - **The settings row.** The chooser row that opens the browser is `LibKa0s-Options-1.0`'s
   `O.IconChooser` (OptionsIconChooser 1), which leases a browser through `Lease`.
+
+## Moving to version 1.3.4.1
+
+**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `IconBrowser` 3 re-pins it to 4. The stored pick and the lease now load from `IconBrowserLease.lua` (minor 1), with the same members: a harness that hand-types the library's file list adds it after `IconBrowser.lua`. Two additions a host may take: `req.fileIdOnly` on `Open`, one shared browser FileDataID-only for one request (`LIB-ORB-17`), and `spec.onPickerOpen` / `onPickerClose`, with the browser's own swatch tracking no longer hooking the pooled frame, so a host can drop `trackPicker` / `releasePicker` (`LIB-QCS-15`). See [version 1.3.4.1](./version-1.3.4.1-docs.md).

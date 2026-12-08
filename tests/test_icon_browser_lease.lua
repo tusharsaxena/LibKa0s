@@ -2,7 +2,9 @@
 -- LibKa0s#123): IB.ValidFileId, IB.Resolve (a stored pick to its texture, tint and whether it fell
 -- back), a FileDataID-only browser (`spec.fileIdOnly`) and IB.Lease (built on the first ask, closed on
 -- a stand-down, a profile change and the settings window hiding). Every case is red under
--- IconBrowser minor 2, which had none of the four. The bench is tests/fixture_icon_browser.lua.
+-- IconBrowser minor 2, which had none of the four. Since LK-128 (LibKa0s#128) the stored pick and the
+-- lease live in IconBrowserLease.lua (minor 1), ValidFileId and fileIdOnly stay in IconBrowser.lua
+-- (minor 4). The bench is tests/fixture_icon_browser.lua.
 
 local T = _G.LK_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -31,13 +33,31 @@ end
 
 -- ── the minor ───────────────────────────────────────────────────────────────────────────────
 
-test("icon browser lease: IconBrowser.lua is at minor 3, with ValidFileId, Resolve and Lease", function()
+test("icon browser lease: IconBrowser.lua is at minor 4 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease", function()
   local _, IB = env()
-  assertEqual(IB.MODULES.IconBrowser, 3)
+  -- red under: the v1.128.0 tree (IconBrowser minor 3, the lease inside it, no IconBrowserLease)
+  assertEqual(IB.MODULES.IconBrowser, 4)
+  assertEqual(IB.MODULES.IconBrowserLease, 1)
+  assertEqual(IB.__leaseMinor, 1)
+  assertEqual(IB.__leaseShellMinor, IB.MINOR, "paired on the shell's minor")
   assertEqual(type(IB.ValidFileId), "function")
   assertEqual(type(IB.Resolve), "function")
   assertEqual(type(IB.Lease), "function")
   assertEqual(IB.FALLBACK_ICON, 134400)
+end)
+
+test("icon browser lease: the stored pick and the lease live in IconBrowserLease.lua, read at call time", function()
+  local _, IB = env({ files = { "IconBrowserSources", "IconBrowserWindow", "IconBrowser", "IconBrowserLease" } })
+  -- red under: IconBrowser minor 3, where both were defined in IconBrowser.lua (LK-128, LibKa0s#128)
+  local function file(fn) return (debug.getinfo(fn, "S").source:match("([%w_]+%.lua)$")) end
+  assertEqual(file(IB.Resolve), "IconBrowserLease.lua")
+  assertEqual(file(IB.Lease), "IconBrowserLease.lua")
+  assertEqual(file(IB.ValidFileId), "IconBrowser.lua", "the browser keeps what Choose calls")
+  assertEqual(file(IB.New), "IconBrowser.lua")
+  -- The lease builds through the browser's New at call time.
+  local helpers = function() return nil end
+  local l = IB.Lease({ owner = OWNER, helpers = helpers })
+  assertNil(l:Browser(), "no helpers yet: nothing to build, and no raise")
 end)
 
 -- ── ValidFileId ─────────────────────────────────────────────────────────────────────────────
@@ -145,6 +165,62 @@ test("icon browser lease: a FileDataID-only browser hands out a FileDataID and r
   assertTrue((B:Choose()))
   assertEqual(chosen[1][1], 136243)
   assertNil(chosen[1][2], "no color")
+end)
+
+-- ── a FileDataID-only request (req.fileIdOnly, IconBrowser minor 4, LIB-ORB-17) ─────────────
+
+test("icon browser lease: one browser is full for one opener and FileDataID-only for the next", function()
+  local m, IB, helpers = env()
+  spells(m, { 136243 })
+  -- red under: fileIdOnly read from the spec alone, at New (Outfitter Reborn's ORB-1, review U-002)
+  local B = browserOf(m, IB, helpers, {
+    tabs = { { key = "mine", label = "Mine", list = function() return { SKULL, 136243 } end,
+      owns = function(v) return v == SKULL or v == 136243 end } } })
+  assertTrue(B:Open({ onChoose = function() end }))
+  assertEqual(keys(B.tabs), "mine,markers,game,glyphs", "a plain request offers every tab")
+  B:Cancel()
+  local chosen = {}
+  assertTrue(B:Open({ icon = SKULL, color = "ff0000", fileIdOnly = true,
+    onChoose = function(i, c) chosen[#chosen + 1] = { i, c } end }))
+  assertEqual(keys(B.tabs), "mine,game", "this request hides Markers and Glyphs")
+  B:SetTab("glyphs")
+  assertEqual(B:State().tab, "mine", "a hidden tab is refused for the request")
+  assertTrue(B:State().fileIdOnly, "State says so")
+  local ok, why = B:Choose()
+  assertFalse(ok)
+  assertEqual(why, "notFileId", "a path is refused for this request")
+  B:Select(136243)
+  assertTrue((B:Choose()))
+  assertEqual(chosen[1][1], 136243)
+  assertNil(chosen[1][2], "and never a color")
+  assertTrue(B:Open({ onChoose = function() end }))
+  assertEqual(keys(B.tabs), "mine,markers,game,glyphs", "the next plain request has every tab back")
+  assertFalse(B:State().fileIdOnly)
+  B:Select(SKULL)
+  assertTrue((B:Choose()), "and takes a path again")
+end)
+
+test("icon browser lease: a browser built FileDataID-only stays so whatever the request says", function()
+  local m, IB, helpers = env()
+  local B = browserOf(m, IB, helpers, { fileIdOnly = true })
+  assertTrue(B:Open({ fileIdOnly = false, onChoose = function() end }))
+  assertEqual(keys(B.tabs), "game")
+end)
+
+test("icon browser lease: a FileDataID-only request with no tab left to show is refused", function()
+  local m, IB, helpers = env()
+  local B = browserOf(m, IB, helpers, { hide = { game = true } })
+  assertFalse(B:Open({ fileIdOnly = true, onChoose = function() end }))
+  assertFalse(B:IsOpen())
+  assertTrue(B:Open({ onChoose = function() end }), "a plain request still opens")
+end)
+
+test("icon browser lease: a lease hands the request's fileIdOnly to its browser", function()
+  local m, IB, helpers = env()
+  local l = IB.Lease({ owner = OWNER, title = "Ka0s Test Host", helpers = helpers,
+    schedule = function(_, fn) m.timers[#m.timers + 1] = fn end })
+  assertTrue(l:Open({ fileIdOnly = true, onChoose = function() end }))
+  assertEqual(keys(l:Browser().tabs), "game")
 end)
 
 -- ── the lease ───────────────────────────────────────────────────────────────────────────────

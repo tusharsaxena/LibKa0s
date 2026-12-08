@@ -73,7 +73,7 @@ The residue that argument leaves is real, and narrower than "no perf suite". `pe
 "free when off" claim is made **by this library**, on behalf of every host that brackets a path with
 it, and nobody in the collection held the measured number for the dormant `Perf.Open`/`Perf.Close`
 path — each addon measures its own code, not the library's brackets. That gap is closed by a **test
-case**, where it belongs: `tests/test_perf_isolation.lua:66`, *"iso: a dormant Open/Close bracket
+case**, where it belongs: `tests/test_perf_isolation.lua`, *"iso: a dormant Open/Close bracket
 allocates nothing and records nothing"*, runs 10,000 dormant `Open`/`Close` pairs with the gate off,
 between two full collects, and pins heap growth under 1 KB with the bucket table still empty. It runs
 inside the green gate on every commit, which a `tests/perf.lua` deliberately would not (`testing-§4`).

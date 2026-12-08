@@ -304,7 +304,7 @@ end)
 test("arrow: Use the skin's colors draws the skin's accent far and its good color near", function()
   local a = newArrow({ skin = "TestAddon" }, function(m)
     local Skin = m.LibStub:NewLibrary("LibKa0s-Skin-1.0", 1)   -- a stand-in answering two tokens
-    function Skin:Color(owner, token)
+    function Skin.Color(_, owner, token)
       if owner ~= "TestAddon" then return nil end
       if token == "text.accent" then return 0.9, 0.1, 0.2, 1 end
       if token == "sem.good" then return 0.1, 0.8, 0.3, 1 end

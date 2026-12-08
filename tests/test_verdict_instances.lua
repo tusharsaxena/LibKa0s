@@ -120,10 +120,10 @@ local function readNames(V)
   return out
 end
 
-test("verdict instances: the shell is at minor 3 (the read seam, LibKa0s#111)", function()
+test("verdict instances: the shell is at minor 4 (the read seam, LibKa0s#111)", function()
   local W = FC.new{}
-  assertEqual(W.V.MINOR, 3)
-  assertEqual(W.V.MODULES.Verdict, 3)
+  assertEqual(W.V.MINOR, 4)
+  assertEqual(W.V.MODULES.Verdict, 4)
 end)
 
 test("verdict instances: a host that names one read gets its own for it and lib.Reads for the rest", function()

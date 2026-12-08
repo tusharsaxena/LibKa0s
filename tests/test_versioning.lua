@@ -127,6 +127,49 @@ test("versioning: the changelog accounts for the version every file is at", func
     "CHANGELOG.md is missing these — a bump and its changelog entry must move together")
 end)
 
+-- docs/releasing.md step 2 names every payload file's minor constant, by its exact name, so a
+-- releaser bumps the right local. It is a hand-typed list, and it drifted: v1.127.0 added the
+-- three Recipes files and the list never named them, while its "one hundred and seven" stayed
+-- behind at 107 of 110 (`LKA-9`, `LK-54` of docs/audits/2026-12-08/). So the list is held to the
+-- manifest both ways, and each constant it names is held to the file's own source.
+-- red under: the v1.128.0 docs/releasing.md, which names no `Recipes.lua`, `RecipesForever.lua`
+-- or `GatherNodes.lua`.
+test("versioning: releasing.md step 2 names every payload file's minor constant, and only those", function()
+  local doc = readFile("docs/releasing.md")
+  local a = doc:find("2. **Bump the minor of every file you changed**", 1, true)
+  local b = a and doc:find("3. **A new module is also a new row", a, true)
+  assertTrue(a ~= nil and b ~= nil, "docs/releasing.md has lost its step 2 or step 3 heading")
+  local step = doc:sub(a, b - 1)
+  local named = {}
+  for const, file in step:gmatch("`([%w_]*MINOR)`%s+in%s+`([%w]+)%.lua`") do named[file] = const end
+  local missing, extra, wrong = {}, {}, {}
+  local declared = {}
+  for _, m in ipairs(majors) do
+    for _, file in ipairs(m.files) do
+      declared[file] = true
+      local const = named[file]
+      if not const then
+        missing[#missing + 1] = file
+      else
+        local src = readFile("LibKa0s/" .. file .. ".lua")
+        local defined = src:find("\nlocal " .. const .. " = %d")
+          or src:find("\nlocal MAJOR, " .. const .. " = ")
+        if not defined then wrong[#wrong + 1] = const .. " in " .. file .. ".lua" end
+      end
+    end
+  end
+  for file in pairs(named) do
+    if not declared[file] then extra[#extra + 1] = file end
+  end
+  table.sort(missing); table.sort(extra); table.sort(wrong)
+  assertEqual(table.concat(missing, ", "), "",
+    "docs/releasing.md step 2 does not name these tests/majors.lua files")
+  assertEqual(table.concat(extra, ", "), "",
+    "docs/releasing.md step 2 names these files, which no tests/majors.lua row lists")
+  assertEqual(table.concat(wrong, ", "), "",
+    "docs/releasing.md step 2 names a constant these files do not declare")
+end)
+
 test("versioning: every paired secondary file records which primary it attached to", function()
   -- The pairing guard's own state. Asserted because a secondary silently attached to a primary from
   -- a different vendored copy is the failure the single-major layout is supposed to make impossible,
@@ -187,6 +230,96 @@ test("versioning: every major's live version has its API document on disk", func
   assertEqual(table.concat(missing, ", "), "",
     "a minor bump is not released until its API document exists (docs/releasing.md step 5); "
     .. "copy the current document to the new version key and index it in docs/api/README.md")
+end)
+
+-- docs/adoption-prompt.md is the brief a session reads when it adopts LibKa0s in an addon. Its
+-- "what is new" layer was written per release and nothing checked it, so it stopped at v1.78.0
+-- while thirteen majors shipped after it (`ISS-LK130`, LibKa0s#130; `LKA-17` of
+-- Ka0sAddonsCommonTasks docs/2026-12-08-COLLECTION_SWEEP/). It now carries one index row per
+-- registered major, between two HTML comment markers so these cases parse the table and not its
+-- wording, and the three cases below hold that table to tests/majors.lua: every major has a row and
+-- every row is a major, each row links its major's api folder (never a version file, so a minor
+-- bump never forces a prompt edit), and each row's Since is a release this changelog heads.
+-- red under: the v1.128.0 docs/adoption-prompt.md, which has no majors index.
+local function adoptionIndexRows()
+  local doc = readFile("docs/adoption-prompt.md"):gsub("\r\n", "\n")
+  local a = doc:find("<!-- majors-index:start -->", 1, true)
+  local b = a and doc:find("<!-- majors-index:end -->", a, true)
+  assertTrue(a ~= nil and b ~= nil,
+    "docs/adoption-prompt.md has lost its `<!-- majors-index:start -->` / `:end -->` markers")
+  local rows = {}
+  for line in doc:sub(a, b - 1):gmatch("[^\n]+") do
+    local major = line:match("^|%s*`(LibKa0s%-[%w]+%-1%.0)`%s*|")
+    if major then
+      local cells = {}
+      for cell in line:gmatch("|([^|]*)") do cells[#cells + 1] = cell:match("^%s*(.-)%s*$") end
+      rows[#rows + 1] = { major = major, since = cells[2], contract = cells[3] }
+    end
+  end
+  return rows
+end
+
+test("versioning: the adoption prompt's majors index names every registered major", function()
+  local indexed, missing, extra, twice = {}, {}, {}, {}
+  for _, row in ipairs(adoptionIndexRows()) do
+    if indexed[row.major] then twice[#twice + 1] = row.major end
+    indexed[row.major] = true
+  end
+  local registered = {}
+  for _, m in ipairs(majors) do
+    registered[m.major] = true
+    if not indexed[m.major] then missing[#missing + 1] = m.major end
+  end
+  for major in pairs(indexed) do
+    if not registered[major] then extra[#extra + 1] = major end
+  end
+  table.sort(missing); table.sort(extra); table.sort(twice)
+  assertEqual(table.concat(missing, ", "), "",
+    "docs/adoption-prompt.md's majors index has no row for these tests/majors.lua majors "
+    .. "(docs/releasing.md step 3: a new major is a new index row)")
+  assertEqual(table.concat(extra, ", "), "",
+    "docs/adoption-prompt.md's majors index has rows for majors tests/majors.lua does not register")
+  assertEqual(table.concat(twice, ", "), "",
+    "docs/adoption-prompt.md's majors index lists these majors twice")
+end)
+
+test("versioning: every adoption-prompt index row links its major's api folder", function()
+  local wrong = {}
+  local byMajor = {}
+  for _, m in ipairs(majors) do byMajor[m.major] = m end
+  for _, row in ipairs(adoptionIndexRows()) do
+    local folder = apiFolder(row.major)
+    local want = ("[`api/%s/`](api/%s/)"):format(folder, folder)
+    local m, lib = byMajor[row.major], libFor(row.major)
+    if row.contract ~= want then
+      wrong[#wrong + 1] = row.major .. " links " .. tostring(row.contract) .. ", want " .. want
+    elseif m and lib and type(lib.MODULES) == "table" then
+      -- The folder is real when the live version's document is in it.
+      local path = ("docs/api/%s/version-%s-docs.md"):format(folder, versionKey(m, lib))
+      local f = io.open(path, "r")
+      if f then f:close() else wrong[#wrong + 1] = row.major .. ": " .. path .. " is not on disk" end
+    end
+  end
+  table.sort(wrong)
+  assertEqual(table.concat(wrong, "\n          "), "",
+    "an index row's Contract cell links the api folder, never a version file, which goes stale "
+    .. "at the major's next minor")
+end)
+
+test("versioning: every adoption-prompt index row's Since is a release the changelog heads", function()
+  local changelog = readFile("CHANGELOG.md")
+  local wrong = {}
+  for _, row in ipairs(adoptionIndexRows()) do
+    local since = tostring(row.since)
+    if not since:match("^v%d+%.%d+%.%d+$") then
+      wrong[#wrong + 1] = row.major .. ": Since `" .. since .. "` is not a vX.Y.Z tag"
+    elseif not changelog:find("\n## " .. since .. " — ", 1, true) then
+      wrong[#wrong + 1] = row.major .. ": Since " .. since .. " heads no CHANGELOG.md block"
+    end
+  end
+  table.sort(wrong)
+  assertEqual(table.concat(wrong, "\n          "), "",
+    "an index row's Since is the release that first shipped the major, as CHANGELOG.md heads it")
 end)
 
 test("versioning: every major's published member manifest matches its live surface", function()

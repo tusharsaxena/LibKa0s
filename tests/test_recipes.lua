@@ -63,13 +63,23 @@ test("Recipes: ByReagent", function()
   end)
 end)
 
-test("Recipes: empty answers are one shared, read-only table", function()
+-- LKA-20 (F-006 of docs/reviews/2026-12-08/): minor 1's shared empty answer raised on `t[k] = v`
+-- only, and table.insert / rawset wrote straight through it, so the next host's empty answer was not
+-- empty. From minor 2 each empty answer is a fresh table: a host may keep or fill it, and no other
+-- caller sees the write.
+-- red under: Recipes minor 1 (one shared table; table.insert lands in every later empty answer)
+test("Recipes: an empty answer survives a host's table.insert, rawset and assignment", function()
   with(nil, function(lib)
-    local a, b = lib.ByReagent(990998), lib.ByMade(990998)
-    assertEqual(a, b, "one shared empty table")
-    assertEqual(lib.ByMade(nil), a, "nil asks for nothing")
-    assertTrue(not pcall(function() a[1] = 5 end), "writing to it raises")
-    assertNil(a[1], "and leaves it empty")
+    local a = lib.ByReagent(990998)
+    assertEqual(type(a), "table"); assertEqual(#a, 0, "empty")
+    table.insert(a, 7)
+    rawset(a, 2, 8)
+    a[3] = 9
+    assertEqual(#lib.ByReagent(990998), 0, "the next empty answer is still empty")
+    assertEqual(#lib.ByMade(990998), 0, "ByMade's too")
+    assertEqual(#lib.ByMade(nil), 0, "nil asks for nothing")
+    assertEqual(next(lib.ByReagent("x")), nil, "a non-number id: an empty table, nothing in it")
+    assertTrue(lib.ByReagent(990998) ~= lib.ByReagent(990998), "a fresh table each call")
   end)
 end)
 

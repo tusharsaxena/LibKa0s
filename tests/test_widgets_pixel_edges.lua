@@ -348,3 +348,45 @@ test("pixel lines: an owned line chart keeps physical pixels through a skin swit
   assertThick(by, rgba(SERIES_A), 0.75, "a default series after a skin switch")
   assertThick(by, rgba(MARK), 0.5, "the markers after a skin switch")
 end)
+
+-- ── the pixel stop (CorePixel minor 3, LibKa0s#132) ──────────────────────────────────────────
+--
+-- A host whose panel hangs off a frame it does not own registers its root once, before building
+-- (`Core.PixelStop(root)`), and every pixel watch under it ends at the root: a Dropdown's or a
+-- SearchBox's edge, and a skin's holder edge. `PF` stands in for that frame (named, under UIParent).
+-- This bench writes a `SetScale` key on every frame, so a hook shows as `__pxScales` and as a
+-- changed `SetScale` function.
+
+test("pixel edges: a Dropdown and a SearchBox under a registered stop write no key above it", function()
+  local m, _, W = env(true)
+  local core = m.LibStub("LibKa0s-Core-1.0")
+  local PF = m.CreateFrame("Frame", "ProfessionsFrame", m.UIParent)
+  local win = m.CreateFrame("Frame", nil, PF)
+  local before = rawget(PF, "SetScale")
+  core.PixelStop(win)
+  local body = m.CreateFrame("Frame", nil, win)
+  local dd = W.Dropdown(body, 120, {})
+  local box = W.SearchBox(body, 100, {})
+  assertTrue(rawget(PF, "SetScale") == before, "the non-owned frame's SetScale is untouched")
+  assertTrue(core.__pxScales[PF] == nil and core.__pxScales[m.UIParent] == nil, "nothing above the stop is watched")
+  assertTrue(core.__pxScales[win] ~= nil and core.__pxScales[body] ~= nil, "the stop and below are")
+  assertPixel(m, dd, 0.5, "dropdown")
+  assertPixel(m, box, 0.5, "search box")
+end)
+
+test("pixel edges: under a non-flat skin an owned dropdown's holder edge stops at a registered stop", function()
+  local m, Skin, W, scale = env()
+  local core = m.LibStub("LibKa0s-Core-1.0")
+  F.owner(Skin, OWNER, "wow")
+  local PF = m.CreateFrame("Frame", "ProfessionsFrame", m.UIParent)
+  local win = core.PixelStop(m.CreateFrame("Frame", nil, PF))
+  local before = rawget(PF, "SetScale")
+  local dd = W.Dropdown(win, 120, { owner = OWNER })
+  Skin:SetChoice(OWNER, "ka0s", "azeroth")
+  Skin:SetChoice(OWNER, "ka0s", "wow")
+  assertTrue(rawget(PF, "SetScale") == before and core.__pxScales[PF] == nil, "the holder's watch ended at the stop")
+  local n = Skin:Token(OWNER, "input.borderSize") or 1
+  scale.v = 3
+  m.UIParent:__fire("OnSizeChanged", 1280, 720)
+  assertEqual(F.region(Skin, dd, "edgeTop"):GetHeight(), 0.25 * n, "still re-sized on a UI scale change")
+end)

@@ -19,6 +19,10 @@ user the group notification they joined for. It is also the first adopter to dri
 surface every host already used — see **DebugLog minor 7** below.
 `WhoGotLoots` and `BuffTextNotifications` are out of scope until they are on the standard at all.
 
+This roster records the 2026-08 adoption wave and is not kept current. Which host wires which major
+today is `docs/releasing.md`'s Consumers table and the census in `docs/api/CONSUMERS.md`, and every
+major the library ships is in *Every major, and when to reach for it* below.
+
 Each adopter so far has surfaced a descriptor assumption that only held for the ones before it, which
 is the point of the ordering rather than a sign it went badly: KickCD found the color-shape
 divergence; ConsumableMaster found the ordered-array enum shape, the `hasAlpha` default, the missing
@@ -37,14 +41,17 @@ surfaces" below, treat a misfit as a library gap on first contact rather than se
 
 ---
 
-## Task: adopt LibKa0s — five majors, eight files, plus the perf run
+## Task: adopt LibKa0s — the five base majors, then what this addon needs from the rest
 
-This addon needs the shared library the Ka0s WoW Addon Standard now points at. LibKa0s ships five
-majors: `LibKa0s-Core-1.0` (secret-safe stringification, the window skin, the prefixed chat printer),
+This addon needs the shared library the Ka0s WoW Addon Standard now points at. Every adoption
+starts with five base majors: `LibKa0s-Core-1.0` (secret-safe stringification, the window skin, the prefixed chat printer),
 `LibKa0s-DebugLog-1.0` (the on-screen console), `LibKa0s-Slash-1.0` (dispatcher, help, schema CLI),
 `LibKa0s-Options-1.0` (settings-canvas shell, widget makers, flow engine, scrollbar patch) and
 `LibKa0s-Perf-1.0` (the A/B capture). Plus `testkit/`, a shared headless harness vendored to
-`tests/_kit/`.
+`tests/_kit/`. The procedure below walks those five. The library ships more majors than that, each
+opt-in and each replacing something an addon would otherwise write itself. Every one, with what it
+replaces, is in *Every major, and when to reach for it* near the end of this page: read it before
+you plan, so you do not wire a host copy of something the library already owns.
 
 ### The one thing that makes this different from the perf work
 
@@ -315,7 +322,9 @@ been made once, in a repo you can read, against a codebase shaped like this one.
 `../BankLedger/core/CoreSetup.lua`, `core/DebugLogSetup.lua`, `settings/Slash.lua`,
 `settings/OptionsSetup.lua` and `settings/Panel.lua` before deciding anything here, and read its
 GitHub issues for the declines — the closed `state:will-not-do` ones carrying `LIBKA0S-01` through
-`LIBKA0S-25` are the record of which misfits went upstream and which stayed local.
+`LIBKA0S-25` are the record of which misfits went upstream and which stayed local. A decline made
+in an owner-directed run with a declines register (step 12) is a row in that register instead, so
+read the run registers that name the host as well.
 
 DebugLog is the standout: `modules/DebugLog.lua` (357 / 359 lines) deletes outright, both formatters
 are byte-identical to the library's, and the frame globals the descriptor generates from `name` match
@@ -343,7 +352,7 @@ it has **no `tests/test_panel.lua`**, so a panel regression is invisible to the 
 that file before you start Options, not after.
 
 It is also the clearest remaining case for the landing-page convergence — BankLedger took it at
-`settings/Panel.lua:356` and recorded the cost at `LIBKA0S-11`, so the answer to "what does this look
+`BankLedger@cde66ffe:settings/Panel.lua:356` and recorded the cost at `LIBKA0S-11`, so the answer to "what does this look
 like afterwards" is a screenshot away rather than a judgment call. See below.
 
 ### Suggested module order
@@ -487,6 +496,20 @@ to land once the other four are green.
     deleted — are the model, and the reason its adoption is auditable where the others' are only
     inspectable. Write the entry when you make the call, not at the end: the ones that get lost
     are the decisions that felt obvious at the time.
+
+    **The issue is the default. A run register is the option, when the owner directs it.** A run
+    that adopts across several hosts at once (a collection sweep, a re-vendor of every consumer)
+    can be told by the owner to collate its declines in one page for a single review instead of
+    filing one closed issue per decline per host. Only then, and only for that run, record each
+    decline as a row in the register the run names (the 2026-12-08 collection sweep's is
+    Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/DECLINES.md`, the model), written in
+    the same change as the host commit that declines it: the addon, the library surface (major
+    and member), why it was declined, the evidence (the host's `path` plus a symbol, or a pinned
+    `Repo@<sha>:path:line`), and the run item. A decline that departs from a binding rule still
+    takes its row in the host's own `## Documented deviations`; the register row points at it and
+    does not replace it. Accepted work not done now (`state:triaged`) and landed adoptions
+    (`state:done`) keep their issues either way, and the run's register does not move into the
+    host. Without the owner's direction, file the issue.
 
 ### The two user-visible convergences — deliberate, do not "fix" them back
 
@@ -781,7 +804,216 @@ cannot reach where you need it:
 If you find another, add it here in the same shape: what the contract cannot express, the file:line
 where it binds, and the issue tracking it.
 
-### New since v1.78.0 — the Skin major and the media pickers
+### Every major, and when to reach for it
+
+This is the whole library, one row per major `tests/majors.lua` registers. The five base majors
+(Core, DebugLog, Slash, Options and Perf) are the procedure above. Every other major is opt-in: reach
+for one when its *Reach for it when* describes this addon, and once it is vendored, delete or never
+write what its *Do not hand-roll* names. The **Contract** link is the major's folder under
+`docs/api/`. The live document is the one with the highest version key there, which is the version
+`lib.MODULES` reports. Read that document, not this table, before you wire anything. **Since** is
+the release that first shipped the major. Which hosts wire each one is `docs/releasing.md`'s
+Consumers table and the census in [`api/CONSUMERS.md`](api/CONSUMERS.md). This table carries no
+consumer counts, so it cannot go stale the way the stamped counts below did.
+
+`tests/test_versioning.lua` holds this table to `tests/majors.lua`: a registered major with no row,
+a row for no major, a Contract cell that is not the folder link and a Since that heads no
+`CHANGELOG.md` block are each red. A new major is a new row in the same change (`docs/releasing.md`
+step 3).
+
+<!-- majors-index:start -->
+| Major | Since | Contract | Reach for it when | Do not hand-roll | Clients |
+|---|---|---|---|---|---|
+| `LibKa0s-Core-1.0` | v1.0.0 | [`api/Core/`](api/Core/) | always: it is the base every other major reads | a `tostring` that can meet a secret, a prefixed chat printer, a class-color resolver, a one-pixel read (`Core.PixelSize`) | both |
+| `LibKa0s-Tooltip-1.0` | v1.105.0 | [`api/Tooltip/`](api/Tooltip/) | a window, HUD display or launcher opens a tooltip | a place-beside, attach or launcher placement wrapper; a tooltip that follows the cursor | both |
+| `LibKa0s-TooltipBlock-1.0` | v1.123.0 | [`api/TooltipBlock/`](api/TooltipBlock/) | the addon writes lines into an item or currency tooltip Blizzard owns | a `TooltipDataProcessor` post-call writer, its re-entry guard, its rule and fonts | both; inert where the client has no `TooltipDataProcessor` |
+| `LibKa0s-Env-1.0` | v1.15.0 | [`api/Env/`](api/Env/) | the addon reads its TOC manifest, the player's map id or the zone labels | a private manifest, map or zone reader | both |
+| `LibKa0s-Compat-1.0` | v1.55.0 | [`api/Compat/`](api/Compat/) | a client API differs by version or client, a value may be secret, or a character or bag key is needed | a spell or spec ladder, an `IsForever` test, a character or realm key, a container-group walk | both; the client helpers answer per client |
+| `LibKa0s-Role-1.0` | v1.95.0 | [`api/Role/`](api/Role/) | the addon needs the player's specialization and the role it plays | a spec-to-role map, a talent-group count | both: the spec API on Retail, the talent groups on Forever |
+| `LibKa0s-Lifecycle-1.0` | v1.40.0 | [`api/Lifecycle/`](api/Lifecycle/) | the addon stands down (disabled, a perf hold) and must come back cleanly | a stand-down latch or hold set | both |
+| `LibKa0s-Bus-1.0` | v1.55.0 | [`api/Bus/`](api/Bus/) | stand-down must take every event and message down and put back what is wanted | a hand-kept list of AceEvent registrations | both |
+| `LibKa0s-Schema-1.0` | v1.55.0 | [`api/Schema/`](api/Schema/) | settings live in a dotted-path schema with one write seam | dotted-path read and write, a path index, a batch write | both |
+| `LibKa0s-Pool-1.0` | v1.15.0 | [`api/Pool/`](api/Pool/) | frames or rows are reused across redraws | a free and active widget pool | both |
+| `LibKa0s-Item-1.0` | v1.15.0 | [`api/Item/`](api/Item/) | the addon reads item links, bonus ids or quality names, or asks the client to cache an id | an itemString split, a bonus-id walk | both |
+| `LibKa0s-ForeverDB-1.0` | v1.114.0 | [`api/ForeverDB/`](api/ForeverDB/) | the addon wants WoW Forever item, NPC, quest, object or vendor data | a private Forever data table, a second `LoadAddOn` of ForeverDB | Forever; `Available()` answers `false, "client"` elsewhere |
+| `LibKa0s-Recipes-1.0` | v1.127.0 | [`api/Recipes/`](api/Recipes/) | the addon wants Forever recipe reagents, the items recipes make, or gathering nodes | a recipe-reagent table, a gathering-node list | Forever; `Build()` is nil elsewhere |
+| `LibKa0s-Verdict-1.0` | v1.119.0 | [`api/Verdict/`](api/Verdict/) | the addon judges whether an item is an upgrade, equippable or worth collecting | an upgrade or equippability engine, class data, tier tokens | both, the client named per call |
+| `LibKa0s-Glow-1.0` | v1.75.0 | [`api/Glow/`](api/Glow/) | a frame glows through LibCustomGlow-1.0 | a style-to-LibCustomGlow start and stop mapping | both |
+| `LibKa0s-Toast-1.0` | v1.79.0 | [`api/Toast/`](api/Toast/) | the addon shows an alert toast, one at a time or stacked | a toast frame, its queue, its stack | both |
+| `LibKa0s-Feed-1.0` | v1.121.0 | [`api/Feed/`](api/Feed/) | several short-lived rows show at once, merged in place on a repeat | a toast feed: its queue, merge, drag, glow or preview row | both |
+| `LibKa0s-Callout-1.0` | v1.96.0 | [`api/Callout/`](api/Callout/) | the addon shows a center-screen countdown or call-out | a countdown frame, its voice packs, its settings tab | both |
+| `LibKa0s-WaypointArrow-1.0` | v1.99.0 | [`api/WaypointArrow/`](api/WaypointArrow/) | the addon points the player at a map target | an arrow, its distance and facing math, its menu | both |
+| `LibKa0s-Charts-1.0` | v1.84.0 | [`api/Charts/`](api/Charts/) | a window draws bars, stacked bars, strips, legends or stat cards | a chart renderer, a chart tooltip | both |
+| `LibKa0s-Media-1.0` | v1.9.0 | [`api/Media/`](api/Media/) | the addon draws an icon, a statusbar texture or a bundled font | a private icon or texture set, a second registration of the collection's art | both |
+| `LibKa0s-Skin-1.0` | v1.78.0 | [`api/Skin/`](api/Skin/) | any Ka0s window: its colors, fonts and textures follow the player's skin | a hand-typed color on a surface the skin owns, a skin picker, a color escape (`Skin.Escape`) | both |
+| `LibKa0s-Widgets-1.0` | v1.11.0 | [`api/Widgets/`](api/Widgets/) | the addon needs a dropdown, search box, test strip, context menu, footer, header marks, drag handle or copy window | any of those, built by hand | both |
+| `LibKa0s-Export-1.0` | v1.129.0 | [`api/Export/`](api/Export/) | a table view offers its rows as CSV, TSV, Markdown or plain text | a CSV quoter, a column serializer, an export modal | both |
+| `LibKa0s-DebugLog-1.0` | v1.0.0 | [`api/DebugLog/`](api/DebugLog/) | always: the debug console and the diagnostics report | a debug console, a diagnostics dump, a log-once or log-on-change gate | both |
+| `LibKa0s-Slash-1.0` | v1.0.0 | [`api/Slash/`](api/Slash/) | always: the slash surface | a dispatcher, help renderer, schema CLI or value parser | both |
+| `LibKa0s-Launcher-1.0` | v1.39.0 | [`api/Launcher/`](api/Launcher/) | the addon has a minimap button or a broker plugin | a LibDBIcon and LibDataBroker launcher with its own click map | both |
+| `LibKa0s-Options-1.0` | v1.0.0 | [`api/Options/`](api/Options/) | always: the settings panel | a canvas shell, page registry, widget maker, tab strip, schema composer, media picker or icon chooser | both |
+| `LibKa0s-IconBrowser-1.0` | v1.86.0 | [`api/IconBrowser/`](api/IconBrowser/) | the player picks an icon | an icon picker window, a macro-icon list, a glyph table | both |
+| `LibKa0s-Perf-1.0` | v1.0.0 | [`api/Perf/`](api/Perf/) | the addon has a hot path worth an A/B capture (performance) | a perf probe, a capture record, a step panel | both |
+| `LibKa0s-Sim-1.0` | v1.75.0 | [`api/Sim/`](api/Sim/) | the addon has an in-client simulator | a simulator session, step machine or step panel | both |
+<!-- majors-index:end -->
+
+### The majors shipped after v1.78.0
+
+One entry per major this page did not cover before v1.129.0. Each says what to wire, what to delete
+and the caveat an adopting session tends to miss. The same three rules hold for every one:
+
+- **One setup file per major**, `core/<Major>Setup.lua`, publishing the instance or the library as
+  `NS.<Major>`, and a degradation stub for a missing library pinned to the live surface by
+  `Kit.assertSurfaceParity`. The members a stub owes are the major's `members-<version-key>.json`
+  beside its live document.
+- **Declare every icon it draws for you** on the `LibKa0s icons:` line, then run
+  `lua tools/prune-icons.lua <Addon>`. A pruned icon draws blank.
+- **Read numbers that may be secret through the library.** Since v1.124.1 every library reader asks
+  `issecretvalue` before it compares (`tests/test_secret_first.lua`), and v1.129.0 closed the last
+  three (Toast, Core, the drag handle). A host that compares a size or a duration it read from the
+  client must ask first too.
+
+**`LibKa0s-Toast-1.0` (v1.79.0).** `Toast:New(d)` answers a toast that shows one payload at a time
+and queues the rest, the oldest dropped past `maxQueue`. With `d.stack` it shows up to that many,
+stacked `"DOWN"` or `"UP"` from the saved point, and `SetStack(n, grow)` serves a host's settings
+rows (version 4, v1.88.0). The close mark is Core's, so declare `close`. A descriptor without
+`stack` is the one-toast shell, unchanged.
+
+**`LibKa0s-Charts-1.0` (v1.84.0).** `Charts:New(content, host)` answers a context whose pooled bars,
+stacked bars, range bars, strips, list panels, legends, stat cards and dividers draw into `content`.
+Bars are drawn through `host.barFill` and nothing else; with none, an owner's bar wears its skin's
+bar texture and gloss (version 3). A host with its own `tip` gets the context as a fourth argument
+and places the tooltip with `ctx:PlaceTip(tip, owner)`, the Tooltip major's placement. The line
+chart stays in Widgets (`W.LineChart`).
+
+**`LibKa0s-IconBrowser-1.0` (v1.86.0).** `IB:New(spec)` answers a browser window with Markers,
+macro-icon and Glyphs tabs, a search, a footer preview and Choose and Cancel. A host adds tabs of
+its own and hides built-in ones by descriptor. `IB.Lease` shares one browser between openers, and
+`IB.Resolve` turns a stored pick back into art. On the settings side the row is Options'
+`O.IconChooser` (v1.123.0), which owns the lease. From v1.129.0 a request may be FileDataID-only for
+one opener (`req.fileIdOnly`), and `spec.onPickerOpen(swatch)` / `spec.onPickerClose(swatch)` tell a
+host when the glyph swatch's color picker opens and hides. Never `HookScript` the swatch: AceGUI
+pools its frame. A host whose UI lets the player choose among the catalog declares
+`LibKa0s icons: all (icon picker).`
+
+**`LibKa0s-Role-1.0` (v1.95.0).** A reader with no state of its own. `Spec()`, `SpecsForClass`,
+`Groups()` and `Resolve(store)`, which answers `role, source, detail` and says which question
+answered: the player's override, the group-assigned role, then the spec on Retail or the talent
+group with the most points on Forever. The host passes its per-character table, and `SetOverride`
+writes the override into it. Delete any per-client spec-to-role map.
+
+**`LibKa0s-Callout-1.0` (v1.96.0).** `Callout:New(d)` answers a center-screen call-out that keeps
+its settings in the host's `db`, written through the host's write route (v1.98.0). `Countdown{ endsAt,
+from, finish, onTick, onDone }` counts down to a finish word, and the voice packs and text to speech
+are the library's. `BuildSettings` draws the whole settings section on the host's Options instance
+as one tab (v1.100.0), and `MigrateGlow` moves a stored glow from an earlier shape. Its look follows
+the skin.
+
+**`LibKa0s-WaypointArrow-1.0` (v1.99.0).** `WaypointArrow:New(d)` answers an arrow that owns no
+settings. `SetTarget{ mapID, x, y }` (or world yards, or `SetProvider(fn)`) points it and `Clear`
+hides it. `SettingsRows` hands the host the rows for size, text, position and the right-click menu
+(v1.101.0) on the host's own paths, and a drag writes the offsets back through the host's `set`.
+The art ships in the payload under `media/waypoint/` and is not part of the icon prune. Every client
+read (facing, the map position) is presence-checked and wrapped in a `pcall`.
+
+**`LibKa0s-Tooltip-1.0` (v1.105.0).** Where every tooltip of a Ka0s window, HUD display or launcher
+opens (WowAddonStandards standalone-windows, *Tooltip placement*; anti-pattern #119 is a tooltip that
+follows the cursor). `PlaceBeside` for a window's body, `PlaceAttached` for its chrome,
+`PlaceLauncher` for a minimap button or broker, and from version 2 (v1.123.0) `PlaceOr`,
+`FollowGrowth`, `HideFor` and `ShowLines`, which replaced the wrapper twelve addons each carried
+(LibKa0s#124). A geometry read that answers a secret value counts as unreadable (`issecretvalue`,
+read bare at call time), and `PlaceOr` never leaves a tooltip unplaced.
+
+**`LibKa0s-ForeverDB-1.0` (v1.114.0).** The one reader of ForeverDB, WoW Forever's LoadOnDemand
+data addon, which a host lists under `## OptionalDeps`, never `## Dependencies`. `Available()`
+answers `ok, reason`: `"client"` off Forever, `"missing"`, the client's load reason, `"reshaped"`,
+and from v1.129.0 `"combat"`, which means "ask again after combat", never "absent for the session".
+The first call it does not refuse is the one `LoadAddOn` of the session. Lookups never call `LoadFull`, and
+`Status().sources` says whether the base or the full data answered. Delete any private copy of the
+Forever data.
+
+**`LibKa0s-Verdict-1.0` (v1.119.0).** The upgrade verdict engine. The kernel is pure and names the
+client per call: `Evaluate(facts, candidate, opts)`, beside `Equippability`, `ItemVerdict`, the
+per-client `ClassData` and `TierTokens`, and the default client reads. `New(host)` answers an
+instance bound to one client (`"retail"` or `"forever"`) with its own facts cache and gear snapshot
+(`Judge(link)`, `StandUp`, `StandDown`); `host.reads` names only the reads the host answers itself.
+`Settings` is the Comparison section a host drops into its Options panel, every write handed to the
+host's `spec.set`. The off-spec pass runs on Forever only. A host keeps its own policy (when to
+judge, what to show) and deletes its engine, class data and tier tokens.
+
+**`LibKa0s-Feed-1.0` (v1.121.0).** `Feed:New(d)` answers a toast feed: up to ten rows on screen,
+the newest at the anchor of one of nine slots, merged in place on a repeat, frozen under the
+pointer, with one clock armed only while something moves. `PreviewRow` serves the host's settings
+preview. It needs Core at minor 20 or later (`ClassColor`). Its glow thickness and intensity are
+player settings (v1.128.0), and a zero intensity lets the clock sleep (v1.129.0).
+
+**`LibKa0s-TooltipBlock-1.0` (v1.123.0).** Content in a tooltip someone else owns. `HookType`
+installs one trampoline per tooltip data type, and `NewBlock` gives a block a re-entry guard, a
+mark cleared on each fill, a rule and fonts. It reads only `data.id` and `data.hyperlink`, never a
+line's text, and never compares a value that may be secret. `ItemID`, `CurrencyID`, `ShownItemID`,
+`IsComparison` and `Writable` are the secret-safe reads a host's writer needs. Delete a hand-written
+`TooltipDataProcessor` post-call and its guard.
+
+**`LibKa0s-Recipes-1.0` (v1.127.0).** WoW Forever's recipe table and gathering nodes, generated
+data loaded after ForeverDB. `Get(spell)` gives the reagents, the item made (`madeMin`, `madeMax`),
+the skill ranks and the teaching item. `ByReagent(item)` and `ByMade(item)` are the reverse indexes,
+`GatherNode(name)` the hand-curated nodes, and `Build()` the client build the data came from, nil
+off Forever. From v1.129.0 an empty answer is a fresh table each call, so compare `#t == 0`, never
+identity.
+
+**`LibKa0s-Export-1.0` (v1.129.0).** One export surface for every table view. A view declares its
+columns (`{ key, label, export, text, raw, rawLabel, align }`) and a row source.
+`Serialize(data, format, opts)` writes `csv` (RFC 4180, CRLF), `tsv`, `markdown` or `text`, and
+every cell goes through `Cell`, which asks whether a value is secret before any `tostring` (a
+secret is an empty cell, counted in `info.secrets`). `Window(descriptor)` answers a lazy handle,
+and `win:Open(view)` shows the Data set and Format dropdowns and one `Export to <format>` button,
+ending in `Widgets.CopyWindow`. It refuses with `false, "widgets"` without the Widgets major. Delete
+the host's own quoter, serializer and export modal. Declare `close` for the window.
+
+### Members since v1.78.0 in majors you already wired
+
+A host that took a major before v1.79.0 has new members it can wire without a new major. Each row
+names the host code it replaces. The contract is the major's live document; the folder is in the
+index above.
+
+| Major | Member | Since | Replaces |
+|---|---|---|---|
+| Options | `OptionsSwitch`: a row's `shownWhen = { any = { { path, equals }, ... } }`, and the AND form | v1.82.0 (AND at v1.123.0) | a host `hidden` function over several stored values |
+| Options | The `Ka0sMedia_*` pickers (`OptionsMedia`) | v1.83.0 | AceGUI-3.0-SharedMediaWidgets and its LibSharedMedia dependency |
+| Options, Slash, Launcher | The `clients` gate on a page, tab, row, verb, menu entry or binding | v1.92.0 | a host test of the client around a row or a verb |
+| Compat | `IsForever`, `IsRetail`, `ClientKey`, `ForClient` | v1.92.0 | a host read of `WOW_PROJECT_ID` |
+| Compat | `RegionalNames`, `UnitCharacterName`, `CharacterKey`, `RealmKey` | v1.94.0 | a host character or realm key (wrong on Forever, where names are unique per region) |
+| Compat | `ContainerGroups()`, `CanViewCharacterBank`, `NumPurchasedBankTabs`, `BankerKind`, `UnreadyBankContainers` | v1.110.0 | a host walk of `Enum.BagIndex` |
+| Widgets | `W.ContextMenu` rows with `submenu`, `radio` and `selected` | v1.87.0 | a host cascading menu |
+| Widgets | `W.Footer`, and a test strip docked to a window | v1.103.0 | a host footer row |
+| Widgets | The header-mark strip (`WidgetsHeader`), with a settings mark; badge, crop and shown flag at v1.123.0 | v1.105.0 | host header buttons |
+| Widgets | The drag strip's right-click opens what its gear opens | v1.111.0 | a host right-click on the strip |
+| Widgets | `WidgetsDragPlace`'s place spec and unlock anchor | v1.123.0 | a host placement of a drag handle |
+| Widgets | `place.width = n` or a function answering one: the floor `ApplyWidth` takes and the width docked strips get. Never compare a secret width; pass `place.width` | v1.129.0 | a host override of the extent's `GetWidth` |
+| Widgets | `Footer(parent, { pixelStopAt = frame })` | v1.129.0 | a host-built edge where the footer grafts onto a frame the host does not own |
+| Core | `Core.PixelSize(frame[, n])`: read the public name, not `__PixelSize` | v1.123.0 | a host one-pixel computation |
+| Core | `Core.PixelStop(root)` and `RefreshPixels()`: the pixel watch stops at a frame the host owns | v1.129.0 | a host-built edge beside a Blizzard frame |
+| Core | A host `skin` table with `skinBands` in `ApplySkin` | v1.108.0 | a host repaint of a window's bands |
+| Options | `O.IconChooser`, its lease and its stored pick | v1.123.0 | a host icon row and its browser wiring |
+| Options | `O.TextRow(ctx, text, { gapBelow = true })` | v1.129.0 | a host spacer under a note that sits on a host-drawn control |
+| Options | A row's `tooltip` (or `desc`) may be a function answering a string, evaluated on each hover under `pcall` | v1.129.0 | a tooltip string rebuilt on every refresh |
+| Options | `lib.CreateMediaPicker(kind [, opts])` | v1.129.0 | a read of the private `__createLazyMedia` |
+| Options | `O.SkinNoticeArm(spec, store, opts)`, the skin notice's combat retry | v1.129.0 | a host `NOTICE_RETRY` timer |
+| Slash | The descriptor's `isPerfHeld`: the perf-hold refusal, with the disabled line winning | v1.129.0 | a host refusal line per verb during a perf run |
+| Sim | `d.panel.onShown(shown)`, and `d.panel.close = false` for a pinned step panel | v1.129.0 | a host overwrite of `ShowPanel`, or a host close mark and `UISpecialFrames` patch |
+| DebugLog | The change gate's unchanged-pass suffix, opt-in by the descriptor's `unchangedSuffix` | v1.129.0 | a host count of skipped passes |
+| Skin | `Skin.Escape(token, text, owner)` and the facade's `S.Escape` | v1.129.0 | a host color escape built from a token |
+| IconBrowser | `req.fileIdOnly` on `Open`, and `spec.onPickerOpen` / `spec.onPickerClose` | v1.129.0 | a second browser for a FileDataID-only opener, or a `HookScript` on the pooled swatch |
+| testkit | `Kit.run{ afterSuite = fn }` (revision 71), and `M.__hooks()` / `M.__fireHooks(...)` for one-way hooks (revision 72) | v1.128.0, v1.129.0 | a host's end-of-suite teardown, and a hand-written fire per hook |
+
+### History: the per-release sections this page carried before v1.129.0
+
+The three sections below are kept verbatim. The page was written per release until v1.129.0, and
+the last pass was v1.78.0; the index above replaced that layer. Their "do not hand-roll" rules still
+bind, but the version files they link are the documents current when each was written, not the
+live ones. Read the live document from the index.
+
+#### History: new since v1.78.0 — the Skin major and the media pickers
 
 Two surfaces reached every addon after this page's last pass, and the checklist above does not walk
 them. Each major's document under `docs/api/` is the contract; the table in `docs/releasing.md` shows
@@ -802,7 +1034,7 @@ rows. They need neither AceGUI-3.0-SharedMediaWidgets nor LibSharedMedia. Nothin
 registered. A row may name `Ka0sMedia_*` directly, and a composer-built row needs no change. A page
 that calls `AceGUI:Create("LSM30_*")` itself asks `lib.__MediaWidgetType(kind)` instead.
 
-### New at v1.75.0 — two new majors, three promotions, and what must no longer be hand-rolled
+#### History: new at v1.75.0 — two new majors, three promotions, and what must no longer be hand-rolled
 
 v1.75.0 adds `LibKa0s-Glow-1.0` and `LibKa0s-Sim-1.0`, promotes `W.SearchBox`, `W.TestStrip` and
 `Item.BonusIDsFromLink` out of the hosts that each wrote their own, and ships test kit revision 41.
@@ -852,7 +1084,7 @@ stub you pin with `Kit.assertSurfaceParity` (Widgets: `SearchBox`, `TestStrip`, 
 duplicate of Perf's panel, and a host reaches it only through `ShowPanel`, `HidePanel` and
 `PanelRows()`. Do not build a panel of your own on its internals.
 
-### New at v1.24.0 — the settings-revamp surfaces, and nobody has adopted them yet
+#### History: new at v1.24.0 — the settings-revamp surfaces, and nobody has adopted them yet
 
 Five majors moved together for the Ka0s settings revamp, and everything below has **zero consumers**
 as of the release. That means every one of them is a first-contact surface: if it does not fit, that
@@ -890,6 +1122,12 @@ The full contracts are in [`api/Options/version-14.13.1.3-docs.md`](api/Options/
 
 ### Thinly-consumed surfaces — how many hosts stand behind each, and what is still unsettled
 
+**The counts in this section are history, not a live claim.** They were measured at v1.67.0, and
+the zero-consumer figures at v1.75.0, and nothing has re-stamped them since. The live census is
+[`api/CONSUMERS.md`](api/CONSUMERS.md), re-run after a release that adds a surface (LibKa0s#129
+re-runs it over the twenty-one roster addons). Read a count here as the state on that date and the
+census for today. What each entry says about a contract's shape still holds.
+
 A gap is a contract that cannot express what a host needs. These are the opposite failure: contracts
 that **can** express what one or two hosts needed, because one or two hosts are all that have ever
 used them. Every surface v1.2.0 added was driven by BankLedger. `-1.0` is frozen additive-only, so
@@ -915,7 +1153,7 @@ recorded beside them. Each of the rest carries a "no consumer as of vX, kept bec
 in its major's live document, stamped with the census that first recorded it. If you are about to hand-roll something, look there first.
 
 - **`applySkin` (DebugLog minor 4) — two consumers: BankLedger, LootHistory**
-  (`../BankLedger/core/DebugLogSetup.lua:142`, `../LootHistory/core/DebugLogSetup.lua:159`). The
+  (`BankLedger@f8a4a76c:core/DebugLogSetup.lua:142`, `LootHistory@4ab3dbb9:core/DebugLogSetup.lua:159`). The
   count has not moved since v1.5.0. The contract is that you are handed a **fully built** frame with
   `frame.title` and `frame.divider` already assigned. That it tolerates a missing divider is an
   accident of BankLedger's helper, not a promise. If your chrome helper needs anything else on the
@@ -929,29 +1167,29 @@ in its major's live document, stamped with the census that first recorded it. If
   `applySkin` and for the same hosts, and it has had a different history. Both hosts that once
   passed it **dropped it deliberately**, because the console and the copy window are the library's
   windows and wear the library's close. The reasoning is written where the key used to be
-  (`../BankLedger/core/DebugLogSetup.lua:146-151`, `../LootHistory/core/DebugLogSetup.lua:163-169`).
+  (`BankLedger@f8a4a76c:core/DebugLogSetup.lua:146-151`, `LootHistory@4ab3dbb9:core/DebugLogSetup.lua:163-169`).
   Its forward onto `CopyWindow`'s matching field (Widgets minor 7) has no consumer either. The
   override path is still live code in a frozen major and is exercised by the library's own suite.
   Its *shape*, though, is pinned only by the library's assumptions about what a host would want. If
   yours is the host with a close control different in kind, you are the first one, and a misfit is
   a library gap on contact.
 - **`skin` (DebugLog) — ZERO consumers**, the same state as `makeCloseButton`, reached the same way.
-  `DebugLog.lua:449` reads `field(d.skin, "table", core.SKIN)`, so a host that passes nothing gets
+  `DebugLog.lua`'s `lib.New` reads `field(d.skin, "table", core.SKIN)`, so a host that passes nothing gets
   Core's table, and every host passes nothing. The 2026-08-02 audit recorded this as one consumer on
-  the strength of a grep that matched a file-local in BankLedger's session window (today
-  `../BankLedger/modules/SessionWindow.lua:484`). That local is
+  the strength of a grep that matched a file-local in BankLedger's session window (on 2026-10-02
+  `BankLedger@cb234238:modules/SessionWindow.lua:484`). That local is
   `local skin = (NS.Browser and NS.Browser.SKIN) or …`, which reads BankLedger's *own* skin table,
   not the library's descriptor field. The census found the same trap a second time: MultiMeters'
   `skin = L["Ka0s skin"]` is a locale key. A grep for a bare key name finds locals. Only reading the
   descriptor tells you who passes one.
 - **`sliderCommit` (OptionsWidgets minor 4) — one consumer: ConsumableMaster**, at
-  `../ConsumableMaster/settings/OptionsSetup.lua:271`. The surface exists so the Macro Bar page keeps
+  `ConsumableMaster@aaabf349:settings/OptionsSetup.lua:271`. The surface exists so the Macro Bar page keeps
   its live drag.
 - **`pairWith` (OptionsWidgets) — one consumer: AuraMaster**. The consumer has changed.
-  `../AuraMaster/settings/Filters.lua:751` and `../AuraMaster/settings/Layout.lua:636` declare
-  pairs, which `../AuraMaster/settings/OptionsSetup.lua:524` routes into `RenderTabbedSchema`.
+  `AuraMaster@9f679b5d:settings/Filters.lua:751` and `AuraMaster@9f679b5d:settings/Layout.lua:636` declare
+  pairs, which `AuraMaster@cca6a88c:settings/OptionsSetup.lua:521` routes into `RenderTabbedSchema`.
   PrettyChat, the consumer this entry named at v1.5.0, now draws its General page through
-  `RenderTabbedSchema` with `nil` in that argument (`../PrettyChat/settings/Panel.lua:141`). The
+  `RenderTabbedSchema` with `nil` in that argument (`PrettyChat@7acf9c03:settings/Panel.lua:141`). The
   surface has had exactly one host at every count, so the second host is still the one that turns
   it into a contract.
 - **The Slash `format` hook (Slash minor 5) — six consumers: AuraMaster, BankLedger,
@@ -959,17 +1197,17 @@ in its major's live document, stamped with the census that first recorded it. If
   unexercised at v1.5.0. It is exercised now. The hosts that pass the color codecs to Slash are
   AuraMaster and ConsumableMaster, and **both also pass `format`**, so the old claim that the two
   sets were disjoint is out of date. Both `format` hooks decode a color row themselves before
-  delegating to `lib.FormatValue` (`../ConsumableMaster/settings/Slash.lua:519-521`,
-  `../AuraMaster/settings/Slash.lua:510`). That is the shape the documented ordering expects, and
+  delegating to `lib.FormatValue` (`ConsumableMaster@a13229f6:settings/Slash.lua:519-521`,
+  `AuraMaster@9f679b5d:settings/Slash.lua:510`). That is the shape the documented ordering expects, and
   `tests/test_slash.lua` ("the format hook takes precedence over the color codec") pins it.
   AbsorbTracker and KickCD, the other two former codec hosts, no longer pass a codec to Slash at
   all. `lib.FormatValue` reads their named-key colors directly. If a host passes both and the
   output surprises it, that is a finding about the ordering, not about the host.
 - **The numeric-enum dropdown (OptionsWidgets minor 5) — three consumers: AuraMaster, BankLedger,
-  LootHistory** (`../AuraMaster/settings/Layout.lua:337-339`,
-  `../BankLedger/settings/Schema.lua:53,127`, `../LootHistory/settings/Schema.lua:279,393`). The
+  LootHistory** (`AuraMaster@9f679b5d:settings/Layout.lua:337-339`,
+  `BankLedger@f8a4a76c:settings/Schema.lua:53,127`, `LootHistory@4ab3dbb9:settings/Schema.lua:279,393`). The
   route is **inferred** from a `values` list on a `type="number"` row (the number arm of
-  `O.RenderField`, `LibKa0s/OptionsWidgets.lua:922`), not opted into. Any number row that grows a
+  `O.RenderField`, in `LibKa0s/OptionsWidgets.lua`), not opted into. Any number row that grows a
   `values` key silently reclassifies from slider to dropdown, with no code change and no test that
   would see it. That warning stands. What has changed is that the inference is now exercised by a
   host. BankLedger and LootHistory spell a `widget = "Dropdown"` key beside `values`, which the
