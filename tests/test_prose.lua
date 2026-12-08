@@ -53,9 +53,13 @@ end
 --- inside the scan, where it read as a broken gate rather than as a directory. `LibKa0s/media/` is
 --- the first subdirectory this library has ever shipped and the first to find that out.
 ---
---- The listing does not recurse, so nothing under `media/` is scanned: it holds art, type and their
---- upstream licenses, none of it this collection's prose. A `.lua` added under there would go
---- unscanned — put shipped code in the payload root, where the two gates below can see it.
+--- The listing does not recurse, so this walk reads nothing under `media/`: it holds art, type and
+--- their upstream licenses. A `.lua` added under there would go unscanned — put shipped code in the
+--- payload root, where the two gates below can see it. The `.md` files under `media/` are another
+--- matter: `fonts/FONTS.md` and the voices' `CREDITS.md` are written by this collection and ship in
+--- every consumer's `libs/LibKa0s/media/`, so the British-spelling case reads them through
+--- `mediaDocs()` below (`LKA-13`, `LK-46` of docs/audits/2026-12-08/). The upstream license texts
+--- beside them are `.txt` and stay unread, as quoted external text.
 --- The three shipped files this gate cannot scan, and the reason is the rule itself.
 ---
 --- `testkit/test_prose.lua` IS a prose gate: it carries localization-§5's `BRITISH` list, which the
@@ -229,8 +233,16 @@ for _, word in ipairs(ALLOWED) do ALLOWED_WORDS[word] = true end
 -- AceTimer fake -- AceTimer's handle field is read in `mock_base.lua`'s
 -- AceTimer fake and in the queue that drains it. A path-scoped exemption that follows the code is
 -- the point of scoping it by path: the row expires the moment nothing matches it.
+--
+-- Two more rows are proper nouns, not deviations, so the register carries no row for them
+-- (localization-§5, *Proper nouns already published* and *Quoted external text*): the Ubuntu font
+-- license's own published name in the shipped font notes, and the published name of the University
+-- of Edinburgh's speech technology research center in one voice's credits, each matched with the
+-- words around it so a generic use of the same spelling in the same file still reddens.
 local RATIFIED = {
   ["LibKa0s/Media.lua"] = { "minimise" },
+  ["LibKa0s/media/fonts/FONTS.md"] = { "ubuntu font licence" },
+  ["LibKa0s/media/sounds/callout/female-bella/CREDITS.md"] = { "school of informatics, the centre" },
   ["testkit/client_globals_live.lua"] = { "ful" .. "fil", "lea" .. "rnt" },
   ["testkit/mock_ace.lua"] = { ".cancelled" },
   ["testkit/mock_base.lua"] = { ".cancelled" },
@@ -325,9 +337,33 @@ local function britishHits(ratified, extra, base, lists)
   return hits
 end
 
+--- Every `.md` under `LibKa0s/media/`, at any depth, as a sorted array of paths. Fails rather than
+--- answering an empty list: the payload ships `fonts/FONTS.md`, so an empty walk is a blind gate.
+local function mediaDocs()
+  local paths, p = {}, io.popen('find LibKa0s/media -type f -name "*.md" 2>/dev/null')
+  if p then
+    for line in p:lines() do
+      local path = line:gsub("[\r\n]+$", "")
+      if path ~= "" then paths[#paths + 1] = path end
+    end
+    p:close()
+  end
+  if #paths == 0 then
+    fail("prose gate: found no .md under LibKa0s/media/ (no `find`?); this gate cannot run, and "
+      .. "must not be reported as passing", 2)
+  end
+  table.sort(paths)
+  return paths
+end
+
+-- red under: the v1.128.0 LibKa0s/media/fonts/FONTS.md, whose two generic uses of the British
+-- spelling of "license" the walk above did not reach.
 test("prose: no British spelling in the shipped library, the shipped kit or the store roots",
 function()
-  local hits = britishHits(RATIFIED, SCAN_BACK)
+  local extra = {}
+  for _, path in ipairs(SCAN_BACK) do extra[#extra + 1] = path end
+  for _, path in ipairs(mediaDocs()) do extra[#extra + 1] = path end
+  local hits = britishHits(RATIFIED, extra)
   assertEqual(table.concat(hits, "\n          "), "",
     "localization-§5 mandates US English and anti-patterns #46 names comments explicitly; these "
     .. "spellings ship to every consumer and no consumer can fix them")
@@ -389,6 +425,7 @@ local AUTHORED_RATIFIED = {
     '*normalised*', '`analys`', '`programme`', '*analysed*', '`minimise`', '`minimise.tga`',
     '"minimise"', '`.cancelled`', '".cancelled"', '`iscancelled`', '"iscancelled"', '`synchronis`',
     '*synchronis-*', '`synchronisation`', '*synchronisation*', '*neighbours*',
+    '"ubuntu font licence"', '"school of informatics, the centre"',
   },
 }
 
