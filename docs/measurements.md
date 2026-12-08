@@ -499,3 +499,10 @@ Measured with the census command on `feat/2026-12-08-collection-sweep`.
 - `tests/test_media.lua`: 1117 -> 763 (`LK-128`), out of the band. The font inventory and license
   section moved to `tests/test_media_fonts.lua` (323, eleven cases) and the shared helpers to
   `tests/fixture_media_files.lua` (68).
+- `tests/test_feed_style.lua`: 1294 -> 923 (`LKA-4`), out of the band. Its trigger (1300 lines, or the
+  next Feed minor's cases) had fired at FeedModel 8 and FeedRow 7 (v1.128.0). The Loot History #43 cases
+  moved to `tests/test_feed_style_43.lua` (294) and the shared bench to `tests/fixture_feed_style.lua`
+  (120).
+- `tests/test_verdict_kernel.lua`: 1092 -> 977 (`LKA-4`), out of the band; *accepted* since `IS-B1` with
+  no tracker. The WoW Forever list section moved to `tests/test_verdict_forever.lua` (93) and the shared
+  helpers to `tests/fixture_verdict_kernel.lua` (59).

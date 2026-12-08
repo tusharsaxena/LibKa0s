@@ -51,6 +51,10 @@ Versions in this block: `LibKa0s-Core-1.0` key **21.2** (Core minor 21); `LibKa0
 - Tests: `tests/test_icon_browser_lease.lua`'s minor case asserts `IconBrowserLease` 1 and the pairing fields, and *the stored pick and the lease live in IconBrowserLease.lua, read at call time* checks each function's source file; `tests/test_icon_browser.lua`'s *IconBrowser.lua alone builds and refuses a non-FileDataID, with no lease file* pins the dependency direction. All three red on the v1.128.0 tree. `tests/majors.lua` gains the file and its `paired` row, and `tests/fixture_icon_browser.lua` loads it by default.
 - `docs/releasing.md` step 2 names `LEASE_MINOR` in `IconBrowserLease.lua`; the README's load-order sentence, module table and layout tree name the file.
 
+### Two more band suites peel (LKA-4)
+
+- `tests/test_feed_style.lua` (1294, its 1300-line-or-next-Feed-minor trigger fired at v1.128.0) peels its Loot History #43 cases (`countEdge` through `barAlpha`, fourteen cases) to `tests/test_feed_style_43.lua`, the shared bench to `tests/fixture_feed_style.lua`; 923 left. `tests/test_verdict_kernel.lua` (1092, *accepted* past its shelf life with no tracker) peels its WoW Forever list section (five cases) to `tests/test_verdict_forever.lua`, the shared helpers to `tests/fixture_verdict_kernel.lua`; 977 left. Pure moves, every case name unchanged, each new suite registered after its parent in `tests/run.lua`; no payload file moves, so nothing is released for it. With `ISS-LK128`'s `tests/test_media.lua`, no suite is left in the band.
+
 ## v1.128.0 — 2026-12-07
 
 Opened 2026-12-07 on `feat/2026-12-07-lh-suite-hook`: Ka0s Loot History's open items after its #48/#44/#40 merge (that repo's plan `docs/superpowers/plans/2026-12-07-open-items.md`, task K1): a public per-suite hook in the test kit, so its leak-gate release stops reading kit internals, and a thinner, softer toast glow.

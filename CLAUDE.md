@@ -178,9 +178,6 @@ The band, measured 2026-12-08, largest first:
   verbs (`pickerTarget` through `O.SkinVerb`). Trigger: 1400 lines.
 - `LibKa0s/OptionsIdList.lua` 1339 — tracked, the `automated-tests-§4` row of 2026-10-07. No seam
   inside it; one is named before the append at the trigger. Trigger: 1350 lines.
-- `tests/test_feed_style.lua` 1294 — on notice, unruled (new at Loot History #43, v1.125.0). A
-  suite. Seam: the #43 cases (`countEdge` through `barAlpha`), to a suite of their own. Trigger: 1300
-  lines, or the next Feed minor's cases.
 - `LibKa0s/Options.lua` 1283 — tracked, the row of 2026-10-07. Seam: the reset walk. Trigger: the
   next member added, or 1400 lines.
 - `LibKa0s/WaypointArrow.lua` 1273 — on notice, unruled. Seam: the right-click menu section (`word`
@@ -199,9 +196,6 @@ The band, measured 2026-12-08, largest first:
 - `LibKa0s/Callout.lua` 1119 — accepted 2026-11-21 with its two peels (`FU-LK-CALLOUT`). Seam: the
   animations section (`ANIM_STEPS` through `stopAnims`), to a secondary paired on its shell.
   Trigger: 1250 lines, or the next Callout minor that adds a function.
-- `tests/test_verdict_kernel.lua` 1092 — accepted (Drop Watcher's kernel suites, ported whole). A
-  suite. Seam: the WoW Forever list section, to a suite of its own beside
-  `tests/test_verdict_offspec.lua`. Trigger: 1250 lines.
 - `LibKa0s/IconBrowser.lua` 1052 — accepted 2026-12-08 (LibKa0s#128): 1205 -> 1052 at
   minor 4, when the stored pick and the lease peeled to `LibKa0s/IconBrowserLease.lua`. Seam left:
   the build half (`buildToolbar` through `buildHint`), to a secondary paired on its shell and handed
@@ -222,9 +216,12 @@ verb, `lib.ProfileNames`, `Sl:ProfileSwitch` and `Sl:CliProfile`) and `LibKa0s/D
 trigger 1000 lines; next seam the logging half, `append` through `CopyText`). `Perf.lua` and
 `Widgets.lua` are one line under theirs.
 
-`tests/test_media.lua` left the band on 2026-12-08 (LibKa0s#128): 1117 -> 763 when the font inventory
-and license section peeled to `tests/test_media_fonts.lua` (323) and the shared helpers to
-`tests/fixture_media_files.lua` (68).
+Three suites left the band on 2026-12-08, each a pure move: `tests/test_media.lua` (1117 -> 763,
+LibKa0s#128; the font inventory and license section to `tests/test_media_fonts.lua`, the shared helpers
+to `tests/fixture_media_files.lua`), `tests/test_feed_style.lua` (1294 -> 923; the Loot History #43
+cases to `tests/test_feed_style_43.lua`, the shared bench to `tests/fixture_feed_style.lua`) and
+`tests/test_verdict_kernel.lua` (1092 -> 977; the WoW Forever list section to
+`tests/test_verdict_forever.lua`, the shared helpers to `tests/fixture_verdict_kernel.lua`).
 
 ## Documentation map
 

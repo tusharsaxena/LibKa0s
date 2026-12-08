@@ -810,7 +810,7 @@ Total.
 - verdict tier token text: TokenUseSlot reads the class phrase and the set <slot> item, in the words it is handed (TT-1)
 - verdict tier token: a host locale table missing a key reads that key as its own word
 
-### test_verdict_kernel.lua (49)
+### test_verdict_kernel.lua (44)
 
 - verdict kernel: every equip location in SLOT_PLAN compares against its slot (retail)
 - verdict kernel: every equip location in SLOT_PLAN compares against its slot (forever)
@@ -856,6 +856,9 @@ Total.
 - verdict kernel: garbage inside the tables never throws
 - verdict kernel: an internal failure is caught and reported as unknown
 - verdict kernel: heirloom protection keeps a slot holding an heirloom from being called an upgrade
+
+### test_verdict_forever.lua (5)
+
 - verdict kernel: on Forever a mail drop for a level 30 Hunter is cantUse with reason armorLevel
 - verdict kernel: on Forever the item's spec list does not lift the armor level rule
 - verdict kernel: on Forever a relic is its class's alone: libram, idol, totem
@@ -1284,7 +1287,7 @@ Total.
 - feed model: exitTime, not fadeTime, times the exit; exit none ends at the hold's end
 - feed model: a drop leaves the way the exit does, over DROP_FADE, from where the row stood
 
-### test_feed_style.lua (63)
+### test_feed_style.lua (49)
 
 - feed style: the container is HIGH, not toplevel, clamped and mouse-off; rows sit above it
 - feed style: overlapping rows and peer feeds sit in distinct level bands (frame-layering-§3)
@@ -1335,6 +1338,9 @@ Total.
 - feed style: the other strings on the line take their width first
 - feed style: the first piece is never dropped, and an overflowing one is bounded to ellipsize
 - feed style: a pooled string bounded by one payload is unbounded for the next
+
+### test_feed_style_43.lua (14)
+
 - feed style: defaults draw as before: the count after the title, the 0.07 crop, the skin's icon edge
 - feed style: countEdge anchors the count at the right edge, the title ellipsizing before it
 - feed style: countEdge bounds a parted title before a plain count, at the same corner
@@ -6875,7 +6881,8 @@ Total.
 | test_verdict.lua | 8 |
 | test_verdict_classdata.lua | 18 |
 | test_verdict_tokens.lua | 19 |
-| test_verdict_kernel.lua | 49 |
+| test_verdict_kernel.lua | 44 |
+| test_verdict_forever.lua | 5 |
 | test_verdict_offspec.lua | 14 |
 | test_verdict_reads.lua | 6 |
 | test_verdict_collect.lua | 13 |
@@ -6890,7 +6897,8 @@ Total.
 | test_toast_stack.lua | 36 |
 | test_feed.lua | 29 |
 | test_feed_model.lua | 37 |
-| test_feed_style.lua | 63 |
+| test_feed_style.lua | 49 |
+| test_feed_style_43.lua | 14 |
 | test_feed_motion.lua | 17 |
 | test_feed_input.lua | 23 |
 | test_feed_close.lua | 11 |
