@@ -758,3 +758,48 @@ test("prose: no `<file>-§N` into one of the standard's eleven unnumbered sectio
     "these sections have no numbered subsections (documentation-\194\1676): cite the bare filename, "
     .. "and name a passage by its heading in words")
 end)
+
+-- ── A live doc cites code by symbol, or pins the line to a commit (documentation-§6) ──────────
+
+-- *Citing the repo's own code* and *Citing another repo's code*: a present-tense citation names a
+-- path and a symbol or heading, never a bare line, and a historical one pins the commit,
+-- `Repo@<sha>:path:line`, whose line never moves. The live docs carried 51 bare `path:line`
+-- citations and some already pointed at the wrong line (`LKA-11`, `LK-45` of
+-- docs/audits/2026-12-08/; `DEPENDENCIES.md` cited `ForeverDB.lua:23` for a statement that had moved
+-- five lines down). Read: the root and `docs/` pages `CLAUDE.md`'s Documentation map registers as
+-- live prose. `docs/api/CONSUMERS.md` is not: it is a census stamped with the version it measured,
+-- and its host `file:line` cells are that measurement. A token counts as a citation when it carries
+-- `<name>.lua:`, `.py:`, `.sh:` or `.xml:` and a digit; it is pinned when it carries `@<sha>:`.
+-- red under: the v1.128.0 `DEPENDENCIES.md`, `docs/releasing.md` and `docs/adoption-prompt.md`.
+local LIVE_DOCS = {
+  "CLAUDE.md", "README.md", "DEPENDENCIES.md", "docs/releasing.md", "docs/adoption-prompt.md",
+  "docs/adoption-report.md", "docs/validate-seeds.md", "docs/record-schema.md",
+  "docs/fast-gate-adoption-prompt.md", "docs/api/README.md", "docs/skins/README.md",
+  "docs/automated-tests/README.md",
+}
+
+test("prose: no unpinned `path:line` citation in the live docs", function()
+  local hits = {}
+  for _, path in ipairs(LIVE_DOCS) do
+    local f = io.open(path, "r")
+    if not f then
+      hits[#hits + 1] = path .. " — cannot be opened"
+    else
+      local n = 0
+      for line in f:lines() do
+        n = n + 1
+        for token in line:gmatch("[^%s`()%[%],;*]+") do
+          local cites = token:find("%.lua:%d") or token:find("%.py:%d") or token:find("%.sh:%d")
+            or token:find("%.xml:%d")
+          if cites and not token:find("@%x%x%x%x%x%x%x+:") then
+            hits[#hits + 1] = path .. ":" .. n .. ": " .. token
+          end
+        end
+      end
+      f:close()
+    end
+  end
+  assertEqual(table.concat(hits, "\n          "), "",
+    "cite the repo's code by path and symbol, or pin a historical line as `Repo@<sha>:path:line` "
+    .. "(documentation-\194\1676)")
+end)

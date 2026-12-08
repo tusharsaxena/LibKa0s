@@ -343,7 +343,7 @@ it has **no `tests/test_panel.lua`**, so a panel regression is invisible to the 
 that file before you start Options, not after.
 
 It is also the clearest remaining case for the landing-page convergence — BankLedger took it at
-`settings/Panel.lua:356` and recorded the cost at `LIBKA0S-11`, so the answer to "what does this look
+`BankLedger@cde66ffe:settings/Panel.lua:356` and recorded the cost at `LIBKA0S-11`, so the answer to "what does this look
 like afterwards" is a screenshot away rather than a judgment call. See below.
 
 ### Suggested module order
@@ -915,7 +915,7 @@ recorded beside them. Each of the rest carries a "no consumer as of vX, kept bec
 in its major's live document, stamped with the census that first recorded it. If you are about to hand-roll something, look there first.
 
 - **`applySkin` (DebugLog minor 4) — two consumers: BankLedger, LootHistory**
-  (`../BankLedger/core/DebugLogSetup.lua:142`, `../LootHistory/core/DebugLogSetup.lua:159`). The
+  (`BankLedger@f8a4a76c:core/DebugLogSetup.lua:142`, `LootHistory@4ab3dbb9:core/DebugLogSetup.lua:159`). The
   count has not moved since v1.5.0. The contract is that you are handed a **fully built** frame with
   `frame.title` and `frame.divider` already assigned. That it tolerates a missing divider is an
   accident of BankLedger's helper, not a promise. If your chrome helper needs anything else on the
@@ -929,29 +929,29 @@ in its major's live document, stamped with the census that first recorded it. If
   `applySkin` and for the same hosts, and it has had a different history. Both hosts that once
   passed it **dropped it deliberately**, because the console and the copy window are the library's
   windows and wear the library's close. The reasoning is written where the key used to be
-  (`../BankLedger/core/DebugLogSetup.lua:146-151`, `../LootHistory/core/DebugLogSetup.lua:163-169`).
+  (`BankLedger@f8a4a76c:core/DebugLogSetup.lua:146-151`, `LootHistory@4ab3dbb9:core/DebugLogSetup.lua:163-169`).
   Its forward onto `CopyWindow`'s matching field (Widgets minor 7) has no consumer either. The
   override path is still live code in a frozen major and is exercised by the library's own suite.
   Its *shape*, though, is pinned only by the library's assumptions about what a host would want. If
   yours is the host with a close control different in kind, you are the first one, and a misfit is
   a library gap on contact.
 - **`skin` (DebugLog) — ZERO consumers**, the same state as `makeCloseButton`, reached the same way.
-  `DebugLog.lua:449` reads `field(d.skin, "table", core.SKIN)`, so a host that passes nothing gets
+  `DebugLog.lua`'s `lib.New` reads `field(d.skin, "table", core.SKIN)`, so a host that passes nothing gets
   Core's table, and every host passes nothing. The 2026-08-02 audit recorded this as one consumer on
-  the strength of a grep that matched a file-local in BankLedger's session window (today
-  `../BankLedger/modules/SessionWindow.lua:484`). That local is
+  the strength of a grep that matched a file-local in BankLedger's session window (on 2026-10-02
+  `BankLedger@cb234238:modules/SessionWindow.lua:484`). That local is
   `local skin = (NS.Browser and NS.Browser.SKIN) or …`, which reads BankLedger's *own* skin table,
   not the library's descriptor field. The census found the same trap a second time: MultiMeters'
   `skin = L["Ka0s skin"]` is a locale key. A grep for a bare key name finds locals. Only reading the
   descriptor tells you who passes one.
 - **`sliderCommit` (OptionsWidgets minor 4) — one consumer: ConsumableMaster**, at
-  `../ConsumableMaster/settings/OptionsSetup.lua:271`. The surface exists so the Macro Bar page keeps
+  `ConsumableMaster@aaabf349:settings/OptionsSetup.lua:271`. The surface exists so the Macro Bar page keeps
   its live drag.
 - **`pairWith` (OptionsWidgets) — one consumer: AuraMaster**. The consumer has changed.
-  `../AuraMaster/settings/Filters.lua:751` and `../AuraMaster/settings/Layout.lua:636` declare
-  pairs, which `../AuraMaster/settings/OptionsSetup.lua:524` routes into `RenderTabbedSchema`.
+  `AuraMaster@9f679b5d:settings/Filters.lua:751` and `AuraMaster@9f679b5d:settings/Layout.lua:636` declare
+  pairs, which `AuraMaster@cca6a88c:settings/OptionsSetup.lua:521` routes into `RenderTabbedSchema`.
   PrettyChat, the consumer this entry named at v1.5.0, now draws its General page through
-  `RenderTabbedSchema` with `nil` in that argument (`../PrettyChat/settings/Panel.lua:141`). The
+  `RenderTabbedSchema` with `nil` in that argument (`PrettyChat@7acf9c03:settings/Panel.lua:141`). The
   surface has had exactly one host at every count, so the second host is still the one that turns
   it into a contract.
 - **The Slash `format` hook (Slash minor 5) — six consumers: AuraMaster, BankLedger,
@@ -959,17 +959,17 @@ in its major's live document, stamped with the census that first recorded it. If
   unexercised at v1.5.0. It is exercised now. The hosts that pass the color codecs to Slash are
   AuraMaster and ConsumableMaster, and **both also pass `format`**, so the old claim that the two
   sets were disjoint is out of date. Both `format` hooks decode a color row themselves before
-  delegating to `lib.FormatValue` (`../ConsumableMaster/settings/Slash.lua:519-521`,
-  `../AuraMaster/settings/Slash.lua:510`). That is the shape the documented ordering expects, and
+  delegating to `lib.FormatValue` (`ConsumableMaster@a13229f6:settings/Slash.lua:519-521`,
+  `AuraMaster@9f679b5d:settings/Slash.lua:510`). That is the shape the documented ordering expects, and
   `tests/test_slash.lua` ("the format hook takes precedence over the color codec") pins it.
   AbsorbTracker and KickCD, the other two former codec hosts, no longer pass a codec to Slash at
   all. `lib.FormatValue` reads their named-key colors directly. If a host passes both and the
   output surprises it, that is a finding about the ordering, not about the host.
 - **The numeric-enum dropdown (OptionsWidgets minor 5) — three consumers: AuraMaster, BankLedger,
-  LootHistory** (`../AuraMaster/settings/Layout.lua:337-339`,
-  `../BankLedger/settings/Schema.lua:53,127`, `../LootHistory/settings/Schema.lua:279,393`). The
+  LootHistory** (`AuraMaster@9f679b5d:settings/Layout.lua:337-339`,
+  `BankLedger@f8a4a76c:settings/Schema.lua:53,127`, `LootHistory@4ab3dbb9:settings/Schema.lua:279,393`). The
   route is **inferred** from a `values` list on a `type="number"` row (the number arm of
-  `O.RenderField`, `LibKa0s/OptionsWidgets.lua:922`), not opted into. Any number row that grows a
+  `O.RenderField`, in `LibKa0s/OptionsWidgets.lua`), not opted into. Any number row that grows a
   `values` key silently reclassifies from slider to dropdown, with no code change and no test that
   would see it. That warning stands. What has changed is that the inference is now exercised by a
   host. BankLedger and LootHistory spell a `widget = "Dropdown"` key beside `values`, which the

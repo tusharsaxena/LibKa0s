@@ -87,8 +87,9 @@ with it.
   1. a ruling already in the flavor's rulings file;
   2. the guard at the site. An assumption absent on a client is normally a rung of a feature-detected
      ladder (`clients-§3`: feature detection, never a client check). Read the site; when it is
-     guarded, rule `keep` and cite the guard's `file:line`, for example "guarded rung: absent on Retail
-     by design, `Compat.lua:394`";
+     guarded, rule `keep` and cite the guard by file and symbol, for example "guarded rung: absent on
+     Retail by design, `Compat.lua`'s `rulesetKey`" (a line number only as `<sha>:path:line`, pinned
+     to the ruled commit, documentation-§6);
   3. the major's API document under `docs/api/<Major>/`, which says what a member answers when the
      client lacks its source;
   4. the *Documented deviations* register in `CLAUDE.md`.
@@ -128,7 +129,7 @@ with it.
 - **Precedent, in this order, never re-litigated:**
   1. a ruling already in the flavor's rulings file;
   2. the seed file's own comments. The one that decides most weapon candidates is the note above
-     `RETAIL.WEAPONS` (`LibKa0s/VerdictClassData.lua:106-108`): a skill the class has but no loot of
+     `RETAIL.WEAPONS` (`LibKa0s/VerdictClassData.lua`): a skill the class has but no loot of
      its primary stat drops for is left out, so a ranged weapon reads as the hunter's alone (its own
      example is a warrior's bow). Devourer's weapon and off-hand rules stay a known limitation until
      smoke-checked (the file's header);
