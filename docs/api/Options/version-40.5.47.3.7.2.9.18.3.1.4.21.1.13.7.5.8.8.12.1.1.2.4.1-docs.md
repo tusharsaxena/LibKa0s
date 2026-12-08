@@ -1,4 +1,4 @@
-# `LibKa0s-Options-1.0` — version 40.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1
+# `LibKa0s-Options-1.0` — version 40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.1.1.2.4.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Options surface points here rather than restating it. It describes the
@@ -8,16 +8,28 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Options-1.0` |
-| Files and minors | `Options.lua` **40** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **46** · `OptionsFlow.lua` **3** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **18** · `OptionsTabbed.lua` **3** · `OptionsHeader.lua` **1** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **21** · `OptionsComposeMaster.lua` **1** · `OptionsScroll.lua` **13** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **7** · `OptionsSkinPicker.lua` **12** · `OptionsSkinPickerQueue.lua` **1** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **4** · `OptionsIconChooser.lua` **1** |
+| Files and minors | `Options.lua` **40** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **47** · `OptionsFlow.lua` **3** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **18** · `OptionsTabbed.lua` **3** · `OptionsHeader.lua` **1** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **21** · `OptionsComposeMaster.lua` **1** · `OptionsScroll.lua` **13** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **8** · `OptionsSkinPicker.lua` **12** · `OptionsSkinPickerQueue.lua` **1** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **4** · `OptionsIconChooser.lua` **1** |
 | Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>` = `39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1` |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.124.0) — the same surface, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.124.0) — the surface less `TextRow`'s `gapBelow`, `Section`'s `gapAbove` and the spacer record, with its unread receivers declared as an implicit `self` |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `OptionsWidgets.lua` additionally requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 14.14.3.3. `OptionsRegistry.lua`, `OptionsIds.lua`, `OptionsIdList.lua` and `OptionsCombat.lua` declare no floor of their own, and neither do `OptionsDrawer.lua`, `OptionsKeybinds.lua` and `OptionsAppearance.lua` (which reads `LibKa0s-Skin-1.0` at call time, not as a floor). `O.IdList` uses `LibKa0s-Item-1.0`'s `LoadItem` when it is present, looked up at call time; it is not a floor, and without it an uncached item stays unnamed. `O.IdInput`'s pre-warm and name lookup use it too, and fall back to `C_Item.RequestLoadItemDataByID` with `C_Timer.After` without it; `OptionsNav.lua` requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 25.31.5.7.4.1. |
-| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 40, OptionsRegistry = 5, OptionsWidgets = 46, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 18, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 7, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 1, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 4, OptionsIconChooser = 1 }` |
+| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 40, OptionsRegistry = 5, OptionsWidgets = 47, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 18, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 8, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 1, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 4, OptionsIconChooser = 1 }` |
 
-## What changed at this version
+## What changed at this version: a note's gap below it (`ISS-LK127`, LibKa0s#127)
+
+Two files move: `OptionsWidgets.lua` 46 -> **47** and `OptionsAppearance.lua` 7 -> **8**; `Options.lua` (already at 40 on this release) rewords `SECTION_TOP_SPACER`'s `INTERNAL:` line, no key published. Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, item `ISS-LK127`. Nothing is opt-out: no shipped page moves until its host asks.
+
+- **`O.TextRow(ctx, text, { gapBelow = true | n })`** (**W47**): a schema row gets `ROW_VSPACER` after its line from the flow engine, and a note a host drew with `TextRow` got nothing, so a note sat flush on the host-drawn control under it (37 sites, 2 in the library). `true` is `ROW_VSPACER` (8), a finite number `>= 0` is itself (`0` none), anything else none. The spacer goes on the same scroll right after the label and is the **second return value**. The default stays none, because `TextRow` returns before the next child exists and an always-on gap would double every hand-written spacer and split text-on-text stacks.
+- **`O.Section(ctx, label, { gapAbove = true })`** (**W47**): `SECTION_TOP_SPACER` (10) above the heading even with `ctx.lastGroup` nil, as on a hand-drawn page. One gap either way. It replaces a copied `10` and a hand-set `ctx.lastGroup`; the scalar itself stays internal (anti-pattern #55).
+- **The spacer record** (**W47**): `O.AddSpacer` records its widget in a weak-keyed library table, read through the internal `lib.__isSpacer(w)` (and `O.__isSpacer`), because a host holder has a spacer's exact shape. The kit's `Kit.flushNotes` (revision 72) reads it. AceGUI pooling can leave a stale record on a reused widget in game; that only hides a flush note.
+- **The library's own pages:** the Skin tab's skin section (`OptionsAppearance.lua` 8) puts one `O.ROW_VSPACER` spacer after its last note, above the radio group, where the note sat flush. (`LibKa0s-Verdict-1.0`'s editor notes and `LibKa0s-Callout-1.0`'s sample line take `gapBelow` in their own majors.)
+- **What a consumer owes at its re-vendor:** nothing unless it opts in; no new member to bind, since both are options on members every host binds. An adopter writes a red `<Page> has no flush note` case first (`assertEqual(#T.flushNotes(ctx.scroll), 0)`), then adds `gapBelow = true` at each site and deletes any hand-written `AddSpacer(scroll, O.ROW_VSPACER)` the option replaces, so no gap doubles.
+
+Cases: `tests/test_options_landing.lua` (nine: `gapBelow` true, a number, 0/false/nil, bad values, no scroll; `gapAbove` with `lastGroup` nil, without opts, with `lastGroup` set; the spacer record), `tests/test_options_appearance.lua` (*a spacer separates the skin section's last note from its choices*), `tests/test_kit_flush_notes.lua` (five).
+
+## What changed at this version, too: lint (`LKA-7`)
 
 **Lint only; the contract does not move.** `.luacheckrc`'s top-level `ignore = { "212/self", "212/event", "432/self" }` is gone, because the standard's lint section forbids any top-level `ignore` from v2.127.0 (`LKA-7` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, `LK-52` of `docs/audits/2026-12-08/`). In `Options.lua` (minor 40), every function that declared an implicit `self` and never read it now names that receiver `_`: `function lib.New(_, d)` where it read `function lib:New(d)`, and the same for an instance method that closes over its instance. A host calls each one exactly as before, with a colon, and the receiver lands in `_`. No member, argument, return value, string, chat line or floor moves, so the manifest differs from the previous version's only in the minor.
 
@@ -2589,10 +2601,10 @@ Everything `lib:New(descriptor)` returns on the instance.
 | `EnsureDefaultsButton(panel)` | O1 | Builds the header's Defaults button on the panel's **first OnShow**, never at build time. Idempotent, and a no-op on a panel that did not ask. |
 | `EnsureScroll(ctx)` | O1 | The lazy AceGUI ScrollFrame, patched for an always-visible scrollbar. |
 | `ClearScroll(ctx)` | O1 (`lastSubgroup`: **O14**) | Release the children, reset **both** heading trackers (`ctx.lastGroup` and `ctx.lastSubgroup`), and **reassign** `ctx.refreshers`. |
-| `Section(ctx, label)` | W1 | A full-width Heading, with the inter-section spacers. |
-| `AddSpacer(scroll, height)` | W1 | An invisible full-width row. |
+| `Section(ctx, label, opts)` | W1 (`opts.gapAbove`: **W47**) | A full-width Heading, with the inter-section spacers. From W47 `opts.gapAbove = true` draws `SECTION_TOP_SPACER` above the heading even when `ctx.lastGroup` is nil (a hand-drawn page), one gap either way. |
+| `AddSpacer(scroll, height)` | W1 (recorded: **W47**) | An invisible full-width row. From W47 the library records the spacer it made (internal `lib.__isSpacer`, also `O.__isSpacer`), which the kit's `Kit.flushNotes` reads; no return or argument changes. |
 | `LabelFont(widget, fontName)` | **W43** | Give an AceGUI text widget's `label` the `_G` font object `fontName` without taking the skin's face off it: the font is the stock one, and sets the size the skin scales. A missing label, or a name the client does not have, does nothing. |
-| `TextRow(ctx, text, opts)` | **W6** | A full-width Label, left-justified, added to `EnsureScroll(ctx)` and returned. `opts.fontObject` is a `_G` font-object **name**; `opts.justify` defaults to `"LEFT"`. Returns nil when AceGUI or the scroll is absent. Owns the `w.label` / `SetJustifyH` / `SetFontObject` guard pair **once**. |
+| `TextRow(ctx, text, opts)` | **W6** (`opts.gapBelow`, the second return: **W47**) | A full-width Label, left-justified, added to `EnsureScroll(ctx)` and returned. `opts.fontObject` is a `_G` font-object **name**; `opts.justify` defaults to `"LEFT"`; from W47 `opts.gapBelow` adds a spacer after it (`true`: `ROW_VSPACER`) and the spacer is the second return value. Returns nil when AceGUI or the scroll is absent. Owns the `w.label` / `SetJustifyH` / `SetFontObject` guard pair **once**. |
 | `BuildLandingPage(ctx, spec)` | **W6** | The whole landing body: clear, logo, one-liner, then a heading and its rows per section. See [The landing page](#the-landing-page). |
 | `AttachTooltip(widget, label, tooltip)` | W1 | Works on AceGUI widgets and on plain frames. |
 | `InlineButtonPair(ctx, left, right)` | W1 | Two action buttons (not settings) in one Flow row, each inset to `BUTTON_PAIR_REL`. A **nil** `right` draws the left button alone, at the pair's width, so it still lines up with every other page's — which is the shape a frameless addon's Master controls tab needs. A throwing `onClick` is reported, never propagated into AceGUI's dispatch. A spec carrying **no** `onClick` is reported once at BUILD time (`lib.STRINGS.DEAD_BUTTON`, naming the button's text) and drawn anyway — the composer emits the master group's two resets unconditionally, so a host that never supplied `onResetAll`/`onResetPosition` is told rather than shipping a live-looking button that swallows the click. **From W16**, drawn inside a disabled render (`RenderRows`' `opts.disabled`, or a disabled `ChoiceGrid` / `IdInput` / `IdList`), both buttons are drawn disabled. |
@@ -2686,15 +2698,17 @@ Everything `lib:New(descriptor)` returns on the instance.
 
 New at `OptionsWidgets.lua` minor 6 / `Options.lua` minor 6.
 
-### `O.TextRow(ctx, text, opts)` → widget or `nil`
+### `O.TextRow(ctx, text, opts)` → widget, spacer or `nil`
 
-A full-width AceGUI `Label`, left-justified, added to `O.EnsureScroll(ctx)` and returned. A no-op
-returning `nil` when AceGUI or the scroll is absent, like every other maker here.
+A full-width AceGUI `Label`, left-justified, added to `O.EnsureScroll(ctx)` and returned, with the
+spacer `opts.gapBelow` drew as the second value (nil when none; **W47**). A no-op returning `nil`
+when AceGUI or the scroll is absent, like every other maker here.
 
 | `opts` field | Type | Meaning |
 |---|---|---|
 | `fontObject` | string | A `_G` font-object **name** (`"GameFontHighlight"`), applied only when both `widget.label.SetFontObject` and `_G[name]` exist. A name rather than the object itself, so a host declaring a spec at file load does not have to have resolved a global yet. |
 | `justify` | string | Defaults to `"LEFT"`. |
+| `gapBelow` | `true` \| number | **Since W47.** `true` adds `O.AddSpacer(scroll, ROW_VSPACER)` (8) after the label, the gap a schema row gets after its line; a finite number `>= 0` adds a spacer of that height (`0` none). `nil`, `false`, a negative, NaN, infinity or any other value adds none and never raises. Use it under a note that sits on a control the host draws itself (a button pair, a `RenderGrid` line, an id list, a raw holder), which no flow line follows; the kit's `Kit.flushNotes(container)` is the check that one was not forgotten. |
 
 It earns its place independently of the landing page: it owns the
 `if w.label and w.label.SetJustifyH then` / `SetFontObject` pair **once**. That pair was written out

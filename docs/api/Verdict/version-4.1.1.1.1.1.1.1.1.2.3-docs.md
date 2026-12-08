@@ -1,4 +1,4 @@
-# `LibKa0s-Verdict-1.0` — version 4.1.1.1.1.1.1.1.1.2.2
+# `LibKa0s-Verdict-1.0` — version 4.1.1.1.1.1.1.1.1.2.3
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Verdict surface points here rather than restating it. It describes the
@@ -8,13 +8,13 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Verdict-1.0` |
-| Files and minors | `Verdict.lua` minor **4** · `VerdictConstants.lua` minor **1** · `VerdictClassData.lua` minor **1** · `VerdictTierTokens.lua` minor **1** · `VerdictEvaluate.lua` minor **1** · `VerdictReads.lua` minor **1** · `VerdictCollect.lua` minor **1** · `VerdictFacts.lua` minor **1** · `VerdictScore.lua` minor **1** · `VerdictGear.lua` minor **2** · `VerdictSettings.lua` minor **2** (the ten secondaries paired on `Verdict.lua`'s minor) |
+| Files and minors | `Verdict.lua` minor **4** · `VerdictConstants.lua` minor **1** · `VerdictClassData.lua` minor **1** · `VerdictTierTokens.lua` minor **1** · `VerdictEvaluate.lua` minor **1** · `VerdictReads.lua` minor **1** · `VerdictCollect.lua` minor **1** · `VerdictFacts.lua` minor **1** · `VerdictScore.lua` minor **1** · `VerdictGear.lua` minor **2** · `VerdictSettings.lua` minor **3** (the ten secondaries paired on `Verdict.lua`'s minor) |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 3.1.1.1.1.1.1.1.1.2.2](./version-3.1.1.1.1.1.1.1.1.2.2-docs.md) (v1.120.0) — the same surface, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 3.1.1.1.1.1.1.1.1.2.2](./version-3.1.1.1.1.1.1.1.1.2.2-docs.md) (v1.120.0) — the same surface, with its unread receivers declared as an implicit `self` and each editor tab's note 6 px above its grid |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `LibKa0s-Compat-1.0`, `LibKa0s-Item-1.0` and `LibKa0s-Role-1.0` read at call time by the reads, each optional |
-| Confirm in-game | `LibStub("LibKa0s-Verdict-1.0").MODULES` → `{ Verdict = 4, VerdictConstants = 1, VerdictClassData = 1, VerdictTierTokens = 1, VerdictEvaluate = 1, VerdictReads = 1, VerdictCollect = 1, VerdictFacts = 1, VerdictScore = 1, VerdictGear = 2, VerdictSettings = 2 }` |
+| Confirm in-game | `LibStub("LibKa0s-Verdict-1.0").MODULES` → `{ Verdict = 4, VerdictConstants = 1, VerdictClassData = 1, VerdictTierTokens = 1, VerdictEvaluate = 1, VerdictReads = 1, VerdictCollect = 1, VerdictFacts = 1, VerdictScore = 1, VerdictGear = 2, VerdictSettings = 3 }` |
 
 > **Consumers at the tag: none yet.** Built in Ka0s Drop Watcher's plan
 > `docs/superpowers/plans/2026-11-27-itemsearch-split.md` (tasks B1 to B4, DropWatcher#19). Its two
@@ -22,7 +22,11 @@
 > its loot feed and group-side judging) and Ka0s Item Search (task C3, its tooltip block and window,
 > `client = "forever"`). The promotion record below is the owner's ruling R4.
 
-## What changed at this version
+## What changed at this version: the editor notes take the row gap (`ISS-LK127`, LibKa0s#127)
+
+`VerdictSettings.lua` moves 2 -> **3**. No member, row, word or default changes. Each editor tab's lead note (Weights' "Used when Score with is My weights, ..." and Unwanted types' "Ticked types are never called ...") is drawn with `O.TextRow(ctx, text, { fontObject = "GameFontHighlightSmall", gapBelow = true })` (Options' `OptionsWidgets.lua` minor 47), so the gap between the note and the `RenderGrid` line under it is `O.ROW_VSPACER`, 8, where a copied 6 stood: two pixels more, visible to the owner. Under an Options copy older than minor 47 the note adds the same `O.ROW_VSPACER` spacer itself, so the gap never goes missing whichever copy won. Case: `tests/test_verdict_settings.lua`, *each tab's note is followed by one ROW_VSPACER gap, through TextRow's gapBelow (LibKa0s#127)*.
+
+## What changed at this version, too: lint (`LKA-7`)
 
 **Lint only; the contract does not move.** `.luacheckrc`'s top-level `ignore = { "212/self", "212/event", "432/self" }` is gone, because the standard's lint section forbids any top-level `ignore` from v2.127.0 (`LKA-7` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, `LK-52` of `docs/audits/2026-12-08/`). In `Verdict.lua` (minor 4), every function that declared an implicit `self` and never read it now names that receiver `_`: `function lib.New(_, d)` where it read `function lib:New(d)`, and the same for an instance method that closes over its instance. A host calls each one exactly as before, with a colon, and the receiver lands in `_`. No member, argument, return value, string, chat line or floor moves, so the manifest differs from the previous version's only in the minor.
 

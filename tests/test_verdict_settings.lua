@@ -67,9 +67,9 @@ end
 
 -- ── the version ──────────────────────────────────────────────────────────────────────────────
 
-test("verdict settings: VerdictSettings is at minor 2, paired on the Verdict shell's minor", function()
-  assertEqual(V.MODULES.VerdictSettings, 2)
-  assertEqual(V.__settingsMinor, 2)
+test("verdict settings: VerdictSettings is at minor 3, paired on the Verdict shell's minor", function()
+  assertEqual(V.MODULES.VerdictSettings, 3)
+  assertEqual(V.__settingsMinor, 3)
   assertEqual(V.__settingsShellMinor, V.MINOR)
   for _, name in ipairs({ "Rows", "Section", "Tabs", "Defaults" }) do
     assertEqual(type(St[name]), "function", "lib.Settings." .. name)
@@ -260,6 +260,26 @@ test("verdict settings: Weights draws your class's specs as a sub-strip and one 
   assertTrue(find(scroll, "Slider", "Intellect") ~= nil, "the spec's primary stat")
   assertNil(find(scroll, "Slider", "Strength"), "and not another's")
   assertTrue(find(scroll, "Slider", "Haste") ~= nil)
+end)
+
+test("verdict settings: each tab's note is followed by one ROW_VSPACER gap, through TextRow's gapBelow (LibKa0s#127)", function()
+  for _, tab in ipairs({ "weights", "undesired" }) do
+    local spec = host("retail")
+    local O, ctx, scroll = page()
+    St.Section(ctx, O, spec, tab)
+    local kids, at = scroll.children, nil
+    for i, w in ipairs(kids) do
+      if w.type == "Label" and type(w.text) == "string" and w.text:find("specialization") or
+         (w.type == "Label" and type(w.text) == "string" and w.text:find("^Used when")) then
+        at = at or i
+      end
+    end
+    assertTrue(at ~= nil, tab .. ": the note is on the page")
+    local gap = kids[at + 1]
+    assertTrue(gap ~= nil and O.__isSpacer(gap), tab .. ": a library spacer follows the note")
+    assertEqual(gap.height, O.ROW_VSPACER, tab .. ": the schema row gap, 8 (was a copied 6)")
+    assertTrue(not O.__isSpacer(kids[at + 2]), tab .. ": one gap, not two")
+  end
 end)
 
 local function weightsTab(spec)

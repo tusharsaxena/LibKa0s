@@ -104,8 +104,9 @@ lib.LAYOUT = {
   DEFAULTS_W    = 110,
 
   -- Inter-row spacing inside the two-column flow.
-  -- INTERNAL: SECTION_TOP_SPACER — emitted by O.Section; a host draws sections through that
-  -- function rather than measuring them.
+  -- INTERNAL: SECTION_TOP_SPACER — emitted by O.Section, and reached through O.Section's
+  -- opts.gapAbove on a hand-drawn page (OptionsWidgets minor 47); a host draws sections through
+  -- that function rather than measuring them.
   -- INTERNAL: SECTION_BOTTOM_SPACER — same, and it is pinned equal to LANDING_GAP_HEAD below.
   ROW_VSPACER           = 8,
   SECTION_TOP_SPACER    = 10,

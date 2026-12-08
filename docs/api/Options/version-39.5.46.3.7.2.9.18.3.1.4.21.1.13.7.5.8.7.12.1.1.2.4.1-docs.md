@@ -13,7 +13,7 @@
 | Shipped in | v1.124.0 |
 | Status | Superseded |
 | Supersedes | [version 39.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.17.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.123.0) — the same surface, with `O.PageBanner` holding three `acts` beside its picker rather than four. |
-| Superseded by | [version 40.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-40.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) |
+| Superseded by | [version 40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.1.1.2.4.1](./version-40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.1.1.2.4.1-docs.md) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `OptionsWidgets.lua` additionally requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 14.14.3.3. `OptionsRegistry.lua`, `OptionsIds.lua`, `OptionsIdList.lua` and `OptionsCombat.lua` declare no floor of their own, and neither do `OptionsDrawer.lua`, `OptionsKeybinds.lua` and `OptionsAppearance.lua` (which reads `LibKa0s-Skin-1.0` at call time, not as a floor). `O.IdList` uses `LibKa0s-Item-1.0`'s `LoadItem` when it is present, looked up at call time; it is not a floor, and without it an uncached item stays unnamed. `O.IdInput`'s pre-warm and name lookup use it too, and fall back to `C_Item.RequestLoadItemDataByID` with `C_Timer.After` without it; `OptionsNav.lua` requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 25.31.5.7.4.1. |
 | Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 39, OptionsRegistry = 5, OptionsWidgets = 46, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 18, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 7, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 1, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 4, OptionsIconChooser = 1 }` |
 
@@ -4590,6 +4590,6 @@ it got.
 - `AppearanceRows`: no consumer as of v1.83.0, kept because `AppearanceTab` calls it; a host takes the tab whole, and the hits are degradation stubs.
 - `KeybindRows`: no consumer as of v1.83.0, kept because `KeybindingsTab` calls it; a host takes the tab whole, and the hits are degradation stubs.
 
-## Moving to version 40.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1
+## Moving to version 40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.1.1.2.4.1
 
-**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `Options` 39 re-pins it. See [version 40.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-40.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md).
+**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `Options` 39 re-pins it. See [version 40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.1.1.2.4.1](./version-40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.1.1.2.4.1-docs.md).

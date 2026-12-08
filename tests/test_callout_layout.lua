@@ -63,10 +63,10 @@ end
 
 -- ── the version ──────────────────────────────────────────────────────────────────────────────
 
-test("callout layout: CalloutSettings is at minor 6, and an instance carries SettingsTab", function()
+test("callout layout: CalloutSettings is at minor 7, and an instance carries SettingsTab", function()
   local c, _, _, _, Callout = newCallout()
-  assertEqual(Callout.MODULES.CalloutSettings, 6)
-  assertEqual(Callout.__settingsMinor, 6)
+  assertEqual(Callout.MODULES.CalloutSettings, 7)
+  assertEqual(Callout.__settingsMinor, 7)
   assertEqual(type(c.SettingsTab), "function")
   assertEqual(table.concat(Callout.SETTINGS_SIDE_TABS, ","), "look,sound")
   assertEqual(Callout.PLAY_COUNTDOWN, "countdown10")
@@ -200,6 +200,19 @@ test("callout layout: the one tab's preview block draws no sample line (minor 5)
   assertTrue(c:BuildSettings(ctx2, { options = O2, tab = "look" }).preview ~= nil, "a legacy tab keeps the line")
   local O3, ctx3 = page()
   assertTrue(c:BuildSettings(ctx3, { options = O3 }).preview ~= nil, "and so does the build with no tab")
+end)
+
+test("callout layout: the sample line is followed by one ROW_VSPACER gap, not flush on its buttons (LibKa0s#127)", function()
+  local c = newCallout()
+  local O, ctx, scroll = page()
+  local view = c:BuildSettings(ctx, { options = O })
+  local label = view.preview
+  assertTrue(label ~= nil, "the build with no tab draws the sample line")
+  local at = topIndex(scroll, label)
+  local gap = scroll.children[at + 1]
+  -- red under: the line drawn flush on InlineButtonPair's row
+  assertTrue(gap ~= nil and O.__isSpacer(gap), "a library spacer follows the sample line")
+  assertEqual(gap.height, O.ROW_VSPACER)
 end)
 
 test("callout layout: a Look row writes the host db; the legacy tab's preview repaints", function()

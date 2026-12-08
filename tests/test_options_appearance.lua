@@ -132,6 +132,24 @@ function()
   assertTrue(hasText(ctx, "Skin source"), "the source heading")
 end)
 
+test("appearance: a spacer separates the skin section's last note from its choices (LibKa0s#127)", function()
+  local _, Skin, lib = env()
+  local store = register(Skin, OWNER)
+  local O, ctx = page(lib, OWNER)
+  local view = O.AppearanceRows(ctx, specFor(store))
+  local parent = ctx.scroll
+  local at
+  for i, w in ipairs(parent.children) do
+    if w == view.note then at = i end
+  end
+  assertTrue(at ~= nil, "the note is on the page's scroll")
+  local gap = parent.children[at + 1]
+  -- red under: the note drawn flush on the skins' radio group
+  assertTrue(gap ~= nil and O.__isSpacer(gap), "a library spacer follows the note")
+  assertEqual(gap.height, O.ROW_VSPACER)
+  assertTrue(not O.__isSpacer(parent.children[at + 2]), "one gap, not two")
+end)
+
 test("appearance: a skin pick moves the Skin major, then writes through the seam, and repaints live", function()
   local m, Skin, lib = env()
   local store = register(Skin, OWNER)

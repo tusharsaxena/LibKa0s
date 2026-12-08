@@ -6,19 +6,21 @@
 
 | | |
 |---|---|
-| Payload | `testkit/`, the files [version 70](version-70-docs.md) lists |
+| Payload | `testkit/`, the files [version 70](version-70-docs.md) lists, and `flush_notes.lua` (new at 72) |
 | Version | **72** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.129.0 |
 | Status | **Current** |
-| Supersedes | [version 71](version-71-docs.md) — five fake methods naming an unread receiver `_`, an `M.__fire` whose allocation no longer tracks unrelated registrations, and two new members, `M.__hooks()` and `M.__fireHooks(filter, ...)` |
+| Supersedes | [version 71](version-71-docs.md) — five fake methods naming an unread receiver `_`, an `M.__fire` whose allocation no longer tracks unrelated registrations, two new members, `M.__hooks()` and `M.__fireHooks(filter, ...)`, and `Kit.flushNotes` in a new file |
 | Superseded by | — |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `72` |
 
-Everything revision 71 describes is unchanged here except what follows. No file is added or removed,
-and no kit suite is added, removed or renamed. Two public members are added, `M.__hooks()` and
-`M.__fireHooks(filter, ...)`, both **Since 72**; none is removed or renamed. `Kit.VERSION` is 72.
+Everything revision 71 describes is unchanged here except what follows. One file is added,
+`flush_notes.lua`, which `framework.lua` loads beside `glyphs.lua`; none is removed, and no kit suite
+is added, removed or renamed. Three public members are added, `M.__hooks()`,
+`M.__fireHooks(filter, ...)` and `Kit.flushNotes(container [, allow [, isSpacer]])` (published by
+`Kit.expose`), all **Since 72**; none is removed or renamed. `Kit.VERSION` is 72.
 
 ## What changed
 
@@ -100,3 +102,24 @@ its hooks are then not in `M.__hooks()`.
 Copy the whole folder again. A suite that pins `KIT_VERSION` at 71 re-pins it at 72. A suite whose
 offline perf ceiling was measured over `M.__fire` may re-pin it downward after re-measuring; nothing
 else moves unless a suite adopts `M.__fireHooks`.
+
+### `Kit.flushNotes`: a note flush on the control below it (`ISS-LK127`, LibKa0s#127)
+
+`flush_notes.lua` (new) adds `Kit.flushNotes(container [, allow [, isSpacer]])`, published by
+`Kit.expose` as `T.flushNotes`. It walks `container.children` in order and answers a list of every text
+child (AceGUI type `"Label"` or `"InteractiveLabel"`) whose next sibling is not text, not a `"Heading"`
+and not a library spacer, each `{ index = i, text = <its text>, next = <the next child's type> }`; an
+empty list is a clean page, and a trailing line or an empty container is clean. `allow` is an optional
+set of texts a host has ruled may sit flush. `isSpacer` is an optional predicate; by default it is
+LibKa0s-Options-1.0's internal `lib.__isSpacer` (OptionsWidgets minor 47), found through the LibStub
+`Kit.expose` was handed, which answers true for a widget `O.AddSpacer` made. With no such copy loaded
+nothing is a spacer, so every gap reads as missing: the check fails rather than passing silently. Only
+the children of `container` are walked; a note in a nested group is checked by passing that group.
+
+```lua
+assertEqual(#T.flushNotes(ctx.scroll), 0, "a note sits flush on the control below it")
+```
+
+It is what keeps `O.TextRow(ctx, text, { gapBelow = true })` from being forgotten: each adopting addon
+writes one such case per settings page it fixes, red before the fix. `tests/test_kit_flush_notes.lua`
+(five cases) pins it here.

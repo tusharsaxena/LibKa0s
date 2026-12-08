@@ -64,7 +64,13 @@ if not Pool or (Pool.MINOR or 0) < NEEDS_POOL then return end
 -- Slider ignores an Enter on text that is not a number and never re-reads the box when it loses
 -- focus, so what was typed stayed on screen beside a value it never stored. makeSlider now puts the
 -- box back to the slider's value on such an Enter and on every focus loss (sliderBoxGuard, below).
-local WIDGETS_MINOR = 46
+-- Minor 47 (LibKa0s#127, ISS-LK127 of Ka0sAddonsCommonTasks docs/2026-12-08-COLLECTION_SWEEP):
+-- O.TextRow takes opts.gapBelow, the gap a schema row gets after its line, so a note a host draws
+-- stops sitting flush on the control below it, and answers the spacer as its second value;
+-- O.Section takes opts.gapAbove, SECTION_TOP_SPACER above a heading on a hand-drawn page; and
+-- O.AddSpacer records its widget (lib.__isSpacer, internal), which the kit's Kit.flushNotes reads.
+-- Both options are opt-in: no shipped page moves until its host asks.
+local WIDGETS_MINOR = 47
 -- Paired on the SHELL's minor as well as this file's own — see OptionsScroll.lua for why the
 -- file's own counter is not enough.
 if lib.__widgetsMinor and lib.__widgetsMinor >= WIDGETS_MINOR
@@ -76,6 +82,27 @@ lib.MODULES = lib.MODULES or {}
 lib.MODULES.OptionsWidgets = WIDGETS_MINOR
 
 local L = lib.LAYOUT
+
+-- THE SPACERS O.AddSpacer MADE (minor 47). A host's holder (a SimpleGroup with no layout and a
+-- fixed height) has exactly a spacer's shape, so only a record can tell them apart. Weak keys: the
+-- record keeps no widget alive. AceGUI pools widgets, so a spacer released and reused as a host's
+-- holder can keep its entry; that only hides a flush note from the kit's check, never fails a clean
+-- page, and the headless kit does not pool. Adopted by a newer copy, never replaced, so an older
+-- copy's spacers stay known. Internal: read through lib.__isSpacer, by the kit alone.
+lib.__spacers = lib.__spacers or setmetatable({}, { __mode = "k" })
+
+--- Did O.AddSpacer make `w`? Internal (Kit.flushNotes).
+function lib.__isSpacer(w)
+  return type(w) == "table" and lib.__spacers[w] == true
+end
+
+-- A gap option's height: `true` is the schema row gap, a finite number >= 0 is itself, anything
+-- else (nil, false, a negative, NaN, infinity, a string) is none. 0 draws nothing.
+local function gapHeight(v)
+  if v == true then return L.ROW_VSPACER end
+  if type(v) ~= "number" or v ~= v or v <= 0 or v == math.huge then return nil end
+  return v
+end
 
 -- Live-preview color drags fire at up to 60 Hz. 50 ms is slow enough that a sustained drag costs
 -- a handful of writes a second rather than sixty, and fast enough that the preview still tracks
@@ -523,17 +550,24 @@ function lib.__AttachWidgets(O, d)
     sp:SetFullWidth(true)
     sp:SetHeight(height)
     scroll:AddChild(sp)
+    lib.__spacers[sp] = true
     return sp
   end
+  O.__isSpacer = lib.__isSpacer
+
 
   --- A section heading: an AceGUI Heading, which renders as a label flanked by side dividers, so
   --- one widget delivers both the separator and the title.
-  function O.Section(ctx, label)
+  ---
+  --- `opts` is optional (minor 47): `opts.gapAbove = true` draws SECTION_TOP_SPACER above the
+  --- heading even when ctx.lastGroup is nil, as on a hand-drawn page where no RenderRows has set
+  --- it. One gap either way, never two.
+  function O.Section(ctx, label, opts)
     local scroll = O.EnsureScroll(ctx)
     if not scroll then return end
 
     -- Only between sections, never above the first: a leading gap reads as a broken top margin.
-    if ctx.lastGroup ~= nil then
+    if ctx.lastGroup ~= nil or (type(opts) == "table" and opts.gapAbove == true) then
       O.AddSpacer(scroll, L.SECTION_TOP_SPACER)
     end
 
@@ -558,7 +592,12 @@ function lib.__AttachWidgets(O, d)
   ---
   --- `opts` is optional: `opts.fontObject` is a _G font-object NAME ("GameFontHighlight"), applied
   --- only when both the FontString and the global exist; `opts.justify` defaults to "LEFT".
-  --- Returns nil, having drawn nothing, when AceGUI or the scroll is absent.
+  --- `opts.gapBelow` (minor 47): `true` adds O.AddSpacer(scroll, ROW_VSPACER) after the label, the
+  --- gap a schema row gets after its line; a number >= 0 adds a spacer of that height (0 none);
+  --- nil, false or anything else adds none. Use it under a note that sits on a control the host
+  --- draws itself, which no flow line follows.
+  --- Returns the label and the spacer (nil when none was drawn); nil, having drawn nothing, when
+  --- AceGUI or the scroll is absent.
   ---
   --- This owns the `if w.label and w.label.SetJustifyH` / SetFontObject guard pair ONCE. That pair
   --- was written out per text widget per host — 28 times across six repos — and every copy is a
@@ -576,7 +615,8 @@ function lib.__AttachWidgets(O, d)
       w.label:SetJustifyH(opts.justify or "LEFT")
     end
     scroll:AddChild(w)
-    return w
+    local gap = gapHeight(opts.gapBelow)
+    return w, gap and O.AddSpacer(scroll, gap) or nil
   end
 
   --- Render a whole landing-page body: logo, one-liner, then a heading and its rows per section.

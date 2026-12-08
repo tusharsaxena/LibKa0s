@@ -1017,9 +1017,9 @@ Total.
 - verdict instances: a stood-down instance asks the client for no item
 - verdict instances: Judge twice on a loading item tells the host once
 
-### test_verdict_settings.lua (24)
+### test_verdict_settings.lua (25)
 
-- verdict settings: VerdictSettings is at minor 2, paired on the Verdict shell's minor
+- verdict settings: VerdictSettings is at minor 3, paired on the Verdict shell's minor
 - verdict settings: the six defaults are Drop Watcher's (defaults/Profile.lua comparison)
 - verdict settings: Rows answers the six rows at the host's root, in Drop Watcher's order and shape
 - verdict settings: the rows' checks are Drop Watcher's
@@ -1034,6 +1034,7 @@ Total.
 - verdict settings: the import's line says what came in, or why nothing did
 - verdict settings: Reads.SpecName and Reads.TalentTreeNames answer their absent values
 - verdict settings: Weights draws your class's specs as a sub-strip and one slider per stat
+- verdict settings: each tab's note is followed by one ROW_VSPACER gap, through TextRow's gapBelow (LibKa0s#127)
 - verdict settings: a weight slider hands the whole map to spec.set, for the spec on screen
 - verdict settings: on Forever the strip opens on your top talent tree
 - verdict settings: the Pawn import box replaces the spec on screen's weights and says what came in
@@ -1575,7 +1576,7 @@ Total.
 
 ### test_callout_settings.lua (34)
 
-- callout settings: CalloutSettings is at minor 6, paired on the Callout shell's minor
+- callout settings: CalloutSettings is at minor 7, paired on the Callout shell's minor
 - callout settings: the rows are Look, Sound then Texts, each path-less and bound to the instance
 - callout settings: the Texts tab has a color per kind, and a text box and a mute per stock key
 - callout settings: text to speech rows are there only while the client lists a voice
@@ -1638,14 +1639,15 @@ Total.
 - callout schema: a stored color is read in either shape
 - callout schema: a host's colorEncode decides the shape the instance writes
 
-### test_callout_layout.lua (17)
+### test_callout_layout.lua (18)
 
-- callout layout: CalloutSettings is at minor 6, and an instance carries SettingsTab
+- callout layout: CalloutSettings is at minor 7, and an instance carries SettingsTab
 - callout layout: SettingsTab answers one host tab, Callout, that draws the side layout
 - callout layout: a Preview heading over the preview block, then side tabs Look and Sound
 - callout layout: Look holds the face rows and the Colors section; no Sound rows, no stock texts
 - callout layout: the Sound side tab draws the voice rows, and the choice holds across a redraw
 - callout layout: the one tab's preview block draws no sample line (minor 5); the rest stays
+- callout layout: the sample line is followed by one ROW_VSPACER gap, not flush on its buttons (LibKa0s#127)
 - callout layout: a Look row writes the host db; the legacy tab's preview repaints
 - callout layout: an Options copy without SideTabs draws Look and Sound under their headings
 - callout layout: an unknown layout answers nil; the layout wins over a tab
@@ -4201,7 +4203,7 @@ Total.
 - seams: PositionBlock with no onReset has no hook, and never writes to its spec
 - seams: PositionBlock takes the record-backed arm
 
-### test_options_landing.lua (18)
+### test_options_landing.lua (27)
 
 - widgets: TextRow adds a full-width Label carrying the text
 - widgets: TextRow left-justifies by default and honors an explicit justify
@@ -4221,6 +4223,15 @@ Total.
 - widgets: the gap under a landing heading is emitted once, by Section
 - widgets: BuildLandingPage tolerates a nil spec and an empty one
 - widgets: the landing page's text rows carry the same justify guard TextRow owns
+- widgets: TextRow gapBelow=true adds one ROW_VSPACER spacer after the label
+- widgets: TextRow gapBelow=<n> adds a spacer of n
+- widgets: TextRow gapBelow=0, false or nil adds no spacer
+- widgets: TextRow gapBelow with a bad value draws no spacer and does not raise
+- widgets: TextRow with no scroll returns nil and draws nothing, gapBelow or not
+- widgets: Section gapAbove emits SECTION_TOP_SPACER with ctx.lastGroup nil
+- widgets: Section without opts keeps today's rule
+- widgets: Section gapAbove with lastGroup set draws one top spacer, not two
+- widgets: AddSpacer registers its widget, and a host SimpleGroup is not a spacer
 
 ### test_options_ids.lua (35)
 
@@ -4573,7 +4584,7 @@ Total.
 - keybinds sync: a repaint runs in combat, since it only reads
 - keybinds sync: without C_Timer the repaint runs at once
 
-### test_options_appearance.lua (36)
+### test_options_appearance.lua (37)
 
 - appearance: OptionsAppearance is at minor 1 or later and attaches the two members
 - appearance: the Skin major answers an owner's label and writes through its setter
@@ -4581,6 +4592,7 @@ Total.
 - appearance: spec.key, spec.before and spec.strings override
 - appearance: RenderTabbedSchema puts it immediately before Keybindings, and its render draws rows
 - appearance: the rows draw both sources, one choice per skin with swatches, the copy button and the note
+- appearance: a spacer separates the skin section's last note from its choices (LibKa0s#127)
 - appearance: a skin pick moves the Skin major, then writes through the seam, and repaints live
 - appearance: a pick never reaches another owner, and clicking the checked skin keeps it
 - appearance: copy is disabled with its hint while no other owner is loaded
@@ -6155,6 +6167,14 @@ Total.
 - kit latch: table registrations are keyed by target, kind, event and unit, or by opts.key
 - kit latch: missing or wrong-typed opts raise naming the field
 
+### test_kit_flush_notes.lua (5)
+
+- flushNotes: a Label then a host-drawn holder is reported (index, text, next type)
+- flushNotes: Label then Label, Label then Heading, and Label then a library spacer are clean
+- flushNotes: the allow set suppresses a listed text and only that one
+- flushNotes: an empty container, a non-table and a trailing Label are clean
+- flushNotes: a holder shaped like a spacer is not one, and no predicate means every gap is missing
+
 ### test_kit_bindings.lua (20)
 
 - kit bindings: Kit.assertBindingsXml is on the kit table and published by Kit.expose
@@ -6933,7 +6953,7 @@ Total.
 | test_verdict_score.lua | 19 |
 | test_verdict_gear.lua | 25 |
 | test_verdict_instances.lua | 20 |
-| test_verdict_settings.lua | 24 |
+| test_verdict_settings.lua | 25 |
 | test_verdict_golden.lua | 66 |
 | test_glow.lua | 15 |
 | test_toast.lua | 55 |
@@ -6952,7 +6972,7 @@ Total.
 | test_callout_voice.lua | 30 |
 | test_callout_settings.lua | 34 |
 | test_callout_schema.lua | 25 |
-| test_callout_layout.lua | 17 |
+| test_callout_layout.lua | 18 |
 | test_callout_glow.lua | 16 |
 | test_waypoint_arrow.lua | 37 |
 | test_waypoint_arrow_settings.lua | 15 |
@@ -7050,7 +7070,7 @@ Total.
 | test_options_choicegrid.lua | 22 |
 | test_options_flow.lua | 48 |
 | test_options_flow_seams.lua | 17 |
-| test_options_landing.lua | 18 |
+| test_options_landing.lua | 27 |
 | test_options_ids.lua | 35 |
 | test_options_idlist.lua | 24 |
 | test_options_idlist_layout.lua | 39 |
@@ -7065,7 +7085,7 @@ Total.
 | test_options_keybinds_model.lua | 26 |
 | test_options_keybinds.lua | 30 |
 | test_options_keybinds_sync.lua | 14 |
-| test_options_appearance.lua | 36 |
+| test_options_appearance.lua | 37 |
 | test_options_appearance_overrides.lua | 26 |
 | test_options_skin_picker.lua | 43 |
 | test_options_skin_picker_shared.lua | 10 |
@@ -7133,6 +7153,7 @@ Total.
 | test_kit_asserts.lua | 11 |
 | test_kit_secrets.lua | 30 |
 | test_kit_latch.lua | 9 |
+| test_kit_flush_notes.lua | 5 |
 | test_kit_bindings.lua | 20 |
 | test_glyph_guard.lua | 12 |
 | test_mock_base.lua | 33 |
@@ -7170,4 +7191,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6044** |
+| **Total** | **6061** |
