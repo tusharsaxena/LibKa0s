@@ -125,6 +125,18 @@ test("compose tooltips: an empty, non-string or omitted-leaf entry changes nothi
   end
 end)
 
+test("compose tooltips: a function entry is ignored, though a row's own tooltip may be one (LibKa0s#133)", function()
+  -- OptionsWidgets minor 47 lets a schema row's tooltip be a function; a composed row's words stay
+  -- the composer's (options-ui-§15/§16), so a function in `tooltips` changes nothing.
+  for _, g in ipairs(GROUPS) do
+    local want = Golden.serialize(g.make(with(g.spec)))
+    local first = g.leaves[1]
+    local got = g.make(with(g.spec, { tooltips = { [first] = function() return "live" end } }))
+    assertEqual(Golden.serialize(got), want, g.name .. ": a function")
+    assertTrue(type(rowAt(got, first).tooltip) ~= "function", g.name .. ": the canonical words stand")
+  end
+end)
+
 test("compose tooltips: a keys rename keeps the override", function()
   -- red under: looking the override up by the renamed key.
   local rows = O.BarGroup(with({}, { keys = { barAlpha = "frameAlpha" },

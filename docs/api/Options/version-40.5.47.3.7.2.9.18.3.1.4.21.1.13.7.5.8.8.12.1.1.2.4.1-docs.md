@@ -12,7 +12,7 @@
 | Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>` = `39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1` |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.124.0) — the surface less `TextRow`'s `gapBelow`, `Section`'s `gapAbove` and the spacer record, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.124.0) — the surface less `TextRow`'s `gapBelow`, `Section`'s `gapAbove`, the spacer record and function tooltips, with its unread receivers declared as an implicit `self` |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `OptionsWidgets.lua` additionally requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 14.14.3.3. `OptionsRegistry.lua`, `OptionsIds.lua`, `OptionsIdList.lua` and `OptionsCombat.lua` declare no floor of their own, and neither do `OptionsDrawer.lua`, `OptionsKeybinds.lua` and `OptionsAppearance.lua` (which reads `LibKa0s-Skin-1.0` at call time, not as a floor). `O.IdList` uses `LibKa0s-Item-1.0`'s `LoadItem` when it is present, looked up at call time; it is not a floor, and without it an uncached item stays unnamed. `O.IdInput`'s pre-warm and name lookup use it too, and fall back to `C_Item.RequestLoadItemDataByID` with `C_Timer.After` without it; `OptionsNav.lua` requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 25.31.5.7.4.1. |
 | Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 40, OptionsRegistry = 5, OptionsWidgets = 47, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 18, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 8, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 1, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 4, OptionsIconChooser = 1 }` |
@@ -28,6 +28,14 @@ Two files move: `OptionsWidgets.lua` 46 -> **47** and `OptionsAppearance.lua` 7 
 - **What a consumer owes at its re-vendor:** nothing unless it opts in; no new member to bind, since both are options on members every host binds. An adopter writes a red `<Page> has no flush note` case first (`assertEqual(#T.flushNotes(ctx.scroll), 0)`), then adds `gapBelow = true` at each site and deletes any hand-written `AddSpacer(scroll, O.ROW_VSPACER)` the option replaces, so no gap doubles.
 
 Cases: `tests/test_options_landing.lua` (nine: `gapBelow` true, a number, 0/false/nil, bad values, no scroll; `gapAbove` with `lastGroup` nil, without opts, with `lastGroup` set; the spacer record), `tests/test_options_appearance.lua` (*a spacer separates the skin section's last note from its choices*), `tests/test_kit_flush_notes.lua` (five).
+
+## What changed at this version, too: function tooltips (`ISS-LK133`, LibKa0s#133)
+
+Still `OptionsWidgets.lua` **47** (one release with `ISS-LK127`). A row's `tooltip` (or `desc`), `O.AttachTooltip`'s third argument, `SessionCheckbox`'s and `InlineButtonPair`'s `spec.tooltip` and a `ChoiceGrid` cell's `tooltip` may be a function answering a string, called on every hover under `pcall`, its answer asked `issecretvalue` before anything compares it; a raise draws the label alone and is reported once per row through `d.debug("Cfg", ...)`. See [Function tooltips](#function-tooltips-w47). A string body draws byte for byte as before; no member, field name or default moves, so the manifest is unchanged.
+
+- **What a consumer owes at its re-vendor:** nothing unless it opts in. An adopter's own schema test that asserts `type(row.tooltip) == "string"` must accept a function that answers a non-empty string (call it and check the answer's enUS key). M6 adopters: Ka0s TradeCraft's `list.elsewhere` (a pure `H:Current()` read naming Ka0s Loot History or Syndicator) and Ka0s Item Search's `waypoints` (`WP.MethodLabel(WP.Method())`).
+
+Cases: `tests/test_options_tooltip_fn.lua` (new, eleven), `tests/test_options_compose_tooltips.lua` (*a function entry is ignored*).
 
 ## What changed at this version, too: lint (`LKA-7`)
 
@@ -2606,7 +2614,7 @@ Everything `lib:New(descriptor)` returns on the instance.
 | `LabelFont(widget, fontName)` | **W43** | Give an AceGUI text widget's `label` the `_G` font object `fontName` without taking the skin's face off it: the font is the stock one, and sets the size the skin scales. A missing label, or a name the client does not have, does nothing. |
 | `TextRow(ctx, text, opts)` | **W6** (`opts.gapBelow`, the second return: **W47**) | A full-width Label, left-justified, added to `EnsureScroll(ctx)` and returned. `opts.fontObject` is a `_G` font-object **name**; `opts.justify` defaults to `"LEFT"`; from W47 `opts.gapBelow` adds a spacer after it (`true`: `ROW_VSPACER`) and the spacer is the second return value. Returns nil when AceGUI or the scroll is absent. Owns the `w.label` / `SetJustifyH` / `SetFontObject` guard pair **once**. |
 | `BuildLandingPage(ctx, spec)` | **W6** | The whole landing body: clear, logo, one-liner, then a heading and its rows per section. See [The landing page](#the-landing-page). |
-| `AttachTooltip(widget, label, tooltip)` | W1 | Works on AceGUI widgets and on plain frames. |
+| `AttachTooltip(widget, label, tooltip)` | W1 (a function `tooltip`: **W47**) | Works on AceGUI widgets and on plain frames. From W47 `tooltip` may be a function answering a string, called on every hover: see [Function tooltips](#function-tooltips-w47). |
 | `InlineButtonPair(ctx, left, right)` | W1 | Two action buttons (not settings) in one Flow row, each inset to `BUTTON_PAIR_REL`. A **nil** `right` draws the left button alone, at the pair's width, so it still lines up with every other page's — which is the shape a frameless addon's Master controls tab needs. A throwing `onClick` is reported, never propagated into AceGUI's dispatch. A spec carrying **no** `onClick` is reported once at BUILD time (`lib.STRINGS.DEAD_BUTTON`, naming the button's text) and drawn anyway — the composer emits the master group's two resets unconditionally, so a host that never supplied `onResetAll`/`onResetPosition` is told rather than shipping a live-looking button that swallows the click. **From W16**, drawn inside a disabled render (`RenderRows`' `opts.disabled`, or a disabled `ChoiceGrid` / `IdInput` / `IdList`), both buttons are drawn disabled. |
 | `RenderField(ctx, row, parent, relWidth)` | W1 (path-less rows: **W15**; `disabledIf` on every maker: **W16**) | Dispatch by `row.type` to one of the five makers. Returns nil for an unknown type rather than erroring — a misspelled type costs one row, not the page. A row with no `path` is read and written through its own `get` / `set` from W15 — see [Previously, at 15.15.4.3](#previously-at-1515543). From W16 every maker honors `row.disabledIf` — see [What changed at this version](#previously-at-24314774). |
 | `SessionCheckbox(ctx, parent, relWidth, spec)` | W1 (disabled render: **W16**) | A checkbox wired to caller-supplied `get`/`set` instead of a settings path, for runtime-only toggles that must never persist. From W16 it is drawn disabled when drawn inside a disabled render. |
@@ -4036,10 +4044,49 @@ through `lib.STRINGS.ROW_FAILED` against that entry's id and costs that entry al
 is rolled back to what it held before, and the entries after it keep packing. It returns nil,
 drawing nothing, with no AceGUI.
 
+## Function tooltips (W47)
+
+**Since `OptionsWidgets.lua` minor 47** (LibKa0s#133). A tooltip body may be a function, for a row
+whose words depend on state the panel does not show (which data addon counts, which method
+*Automatic* picked). Where:
+
+- a schema row's `tooltip` or `desc`: `function(row) -> string?`, handed the row as `disabledIf` is,
+  on every maker that reads the body (bool, number, dropdown, edit box, color, a `ChoiceGrid` row's
+  label);
+- `O.AttachTooltip(widget, label, tooltip)`'s `tooltip`, `SessionCheckbox`'s and each
+  `InlineButtonPair` button's `spec.tooltip`, and a `ChoiceGrid` cell's `tooltip`: `function() -> string?`.
+
+How it draws:
+
+1. The label line is unchanged.
+2. The function is called **on every `OnEnter`**, never at build, never cached, under `pcall`. A
+   raise draws the label alone and is reported **once per row** (once per function off a row) through
+   the descriptor's `debug` sink, `d.debug("Cfg", "tooltip raised for <path>: <error>")`, never chat.
+3. The answer is asked **`issecretvalue` first** (inline, nil-safe, so WoW Forever skips it), then
+   drawn only when it is a non-empty string, with the same `AddLine(text, gtip.line, wrap)` a string
+   body takes. `nil`, `""`, a number, a boolean or a table draws nothing; nothing is coerced.
+4. A string body draws byte for byte as before.
+
+**Contract: the function is a read.** It writes no setting, no Blizzard frame or table (anti-pattern
+#131) and arms no work, and it stays cheap (no walk over a large store, no `LoadAddOn`), because it
+runs in combat when the player hovers in combat. A host whose getter has side effects exposes a pure
+one for the tooltip. Its words are enUS keys like any other (each sentence its own key).
+
+**Not changed:** the compose layer stays string-only (`spec.tooltips` and `notes` ignore a function:
+a composed row's words are the composer's, options-ui-§15/§16); tabs, the nav rail, drawer heads,
+keybind rows, the dropdown widget's options and the skin picker keep string tooltips; and
+`LibKa0s-Schema-1.0` never reads a tooltip. Hooking a row's `OnEnter` from the host remains
+forbidden (options-ui-§19, anti-pattern #93): this is the route.
+
+**Known limit (unchanged):** a disabled checkbox's frame runs no motion scripts in the client, so a
+disabled bool row shows no tooltip at all, a function one included.
+
 ## Row fields the flow engine reads
 
 Beyond `path`, `type`, `label`, `default` and the tooltip body — `tooltip`, which is what every
-Ka0s host's schema declares, or `desc`, this library's own name for it; both are read:
+Ka0s host's schema declares, or `desc`, this library's own name for it; both are read, and from
+**W47** either may be a function `(row) -> string?` called on every hover ([Function
+tooltips](#function-tooltips-w47)):
 
 | Field | Since | Meaning |
 |---|---|---|

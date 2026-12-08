@@ -70,6 +70,9 @@ if not Pool or (Pool.MINOR or 0) < NEEDS_POOL then return end
 -- O.Section takes opts.gapAbove, SECTION_TOP_SPACER above a heading on a hand-drawn page; and
 -- O.AddSpacer records its widget (lib.__isSpacer, internal), which the kit's Kit.flushNotes reads.
 -- Both options are opt-in: no shipped page moves until its host asks.
+-- Still minor 47 (LibKa0s#133, ISS-LK133 of the same run, one release): a tooltip body may be a
+-- function answering a string (THE BODY, read at hover, in O.AttachTooltip), for a row whose words
+-- depend on state the panel does not show. A string draws byte for byte as before.
 local WIDGETS_MINOR = 47
 -- Paired on the SHELL's minor as well as this file's own — see OptionsScroll.lua for why the
 -- file's own counter is not enough.
@@ -116,8 +119,18 @@ local DRAG_THROTTLE  = COLOR_THROTTLE
 -- this library invented, and it is kept because two shipped hosts use it. Reading only `desc`
 -- blanked the body on every widget of any host on the standard's own shape — the label still
 -- renders, so it failed silently and only in game.
+--
+-- A FUNCTION BODY (minor 47, LibKa0s#133) is `function(row) -> string?`, handed the row as
+-- `disabledIf` is. This returns a zero-argument closure over it, so O.AttachTooltip only ever calls
+-- `fn()`, and records the closure's row (weak keys) so a raise is reported once per row, not once
+-- per build.
+local tipRow = setmetatable({}, { __mode = "k" })
 local function tooltipBody(row)
-  return row.tooltip or row.desc
+  local body = row.tooltip or row.desc
+  if type(body) ~= "function" then return body end
+  local fn = function() return body(row) end
+  tipRow[fn] = row
+  return fn
 end
 
 local function applyWidth(widget, relativeWidth)
@@ -514,8 +527,39 @@ function lib.__AttachWidgets(O, d)
 
   -- ── tooltips and spacers ─────────────────────────────────────────────────────────────────
 
+  -- THE BODY, READ AT HOVER (minor 47, LibKa0s#133). A function body is called on every OnEnter,
+  -- never at build and never cached, under pcall: a raise draws the label alone (as a raising
+  -- disabledIf reads as enabled) and is reported once per row (once per function off a row) through
+  -- the descriptor's `debug` sink, never chat, since a hover can fire many times a second. The answer
+  -- is asked whether it is secret BEFORE anything compares it (inline and nil-safe: issecretvalue
+  -- exists on Retail 12.x alone; comparing a secret with "" raises in combat), then drawn only when it
+  -- is a non-empty string; nil, "", a number or anything else draws nothing. Contract (the API
+  -- document): the function is a read. It writes no setting, no Blizzard frame or table, arms no
+  -- work, and stays cheap, since it runs in combat when the player hovers in combat.
+  local reported = setmetatable({}, { __mode = "k" })
+  local function resolveBody(fn, label)
+    local ok, v = pcall(fn)
+    if not ok then
+      local key = tipRow[fn] or fn
+      if not reported[key] then
+        reported[key] = true
+        if type(d.debug) == "function" then
+          local row = tipRow[fn]
+          local name = row and (row.path or row.key or row.label) or label
+          pcall(d.debug, "Cfg", ("tooltip raised for %s: %s"):format(tostring(name), tostring(v)))
+        end
+      end
+      return nil
+    end
+    local isSecret = issecretvalue
+    if isSecret and isSecret(v) then return nil end
+    if type(v) ~= "string" or v == "" then return nil end
+    return v
+  end
+
   --- Works on AceGUI widgets (via SetCallback) and on plain Blizzard frames (via HookScript),
-  --- anchoring on widget.frame when the target is an AceGUI widget.
+  --- anchoring on widget.frame when the target is an AceGUI widget. `tooltip` is a string, or from
+  --- minor 47 a function answering one, called on every hover (THE BODY, READ AT HOVER, above).
   function O.AttachTooltip(widget, label, tooltip)
     if not widget then return end
     local anchor = widget.frame or widget
@@ -525,9 +569,11 @@ function lib.__AttachWidgets(O, d)
       if not GameTooltip then return end
       GameTooltip:SetOwner(anchor, "ANCHOR_RIGHT")
       if label and label ~= "" then GameTooltip:SetText(label, O.__tipColor("gtip.value", 1, 1, 1)) end
-      if tooltip and tooltip ~= "" then
+      local body = tooltip
+      if type(body) == "function" then body = resolveBody(body, label) end
+      if body and body ~= "" then
         local r, g, b = O.__tipColor("gtip.line")
-        GameTooltip:AddLine(tooltip, r, g, b, true)
+        GameTooltip:AddLine(body, r, g, b, true)
       end
       GameTooltip:Show()
     end

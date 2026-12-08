@@ -5293,12 +5293,13 @@ Total.
 - compose sim: Reset all settings closes an open, idle sim window (R7-L1)
 - compose sim: OptionsCompose is at minor 19 or later
 
-### test_options_compose_tooltips.lua (12)
+### test_options_compose_tooltips.lua (13)
 
 - compose tooltips: an entry replaces exactly its leaf's tooltip, every other row byte-identical
 - compose tooltips: a swatch's override ends with the class-color sentence
 - compose tooltips: a companion's override has no class-color sentence appended
 - compose tooltips: an empty, non-string or omitted-leaf entry changes nothing
+- compose tooltips: a function entry is ignored, though a row's own tooltip may be one (LibKa0s#133)
 - compose tooltips: a keys rename keeps the override
 - compose tooltips: labels and tooltips together both apply
 - compose tooltips: a prefixed block keys the override by the leaf, not the path
@@ -5354,6 +5355,20 @@ Total.
 - tooltip skin: the key button's every body line takes gtip.line
 - tooltip skin: a skin with no gtip.line leaves a body line the client's
 - tooltip skin: a skin switch reaches the next hover with no rebuild
+
+### test_options_tooltip_fn.lua (11)
+
+- options tooltip fn: a string tooltip draws exactly as before
+- options tooltip fn: a function tooltip is not called at build
+- options tooltip fn: a function tooltip is called on every hover, and its answer can change
+- options tooltip fn: nil, empty or a non-string answer draws the label alone
+- options tooltip fn: a raising function draws the label alone and debugs once per row
+- options tooltip fn: a raising function with no debug sink raises nothing
+- options tooltip fn: a row's function receives its row, and a function desc reads the same
+- options tooltip fn: every row maker takes a function
+- options tooltip fn: SessionCheckbox and a button pair take a function
+- options tooltip fn: a plain frame through HookScript resolves per hover too
+- options tooltip fn: a secret answer is asked about first, and never compared or drawn
 
 ### test_options_chrome_skin.lua (15)
 
@@ -7116,10 +7131,11 @@ Total.
 | test_options_compose_arm.lua | 12 |
 | test_options_compose_master.lua | 15 |
 | test_options_compose_sim.lua | 19 |
-| test_options_compose_tooltips.lua | 12 |
+| test_options_compose_tooltips.lua | 13 |
 | test_options_reset_tooltip.lua | 7 |
 | test_options_skin.lua | 22 |
 | test_options_tooltip_skin.lua | 9 |
+| test_options_tooltip_fn.lua | 11 |
 | test_options_chrome_skin.lua | 15 |
 | test_icon_rule.lua | 12 |
 | test_options_compose_skin.lua | 25 |
@@ -7191,4 +7207,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6061** |
+| **Total** | **6073** |
