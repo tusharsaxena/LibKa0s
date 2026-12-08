@@ -180,6 +180,10 @@ Versions in this block: `LibKa0s-Core-1.0` key **21.3** (Core minor 21, CorePixe
 - Tests: `tests/test_feed_glow.lua` gains *at glowIntensity 0 the glow is off, and a sticky highlighted row lets the clock sleep* (red before the change: the holder shown and the clock armed).
 - **What a consumer owes:** nothing; a suite pinning a shown glow holder at `glowIntensity = 0` re-pins.
 
+### Feed: an instance and a newer shell, recorded (LKA-22)
+
+- No code moves (`F-008` of `docs/reviews/2026-12-08/`, latent). The current Feed document ([docs](docs/api/Feed/version-5.8.8.3.3.3-docs.md), *Design note: an instance runs the shell copy that built it*) records that `Feed:New` copies the building copy's methods onto the instance and keeps its state in that copy's file-local `STATE`, while a later, higher shell republishes `lib.__shell` and `lib.__methods` and the secondaries re-attach to it; the class of skew Verdict's `lib.__Stale` / `lib.__Ran` closed. Ka0s Loot History is the only `Feed:New` caller, so nothing reaches it. **Trigger:** the first second host to call `Feed:New`; that release keeps `STATE` on `lib` (`lib.__feedState`), reaches the shell through `lib` from the clock, and makes each instance member a call-time dispatcher through `lib.__methods`, proved by a case that loads shell N, builds an instance, loads N + 1 and asserts the new code runs against intact state.
+
 ## v1.128.0 — 2026-12-07
 
 Opened 2026-12-07 on `feat/2026-12-07-lh-suite-hook`: Ka0s Loot History's open items after its #48/#44/#40 merge (that repo's plan `docs/superpowers/plans/2026-12-07-open-items.md`, task K1): a public per-suite hook in the test kit, so its leak-gate release stops reading kit internals, and a thinner, softer toast glow.

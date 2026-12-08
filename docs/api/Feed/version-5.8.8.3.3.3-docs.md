@@ -871,6 +871,35 @@ defaults are the old glow. FeedRow **4**'s pixel-grid bar is not a key:
 physical pixels (at least one), which is the fix F38 asked for. An unreleased cut (2.4.4.1.2.1) had
 counted it in physical pixels; it never shipped.
 
+### Design note: an instance runs the shell copy that built it
+
+Recorded at version 5.8.8.3.3.3 (`F-008` of the library's 2026-12-08 review, `LKA-22` of
+Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`); no code moves for it yet.
+
+**What holds today.** `Feed:New` copies the shell's method table onto the instance
+(`for name, fn in pairs(METHODS) do inst[name] = fn end`), and every instance's state lives in a
+file-local, weak-keyed `STATE` table of the `Feed.lua` copy that ran `New`, as do the clock closure and
+the shell steps it calls. When a later, higher `Feed.lua` copy loads (another addon vendoring a newer
+LibKa0s), LibStub hands it the same `lib`: it republishes `lib.__shell` and `lib.__methods`, and the
+five secondaries re-attach to its minor, but an instance built before it keeps the older copy's
+methods and state, and reaches the newer secondaries through `lib.__model`, `lib.__row`, `lib.__fit`,
+`lib.__input` and `lib.__shell` at call time. FeedInput, for one, calls the newer shell's steps
+against an instance whose state the older copy owns. This is the class of skew LibKa0s-Verdict-1.0's
+`lib.__Stale(order)` / `lib.__Ran(order)` closed for that major (the 2026-11-28 review's `F-001`).
+
+**Why it is latent.** It needs two hosts on one client that both call `Feed:New`, vendoring different
+`Feed.lua` minors, with the older one loading first. At 5.8.8.3.3.3 Ka0s Loot History is the only
+`Feed:New` caller; Ka0s Skin Tester, on an older Feed, calls `Feed.PreviewRow` alone, which builds no
+instance.
+
+**The trigger, and the fix it calls for.** The first time a second host calls `Feed:New`, the release
+that ships its adoption adopts Verdict's pattern here: `STATE` kept on `lib`
+(`lib.__feedState = lib.__feedState or setmetatable({}, { __mode = "k" })`), the clock's `OnUpdate`
+reaching the shell through `lib` at call time, and each instance member a dispatcher that calls
+`lib.__methods[name]` at call time rather than the function the building copy held. Its proof is a
+case that loads shell minor N, builds an instance, loads N + 1, and asserts the instance's calls run
+the new code against intact state.
+
 ## Vendoring
 
 Whole-folder, exactly as every other major in this payload:
