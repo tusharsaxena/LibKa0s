@@ -673,3 +673,51 @@ test("prose: no retired §N.M section reference in the shipped library or the sh
     "a §N.M reference resolves to nothing in the current standard, and these bytes are vendored "
     .. "into every consumer")
 end)
+
+-- ── No subsection reference into a section that has none (documentation-§6) ──────────────────
+
+-- Eleven of the standard's section files carry no numbered subsections, so any `<file>-§N` against
+-- one of them resolves to nothing by construction, whatever N is; a passage that matters is named
+-- by its heading in words. The live Sim document cited `compat-§1` (`LKA-12`, `LK-43` of
+-- docs/audits/2026-12-08/). The list is the standard's (WowAddonStandards `CLAUDE.md`, measured by
+-- `grep -c '^### [0-9]'` returning 0), copied here because the sibling checkout is optional; if
+-- one of the eleven gains numbered subsections it leaves this list in the same change upstream.
+-- Read: the authored set the British-spelling case above reads (the live API documents included)
+-- and the shipped library and kit.
+-- red under: the v1.128.0 docs/api/Sim/version-6.3.11.4-docs.md (`compat-§1`).
+local UNNUMBERED = {
+  "anti-patterns", "audit-review-history", "compat", "lint", "naming-cheatsheet",
+  "open-evolutions", "packaging", "preview-mode", "public-api", "standalone-windows",
+  "versioning-git",
+}
+
+test("prose: no `<file>-§N` into one of the standard's eleven unnumbered sections", function()
+  local paths = {}
+  for _, path in ipairs(AUTHORED_FILES) do paths[#paths + 1] = path end
+  for _, path in ipairs(authoredFiles()) do
+    if path ~= "tests/test_prose.lua" then paths[#paths + 1] = path end
+  end
+  for _, root in ipairs(SHIPPED) do
+    for _, name in ipairs(listDir(root)) do
+      if name:match("%.lua$") then paths[#paths + 1] = root .. "/" .. name end
+    end
+  end
+  local hits = {}
+  for _, path in ipairs(paths) do
+    local f = io.open(path, "r")
+    if f then
+      local n = 0
+      for line in f:lines() do
+        n = n + 1
+        for _, name in ipairs(UNNUMBERED) do
+          local pat = "%f[%w%-]" .. name:gsub("%-", "%%-") .. "%-\194\167%d"
+          if line:find(pat) then hits[#hits + 1] = path .. ":" .. n .. ": " .. name .. "-\194\167N" end
+        end
+      end
+      f:close()
+    end
+  end
+  assertEqual(table.concat(hits, "\n          "), "",
+    "these sections have no numbered subsections (documentation-\194\1676): cite the bare filename, "
+    .. "and name a passage by its heading in words")
+end)

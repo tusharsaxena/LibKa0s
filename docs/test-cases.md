@@ -6436,7 +6436,7 @@ Total.
 - kitsync: the runner-mode case skips, with a reason, where there is no work tree
 - kitsync: the runner-mode case skips, with a reason, where io.popen is unavailable
 
-### test_prose.lua (6)
+### test_prose.lua (7)
 
 - prose: no British spelling in the shipped library, the shipped kit or the store roots
 - prose: the live API document of a major is its highest version key, compared numerically
@@ -6444,6 +6444,7 @@ Total.
 - prose: the ASCII gate scans LibKa0s/ and not testkit/
 - prose: no non-ASCII byte reaches a player, the em dash excepted
 - prose: no retired §N.M section reference in the shipped library or the shipped kit
+- prose: no `<file>-§N` into one of the standard's eleven unnumbered sections
 
 ### test_lintconfig.lua (4)
 
@@ -7090,7 +7091,7 @@ Total.
 | test_surface_parity.lua | 7 |
 | test_versioning.lua | 11 |
 | test_kitsync.lua | 12 |
-| test_prose.lua | 6 |
+| test_prose.lua | 7 |
 | test_lintconfig.lua | 4 |
 | test_register.lua | 3 |
 | test_kit_inventory.lua | 42 |
@@ -7110,4 +7111,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6000** |
+| **Total** | **6001** |

@@ -348,7 +348,7 @@ grew from `1` to `1.1`, overwriting the shell's timeline fallbacks with the step
 
 **The in-client simulator's shell.** A host simulates the client by answering every client read
 and every outward action from the simulator while a session runs. The host already routes those
-through its own Compat table (compat-§1), so the simulator's whole reach into the host is one
+through its own Compat table (compat), so the simulator's whole reach into the host is one
 wrap of that table: the seam.
 
 Three hosts simulate this way: DropWatcher wrote the seam first (`core/SimSeam.lua`), and
