@@ -3495,6 +3495,16 @@ Total.
 - gates: secret-safe, and an unsatisfiable format still lands as D.Debug's does
 - gates: an instance built without DebugLogGates.lua has no gates, and onClear still fires
 
+### test_debuglog_unchanged.lua (7)
+
+- unchanged: DebugLogGates minor 2 and the suffix format exported
+- unchanged: the line after held passes carries the count, and compares without it
+- unchanged: counts are per key
+- unchanged: Clear, turning logging on and DebugForget start the count again
+- unchanged: logging off counts nothing and builds nothing
+- unchanged: absent, DebugChanged writes exactly as at minor 1
+- unchanged: DebugOnce is untouched by the option
+
 ### test_debuglog_descriptor.lua (7)
 
 - dbg descriptor: a non-table descriptor is refused like an empty one, naming the first field
@@ -7117,6 +7127,7 @@ Total.
 | test_debuglog_copytiming.lua | 10 |
 | test_debuglog_diagnostics.lua | 47 |
 | test_debuglog_gates.lua | 20 |
+| test_debuglog_unchanged.lua | 7 |
 | test_debuglog_descriptor.lua | 7 |
 | test_debuglog_plain.lua | 10 |
 | test_debuglog_report.lua | 31 |
@@ -7269,4 +7280,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6119** |
+| **Total** | **6126** |

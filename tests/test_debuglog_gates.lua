@@ -51,7 +51,7 @@ test("gates: the file registers under the major, paired on the live shell, with 
   -- bump (19 moved only lib:New's descriptor reads).
   assertTrue(debuglog.MINOR >= 18, "the shell carries the gates' install seam")
   assertEqual(debuglog.MODULES.DebugLog, debuglog.MINOR)
-  assertEqual(debuglog.MODULES.DebugLogGates, 1)
+  assertEqual(debuglog.MODULES.DebugLogGates, 2)
   assertEqual(debuglog.__gatesShellMinor, debuglog.MINOR, "paired on the live shell")
   assertEqual(debuglog.GATE_MAX_KEYS, 256, "the literal the api document cites")
   local D = newLog()

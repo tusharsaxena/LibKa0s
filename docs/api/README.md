@@ -433,7 +433,7 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [24.17.1.5](./DebugLog/version-24.17.1.5-docs.md) | **`DebugLog.lua` 24** · **`DebugLogDiagnostics.lua` 17** · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 (lint only: each unread receiver written `_`, no surface change; LKA-7) | v1.129.0 (unreleased) | **Current** |
+| [24.17.2.5](./DebugLog/version-24.17.2.5-docs.md) | **`DebugLog.lua` 24** · **`DebugLogDiagnostics.lua` 17** · **`DebugLogGates.lua` 2** · `DebugLogWindow.lua` 5 (the change gate's unchanged-pass suffix: descriptor `unchangedSuffix`, `lib.UNCHANGED_SUFFIX_FORMAT`, LIB-CM-17; each unread receiver written `_`, LKA-7) | v1.129.0 (unreleased) | **Current** |
 | [23.16.1.5](./DebugLog/version-23.16.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 16** (the identity header names Recipes; Ka0s TradeCraft M0b) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.127.0 | Superseded |
 | [23.15.1.5](./DebugLog/version-23.15.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 15** (the identity header names TooltipBlock; LibKa0s#124, `LK-124B`) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.123.0 – v1.126.0 | Superseded |
 | [23.14.1.5](./DebugLog/version-23.14.1.5-docs.md) | `DebugLog.lua` 23 · **`DebugLogDiagnostics.lua` 14** (the identity header names Feed; Loot History #38) · `DebugLogGates.lua` 1 · `DebugLogWindow.lua` 5 | v1.121.0 – v1.122.0 | Superseded |

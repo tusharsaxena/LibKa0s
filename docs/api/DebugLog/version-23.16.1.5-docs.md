@@ -12,7 +12,7 @@
 | Shipped in | v1.127.0 |
 | Status | Superseded |
 | Supersedes | [version 23.15.1.5](./version-23.15.1.5-docs.md) (shipped in v1.123.0 to v1.126.0) — the identity header did not name `LibKa0s-Recipes-1.0`. |
-| Superseded by | [version 24.17.1.5](./version-24.17.1.5-docs.md) |
+| Superseded by | [version 24.17.2.5](./version-24.17.2.5-docs.md) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Widgets-1.0` minor ≥ 7 (`NEEDS_WIDGETS = 7`) |
 | Confirm in-game | `LibStub("LibKa0s-DebugLog-1.0").MODULES` → `{ DebugLog = 23, DebugLogDiagnostics = 16, DebugLogGates = 1, DebugLogWindow = 5 }` |
 
@@ -1144,6 +1144,6 @@ does not permit. Re-vendor the whole folder and the floor is unobservable.
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws the debug console its own way; every host left it at the skinning rollout for the skin owner path.
 
-## Moving to version 24.17.1.5
+## Moving to version 24.17.2.5
 
-**Take it; nothing to change.** Only the minor moves: the functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. A suite pinning `DebugLog` 23 or `DebugLogDiagnostics` 16 re-pins it. See [version 24.17.1.5](./version-24.17.1.5-docs.md).
+**Take it; nothing to change.** The functions whose implicit `self` went unread now name it `_`, and every call a host makes, with a colon, lands as before. One opt-in arrives: a host that kept its own change gate to count the passes it held back passes `unchangedSuffix = true` to `lib:New`, and `DebugChanged`'s line after held passes then ends `(after N unchanged passes)`. A suite pinning `DebugLog` 23, `DebugLogDiagnostics` 16 or `DebugLogGates` 1 re-pins it. See [version 24.17.2.5](./version-24.17.2.5-docs.md).

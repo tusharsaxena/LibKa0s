@@ -1,11 +1,11 @@
 {
   "major": "LibKa0s-DebugLog-1.0",
-  "versionKey": "24.17.1.5",
+  "versionKey": "24.17.2.5",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "DebugLog", "minor": 24 },
     { "file": "DebugLogDiagnostics", "minor": 17 },
-    { "file": "DebugLogGates", "minor": 1 },
+    { "file": "DebugLogGates", "minor": 2 },
     { "file": "DebugLogWindow", "minor": 5 }
   ],
   "members": [
@@ -21,6 +21,7 @@
     { "name": "New", "kind": "function" },
     { "name": "STRINGS", "kind": "table" },
     { "name": "Serialize", "kind": "function" },
-    { "name": "TIME_COPY", "kind": "boolean" }
+    { "name": "TIME_COPY", "kind": "boolean" },
+    { "name": "UNCHANGED_SUFFIX_FORMAT", "kind": "string" }
   ]
 }

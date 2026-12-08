@@ -1,4 +1,4 @@
-# `LibKa0s-DebugLog-1.0` — version 24.17.1.5
+# `LibKa0s-DebugLog-1.0` — version 24.17.2.5
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the DebugLog surface points here rather than restating it. It describes the
@@ -8,15 +8,42 @@
 | | |
 |---|---|
 | Major | `LibKa0s-DebugLog-1.0` |
-| Files and minors | `DebugLog.lua` minor **24** · `DebugLogDiagnostics.lua` minor **17** · `DebugLogGates.lua` minor **1** · `DebugLogWindow.lua` minor **5** |
+| Files and minors | `DebugLog.lua` minor **24** · `DebugLogDiagnostics.lua` minor **17** · `DebugLogGates.lua` minor **2** · `DebugLogWindow.lua` minor **5** |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 23.16.1.5](./version-23.16.1.5-docs.md) (v1.127.0) — the same surface, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 23.16.1.5](./version-23.16.1.5-docs.md) (v1.127.0) — the same surface without the unchanged-pass suffix (descriptor `unchangedSuffix`, `lib.UNCHANGED_SUFFIX_FORMAT`), and with its unread receivers declared as an implicit `self` |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Widgets-1.0` minor ≥ 7 (`NEEDS_WIDGETS = 7`) |
-| Confirm in-game | `LibStub("LibKa0s-DebugLog-1.0").MODULES` → `{ DebugLog = 24, DebugLogDiagnostics = 17, DebugLogGates = 1, DebugLogWindow = 5 }` |
+| Confirm in-game | `LibStub("LibKa0s-DebugLog-1.0").MODULES` → `{ DebugLog = 24, DebugLogDiagnostics = 17, DebugLogGates = 2, DebugLogWindow = 5 }` |
 
-## What changed at this version: the identity header names Recipes (Ka0s TradeCraft)
+## What changed at this version: the change gate counts what it held back (`LIB-CM-17`)
+
+`DebugLogGates.lua` moves 1 -> **2**; `DebugLog.lua` stays at **24** (already moved on this branch by
+`LKA-7`, below), and reads one more descriptor field. One lib-level constant and one descriptor field
+are added; no instance member moves, so no host's degradation stub has a member to gain.
+
+- **Descriptor field `unchangedSuffix`** (optional boolean, **24**, read only when `DebugLogGates.lua`
+  is loaded): `true` makes `D.DebugChanged` count, per key, each identical call it holds back, and
+  the line that finally writes ends with the count: `[Scan] 4 items (after 2 unchanged passes)`,
+  `(after 1 unchanged pass)` for one. The comparison is on the line **without** the suffix, so a
+  repeat of the suffixed summary is still a repeat. A call while logging is off returns before
+  anything, so it is not a pass and counts nothing. The count is re-armed with the gate: `Clear()`,
+  turning logging on, and `DebugForget(key)`. `DebugOnce` is untouched. Absent (or anything but
+  `true`), `DebugChanged` writes exactly as at `DebugLogGates.lua` 1.
+- **`lib.UNCHANGED_SUFFIX_FORMAT`** (**G2**): `" (after %d unchanged pass%s)"`, the count and `"es"`
+  unless it is one. A host suite pins it with `Kit.assertLibraryConstant`.
+- **Why.** debug-logging-§9's change-gated pass summary sometimes wants to say how long nothing
+  changed, and `DebugChanged` compares the whole line, so a line carrying its own count would differ
+  every pass. ConsumableMaster kept a gate of its own for exactly that, `KCM.DebugQuiet` (its audit
+  CM-101).
+- **What a host owes.** Nothing unless it adopts: pass `unchangedSuffix = true` to `lib:New` and
+  route its counted summaries through `DebugChanged(key, tag, fmt, ...)`. Every `DebugChanged` line
+  of that instance then carries the suffix after held passes. A suite pinning
+  `MODULES.DebugLogGates` at 1 re-pins 2.
+
+The cases are in `tests/test_debuglog_unchanged.lua`.
+
+## What changed at version 24.17.1.5: the identity header names Recipes (Ka0s TradeCraft)
 
 **No member change.** `DebugLogDiagnostics.lua` moves to minor **16** (the other three files unchanged, so the key moves 23.15.1.5 → 23.16.1.5). The new `LibKa0s-Recipes-1.0` (`Recipes`, [its document](../Recipes/version-1.1.1-docs.md)), WoW Forever's recipe table and gathering nodes moved from Ka0s Item Search (Ka0s TradeCraft's plan, Task 0b), joins the report's `LibKa0s running:` line, in `tests/majors.lua` order, directly after `ForeverDB`: `Core`, `Tooltip`, `TooltipBlock`, `Env`, `Compat`, `Role`, `Lifecycle`, `Bus`, `Schema`, `Pool`, `Item`, `ForeverDB`, `Recipes`, `Verdict`, `Glow`, `Toast`, `Feed`, `Callout`, `WaypointArrow`, `Charts`, `Media`, `Skin`, `Widgets`, `DebugLog`, `Slash`, `Launcher`, `Options`, `IconBrowser`, `Perf`, `Sim`. A major absent from the client is still skipped, so a host whose winning copy has no Recipes major prints the line it printed.
 
@@ -852,6 +879,7 @@ rather than paying it with a tooltip over the log. A host that wants the words b
 | `lib.STRINGS` | 1 (`DIAGNOSTICS`: **16**; `REPORT_WRITTEN`, `TOGGLE_TIP`, `DIAGNOSTICS_TIP`, `COPY_TIP`, `CLEAR_TIP`, `SETTINGS_TIP`: **23**) | Every user-visible string, keyed for the descriptor's `L` override. Tags (`[Debug]`, `[Init]`) are deliberately *not* here — log-scrapers and host tests read them, so they are structure rather than prose. |
 | `lib.GATE_MAX_KEYS` | **G1** | **256**. The most keys one change gate remembers before it is wiped. |
 | `lib.AT_ENABLE_MAX` | **G1** | **32**. The most lines the at-enable queue holds; later ones are dropped and counted. |
+| `lib.UNCHANGED_SUFFIX_FORMAT` | **G2** | `" (after %d unchanged pass%s)"`. What `DebugChanged` appends, under the descriptor's `unchangedSuffix`, to a line written after held passes: the count, and `"es"` unless it is one. |
 | `lib.MODULES` | 1 | `{ DebugLog = <minor>, DebugLogDiagnostics = <minor>, DebugLogGates = <minor>, DebugLogWindow = <minor> }` — the live minor of every file in this major (the second from D1, the third from G1, the fourth from W1). |
 | `lib:New(descriptor)` | 1 | Build a console for one host. See below. |
 
@@ -887,6 +915,7 @@ Everything a host supplies to `lib:New(descriptor)`.
 | `brandName` | string | no | **D1** | The addon's plain-text brand, `Ka0s <Name>`, named in both diagnostics markers. Falls back to `title`. |
 | `diagnostics` | function | no | **D1** | Returns the host's report sections, `{ { name, fn }, ... }`, each `fn(out)`. Called each time a report runs, never at `New`. |
 | `onClear` | function | no | **18** | Called by `Clear()` after the buffer and the change gates are wiped, under `pcall` (a raise costs one `[Debug]` line). For a host that re-arms a change gate of its own. |
+| `unchangedSuffix` | boolean | no | **24** (G2) | `true`: `DebugChanged` counts the identical calls it holds back per key, and the line that finally writes ends `lib.UNCHANGED_SUFFIX_FORMAT`; compared without the suffix; re-armed with the gate. Read only when `DebugLogGates.lua` is loaded. Absent: `DebugChanged` as at G1. |
 | `diagnosticsEnablesLogging` | boolean | no | **17** (D2) | `false` keeps a report run from turning logging on; any other value, or none, lets a run with logging off turn it on through `SetEnabled(true)` first. Read at every run. |
 | `L` | table | no | 1 | Locale override, keyed identically to `lib.STRINGS`. **Pass a PLAIN table holding only the keys you actually translate — never an addon-wide locale table.** See [The `L` trap](#the-l-trap). |
 | `skin` | table | no | 1 | Overrides `Core.SKIN`. Handed straight to `Core.ApplySkin`, so a partial table (backdrop fields only, no `innerBorder`) degrades to a plain backdrop rather than raising. **As of minor 22 it also keeps the console out of its skin owner's skin** (see `addonName`). |
@@ -932,7 +961,7 @@ Everything `lib:New(descriptor)` returns on the instance.
 | `Serialize(value, opts)` | **D11** | `lib.Serialize`, rendering through the console's `safeToString`. A method. |
 | `DebugVerb(rest)` | **D1** | `diagnostics` runs the report (`RunDiagnostics()`, so it turns logging on as a run does), `on` / `off` set the flag, and each answers `true`; anything else answers `false` and does nothing. |
 | `DebugOnce(key, tag, fmt, ...)` | **G1** | Gated like `Debug`; writes the first time per `key` per arming and answers `true`, otherwise `false`. See [What changed at this version](#what-changed-at-version-1821). |
-| `DebugChanged(key, tag, fmt, ...)` | **G1** | Gated like `Debug`; writes when the line differs from the last one written for `key` and answers `true`, otherwise `false`. |
+| `DebugChanged(key, tag, fmt, ...)` | **G1** | Gated like `Debug`; writes when the line differs from the last one written for `key` and answers `true`, otherwise `false`. **From G2**, under the descriptor's `unchangedSuffix`, the written line ends `(after N unchanged passes)` when N identical calls were held before it. |
 | `DebugForget(key)` | **G1** | Re-arm one key in both gates. |
 | `DebugAtEnable(tag, fmt, ...)` | **G1** | A state line: written at once with logging on (`true`), held for the next `SetEnabled(true)` with logging off (`false`). See [What changed at this version](#what-changed-at-version-1821). |
 | `_toggleClickForTest` / `_frameForTest` | 1 | Test seams. A headless mock's `Show`/`Hide` track visibility without firing `OnShow`/`OnHide`, and stub `GetScript`, so the click handler and the visibility callback are only reachable directly. |

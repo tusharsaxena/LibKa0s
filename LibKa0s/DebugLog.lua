@@ -299,6 +299,10 @@ end
 ---   diagnosticsEnablesLogging  optional, minor 17. `false` stops a report run turning logging on.
 ---   onClear     function  optional, minor 18. Called by `D:Clear()` after the wipe, pcall'd (a
 ---                         raise costs one line), so a host re-arms its own change gates.
+---   unchangedSuffix boolean optional, minor 24 (DebugLogGates minor 2). true: `D.DebugChanged`
+---                         counts the identical calls it holds back per key, and the line that
+---                         finally writes ends `(after N unchanged passes)`. Read when DebugLogGates.lua
+---                         is loaded; absent, DebugChanged is unchanged.
 function lib.New(_, d)
   d = checkDescriptor(field(d, "table", {}))
   local fontSize    = field(d.fontSize, "number", DEFAULT_FONT_SIZE)
@@ -716,7 +720,8 @@ function lib.New(_, d)
   -- (minor 14, DebugLogDiagnostics.lua) the append, repaint, printer, stringifier and descriptor.
   -- Absent, the instance lacks those members, which a host's degradation stub already answers.
   if type(lib.__installGates) == "function" then
-    rearm, flushAtEnable = lib.__installGates(D, { safeToString = safeToString })
+    rearm, flushAtEnable = lib.__installGates(D, { safeToString = safeToString,
+      unchangedSuffix = d.unchangedSuffix == true })
   end
   if type(lib.__installDiagnostics) == "function" then
     lib.__installDiagnostics(D, { d = d, emit = emit, safeToString = safeToString, append = append,
