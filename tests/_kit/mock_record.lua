@@ -572,6 +572,36 @@ return function(M, ctx)
     return out
   end
 
+  local function hitOrder(a, b)
+    if a.id ~= b.id then return a.id < b.id end
+    if a.rank ~= b.rank then return a.rank < b.rank end
+    return a.sub < b.sub
+  end
+
+  -- The registrations `event` reaches, as `M.__fire` runs them (buckets, then frames, ordered by
+  -- target as the survey orders them), or nil for none.
+  local function fireHits(event)
+    local hits
+    for handle in pairs(buckets) do
+      for _, e in ipairs(handle.events) do
+        if e == event then
+          hits = hits or {}
+          hits[#hits + 1] = { id = idOf(handle.target), rank = 0, sub = idOf(handle), handle = handle }
+          break
+        end
+      end
+    end
+    for f in pairs(ctx.frames) do
+      local raw, unit = f.__frameEvents, f.__unitEvents
+      if (raw and raw[event]) or (unit and unit[event]) then
+        hits = hits or {}
+        hits[#hits + 1] = { id = idOf(f), rank = 1, sub = 0, frame = f }
+      end
+    end
+    if hits and #hits > 1 then table.sort(hits, hitOrder) end
+    return hits
+  end
+
   --- Fire `event` at the LIVE registration set only — every AceEvent target registered for it,
   --- every bucket watching it, and every frame whose raw or per-unit registration is still in
   --- place. Answers how many handlers ran.
@@ -593,31 +623,8 @@ return function(M, ctx)
   --- target. `M.__registrations()` keeps its shape for the suites that assert on it.
   function M.__fire(event, ...)
     local ran = ctx.events:fire(event, ...)
-    local hits
-    for handle in pairs(buckets) do
-      for _, e in ipairs(handle.events) do
-        if e == event then
-          hits = hits or {}
-          hits[#hits + 1] = { id = idOf(handle.target), rank = 0, sub = idOf(handle), handle = handle }
-          break
-        end
-      end
-    end
-    for f in pairs(ctx.frames) do
-      local raw, unit = f.__frameEvents, f.__unitEvents
-      if (raw and raw[event]) or (unit and unit[event]) then
-        hits = hits or {}
-        hits[#hits + 1] = { id = idOf(f), rank = 1, sub = 0, frame = f }
-      end
-    end
+    local hits = fireHits(event)
     if not hits then return ran end
-    if #hits > 1 then
-      table.sort(hits, function(a, b)
-        if a.id ~= b.id then return a.id < b.id end
-        if a.rank ~= b.rank then return a.rank < b.rank end
-        return a.sub < b.sub
-      end)
-    end
     for _, hit in ipairs(hits) do
       if hit.handle then
         fireBucket(hit.handle, (...))

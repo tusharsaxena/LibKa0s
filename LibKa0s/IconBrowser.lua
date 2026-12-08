@@ -900,7 +900,7 @@ function Browser:Open(req)
   self.idOnly = idOnly
   if not self.ctx then build(self) end
   self.request = req
-  local homeKey = req.icon ~= nil and Src.TabFor(req.icon, self.tabs) or nil
+  local homeKey = Src.TabFor(req.icon, self.tabs) -- nil for a nil icon
   -- An icon no tab owns is not selected: no cell could show it selected.
   self.selected = homeKey and req.icon or nil
   self.color = nil

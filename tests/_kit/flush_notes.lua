@@ -54,6 +54,15 @@ local function librarySpacer(Kit)
   return nil
 end
 
+-- The type of what follows `w` when `w` is a flush note (a text child, not allowed, followed by
+-- neither text, a heading nor a spacer), else nil.
+local function flushNext(w, nxt, allow, isSpacer)
+  if not (type(w) == "table" and TEXT[w.type] and not allow[w.text]) then return nil end
+  local ntype = type(nxt) == "table" and nxt.type or type(nxt)
+  if TEXT[ntype] or ntype == "Heading" or isSpacer(nxt) then return nil end
+  return ntype
+end
+
 return function(Kit)
   function Kit.flushNotes(container, allow, isSpacer)
     local out = {}
@@ -62,13 +71,8 @@ return function(Kit)
     if type(isSpacer) ~= "function" then isSpacer = librarySpacer(Kit) or function() return false end end
     if type(allow) ~= "table" then allow = {} end
     for i = 1, #kids - 1 do
-      local w, nxt = kids[i], kids[i + 1]
-      if type(w) == "table" and TEXT[w.type] and not allow[w.text] then
-        local ntype = type(nxt) == "table" and nxt.type or type(nxt)
-        if not (TEXT[ntype] or ntype == "Heading" or isSpacer(nxt)) then
-          out[#out + 1] = { index = i, text = w.text, next = ntype }
-        end
-      end
+      local ntype = flushNext(kids[i], kids[i + 1], allow, isSpacer)
+      if ntype ~= nil then out[#out + 1] = { index = i, text = kids[i].text, next = ntype } end
     end
     return out
   end

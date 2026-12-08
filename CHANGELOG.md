@@ -216,6 +216,11 @@ Versions in this block: `LibKa0s-Core-1.0` key **21.3** (Core minor 21, CorePixe
 - `docs/releasing.md` step 3: a new major is also an index row and an entry in the adoption brief, and a new member a host could hand-roll a *Members since* row. `CLAUDE.md`'s documentation map row says the brief carries the index.
 - Tests: `tests/test_versioning.lua` gains three cases, each red on the v1.128.0 page (no markers): the index names every registered major and nothing else, once each; every row links `api/<Major>/` and that folder holds the live document; every row's Since is a `vX.Y.Z` heading in `CHANGELOG.md`. No payload file, minor or kit revision moves.
 
+### Five functions under the release gate's CCN 15 (LK-REL-129)
+
+- The first release run, `docs/automated-tests/20261208-173207/`, read five functions above CCN 15, all written in this release; the tag's gate is zero (`automated-tests-§3`). Each is split with no behavior change, and no minor or kit revision moves again: `Sl.OnSlash` (19) hands the perf-hold read to `perfHeldNow` and both hold refusals to `gateRefused` (Slash minor 24, already moved); `Browser.Open` (17) asks `Src.TabFor` directly, which already answers nil for a nil icon (IconBrowser minor 4, already moved; the file stays at 1104 lines); `Kit.flushNotes` (16) moves its per-child test to `flushNext` and `M.__fire` (17) its matching and ordering to `fireHits` and `hitOrder` (kit revision 72, already this release's; `tests/_kit/` re-synced); the band case of `tests/test_register.lua` (19) reads each cell through `bandCellFault`.
+- Tests: none new; the existing cases for each (`tests/test_slash_perfheld.lua` and the Slash gate suites, `tests/test_icon_browser*.lua`, `tests/test_kit_flush_notes.lua`, `tests/test_mock_record.lua`, `tests/test_register.lua`) pass unchanged.
+
 ## v1.128.0 — 2026-12-07
 
 Opened 2026-12-07 on `feat/2026-12-07-lh-suite-hook`: Ka0s Loot History's open items after its #48/#44/#40 merge (that repo's plan `docs/superpowers/plans/2026-12-07-open-items.md`, task K1): a public per-suite hook in the test kit, so its leak-gate release stops reading kit internals, and a thinner, softer toast glow.

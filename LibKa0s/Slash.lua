@@ -877,14 +877,29 @@ function lib.New(_, d)
     end
   end
 
+  -- Minor 24: the perf hold, asked once per dispatch too, and only when the disabled hold is not
+  -- taken, since the disabled line wins when both are (slash-commands, *Which refusal, by hold*).
+  local function perfHeldNow(isDown)
+    return not isDown and isPerfHeld ~= nil and isPerfHeld() and true or false
+  end
+
+  -- THE GATE's refusal, asked after the lookup (see OnSlash): a verb this addon ships and is
+  -- standing down from, outside `liveVerbs`, gets the disabled line, or under the perf hold alone
+  -- the perf line, because `enabled` is on and `/<slash> enable` would be false advice. Answers
+  -- true when it refused.
+  local function gateRefused(self, isDown, isPerf, entry, cmd)
+    if not entry or liveVerbs[cmd] then return false end
+    if isDown then refuse(self:DisabledLine(), cmd, "disabled"); return true end
+    if isPerf then refuse(self:PerfHeldLine(), cmd, "perf"); return true end
+    return false
+  end
+
   function Sl:OnSlash(msg)
     local raw = (msg or ""):match("^%s*(.-)%s*$") or ""
     -- Asked ONCE per dispatch rather than at each of the exits below, so a host whose
     -- `isEnabled` reads a database cannot have the answer change halfway through one command.
     local isDown = disabled()
-    -- Minor 24: the perf hold, asked once too, and only when the disabled hold is not taken, since
-    -- the disabled line wins when both are (slash-commands, *Which refusal, by hold*).
-    local isPerf = not isDown and isPerfHeld ~= nil and isPerfHeld() and true or false
+    local isPerf = perfHeldNow(isDown)
 
     -- Bare /slash runs the host's `config` verb (minor 11, slash-commands-§4): the settings panel on
     -- its landing page, whose own combat refusal is what a player in a fight sees. `help` is the
@@ -933,11 +948,8 @@ function lib.New(_, d)
     -- Gating BEFORE the lookup conflated the two and answered a misspelling with "the addon is
     -- disabled" — a true sentence and the wrong answer, since it tells a player who mistyped that
     -- their spelling was fine.
-    if isDown and entry and not liveVerbs[cmd] then return refuse(self:DisabledLine(), cmd, "disabled") end
-    -- The perf hold alone (minor 24): the same verbs, the same placement after the lookup, and the
-    -- perf line in place of the disabled one, because `enabled` is on and `/<slash> enable` would
-    -- be false advice.
-    if isPerf and entry and not liveVerbs[cmd] then return refuse(self:PerfHeldLine(), cmd, "perf") end
+    -- The perf hold alone (minor 24) refuses the same verbs at the same placement (gateRefused).
+    if gateRefused(self, isDown, isPerf, entry, cmd) then return end
 
     if entry then return entry[3](rest) end
 

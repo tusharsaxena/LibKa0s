@@ -214,22 +214,25 @@ local function bandRows()
   return rows
 end
 
+--- Why a band cell is not a ruling of its own, or nil when it is.
+local function bandCellFault(cell)
+  cell = cell:lower()
+  local function has(s) return cell:find(s, 1, true) ~= nil end
+  if has("unruled") then return "reads unruled" end
+  if has("band census") or has("tenth row") or has("not yet in") then return "defers to CLAUDE.md's prose" end
+  if not (has("accepted") or has("tracked as") or has("peeled") or has("peel next")) then
+    return "carries no disposition"
+  end
+  if not has("peeled") and not has("re-check trigger:") then return "names no re-check trigger of its own" end
+  return nil
+end
+
 test("the band is ruled in RESULTS.md alone: each cell its own disposition and trigger, none deferring", function()
   local rows = bandRows()
   assertTrue(#rows > 0, "docs/automated-tests/RESULTS.md has no 1000-1500 band row to read")
   local bad = {}
   for _, r in ipairs(rows) do
-    local cell = r.cell:lower()
-    local disposed = cell:find("accepted", 1, true) or cell:find("tracked as", 1, true)
-      or cell:find("peeled", 1, true) or cell:find("peel next", 1, true)
-    local why
-    if cell:find("unruled", 1, true) then why = "reads unruled"
-    elseif cell:find("band census", 1, true) or cell:find("tenth row", 1, true)
-      or cell:find("not yet in", 1, true) then why = "defers to CLAUDE.md's prose"
-    elseif not disposed then why = "carries no disposition"
-    elseif not cell:find("peeled", 1, true) and not cell:find("re-check trigger:", 1, true) then
-      why = "names no re-check trigger of its own"
-    end
+    local why = bandCellFault(r.cell)
     if why then bad[#bad + 1] = r.file .. " " .. why end
   end
   assertEqual(table.concat(bad, "; "), "", "every band row is ruled in its own cell")
