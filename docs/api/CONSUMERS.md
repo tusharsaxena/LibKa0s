@@ -41,8 +41,9 @@ repeat: a feed or browser held in a table slot or a field (`feeds[fid]`, `cell.b
 through a call (`NS.ChartsHost()`, `IB.Lease(spec())`), a forwarder by name (Quick Comms' `pass("SetTab")`), a facade
 member forwarding here (Skin's `S.Escape`), or a reader handed on (Item Search's `IS.Reader()` into a view's `db`). **The
 other 190 are zero**, and with the strip dock's `clear` (below) that makes 191: 136 are read inside the library only, 41 have no reader outside their own definition and the
-library's suite, 11 are descriptor fields no host passes, two are scan artifacts (Recipes' `build` and `rows` are
-`lib.__data`, not a descriptor), and one is a **host duplicate**: Loot History's `paletteMap`
+library's suite, six are descriptor fields no host passes, five are library-internal descriptor fields (IconBrowser's
+`width`, `height`, `header`, `pageName` and `onClose` belong to its private `lib.__window` Build spec, not to `lib.New`'s;
+the third repair below), two are scan artifacts (Recipes' `build` and `rows` are `lib.__data`, not a descriptor), and one is a **host duplicate**: Loot History's `paletteMap`
 (`modules/AnalyticsFormat.lua:146`) is the Charts context's `paletteMap`, recorded in that run's `DECLINES.md` under the
 owner's 2026-12-08 ruling that a host duplicate is a decline, not an issue.
 
@@ -103,17 +104,40 @@ suites name it in comments only), and the strip dock's seven descriptor rows cit
 host set moved: the every-export table re-renders byte for byte; the zero table's 48 evidence cells changed. The record
 is `recheck-report.json`'s `recheck_2`.
 
+**The third repair: every library line the census cites, checked by a script.** The next review found cited
+LibKa0s lines the second repair had not opened. Eight of the eleven "descriptor fields no host passes" rows did not read
+the export: IconBrowser's `width`, `height`, `header`, `pageName` and `onClose` cited the table IconBrowser fills for its
+own private `lib.__window` Build (`IconBrowser.lua:793-795`, read at `IconBrowserWindow.lua:369-381`), which are not fields
+of `lib.New`'s spec, so they are now library-internal descriptor fields, like Sim's renderer rows, and the split reads six
+and five where it read eleven; `releasePicker` and `trackPicker` cited the local functions' definitions, not the
+`b.spec` reads one line below; Export's `strings` cited `local strings = {}`, not the `d.strings` read. Rows carried from
+v1.109.0 had drifted too, 40 of them in their evidence or their `kept_because`: 21 Callout constants, Sim's six
+step-panel rows (still citing `SimPanel.lua:827`, though the renderer moved to `SimPanelRender.lua` at Sim minor 9), four
+Widgets rows (`lib.OwnerWarnings`, `onSettings`, `lib.HEADER_STRINGS`, `lib.HeaderButton`), two each in Media,
+IconBrowser, Tooltip (`lib.CLOSE_STRINGS`, `lib.GroupOf`) and Skin, and Core's `Hide`. So `check-evidence.py` (beside the data, with its output) opens every
+`<File>.lua:<line>` that names a library file in the zero table's evidence, the every-export table's consumer cells and
+`verdicts.tsv`'s `kept_because`, and passes a line only where its code, comments stripped, names the export through a
+qualifying receiver (the major's own `lib` or `self`, or a local bound to that major's LibStub table, for a lib-level
+export). Against the second repair's data it failed 58 of 445 citations; every failure was re-pinned in `verdicts.tsv`,
+49 rows in all, and a carried row says "line re-pinned at v1.129.0" beside the new line (IconBrowser's `lib.Resolve` also
+lost its second citation, the `IB()` getter's own definition, which names no `Resolve`). It now passes all 448. Its only by-name passes are
+Verdict's `SpecName` and `TalentTreeNames` at `VerdictSettings.lua:437`, read through the strip's `read`, as their
+evidence says. One host site moved as well: Export `lib.Window`'s Loot History call is `core/WidgetsSetup.lua:258`, not
+the type guard on the line above it that the scan took, so the row is read by hand and thin rows read by hand number 104.
+No verdict and no host set changed; the zero table's 31 evidence cells and that one every-export row did. The record is
+`recheck-report.json`'s `recheck_3`.
+
 | Verdict at v1.129.0 | Exports |
 |---|---|
 | consumed (three or more hosts) | 438 (52 read by hand) |
-| thin (one or two hosts) | 390 (103 read by hand) |
+| thin (one or two hosts) | 390 (104 read by hand) |
 | zero, a verdict carried from v1.109.0 | 293 (288 documented, 5 deliberate host copies) |
-| zero, read at v1.129.0 | 191 (136 read inside the library only, 41 with no reader, 11 descriptor fields no host passes, 2 scan artifacts, 1 host duplicate) |
+| zero, read at v1.129.0 | 191 (136 read inside the library only, 41 with no reader, 6 descriptor fields no host passes, 5 library-internal descriptor fields, 2 scan artifacts, 1 host duplicate) |
 | **total** | **1312** (484 lib-level, 507 instance, 321 descriptor fields, across thirty-one majors) |
 
 The run's data, `summary.tsv`, `hits.tsv.gz` (kept this time, gzipped: 36 MB unpacked), `verdicts.tsv`, `issues.tsv`,
-both rendered tables, `doclines.tsv`, and the two hand-read records, `hand-read-report.json` and the repair's
-`recheck-report.json`, is in `Ka0sAddonsCommonTasks/docs/2026-12-08-COLLECTION_SWEEP/plan-data/census-v1.129.0/`, beside the
+both rendered tables, `doclines.tsv`, the two hand-read records, `hand-read-report.json` and the repairs'
+`recheck-report.json`, and the third repair's `check-evidence.py` with its output, `check-evidence.out`, is in `Ka0sAddonsCommonTasks/docs/2026-12-08-COLLECTION_SWEEP/plan-data/census-v1.129.0/`, beside the
 patched tool. Thirteen "no consumer" lines in the live API documents (Media, Options, Perf, Sim, Skin and Widgets) name
 an export that now has a consumer, and each gained a note naming it. As at v1.109.0, the zero rows this run read are not written into the documents as
 new lines; this page and `doclines.tsv` carry them. Everything from the v1.109.0 stamp below the next rule to *Method* is the earlier pages' text, kept as
@@ -840,7 +864,7 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Core | `lib.HasSettings` | no host calls it; the library's own suite (tests/test_header_buttons.lua) is its only reader | call 0 | zero — kept, documented |
 | Core | `lib.RegisterSettingsOpener` | internal only: called by Launcher:New for every host | call 0 | zero — kept, documented |
 | Core | `Hide` (descriptor) | scan artifact; `d` there is a texture, not a descriptor | call 0 | zero — kept, documented |
-| Tooltip | `lib.CLOSE_STRINGS` | internal only: read by `lib.CloseTip` (Tooltip.lua:464) | call 0 | zero — kept, documented |
+| Tooltip | `lib.CLOSE_STRINGS` | internal only: read by `lib.CloseTip` (Tooltip.lua:686, line re-pinned at v1.129.0) | call 0 | zero — kept, documented |
 | Tooltip | `lib.GroupOf` | internal only; DropWatcher's `RT.GroupOf` (modules/RowTooltip.lua:101) is its own resolver for its docked panels, handed to `PlaceBeside` as an explicit group, not a copy of this one | call 0 · name-only 3 · def 2 · test 16 | zero — kept, documented |
 | Tooltip | `lib.SetCloseTip` | no host calls it; the library's own suite is its only caller | call 0 | zero — kept, documented |
 | TooltipBlock | `lib.RULE_INSET` | internal only: read at `TooltipBlock.lua:648` | call 0 · name-only 1 · test 1 | zero — kept, documented |
@@ -966,37 +990,37 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Feed | `RepaintAll` (instance) | no host calls it; the library's own suite is its only reader | call 0 · def 1 | zero — kept, documented |
 | Feed | `Update` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 46 · def 23 · test 236 | zero — kept, documented |
 | Feed | `Visible` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 11 · def 13 · test 116 | zero — kept, documented |
-| Callout | `lib.ANIMS` | internal only (Callout.lua:307, 835) | call 0 | zero — kept, documented |
-| Callout | `lib.CHANNELS` | internal only (Callout.lua:308); the name hits are Combat Trail's own `Share.CHANNELS` and other addons' locals | call 0 · name-only 2 · test 2 | zero — kept, documented |
+| Callout | `lib.ANIMS` | internal only (Callout.lua:313, 841; lines re-pinned at v1.129.0) | call 0 | zero — kept, documented |
+| Callout | `lib.CHANNELS` | internal only (Callout.lua:314, line re-pinned at v1.129.0); the name hits are Combat Trail's own `Share.CHANNELS` and other addons' locals | call 0 · name-only 2 · test 2 | zero — kept, documented |
 | Callout | `lib.DEFAULTS` | internal only; read by Combat Trail's tests (tests/test_countdown.lua) to hold its seeded profile to it | call 0 · name-only 6 · stub 1 · test 17 | zero — kept, documented |
 | Callout | `lib.FOLLOW_FROM` | internal only | call 0 | zero — kept, documented |
-| Callout | `lib.FONT_DEFAULT` | internal only (Callout.lua:480, CalloutSettings.lua:250) | call 0 | zero — kept, documented |
+| Callout | `lib.FONT_DEFAULT` | internal only (Callout.lua:486, CalloutSettings.lua:253; lines re-pinned at v1.129.0) | call 0 | zero — kept, documented |
 | Callout | `lib.FONT_FACES` | internal only | call 0 | zero — kept, documented |
-| Callout | `lib.FONT_GAME` | internal only (Callout.lua:479, CalloutSettings.lua:279) | call 0 | zero — kept, documented |
+| Callout | `lib.FONT_GAME` | internal only (Callout.lua:485, CalloutSettings.lua:282; lines re-pinned at v1.129.0) | call 0 | zero — kept, documented |
 | Callout | `lib.FONT_SKIN` | internal only; Skill Master's `FONT_SKIN` (settings/Trainers.lua:67) is a WaypointArrow settings word, not this | call 0 | zero — kept, documented |
 | Callout | `lib.FROM_SKIN` | internal only; every host name hit is LibKa0s-Skin-1.0's `FROM_SKIN` or a host stub's copy of it | call 0 · name-only 17 · stub 65 · test 64 | zero — kept, documented |
 | Callout | `lib.FollowKeys` | internal only | call 0 | zero — kept, documented |
 | Callout | `lib.GLOWS` | no reader at all, inside the library or out: kept for the published surface | call 0 | zero — kept, documented |
-| Callout | `lib.KINDS` | internal only (Callout.lua:128, CalloutSettings.lua:481); read by Combat Trail's tests (tests/test_callout_settings.lua:55) to count the rows | call 0 · name-only 14 · test 41 | zero — kept, documented |
+| Callout | `lib.KINDS` | internal only (Callout.lua:128, CalloutSettings.lua:484; line re-pinned at v1.129.0); read by Combat Trail's tests (tests/test_callout_settings.lua:55) to count the rows | call 0 · name-only 14 · test 41 | zero — kept, documented |
 | Callout | `lib.LINES` | read by Combat Trail's tests only (tests/test_countdown.lua:156); the library builds it from `STOCK_ORDER` and `MAX_FROM` | call 0 · name-only 2 · stub 1 · test 20 | zero — kept, documented |
 | Callout | `lib.MAX_FROM` | internal only; read by Combat Trail's tests (tests/test_countdown.lua:358) | call 0 · test 1 | zero — kept, documented |
 | Callout | `lib.MEANING` | internal only | call 0 | zero — kept, documented |
 | Callout | `lib.MoveToSkin` | no host calls it; the library's own suite is its only reader | call 0 | zero — kept, documented |
 | Callout | `lib.OFF` | internal only; the name hits are other tables' `OFF` | call 0 · name-only 10 · stub 10 · test 111 | zero — kept, documented |
-| Callout | `lib.OUTLINES` | internal only (Callout.lua:302) | call 0 | zero — kept, documented |
+| Callout | `lib.OUTLINES` | internal only (Callout.lua:308, line re-pinned at v1.129.0) | call 0 | zero — kept, documented |
 | Callout | `lib.PACKS` | internal only; read by Combat Trail's tests (tests/test_countdown.lua:152) to hold `NS.CALLOUT_PACKS` to it | call 0 · test 10 | zero — kept, documented |
-| Callout | `lib.PLAY_COUNTDOWN` | internal only (CalloutSettings.lua:295); read by Combat Trail's tests (tests/test_countdown.lua:176) | call 0 · test 2 | zero — kept, documented |
-| Callout | `lib.SETTINGS` | no reader outside its own definition (Callout.lua:314); the name hits are other majors' `SETTINGS` | call 0 · name-only 2 · stub 1 · test 17 | zero — kept, documented |
+| Callout | `lib.PLAY_COUNTDOWN` | internal only (CalloutSettings.lua:298, line re-pinned at v1.129.0); read by Combat Trail's tests (tests/test_countdown.lua:176) | call 0 · test 2 | zero — kept, documented |
+| Callout | `lib.SETTINGS` | no reader outside its own definition (Callout.lua:320, line re-pinned at v1.129.0); the name hits are other majors' `SETTINGS` | call 0 · name-only 2 · stub 1 · test 17 | zero — kept, documented |
 | Callout | `lib.SETTINGS_SIDE_TABS` | internal only | call 0 | zero — kept, documented |
-| Callout | `lib.SETTINGS_STRINGS` | internal only (CalloutSettings.lua:203) | call 0 | zero — kept, documented |
+| Callout | `lib.SETTINGS_STRINGS` | internal only (CalloutSettings.lua:206, line re-pinned at v1.129.0) | call 0 | zero — kept, documented |
 | Callout | `lib.SETTINGS_TABS` | internal only | call 0 | zero — kept, documented |
-| Callout | `lib.SIZE_MAX` | internal only (Callout.lua:302, CalloutSettings.lua:398) | call 0 · name-only 4 | zero — kept, documented |
-| Callout | `lib.SIZE_MIN` | internal only (Callout.lua:302, CalloutSettings.lua:398) | call 0 · name-only 5 | zero — kept, documented |
+| Callout | `lib.SIZE_MAX` | internal only (Callout.lua:308, CalloutSettings.lua:401; lines re-pinned at v1.129.0) | call 0 · name-only 4 | zero — kept, documented |
+| Callout | `lib.SIZE_MIN` | internal only (Callout.lua:308, CalloutSettings.lua:401; lines re-pinned at v1.129.0) | call 0 · name-only 5 | zero — kept, documented |
 | Callout | `lib.SOUND_EXT` | internal only; read by Combat Trail's tests (tests/test_countdown.lua:157) | call 0 · test 2 | zero — kept, documented |
-| Callout | `lib.STOCK` | internal only (CalloutRoute.lua:73, CalloutSettings.lua:296) | call 0 · test 1 | zero — kept, documented |
+| Callout | `lib.STOCK` | internal only (CalloutRoute.lua:73, CalloutSettings.lua:299; line re-pinned at v1.129.0) | call 0 · test 1 | zero — kept, documented |
 | Callout | `lib.STOCK_ORDER` | internal only (Callout.lua:166, CalloutRoute.lua:130) | call 0 | zero — kept, documented |
 | Callout | `lib.STRATA` | internal only; the name hits are other majors' and hosts' `STRATA` | call 0 · name-only 110 · test 133 | zero — kept, documented |
-| Callout | `lib.TTS` | internal only (Callout.lua:282, CalloutSettings.lua:446) | call 0 | zero — kept, documented |
+| Callout | `lib.TTS` | internal only (Callout.lua:288, CalloutSettings.lua:449; lines re-pinned at v1.129.0) | call 0 | zero — kept, documented |
 | Callout | `lib.WIDTH` | internal only; the name hits are other tables' `WIDTH` | call 0 · name-only 56 · test 65 | zero — kept, documented |
 | Callout | `BuildSettings` (instance) | internal only: read at `CalloutSettings.lua:744` | call 0 · def 1 · test 2 | zero — kept, documented |
 | Callout | `Frame` (instance) | no host or library file calls it; the library's own suite (`tests/fixture_callout.lua`) is its only reader | call 0 · name-only 85 · def 38 · stub 3 · test 1453 | zero — kept, documented |
@@ -1152,7 +1176,7 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Widgets | `lib.DropRecord` | internal only: read at `WidgetsDragPlace.lua:486` | call 0 | zero — kept, documented |
 | Widgets | `lib.HEADER_STRINGS` | internal only; read by WhatGroup's tests (tests/test_frame_header.lua:109) | call 0 · test 2 | zero — kept, documented |
 | Widgets | `lib.HeaderButton` | internal only | call 0 · test 3 | zero — kept, documented |
-| Widgets | `lib.OwnerWarnings` | no reader at all, inside the library or out (Widgets.lua:231; Charts.lua:420 cites it in a comment): kept for the published surface | call 0 | zero — kept, documented |
+| Widgets | `lib.OwnerWarnings` | no reader at all, inside the library or out (defined at Widgets.lua:219, line re-pinned at v1.129.0; Charts.lua names it only in a comment): kept for the published surface | call 0 | zero — kept, documented |
 | Widgets | `lib.SnapNearest` | internal only: read at `WidgetsDragPlace.lua:406` | call 0 | zero — kept, documented |
 | Widgets | `lib.SnapRect` | internal only: read at `WidgetsDragPlace.lua:480` | call 0 | zero — kept, documented |
 | Widgets | `IsShown` (instance) | no host or library file calls it; the library's own suite (`tests/test_widgets_autocomplete.lua`) is its only reader | call 0 · name-only 584 · def 17 · stub 43 · test 4810 | zero — kept, documented |
@@ -1174,7 +1198,7 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Widgets | `integer` (descriptor) | hit scan sees no descriptor literal naming it | call 0 | zero — kept, documented |
 | Widgets | `makeCloseButton` (descriptor) | no `CopyWindow` descriptor passes it | call 0 | zero — kept, documented |
 | Widgets | `markers` (descriptor) | hit scan sees no descriptor literal naming it | call 0 | zero — kept, documented |
-| Widgets | `onSettings` (descriptor) | no `CopyWindow` passes it; AbsorbTracker's `onSettings` (modules/Bar.lua:149) goes to `DragHandle`'s options table, an alias of its `settings` (WidgetsDragHandle.lua:576), outside this definition | call 0 | zero — kept, documented |
+| Widgets | `onSettings` (descriptor) | no `CopyWindow` passes it; AbsorbTracker's `onSettings` (modules/Bar.lua:149) goes to `DragHandle`'s options table, an alias of its `settings` (WidgetsDragHandle.lua:559, line re-pinned at v1.129.0), outside this definition | call 0 | zero — kept, documented |
 | Widgets | `scrollName` (descriptor) | library-internal caller only | call 0 | zero — kept, documented |
 | Widgets | `series` (descriptor) | hit scan sees no descriptor literal naming it | call 0 | zero — kept, documented |
 | Widgets | `xMax` (descriptor) | hit scan sees no descriptor literal naming it | call 0 | zero — kept, documented |
@@ -1191,7 +1215,7 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Export | `Export` (instance) | internal only: read at `ExportWindow.lua:350` | call 0 · name-only 31 · def 2 · stub 1 · test 686 | zero — kept, documented |
 | Export | `GetChoice` (instance) | no host or library file calls it; the library's own suite (`tests/test_export_window.lua`) is its only reader | call 0 · name-only 10 · test 147 | zero — kept, documented |
 | Export | `formats` (descriptor) | no host passes it; every host keeps the default (`ExportWindow.lua:104`) | call 0 | zero — kept, documented |
-| Export | `strings` (descriptor) | no host passes it; every host keeps the default (`ExportWindow.lua:87`) | call 0 | zero — kept, documented |
+| Export | `strings` (descriptor) | no host passes it; every host keeps the default (`ExportWindow.lua:89`) | call 0 | zero — kept, documented |
 | DebugLog | `lib.AT_ENABLE_MAX` | tuning constant | call 0 · test 1 | zero — kept, documented |
 | DebugLog | `lib.BUFFER_SLACK` | tuning constant | call 0 · test 1 | zero — kept, documented |
 | DebugLog | `lib.DIAG_MAX_LINES` | tuning constant | call 0 · test 1 | zero — kept, documented |
@@ -1249,20 +1273,20 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | IconBrowser | `lib.FALLBACK_ICON` | internal only: read at `IconBrowserLease.lua:67` | call 0 · name-only 5 · test 6 | zero — kept, documented |
 | IconBrowser | `lib.GLYPH_LABELS` | internal only | call 0 · test 2 | zero — kept, documented |
 | IconBrowser | `lib.MacroIcons` | internal only | call 0 · test 4 | zero — kept, documented |
-| IconBrowser | `lib.Resolve` | internal only: read at `OptionsIconChooser.lua:115`, Options' icon chooser, through `LibStub("LibKa0s-IconBrowser-1.0")` (`OptionsIconChooser.lua:96`) | call 0 · name-only 129 · def 22 · stub 21 · test 409 | zero — kept, documented |
+| IconBrowser | `lib.Resolve` | internal only: read at `OptionsIconChooser.lua:115`, Options' icon chooser, through `LibStub("LibKa0s-IconBrowser-1.0")`, the file's `IB()` lookup | call 0 · name-only 129 · def 22 · stub 21 · test 409 | zero — kept, documented |
 | IconBrowser | `lib.SKIN_TOKENS` | internal only; the name hits are each host's own `NS.SKIN_TOKENS` | call 0 · name-only 34 · stub 20 · test 61 | zero — kept, documented |
 | IconBrowser | `lib.STRINGS` | no host reads the table by name; the name hits are other majors' `STRINGS` | call 0 · name-only 1 · stub 5 · test 196 | zero — kept, documented |
 | IconBrowser | `lib.Sources` | internal only | call 0 · name-only 9 · def 2 · test 68 | zero — kept, documented |
 | IconBrowser | `lib.WOWHEAD_ICONS` | internal only | call 0 · test 2 | zero — kept, documented |
 | IconBrowser | `Built` (instance) | no host calls it; the library's own suite is its only reader | call 0 · name-only 1 · def 1 · test 57 | zero — kept, documented |
 | IconBrowser | `fileIdOnly` (descriptor) | no host passes it; every host keeps the default (`IconBrowser.lua:838`) | call 0 | zero — kept, documented |
-| IconBrowser | `header` (descriptor) | no host passes it; every host keeps the default (`IconBrowser.lua:794`) | call 0 | zero — kept, documented |
-| IconBrowser | `height` (descriptor) | no host passes it; every host keeps the default (`IconBrowser.lua:794`) | call 0 | zero — kept, documented |
-| IconBrowser | `onClose` (descriptor) | no host passes it; every host keeps the default (`IconBrowser.lua:795`) | call 0 | zero — kept, documented |
-| IconBrowser | `pageName` (descriptor) | no host passes it; every host keeps the default (`IconBrowser.lua:793`) | call 0 | zero — kept, documented |
-| IconBrowser | `releasePicker` (descriptor) | no host passes it; every host keeps the default (`IconBrowser.lua:235`) | call 0 | zero — kept, documented |
-| IconBrowser | `trackPicker` (descriptor) | no host passes it; every host keeps the default (`IconBrowser.lua:243`) | call 0 | zero — kept, documented |
-| IconBrowser | `width` (descriptor) | no host passes it; every host keeps the default (`IconBrowser.lua:424`) | call 0 | zero — kept, documented |
+| IconBrowser | `header` (descriptor) | library-internal: a field of IconBrowser's private `lib.__window` Build spec, which `build` fills itself (`IconBrowser.lua:794`) and IconBrowserWindow's `Build` reads (`IconBrowserWindow.lua:375`); `lib.New`'s documented spec has no such field, so there is nothing for a host to pass | call 0 | zero — kept, documented |
+| IconBrowser | `height` (descriptor) | library-internal: a field of IconBrowser's private `lib.__window` Build spec, which `build` fills itself (`IconBrowser.lua:794`) and IconBrowserWindow's `Build` reads (`IconBrowserWindow.lua:369`); `lib.New`'s documented spec has no such field, so there is nothing for a host to pass | call 0 | zero — kept, documented |
+| IconBrowser | `onClose` (descriptor) | library-internal: a field of IconBrowser's private `lib.__window` Build spec, which `build` fills itself (`IconBrowser.lua:795`) and IconBrowserWindow's `Build` reads (`IconBrowserWindow.lua:381`); `lib.New`'s documented spec has no such field, so there is nothing for a host to pass | call 0 | zero — kept, documented |
+| IconBrowser | `pageName` (descriptor) | library-internal: a field of IconBrowser's private `lib.__window` Build spec, which `build` fills itself (`IconBrowser.lua:793`) and IconBrowserWindow's `Build` reads (`IconBrowserWindow.lua:375`); `lib.New`'s documented spec has no such field, so there is nothing for a host to pass | call 0 | zero — kept, documented |
+| IconBrowser | `releasePicker` (descriptor) | no host passes it; every host keeps the default (`IconBrowser.lua:236`) | call 0 | zero — kept, documented |
+| IconBrowser | `trackPicker` (descriptor) | no host passes it; every host keeps the default (`IconBrowser.lua:244`) | call 0 | zero — kept, documented |
+| IconBrowser | `width` (descriptor) | library-internal: a field of IconBrowser's private `lib.__window` Build spec, which `build` fills itself (`IconBrowser.lua:794`) and IconBrowserWindow's `Build` reads (`IconBrowserWindow.lua:369`); `lib.New`'s documented spec has no such field, so there is nothing for a host to pass | call 0 | zero — kept, documented |
 | Perf | `lib.DEFAULT_RING` | default value | call 0 · test 2 | zero — kept, documented |
 | Perf | `lib.SCHEMA` | read by host tests only | call 0 · name-only 1 · stub 1 · test 27 | zero — kept, documented |
 | Perf | `lib.STRINGS` | no host reads the table by name | call 0 · name-only 1 · stub 5 · test 196 | zero — kept, documented |
@@ -1315,12 +1339,12 @@ where a deliberate copy records its reason. *Hits by class* is the tool's raw co
 | Sim | `Resume` (instance) | BankLedger's and MultiMeters' only "calls" are their library-absent stubs (core/SimSetup.lua:98-101 and :132-135, host contract H9), plain assignments the block detector misses; the other name hits are hosts' own stubs and other tables' members | call 2 · name-only 28 · def 58 · test 342 | zero — kept, documented (read by hand) |
 | Sim | `Step` (instance) | AuraMaster's hits are `E.LuaCurveType.Step`; the host defs are library-absent stubs | call 0 · name-only 5 · def 7 · test 179 | zero — kept, documented |
 | Sim | `TogglePanel` (instance) | BankLedger's and MultiMeters' only "calls" are their library-absent stubs (core/SimSetup.lua:98-101 and :132-135, host contract H9), plain assignments the block detector misses; the other name hits are hosts' own stubs and other tables' members | call 2 · name-only 4 · test 1 | zero — kept, documented (read by hand) |
-| Sim | `addonName` (descriptor) | library-internal: SimPanel.lua's renderer reads `d.addonName` off the table its adapter builds (`renderer`, SimPanel.lua:827), not off the host's descriptor | call 0 | zero — kept, documented |
-| Sim | `close` (descriptor) | library-internal: SimPanel.lua's renderer reads `d.close` off the table its adapter builds (`renderer`, SimPanel.lua:827), not off the host's descriptor | call 0 | zero — kept, documented |
-| Sim | `footer` (descriptor) | library-internal: SimPanel.lua's renderer reads `d.footer` off the table its adapter builds (`renderer`, SimPanel.lua:827), not off the host's descriptor | call 0 | zero — kept, documented |
-| Sim | `onClick` (descriptor) | library-internal: SimPanel.lua's renderer reads `d.onClick` off the table its adapter builds (`renderer`, SimPanel.lua:827), not off the host's descriptor | call 0 | zero — kept, documented |
-| Sim | `rows` (descriptor) | library-internal: SimPanel.lua's renderer reads `d.rows` off the table its adapter builds (`renderer`, SimPanel.lua:827), not off the host's descriptor | call 0 | zero — kept, documented |
-| Sim | `tooltip` (descriptor) | library-internal: SimPanel.lua's renderer reads `d.tooltip` off the table its adapter builds (`renderer`, SimPanel.lua:827), not off the host's descriptor | call 0 | zero — kept, documented |
+| Sim | `addonName` (descriptor) | library-internal: SimPanelRender.lua's renderer (`StepPanel`, moved out of SimPanel.lua at Sim minor 9) reads `d.addonName` off the table SimPanel.lua's adapter builds (`SimPanelRender.lua:183`, line re-pinned at v1.129.0), not off the host's descriptor | call 0 | zero — kept, documented |
+| Sim | `close` (descriptor) | library-internal: SimPanelRender.lua's renderer (`StepPanel`, moved out of SimPanel.lua at Sim minor 9) reads `d.close` off the table SimPanel.lua's adapter builds (`SimPanelRender.lua:202`, line re-pinned at v1.129.0), not off the host's descriptor | call 0 | zero — kept, documented |
+| Sim | `footer` (descriptor) | library-internal: SimPanelRender.lua's renderer (`StepPanel`, moved out of SimPanel.lua at Sim minor 9) reads `d.footer` off the table SimPanel.lua's adapter builds (`SimPanelRender.lua:136`, line re-pinned at v1.129.0), not off the host's descriptor | call 0 | zero — kept, documented |
+| Sim | `onClick` (descriptor) | library-internal: SimPanelRender.lua's renderer (`StepPanel`, moved out of SimPanel.lua at Sim minor 9) reads `d.onClick` off the table SimPanel.lua's adapter builds (`SimPanelRender.lua:251`, line re-pinned at v1.129.0), not off the host's descriptor | call 0 | zero — kept, documented |
+| Sim | `rows` (descriptor) | library-internal: SimPanelRender.lua's renderer (`StepPanel`, moved out of SimPanel.lua at Sim minor 9) reads `d.rows` off the table SimPanel.lua's adapter builds (`SimPanelRender.lua:123`, line re-pinned at v1.129.0), not off the host's descriptor | call 0 | zero — kept, documented |
+| Sim | `tooltip` (descriptor) | library-internal: SimPanelRender.lua's renderer (`StepPanel`, moved out of SimPanel.lua at Sim minor 9) reads `d.tooltip` off the table SimPanel.lua's adapter builds (`SimPanelRender.lua:234`, line re-pinned at v1.129.0), not off the host's descriptor | call 0 | zero — kept, documented |
 
 ## Every export
 
@@ -2169,7 +2193,7 @@ here are uncapped.
 | Export | `lib.Serialize` | LootHistory `modules/Export.lua:127` | call 1 · name-only 2 · stub 33 · test 23 | thin (1) |
 | Export | `lib.WINDOW` | none | call 0 · name-only 56 · stub 6 · test 121 | zero — kept, documented |
 | Export | `lib.WINDOW_STRINGS` | none | call 0 | zero — kept, documented |
-| Export | `lib.Window` | LootHistory `core/WidgetsSetup.lua:256` | call 2 · name-only 210 · def 4 · stub 2 · test 981 | thin (1) |
+| Export | `lib.Window` | LootHistory `core/WidgetsSetup.lua:258` | call 2 · name-only 210 · def 4 · stub 2 · test 981 | thin (1, read by hand) |
 | Export | `Export` (instance) | none | call 0 · name-only 31 · def 2 · stub 1 · test 686 | zero — kept, documented |
 | Export | `GetChoice` (instance) | none | call 0 · name-only 10 · test 147 | zero — kept, documented |
 | Export | `GetCopyWindow` (instance) | LootHistory `modules/Export.lua:405` | call 0 · name-only 1 | thin (1, read by hand) |
