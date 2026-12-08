@@ -134,10 +134,15 @@ host already carrying the old copy keeps running it, and nothing errors to say s
 
    ```sh
    head -1 ../WowAddonStandards/standards/STANDARDS.md
+   git -C ../WowAddonStandards log -1 --format='%h %cs %d'
    grep -n 'v2\.' README.md | head -1
    ```
 
-   The version the first prints must be the version the second carries. When the
+   The version the first prints must be the version the third carries. The second says which
+   commit of the sibling checkout that is, and on which branch: a checkout left behind on an old
+   commit, or sitting on a feature branch the standard has not merged, reads as current to the first
+   line alone (`LKA-8` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, where v1.128.0
+   shipped naming v2.125.0 after v2.126.0 had merged). When the
    2026-09-07 review looked, `CLAUDE.md` and `README.md` both read v2.28.0 against a live v2.38.0 — ten versions of the standard
    — while `OptionsCompose.lua` cited `options-ui-§15`–`§18`, sections that arrived at v2.38.0 and
    did not exist at the version the two files claimed the library was built to. Moving the number is
