@@ -191,3 +191,77 @@ test("CLAUDE.md stays a working brief: under 40 KB, no long prose line, history 
   assertTrue(record ~= nil, "docs/measurements.md exists")
   if record then record:close() end
 end)
+
+-- ── The 1000-1500 band is ruled in one place (automated-tests-§4) ─────────────────────────────
+--
+-- "The 1000–1500 band is dispositioned here and only here": in `docs/automated-tests/RESULTS.md`'s
+-- band table. Until LKA-5 of Ka0sAddonsCommonTasks docs/2026-12-08-COLLECTION_SWEEP this repo ruled
+-- it twice, in that table and in a prose band list in CLAUDE.md, and the two disagreed (a seam, a
+-- row count, a suite measured at 1213 in one and 1294 on disk). The cells also deferred to the
+-- prose ("Accepted: CLAUDE.md's band census") and four of them read "unruled", which is no
+-- disposition at all. This case holds the single home: every band row carries a disposition with
+-- its own trigger, none defers to CLAUDE.md or reads unruled, CLAUDE.md keeps no band list, and every
+-- member the two automated-tests-§4 register rows name is a row the table marks tracked.
+
+--- The band table's rows: { file = path, cell = disposition }.
+local function bandRows()
+  local body = readFile("docs/automated-tests/RESULTS.md")
+  local rows = {}
+  for line in body:gmatch("[^\r\n]+") do
+    local file, cell = line:match("^| 1000.-1500 %(on notice%) | `([^`]+)` | %d+ | (.*) |$")
+    if file then rows[#rows + 1] = { file = file, cell = cell } end
+  end
+  return rows
+end
+
+test("the band is ruled in RESULTS.md alone: each cell its own disposition and trigger, none deferring", function()
+  local rows = bandRows()
+  assertTrue(#rows > 0, "docs/automated-tests/RESULTS.md has no 1000-1500 band row to read")
+  local bad = {}
+  for _, r in ipairs(rows) do
+    local cell = r.cell:lower()
+    local disposed = cell:find("accepted", 1, true) or cell:find("tracked as", 1, true)
+      or cell:find("peeled", 1, true) or cell:find("peel next", 1, true)
+    local why
+    if cell:find("unruled", 1, true) then why = "reads unruled"
+    elseif cell:find("band census", 1, true) or cell:find("tenth row", 1, true)
+      or cell:find("not yet in", 1, true) then why = "defers to CLAUDE.md's prose"
+    elseif not disposed then why = "carries no disposition"
+    elseif not cell:find("peeled", 1, true) and not cell:find("re-check trigger:", 1, true) then
+      why = "names no re-check trigger of its own"
+    end
+    if why then bad[#bad + 1] = r.file .. " " .. why end
+  end
+  assertEqual(table.concat(bad, "; "), "", "every band row is ruled in its own cell")
+
+  -- CLAUDE.md keeps no band list: no bullet under the census heading that names a path and a size.
+  local claude = readFile("CLAUDE.md")
+  local census = claude:match("\n### Files over the 1500%-line cap\r?\n(.-)\r?\n## ")
+  assertTrue(census ~= nil, "CLAUDE.md has no census heading under its register")
+  assertTrue(census:find("\n%- `[^`]+%.lua` %d+") == nil,
+    "CLAUDE.md lists band files with their sizes; their ruling is RESULTS.md's cell, not a second list")
+
+  -- Every member a band register row names is a tracked row in the table.
+  local tracked = {}
+  for _, r in ipairs(rows) do
+    if r.cell:lower():find("tracked as", 1, true) then tracked[r.file] = true end
+  end
+  local section = (claude .. "\n## \n"):match("\n## Documented deviations\r?\n(.-)\r?\n### ")
+  assertTrue(section ~= nil, "CLAUDE.md has no register to read")
+  local missing, members = {}, 0
+  for row in section:gmatch("[^\r\n]+") do
+    if row:find("^| `automated%-tests%-§4` |") then
+      -- The members are the paths before "Each file's seam": what follows is history.
+      local what = row:match("^| [^|]+ | ([^|]+) |")
+      local list = what:match("^(.-)Each file's seam")
+      assertTrue(list ~= nil, "a band register row does not defer its seams to RESULTS.md: " .. what:sub(1, 80))
+      for path in list:gmatch("`(LibKa0s/[%w_]+%.lua)`") do
+        members = members + 1
+        if not tracked[path] then missing[#missing + 1] = path end
+      end
+    end
+  end
+  assertTrue(members > 0, "the band register rows name no member")
+  assertEqual(table.concat(missing, ", "), "",
+    "a band register row names a file the RESULTS.md table does not mark tracked")
+end)

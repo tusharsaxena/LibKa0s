@@ -506,3 +506,22 @@ Measured with the census command on `feat/2026-12-08-collection-sweep`.
 - `tests/test_verdict_kernel.lua`: 1092 -> 977 (`LKA-4`), out of the band; *accepted* since `IS-B1` with
   no tracker. The WoW Forever list section moved to `tests/test_verdict_forever.lua` (93) and the shared
   helpers to `tests/fixture_verdict_kernel.lua` (59).
+
+## 2026-12-08: the band rulings (LKA-2, LKA-3, LKA-5)
+
+Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, on the audit's `LK-47` to `LK-49` and the
+review's `F-002`. From here the band is ruled only in `automated-tests/RESULTS.md`'s Disposition cells;
+`CLAUDE.md`'s prose band list, which disagreed with them, is gone, and register rows 7 and 8 name
+their members only.
+
+- `LibKa0s/Skin.lua` (`LKA-2`): its 1100-line trigger fired on 2026-11-08 (b1702bb9, 1098 -> 1121 at
+  minor 18) and that change neither peeled nor re-ruled. Measured 1121, under the 1300 lines the ruling
+  set for a peel: re-ruled in `FX-LK-SIZE`, trigger 1200 lines, with the re-check clause restated (the
+  change that reaches a trigger peels or re-rules, never neither).
+- `LKA-3`: `LibKa0s/ForeverDB.lua` (1120), `LibKa0s/Sim.lua` (1039) and `LibKa0s/WaypointArrow.lua`
+  (1273), each *on notice, unruled* with a fired minor half or none, accepted with a dated trigger that
+  names a public member or a function rather than any minor. `LibKa0s/Callout.lua` (1119), accepted
+  since 2026-11-21 past three release runs, joined `FX-LK-SIZE`. `LibKa0s/IconBrowser.lua` is
+  `ISS-LK128`'s, above.
+- `LKA-5`: the cells that deferred to `CLAUDE.md`'s band census or its "tenth row" now carry their own
+  seam and trigger; `LibKa0s/OptionsTabs.lua`'s seam reads the tab paint, as `CLAUDE.md` had it.

@@ -6465,12 +6465,13 @@ Total.
 - lintconfig: every files[...] ignore is narrowed to a file or a name
 - lintconfig: no source file carries a bare inline luacheck ignore
 
-### test_register.lua (4)
+### test_register.lua (5)
 
 - every deviation id the register cites is assigned by a bundle in docs/audits/
 - the register's prose gives the table's own row count
 - no register row cites the repo's code by line number
 - CLAUDE.md stays a working brief: under 40 KB, no long prose line, history in docs/measurements.md
+- the band is ruled in RESULTS.md alone: each cell its own disposition and trigger, none deferring
 
 ### test_kit_inventory.lua (42)
 
@@ -7109,7 +7110,7 @@ Total.
 | test_kitsync.lua | 12 |
 | test_prose.lua | 8 |
 | test_lintconfig.lua | 4 |
-| test_register.lua | 4 |
+| test_register.lua | 5 |
 | test_kit_inventory.lua | 42 |
 | test_kit_eol.lua | 26 |
 | test_kit_prose.lua | 15 |
@@ -7127,4 +7128,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6005** |
+| **Total** | **6006** |
