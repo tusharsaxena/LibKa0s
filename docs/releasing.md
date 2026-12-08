@@ -52,7 +52,12 @@ next one is not.
 3. **A new module is also a new row in `tests/majors.lua`'s `MAJORS`** — its major string, its files in
    `LibKa0s.xml` order, its primary, and any `paired` secondary. `tests/test_versioning.lua` iterates
    that table rather than naming files inline, so a module missing from it is a module nothing
-   checks. `LibKa0s-Options-1.0` is the widest row and the one to copy: a `files` list of twenty-four and a
+   checks. A new major is also a row in `docs/adoption-prompt.md`'s majors index (between its
+   `majors-index` markers: the major, the release, the `api/<Major>/` folder link, when to reach
+   for it, what it replaces, its clients) and an entry under *The majors shipped after v1.78.0*;
+   `tests/test_versioning.lua` is red on a registered major with no row. A new public member a host
+   could otherwise hand-roll is a row in that page's *Members since v1.78.0* table, a reviewer's
+   call rather than a gate. `LibKa0s-Options-1.0` is the widest row and the one to copy: a `files` list of twenty-four and a
    `paired` array of twenty-three (`{ OptionsRegistry, __registryMinor, __registryShellMinor }`,
    `{ OptionsWidgets, __widgetsMinor, __widgetsShellMinor }`, `{ OptionsFlow, __flowMinor, __flowShellMinor }`,
    `{ OptionsIds, __idsMinor, __idsShellMinor }`, `{ OptionsIdSuggest, __suggestMinor, __suggestShellMinor }`, `{ OptionsIdList, __idListMinor, __idListShellMinor }`,

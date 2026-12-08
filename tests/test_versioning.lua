@@ -232,6 +232,96 @@ test("versioning: every major's live version has its API document on disk", func
     .. "copy the current document to the new version key and index it in docs/api/README.md")
 end)
 
+-- docs/adoption-prompt.md is the brief a session reads when it adopts LibKa0s in an addon. Its
+-- "what is new" layer was written per release and nothing checked it, so it stopped at v1.78.0
+-- while thirteen majors shipped after it (`ISS-LK130`, LibKa0s#130; `LKA-17` of
+-- Ka0sAddonsCommonTasks docs/2026-12-08-COLLECTION_SWEEP/). It now carries one index row per
+-- registered major, between two HTML comment markers so these cases parse the table and not its
+-- wording, and the three cases below hold that table to tests/majors.lua: every major has a row and
+-- every row is a major, each row links its major's api folder (never a version file, so a minor
+-- bump never forces a prompt edit), and each row's Since is a release this changelog heads.
+-- red under: the v1.128.0 docs/adoption-prompt.md, which has no majors index.
+local function adoptionIndexRows()
+  local doc = readFile("docs/adoption-prompt.md"):gsub("\r\n", "\n")
+  local a = doc:find("<!-- majors-index:start -->", 1, true)
+  local b = a and doc:find("<!-- majors-index:end -->", a, true)
+  assertTrue(a ~= nil and b ~= nil,
+    "docs/adoption-prompt.md has lost its `<!-- majors-index:start -->` / `:end -->` markers")
+  local rows = {}
+  for line in doc:sub(a, b - 1):gmatch("[^\n]+") do
+    local major = line:match("^|%s*`(LibKa0s%-[%w]+%-1%.0)`%s*|")
+    if major then
+      local cells = {}
+      for cell in line:gmatch("|([^|]*)") do cells[#cells + 1] = cell:match("^%s*(.-)%s*$") end
+      rows[#rows + 1] = { major = major, since = cells[2], contract = cells[3] }
+    end
+  end
+  return rows
+end
+
+test("versioning: the adoption prompt's majors index names every registered major", function()
+  local indexed, missing, extra, twice = {}, {}, {}, {}
+  for _, row in ipairs(adoptionIndexRows()) do
+    if indexed[row.major] then twice[#twice + 1] = row.major end
+    indexed[row.major] = true
+  end
+  local registered = {}
+  for _, m in ipairs(majors) do
+    registered[m.major] = true
+    if not indexed[m.major] then missing[#missing + 1] = m.major end
+  end
+  for major in pairs(indexed) do
+    if not registered[major] then extra[#extra + 1] = major end
+  end
+  table.sort(missing); table.sort(extra); table.sort(twice)
+  assertEqual(table.concat(missing, ", "), "",
+    "docs/adoption-prompt.md's majors index has no row for these tests/majors.lua majors "
+    .. "(docs/releasing.md step 3: a new major is a new index row)")
+  assertEqual(table.concat(extra, ", "), "",
+    "docs/adoption-prompt.md's majors index has rows for majors tests/majors.lua does not register")
+  assertEqual(table.concat(twice, ", "), "",
+    "docs/adoption-prompt.md's majors index lists these majors twice")
+end)
+
+test("versioning: every adoption-prompt index row links its major's api folder", function()
+  local wrong = {}
+  local byMajor = {}
+  for _, m in ipairs(majors) do byMajor[m.major] = m end
+  for _, row in ipairs(adoptionIndexRows()) do
+    local folder = apiFolder(row.major)
+    local want = ("[`api/%s/`](api/%s/)"):format(folder, folder)
+    local m, lib = byMajor[row.major], libFor(row.major)
+    if row.contract ~= want then
+      wrong[#wrong + 1] = row.major .. " links " .. tostring(row.contract) .. ", want " .. want
+    elseif m and lib and type(lib.MODULES) == "table" then
+      -- The folder is real when the live version's document is in it.
+      local path = ("docs/api/%s/version-%s-docs.md"):format(folder, versionKey(m, lib))
+      local f = io.open(path, "r")
+      if f then f:close() else wrong[#wrong + 1] = row.major .. ": " .. path .. " is not on disk" end
+    end
+  end
+  table.sort(wrong)
+  assertEqual(table.concat(wrong, "\n          "), "",
+    "an index row's Contract cell links the api folder, never a version file, which goes stale "
+    .. "at the major's next minor")
+end)
+
+test("versioning: every adoption-prompt index row's Since is a release the changelog heads", function()
+  local changelog = readFile("CHANGELOG.md")
+  local wrong = {}
+  for _, row in ipairs(adoptionIndexRows()) do
+    local since = tostring(row.since)
+    if not since:match("^v%d+%.%d+%.%d+$") then
+      wrong[#wrong + 1] = row.major .. ": Since `" .. since .. "` is not a vX.Y.Z tag"
+    elseif not changelog:find("\n## " .. since .. " — ", 1, true) then
+      wrong[#wrong + 1] = row.major .. ": Since " .. since .. " heads no CHANGELOG.md block"
+    end
+  end
+  table.sort(wrong)
+  assertEqual(table.concat(wrong, "\n          "), "",
+    "an index row's Since is the release that first shipped the major, as CHANGELOG.md heads it")
+end)
+
 test("versioning: every major's published member manifest matches its live surface", function()
   -- docs/api/ is the source of truth for every public contract, and until now it said so only in
   -- prose. Nine addons hand-write a degradation stub of a LibKa0s surface, and the only way a stub
