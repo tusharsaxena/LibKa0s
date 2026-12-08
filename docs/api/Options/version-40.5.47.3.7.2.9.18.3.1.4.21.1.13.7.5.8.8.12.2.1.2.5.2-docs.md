@@ -1,4 +1,4 @@
-# `LibKa0s-Options-1.0` — version 40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.2.1.2.5.1
+# `LibKa0s-Options-1.0` — version 40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.2.1.2.5.2
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Options surface points here rather than restating it. It describes the
@@ -8,14 +8,14 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Options-1.0` |
-| Files and minors | `Options.lua` **40** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **47** · `OptionsFlow.lua` **3** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **18** · `OptionsTabbed.lua` **3** · `OptionsHeader.lua` **1** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **21** · `OptionsComposeMaster.lua` **1** · `OptionsScroll.lua` **13** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **8** · `OptionsSkinPicker.lua` **12** · `OptionsSkinPickerQueue.lua` **2** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **5** · `OptionsIconChooser.lua` **1** |
+| Files and minors | `Options.lua` **40** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **47** · `OptionsFlow.lua` **3** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **18** · `OptionsTabbed.lua` **3** · `OptionsHeader.lua` **1** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **21** · `OptionsComposeMaster.lua` **1** · `OptionsScroll.lua` **13** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **8** · `OptionsSkinPicker.lua` **12** · `OptionsSkinPickerQueue.lua` **2** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **5** · `**`OptionsIconChooser.lua`** **2** |
 | Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>` = `39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1` |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.124.0) — the surface less `TextRow`'s `gapBelow`, `Section`'s `gapAbove`, the spacer record, function tooltips, `CreateMediaPicker` and `SkinNoticeArm`, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.124.0) — the surface less `TextRow`'s `gapBelow`, `Section`'s `gapAbove`, the spacer record, function tooltips, `CreateMediaPicker`, `SkinNoticeArm` and the chooser's per-request `fileIdOnly` and pool-safe picker tracking, with its unread receivers declared as an implicit `self` |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `OptionsWidgets.lua` additionally requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 14.14.3.3. `OptionsRegistry.lua`, `OptionsIds.lua`, `OptionsIdList.lua` and `OptionsCombat.lua` declare no floor of their own, and neither do `OptionsDrawer.lua`, `OptionsKeybinds.lua` and `OptionsAppearance.lua` (which reads `LibKa0s-Skin-1.0` at call time, not as a floor). `O.IdList` uses `LibKa0s-Item-1.0`'s `LoadItem` when it is present, looked up at call time; it is not a floor, and without it an uncached item stays unnamed. `O.IdInput`'s pre-warm and name lookup use it too, and fall back to `C_Item.RequestLoadItemDataByID` with `C_Timer.After` without it; `OptionsNav.lua` requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 25.31.5.7.4.1. |
-| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 40, OptionsRegistry = 5, OptionsWidgets = 47, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 18, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 8, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 2, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 5, OptionsIconChooser = 1 }` |
+| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 40, OptionsRegistry = 5, OptionsWidgets = 47, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 18, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 8, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 2, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 5, OptionsIconChooser = 2 }` |
 
 ## What changed at this version: a note's gap below it (`ISS-LK127`, LibKa0s#127)
 
@@ -53,6 +53,32 @@ Cases: `tests/test_options_media.lua` (four: the kinds and names, a colon call p
 
 Cases: `tests/test_options_skin_notice_arm.lua` (new, eleven).
 
+## What changed at this version, too: the chooser's per-request `fileIdOnly` and a pool-safe picker (`LIB-ORB-17`, `LIB-QCS-15`)
+
+`OptionsIconChooser.lua` 1 -> **2**. No member moves.
+
+- **`fileIdOnly` in the request** (**IC2**, `LIB-ORB-17`): a `fileIdOnly` row hands `fileIdOnly = true`
+  in the request it opens its lease with, beside `icon`, `color` (nil), `owner`, `lift`, `valid` and
+  `onChoose`. On a host's own `spec.lease` shared with full openers, the browser (IconBrowser minor 4,
+  `req.fileIdOnly`) is FileDataID-only for that open alone: no Markers, no Glyphs, a non-FileDataID
+  Choose refused `"notFileId"`. Born of Outfitter Reborn's review U-002 (its ORB-1: the shared
+  browser offered Glyphs to its FileDataID-only default-icon row, which dropped the pick unwritten).
+  A plain row passes no `fileIdOnly`. The row still drops a non-FileDataID pick itself, for a lease
+  older than IconBrowser minor 4.
+- **A pool-safe picker** (**IC2**, `LIB-QCS-15`): the swatch noted the click that opened Blizzard's
+  ColorPickerFrame with a `HookScript("OnClick")` on its frame, which AceGUI pools and a hook can never
+  leave (options-ui-§19, anti-pattern #93; gated, so inert for the frame's next owner, but still on
+  it). It now wraps the frame's own OnClick and puts it back from the swatch's single `"OnRelease"`,
+  so the frame goes back to the pool as AceGUI built it. ColorPickerFrame's `OnHide`, Blizzard's own
+  frame, is still hooked once.
+- **What a consumer owes at its re-vendor:** nothing. Outfitter Reborn (M6) passes `fileIdOnly = true`
+  in its `DefaultOpener`'s request too, or relies on this row's, and deletes its glyph-refusing
+  `onChoose` wrapper (its C-001b). A host test pinning `MODULES.OptionsIconChooser` re-pins 2.
+
+Cases: `tests/test_options_icon_chooser.lua` (*a FileDataID-only row hands fileIdOnly to the host's own
+lease in the request*; *the swatch's picker tracking leaves nothing on the frame AceGUI pools*, red
+under minor 1).
+
 ## What changed at this version, too: lint (`LKA-7`)
 
 **Lint only; the contract does not move.** `.luacheckrc`'s top-level `ignore = { "212/self", "212/event", "432/self" }` is gone, because the standard's lint section forbids any top-level `ignore` from v2.127.0 (`LKA-7` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, `LK-52` of `docs/audits/2026-12-08/`). In `Options.lua` (minor 40), every function that declared an implicit `self` and never read it now names that receiver `_`: `function lib.New(_, d)` where it read `function lib:New(d)`, and the same for an instance method that closes over its instance. A host calls each one exactly as before, with a colon, and the receiver lands in `_`. No member, argument, return value, string, chat line or floor moves, so the manifest differs from the previous version's only in the minor.
@@ -78,7 +104,7 @@ item `LK-123`. The member manifest gains no lib-level name but `STRINGS`' new ke
 
 - **`O.IconChooser(ctx, spec[, parent])`** (**IC1**): the row Quick Comms' `settings/Editors.lua`
   (`Ed.IconChooser`) drew, promoted because Loot History and Outfitter Reborn each built the same row
-  by hand. See [The icon chooser](#the-icon-chooser-optionsiconchooserlua-minor-1).
+  by hand. See [The icon chooser](#the-icon-chooser-optionsiconchooserlua-minor-2).
 - **Nothing loads before the first open.** Drawing the row reads the stored pick and resolves it with
   `LibKa0s-IconBrowser-1.0`'s `Resolve` (a path parse); the browser is leased (`IB.Lease`, IconBrowser
   1.3.3) and built on the first click, so a page carrying a chooser never asks the client for its game
@@ -2704,9 +2730,9 @@ Everything `lib:New(descriptor)` returns on the instance.
 | `UnnamedCandidates(kind, candidates)` | **W16** | Pure. The item candidates the client cannot name yet, each once, at most 200 — what `IdInput` asks the client for. See [`O.UnnamedCandidates`](#ounnamedcandidateskind-candidates--ids). |
 | `ID_NAME_HINT` | **W16** | A table: the default name hint per named kind (`item`, `spell`, `currency`), a copy per instance, for a host's tooltip. See [`O.ID_NAME_HINT`](#oid_name_hint). |
 | `IdList(ctx, spec)` | W16 (entry `note`: **W17**; `columns`: **W24**) | An optional heading, the `IdInput` line, then one line per `spec.entries()` entry, or `columns` entries to a line from **W24** (at most two — AceGUI's label arithmetic, not a taste) — icon, name (an item's in its quality color), gray id, an optional `note` line under the name (**W17**, drawn only for a non-empty string), and Remove or a toggle checkbox. Redraws after an add or a remove through `ctx.rebuild`, else `RefreshAllPanels()`. Returns one line per entry drawn. |
-| `IconChooser(ctx, spec, parent)` | **IC1** | The icon chooser row: a label over the preview, *Choose icon...*, the clear back to the default and the glyph swatch, drawn into `parent` or as a wide row of the page; returns a handle. See [The icon chooser](#the-icon-chooser-optionsiconchooserlua-minor-1). |
+| `IconChooser(ctx, spec, parent)` | **IC1** | The icon chooser row: a label over the preview, *Choose icon...*, the clear back to the default and the glyph swatch, drawn into `parent` or as a wide row of the page; returns a handle. See [The icon chooser](#the-icon-chooser-optionsiconchooserlua-minor-2). |
 | `IconChooserLease(key)` | **IC1** | The instance's icon browser lease for `key` (default `"icon"`), nil before a chooser first opened it. |
-| `IconChooserStandDown()` / `IconChooserStandUp()` / `IconChooserIsStoodDown()` | **IC1** | The host's stand-down for every lease the instance built or will build: an open browser closes and opens are refused until stand-up. A host's own `spec.lease` is not touched. See [The icon chooser](#the-icon-chooser-optionsiconchooserlua-minor-1). |
+| `IconChooserStandDown()` / `IconChooserStandUp()` / `IconChooserIsStoodDown()` | **IC1** | The host's stand-down for every lease the instance built or will build: an open browser closes and opens are refused until stand-up. A host's own `spec.lease` is not touched. See [The icon chooser](#the-icon-chooser-optionsiconchooserlua-minor-2). |
 | `ColorPair(spec)` | **C1** (`spec.bind`: **C4**) | A color swatch and its *use class color* companion, as exactly two adjacent rows. See [The schema composers](#the-schema-composers). |
 | `FontGroup(spec)` | **C1** (`spec.bind`: **C4**) | The canonical six font rows, in the canonical order. Its `font` row's `values` is `O.LSMValues("font")` itself (**C3**). |
 | `BorderGroup(spec)` | **C1** (`spec.bind`: **C4**) | The canonical four border rows, optionally preceded by a *Show border* toggle. Its `borderStyle` row's `values` is `O.LSMValues("border")` itself (**C3**). |
@@ -3605,7 +3631,7 @@ it names `APPEARANCE_STRINGS` and not the two instance members.
 
 Cases: `tests/test_options_appearance.lua`.
 
-## The icon chooser (OptionsIconChooser.lua, minor 1)
+## The icon chooser (OptionsIconChooser.lua, minor 2)
 
 `O.IconChooser(ctx, spec[, parent])` draws an *Icon* label over one row: the **preview** (the icon as
 it is drawn; a click opens the browser), **Choose icon...** (opens `LibKa0s-IconBrowser-1.0`'s browser
@@ -3633,14 +3659,14 @@ O.IconChooser(ctx, {
 | Part | Behavior |
 |---|---|
 | Preview | `IB.Resolve(get(), default, color)`: the stored pick when it is a FileDataID or a non-empty path, else the default, else the question mark (134400). A FileDataID or an `Interface\Icons\` path is cropped 0.07 a side; a glyph or a marker is drawn whole; a glyph is tinted by its color (white for none). |
-| Choose icon... | Opens the lease on `{ icon, color, owner (default the descriptor's addonName), lift, valid, onChoose }`. The browser's Choose writes `spec.choose(icon, color)` and the row repaints. |
+| Choose icon... | Opens the lease on `{ icon, color, owner (default the descriptor's addonName), lift, valid, onChoose, fileIdOnly }` (`fileIdOnly = true` on a `fileIdOnly` row only, since **IC2**). The browser's Choose writes `spec.choose(icon, color)` and the row repaints. |
 | Clear | `spec.choose(nil, nil)`; disabled while the pick is nil, unusable or equal to the default. |
-| Swatch | Only while the pick is a glyph. Writes `IB.ColorFrom(r, g, b)` (white is nil), only when it changed: `spec.setColor(color)` when given, else `spec.choose(icon, color)`. Hides the color picker it opened when the swatch is released. Not drawn on a `fileIdOnly` row. |
+| Swatch | Only while the pick is a glyph. Writes `IB.ColorFrom(r, g, b)` (white is nil), only when it changed: `spec.setColor(color)` when given, else `spec.choose(icon, color)`. Hides the color picker it opened when the swatch is released. Since **IC2** the click is noted by wrapping the pooled frame's own OnClick, put back from the swatch's `"OnRelease"`; nothing is hooked on it. Not drawn on a `fileIdOnly` row. |
 | Refresh | The row's paint is pushed onto `ctx.refreshers`; a released row paints nothing. A raising `get` draws the default and goes to the error handler. |
 | Combat | Opening, the clear, the swatch and the browser's Choose are refused (`O.__combatRefused`, the gray notice once a combat); the swatch is put back. |
 | Disabled | A page drawn disabled (`ctx.__renderDisabled`) draws every control disabled. |
 | No browser | Without `LibKa0s-IconBrowser-1.0` (or its `Lease`), or without the descriptor's `addonName` for an instance lease, the row shows the stored pick with every control disabled, and each tooltip carries the reason (`STRINGS.ICON_CHOOSER_MISSING` / `_NO_OWNER`, `handle.reason`). |
-| FileDataID only | `spec.fileIdOnly`: no swatch, the instance lease's browser has no Markers and no Glyphs, a pick that is not a plain FileDataID is never written, and no color is. |
+| FileDataID only | `spec.fileIdOnly`: no swatch, the instance lease's browser has no Markers and no Glyphs, a pick that is not a plain FileDataID is never written, and no color is. Since **IC2** the request carries `fileIdOnly = true` too, so a host's shared `spec.lease` is FileDataID-only for that open (IconBrowser minor 4). |
 
 **The lease.** `spec.lease` when given. Otherwise one lease per instance and `spec.browserKey` (default
 `"icon"`), made on the first open (never at render) from that spec: the descriptor's `addonName` as

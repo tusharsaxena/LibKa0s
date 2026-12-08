@@ -566,6 +566,57 @@ test("browser: a host's picker tracking is used in place of the browser's", func
   assertTrue(f:IsShown(), "the browser leaves the picker to the host")
 end)
 
+test("browser: the swatch's picker tracking leaves nothing on the frame AceGUI pools", function()
+  local m, B = boot()
+  local f = picker(m)
+  local own = F.colorPickerType(m)
+  openOn(B, nil)
+  local swatch = B:Widgets().swatch
+  local frame = swatch.frame
+  -- red under: IconBrowser's default trackPicker, a HookScript on the pooled frame (LIB-QCS-15,
+  -- options-ui-§19, anti-pattern #93): a hook nothing can take off rides the frame into the pool
+  assertNil(rawget(frame, "__kitHooks"), "no one-way hook on a pooled frame")
+  B:SetTab("glyphs")
+  frame:__fire("OnClick")
+  assertTrue(f:IsShown(), "the widget's own OnClick still opens the picker")
+  B:Cancel()
+  assertFalse(f:IsShown(), "and the browser still notes it opened it")
+  m.LibStub("AceGUI-3.0"):Release(swatch)
+  assertTrue(rawequal(frame:GetScript("OnClick"), own), "the release puts the widget's OnClick back")
+  -- the frame's next owner, any widget anywhere: its click is not the browser's
+  frame:__fire("OnClick")
+  assertTrue(f:IsShown())
+  openOn(B, nil)
+  B:Cancel()
+  assertTrue(f:IsShown(), "a picker the next owner opened is left alone")
+end)
+
+test("browser: onPickerOpen and onPickerClose hand the host the swatch, with no hook of its own", function()
+  local opened, closed = {}, {}
+  local m, B = boot(nil, { onPickerOpen = function(s) opened[#opened + 1] = s end,
+    onPickerClose = function(s) closed[#closed + 1] = s end })
+  local f = picker(m)
+  F.colorPickerType(m)
+  openOn(B, nil)
+  B:SetTab("glyphs")
+  local swatch = B:Widgets().swatch
+  -- red under: a host learning the picker's owner only by hooking the library's swatch (QuickComms QC-40)
+  swatch.frame:__fire("OnClick")
+  assertTrue(rawequal(opened[1], swatch), "the swatch opened the picker")
+  assertEqual(#closed, 0)
+  B:Cancel()
+  assertFalse(f:IsShown(), "the browser still hides it")
+  assertTrue(rawequal(closed[1], swatch), "and says so")
+  -- a picker some other swatch opens next: hidden first by AceGUI, so the browser's is closed
+  openOn(B, nil)
+  swatch.frame:__fire("OnClick")
+  f:Hide()
+  f:Show()
+  assertEqual(#closed, 2, "the re-open's hide closed the browser's")
+  B:Cancel()
+  assertTrue(f:IsShown(), "and the other swatch's picker stays up")
+end)
+
 -- ── the header marks (IconBrowserWindow minor 2, LibKa0s#86) ───────────────────────────────
 
 test("icon browser: the window is a companion of the settings row that opened it", function()

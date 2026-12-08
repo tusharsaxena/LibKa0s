@@ -11,7 +11,7 @@
 | Files and minors | `IconBrowserSources.lua` minor **1** · `IconBrowserWindow.lua` minor **3** · `IconBrowser.lua` minor **4** · `IconBrowserLease.lua` minor **1** (new) |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 1.3.3](./version-1.3.3-docs.md) (v1.123.0) — the same surface, with its unread receivers declared as an implicit `self`, and the stored pick and the lease in a file of their own |
+| Supersedes | [version 1.3.3](./version-1.3.3-docs.md) (v1.123.0) — the surface less `req.fileIdOnly` and `spec.onPickerOpen` / `onPickerClose`, with its swatch's picker tracking hooked on the pooled frame, its unread receivers declared as an implicit `self`, and the stored pick and the lease inside `IconBrowser.lua` |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 and `LibKa0s-Media-1.0` ≥ 5 (the shell's floors); the browser needs the host's LibKa0s Options instance (`spec.helpers`) and AceGUI-3.0 through it |
 | Optional at call time | `LibKa0s-Compat-1.0` (the macro lists' secret guard), `LibKa0s-Skin-1.0` (the owner's facade and the four owner tokens), `LibKa0s-Widgets-1.0` (`CopyWindow`, the Wowhead link window), `LibKa0s-Tooltip-1.0` (where a tooltip opens) |
@@ -28,7 +28,63 @@ Cases: `tests/test_icon_browser_lease.lua`'s minor case rewritten and *the store
 
 **And lint, in the same release:** `.luacheckrc`'s top-level `ignore = { "212/self", "212/event", "432/self" }` is gone, because the standard's lint section forbids any top-level `ignore` from v2.127.0 (`LKA-7` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, `LK-52` of `docs/audits/2026-12-08/`). In `IconBrowser.lua` (minor 4), every function that declared an implicit `self` and never read it now names that receiver `_`: `function lib.New(_, d)` where it read `function lib:New(d)`, and the same for an instance method that closes over its instance. A host calls each one exactly as before, with a colon, and the receiver lands in `_`. No member, argument, return value, string, chat line or floor moves, so the manifest differs from the previous version's only in the minor.
 
-## What changed at this version: a stored pick, a FileDataID-only browser and the lease (`LK-123`, LibKa0s#123)
+## What changed at this version, too: a FileDataID-only request (`LIB-ORB-17`)
+
+Still `IconBrowser.lua` **4** (one release with the peel). One additive request field.
+
+- **`req.fileIdOnly`** on `Open` (**1.3.4.1**): `true` makes this request alone what a `spec.fileIdOnly`
+  browser always is: no Markers and no Glyphs tab (the spec's `hide` still holds for the rest), no
+  color kept or handed out, and `Choose()` answers `false, "notFileId"` for a selection that is not a
+  plain FileDataID. The next request without it has every tab back. A browser built with
+  `spec.fileIdOnly` stays FileDataID-only whatever the request says. A FileDataID-only request that
+  leaves no tab to show (a spec hiding `game` with no host tab) is refused: `Open` answers false.
+  `State().fileIdOnly` says which the open request is. `Lease:Open(req)` hands the field through
+  unchanged.
+- **Why:** one shared browser (Outfitter Reborn's, "one browser, never a second") could not be
+  FileDataID-only for one opener and full for another: its FileDataID-only default-icon row was
+  offered Glyphs and dropped the pick unwritten (its ORB-1, review U-002). `LibKa0s-Options-1.0`'s
+  `O.IconChooser` passes it for a `fileIdOnly` row (`OptionsIconChooser.lua` 2).
+- **What a consumer owes at its re-vendor:** nothing. Outfitter Reborn (M6): `DefaultOpener` passes
+  `req.fileIdOnly = true` (or keeps the chooser's) and deletes its glyph-refusing `onChoose` wrapper
+  (its C-001b). Feature-detect with `(IB.MODULES.IconBrowser or 0) >= 4` while an older copy can win
+  LibStub: an older browser ignores the field and shows every tab.
+
+Cases: `tests/test_icon_browser_lease.lua` (*one browser is full for one opener and FileDataID-only for
+the next*, red under 1.3.3; *a browser built FileDataID-only stays so whatever the request says*; *a
+FileDataID-only request with no tab left to show is refused*; *a lease hands the request's fileIdOnly to
+its browser*).
+
+## What changed at this version, too: a pool-safe swatch picker (`LIB-QCS-15`)
+
+Still `IconBrowser.lua` **4**. The glyph swatch is an AceGUI `ColorPicker` the browser creates, and
+AceGUI pools its frame. The browser's own picker tracking hooked that frame's `OnClick` with
+`HookScript`, which nothing can take off, and so did any host's `spec.trackPicker` (Quick Comms'
+`Ed.TrackPicker`, its audit QC-40): options-ui-§19, anti-pattern #93.
+
+- **The browser's tracking** (**1.3.4.1**) wraps the frame's own `OnClick` (AceGUI's, read with
+  `GetScript`) and the swatch's single `"OnRelease"` puts it back and hides a picker it opened, so the
+  frame goes back to the pool as AceGUI built it and a click by its next owner reaches nothing of the
+  browser's. ColorPickerFrame's `OnHide`, Blizzard's own frame and never pooled, is still hooked once.
+- **`spec.onPickerOpen(swatch)` / `spec.onPickerClose(swatch)`** (**1.3.4.1**): the host is told when
+  the swatch's click leaves the picker shown, and when that picker hides (its OK or Cancel, the
+  browser closing, another swatch's click re-opening it), each under `pcall` into `geterrorhandler()`.
+  They ride the browser's own tracking, so a host passing `trackPicker` gets neither.
+- **`spec.trackPicker` / `spec.releasePicker`** are unchanged and kept for a host that has not moved:
+  given, the browser does no tracking of its own and calls them as before. A host **SHOULD** drop
+  them: the browser's own tracking already hides the picker its swatch opened, and the picker's own
+  `OnHide` (which fires when any other swatch re-opens it) already tells it that picker is no longer
+  its.
+- **What a consumer owes at its re-vendor:** nothing. Quick Comms (M6): delete `trackPicker` and
+  `releasePicker` from `B.Lease`'s spec (`settings/IconBrowser.lua`), and with them `Ed.TrackPicker`'s
+  `HookScript` on the library's pooled frame; pass `onPickerOpen` / `onPickerClose` only if
+  `Ed.ReleasePicker` must still know the browser's swatch owns the picker.
+
+Cases: `tests/test_icon_browser.lua` (*the swatch's picker tracking leaves nothing on the frame AceGUI
+pools*, red under 1.3.3; *onPickerOpen and onPickerClose hand the host the swatch, with no hook of its
+own*). `tests/fixture_icon_browser.lua`'s `colorPickerType(m)` registers a `ColorPicker` whose frame
+carries AceGUI's own OnClick, so a suite can see a release put it back.
+
+## What changed at version 1.3.3: a stored pick, a FileDataID-only browser and the lease (`LK-123`, LibKa0s#123)
 
 `IconBrowser.lua` moves 2 -> **3** (Ka0sAddonsCommonTasks `docs/2026-11-30-LIBKA0S_ISSUES_112_125/`,
 item `LK-123`). Four additions; nothing a host already calls changes.
@@ -185,7 +241,8 @@ local browser = IB:New({
   inCombat = function() return InCombatLockdown() end,
   schedule = function(sec, fn) return handle end,
   copyWindow = function(d) return window end,
-  trackPicker = function(swatch) end, releasePicker = function(swatch) end,
+  onPickerOpen = function(swatch) end, onPickerClose = function(swatch) end,   -- 1.3.4.1
+  trackPicker = function(swatch) end, releasePicker = function(swatch) end,     -- the host's own; prefer the two above
   fileIdOnly = false,           -- 1.3.3: no Markers, no Glyphs; Choose hands out FileDataIDs only
 })
 ```
@@ -198,15 +255,17 @@ background +1, the window +2, the page +3, the close X +5. `popup` (default: the
 `IconBrowser`, numbered from an owner's second browser. Without `inCombat` the client's
 `InCombatLockdown` is read; without `schedule`, `C_Timer.After`; without `copyWindow`,
 `LibKa0s-Widgets-1.0`'s `CopyWindow` (the owner's folder as its `addonName`); without
-`trackPicker` / `releasePicker`, the browser hides a color picker its own swatch opened.
+`trackPicker` / `releasePicker`, the browser hides a color picker its own swatch opened, tracked
+without leaving anything on the swatch's pooled frame (**1.3.4.1**), and tells `onPickerOpen` /
+`onPickerClose`.
 
 The browser is built on its first Open, once. Each browser holds its own selection, search, filter,
 glyph set and window: two browsers share nothing.
 
 | Method | Meaning |
 |---|---|
-| `Open(req)` | `req = { icon, color, onChoose(icon, color|nil), owner, lift = { names }, valid() }`. Replaces an open request. The first tab whose `owns` answers for `icon` (host tabs first) is opened, scrolled to it and the icon selected; an icon no tab owns, or none, opens the first tab with nothing selected. `color` is kept only for a glyph and only when valid. `lift` names the opener's special frames, taken out of `UISpecialFrames` while open and put back on the next frame after. Answers false while stood down, without AceGUI, or with no tab offered. |
-| `Choose()` | `true`, or `false` and `"notOpen"` / `"combat"` / `"noSelection"` / `"notFileId"` (**1.3.3**, a `fileIdOnly` browser whose selection is not a plain FileDataID; nothing handed out, the browser stays open). Hands `onChoose` the icon and, for a glyph, its color (`"rrggbb"`, nil for white), then closes. In combat nothing is handed out, the browser stays open and `spec.print` gets one gray line. An opener whose `valid` answers false closes it and answers `"notOpen"`. |
+| `Open(req)` | `req = { icon, color, onChoose(icon, color|nil), owner, lift = { names }, valid(), fileIdOnly }`. Replaces an open request. `fileIdOnly = true` (**1.3.4.1**) makes this request alone FileDataID-only, as `spec.fileIdOnly` makes every request. The first tab whose `owns` answers for `icon` (host tabs first) is opened, scrolled to it and the icon selected; an icon no tab owns, or none, opens the first tab with nothing selected. `color` is kept only for a glyph and only when valid. `lift` names the opener's special frames, taken out of `UISpecialFrames` while open and put back on the next frame after. Answers false while stood down, without AceGUI, or with no tab offered (for this request). |
+| `Choose()` | `true`, or `false` and `"notOpen"` / `"combat"` / `"noSelection"` / `"notFileId"` (**1.3.3**, a `fileIdOnly` browser, or since **1.3.4.1** request, whose selection is not a plain FileDataID; nothing handed out, the browser stays open). Hands `onChoose` the icon and, for a glyph, its color (`"rrggbb"`, nil for white), then closes. In combat nothing is handed out, the browser stays open and `spec.print` gets one gray line. An opener whose `valid` answers false closes it and answers `"notOpen"`. |
 | `Cancel(owner?)` | Close without choosing; with `owner`, only a browser opened for that `req.owner`. The close X, Escape and a hide of the window are a Cancel. |
 | `Revalidate()` | Close when the open request's `valid` answers false. The library registers no bus message: the host calls this (or Cancel) from its own handlers. |
 | `IsOpen()` | Whether a request is open. |
@@ -217,12 +276,13 @@ glyph set and window: two browsers share nothing.
 | `SetSearch(text)` | Filter the shown tab (Sources.Search), from the top; kept for the session. |
 | `SetColor(hex)` | The glyph color, `"rrggbb"` or nil; a malformed one is refused. |
 | `ScrollTo(row)` | Scroll the grid. |
-| `State()` | `{ tab, filter, glyphSet, selected, color, offset, count, total, search, loaded, owner }`, nil while closed. |
+| `State()` | `{ tab, filter, glyphSet, selected, color, offset, count, total, search, loaded, owner, fileIdOnly }` (`fileIdOnly` since **1.3.4.1**: whether the open request is FileDataID-only), nil while closed. |
 | `Widgets()` | The toolbar's, grid's and footer's parts, for tests; nil before the first Open. |
 | `LinkWindow()` | The Wowhead copy window, built on first use, in `layers.popup`. |
 | `StandDown()` · `StandUp()` | The host's lifecycle: a stand-down closes the browser and refuses Open until the stand-up. |
 
-Fields: `tabs` (the descriptors offered, in order), `cells` (the `COLS` × `ROWS` virtualized cells,
+Fields: `tabs` (the descriptors offered to the open request, in order; since **1.3.4.1** a
+FileDataID-only request's set), `cells` (the `COLS` × `ROWS` virtualized cells,
 each with `ibIcon`), `COLS` (12), `ROWS` (7), `GRID_TOP`, and after the first Open `frame`, `catcher`,
 `chrome` and `ctx` (the page's Options panel context).
 

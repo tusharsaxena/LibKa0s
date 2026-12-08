@@ -77,7 +77,11 @@ if not lib then return end   -- the shell refused (no Core or Media): nothing to
 -- Minor 4 (LKA-7 of Ka0sAddonsCommonTasks docs/2026-12-08-COLLECTION_SWEEP): every unread receiver
 -- is written `_`, no surface change. And LK-128 of the same plan (LibKa0s#128) peels IB.FALLBACK_ICON,
 -- IB.Resolve and IB.Lease, unchanged, to IconBrowserLease.lua on layout-§1's size band; IB.ValidFileId
--- and the FileDataID-only tabs spec stay here, because New and Choose call them.
+-- and the FileDataID-only tabs spec stay here, because New and Choose call them. And LIB-ORB-17 of
+-- the same plan: `req.fileIdOnly` on Open makes one shared browser FileDataID-only for that request
+-- alone (Outfitter Reborn's review U-002). And LIB-QCS-15: the swatch's picker tracking wraps the
+-- frame's OnClick and puts it back from the swatch's own OnRelease, where it hooked the pooled frame
+-- (options-ui-§19); `spec.onPickerOpen` / `spec.onPickerClose` tell a host, which then needs no hook.
 local BROWSER_MINOR = 4
 -- Paired on the SHELL's minor as well as this file's own, as WidgetsCopyWindow.lua is.
 if lib.__browserMinor and lib.__browserMinor >= BROWSER_MINOR
@@ -214,29 +218,52 @@ end
 
 -- ── the color picker the swatch opens ───────────────────────────────────────────────────────
 
--- The host's tracking when it passed one (a picker shared with its own swatches), else the
--- browser's: a click that opens the picker on the swatch is noted, and the picker's OnHide forgets.
+-- The host's tracking when it passed one (`spec.trackPicker`, kept for hosts that have not moved
+-- to onPickerOpen), else the browser's: a click that opens the picker on the swatch is noted, and the
+-- picker's OnHide forgets. AceGUI pools the swatch's frame, so the browser never hooks it
+-- (options-ui-§19, LIB-QCS-15): it wraps the frame's OnClick, the widget's own, and the swatch's
+-- single OnRelease puts that one back, so nothing of the browser's rides the frame to its next owner.
+-- `spec.onPickerOpen(swatch)` and `spec.onPickerClose(swatch)` tell the host each time, under pcall.
+local function notify(b, key, swatch)
+  local fn = b.spec[key]
+  if type(fn) ~= "function" then return end
+  local ok, err = pcall(fn, swatch)
+  if not ok and type(geterrorhandler) == "function" then geterrorhandler()(err) end
+end
+
+-- Hide the picker when the swatch opened it (its OnHide forgets and tells the host).
+local function releasePicker(b, swatch)
+  if type(b.spec.releasePicker) == "function" then return b.spec.releasePicker(swatch) end
+  if not b.pickerOpen then return end
+  local picker = ColorPickerFrame
+  if picker and picker:IsShown() then picker:Hide() end
+  b.pickerOpen = false
+end
+
 local function trackPicker(b, swatch)
   if type(b.spec.trackPicker) == "function" then return b.spec.trackPicker(swatch) end
   local frame = swatch.frame
-  if not (frame and frame.HookScript) then return end
-  frame:HookScript("OnClick", function()
+  if not (frame and frame.GetScript and frame.SetScript) then return end
+  local own = frame:GetScript("OnClick")
+  frame:SetScript("OnClick", function(...)
+    if own then own(...) end
     local picker = ColorPickerFrame
     if not (picker and picker:IsShown()) then return end
     b.pickerOpen = true
     if not b.pickerHooked and picker.HookScript then
-      b.pickerHooked = true
-      picker:HookScript("OnHide", function() b.pickerOpen = false end)
+      b.pickerHooked = true   -- Blizzard's own frame, never pooled: hooked once
+      picker:HookScript("OnHide", function()
+        if not b.pickerOpen then return end
+        b.pickerOpen = false
+        notify(b, "onPickerClose", b.w.swatch)
+      end)
     end
+    notify(b, "onPickerOpen", swatch)
   end)
-end
-
-local function releasePicker(b, swatch)
-  if type(b.spec.releasePicker) == "function" then return b.spec.releasePicker(swatch) end
-  if not b.pickerOpen then return end
-  b.pickerOpen = false
-  local picker = ColorPickerFrame
-  if picker and picker:IsShown() then picker:Hide() end
+  swatch:SetCallback("OnRelease", function()
+    frame:SetScript("OnClick", own)
+    releasePicker(b, swatch)
+  end)
 end
 
 -- ── drawing ─────────────────────────────────────────────────────────────────────────────────
@@ -797,6 +824,22 @@ end
 
 local named = {}
 
+-- The tabs a request is offered, keyed; the first one shown when none owns the pick.
+local function useTabs(b, tabs)
+  b.tabs = tabs
+  b.byKey = {}
+  for _, t in ipairs(tabs) do b.byKey[t.key] = t end
+  b.tab = tabs[1] and tabs[1].key or nil
+end
+
+-- A FileDataID-only request on a full browser (minor 4, LIB-ORB-17): the spec's tabs less Markers
+-- and Glyphs, built on the first such request and kept.
+local function requestTabs(b, idOnly)
+  if b.fileIdOnly or not idOnly then return b.fullTabs end
+  b.idTabs = b.idTabs or Src.Tabs(lib.__fileIdTabSpec(b.spec))
+  return b.idTabs
+end
+
 -- The browser's global frame name: `spec.name`, else the owner's folder and "IconBrowser", numbered
 -- from the second browser an owner builds.
 local function frameName(spec)
@@ -811,10 +854,12 @@ end
 --- level, over, popup? }), helpers (the host's LibKa0s Options instance), tabs (host tab
 --- descriptors, shown first), hide ({ markers, game, glyphs } = true to hide), L (the host's
 --- overrides of lib.STRINGS), name (the window's global name), print(line), inCombat() -> bool,
---- schedule(sec, fn), copyWindow(d) -> window, trackPicker(swatch),
---- releasePicker(swatch), fileIdOnly (minor 3: no Markers and no Glyphs whatever `hide` says, and
---- Choose hands out only a plain FileDataID, lib.ValidFileId) }. Only `owner` and `helpers` are
---- required.
+--- schedule(sec, fn), copyWindow(d) -> window, trackPicker(swatch) and releasePicker(swatch) (the
+--- host's own tracking, in place of the browser's), onPickerOpen(swatch) and onPickerClose(swatch)
+--- (minor 4: told when the swatch opens the picker and when that picker hides; the browser's own
+--- tracking, pool-safe), fileIdOnly (minor 3: no Markers and no Glyphs whatever `hide` says, and
+--- Choose hands out only a plain FileDataID, lib.ValidFileId; on every request, whatever the request
+--- says) }. Only `owner` and `helpers` are required.
 --- @return table browser
 function lib.New(_, spec)
   if type(spec) ~= "table" or type(spec.owner) ~= "string" or spec.owner == "" then
@@ -833,28 +878,35 @@ function lib.New(_, spec)
     filter = "all", glyphSet = "all", search = "", list = {}, total = 0, loaded = true, offset = 0,
   }, Browser)
   b.fileIdOnly = spec.fileIdOnly == true
-  b.tabs = Src.Tabs(b.fileIdOnly and lib.__fileIdTabSpec(spec) or spec)
-  b.byKey = {}
-  for _, t in ipairs(b.tabs) do b.byKey[t.key] = t end
-  b.tab = b.tabs[1] and b.tabs[1].key or nil
+  b.idOnly = b.fileIdOnly
+  b.fullTabs = Src.Tabs(b.fileIdOnly and lib.__fileIdTabSpec(spec) or spec)
+  useTabs(b, b.fullTabs)
   return b
 end
 
 --- Open the browser over its opener. `req` = { icon, color (the stored ones), onChoose(icon,
 --- color|nil), owner (what Cancel(owner) closes it for), lift (the opener's special-frame names),
---- valid() (false once the opener's member is gone) }. Replaces an open request, as Cancel.
---- Refused while stood down, without AceGUI or with no tab to show.
+--- valid() (false once the opener's member is gone), fileIdOnly (minor 4: this request alone is
+--- FileDataID-only, as a `spec.fileIdOnly` browser always is; the next request without it has every
+--- tab back) }. Replaces an open request, as Cancel. Refused while stood down, without AceGUI or with
+--- no tab to show.
 --- @return boolean opened
 function Browser:Open(req)
   if self.request then self:Cancel() end
-  if self.down or not self.helpers.AceGUI or not self.tab or type(req) ~= "table" then return false end
+  if self.down or not self.helpers.AceGUI or type(req) ~= "table" then return false end
+  local idOnly = self.fileIdOnly or req.fileIdOnly == true
+  useTabs(self, requestTabs(self, idOnly))
+  if not self.tab then return false end
+  self.idOnly = idOnly
   if not self.ctx then build(self) end
   self.request = req
   local homeKey = req.icon ~= nil and Src.TabFor(req.icon, self.tabs) or nil
   -- An icon no tab owns is not selected: no cell could show it selected.
   self.selected = homeKey and req.icon or nil
   self.color = nil
-  if lib.IsGlyph(self.selected) and req.color and lib.ValidColor(req.color) then self.color = req.color end
+  if not idOnly and lib.IsGlyph(self.selected) and req.color and lib.ValidColor(req.color) then
+    self.color = req.color
+  end
   self.filter, self.glyphSet = "all", "all"
   lift(self, req.lift)
   self.catcher:Show()
@@ -935,8 +987,8 @@ end
 
 --- Choose the selection: the opener gets the icon and, for a glyph, the color (nil for any other
 --- icon, or white), and the browser closes. Refused in combat and with nothing selected, and on a
---- FileDataID-only browser (minor 3) when the selection is not a plain FileDataID; an opener whose
---- `valid` answers false closes the browser instead.
+--- FileDataID-only browser (minor 3) or request (minor 4) when the selection is not a plain
+--- FileDataID; an opener whose `valid` answers false closes the browser instead.
 --- @return boolean ok, string|nil reason ("notOpen", "combat", "noSelection", "notFileId")
 function Browser:Choose()
   local req = self.request
@@ -946,14 +998,14 @@ function Browser:Choose()
     return false, "combat"
   end
   if self.selected == nil then return false, "noSelection" end
-  -- A FileDataID-only browser (minor 3) hands out nothing else: a host tab may list a path.
-  if self.fileIdOnly and not lib.ValidFileId(self.selected) then return false, "notFileId" end
+  -- A FileDataID-only browser or request hands out nothing else: a host tab may list a path.
+  if self.idOnly and not lib.ValidFileId(self.selected) then return false, "notFileId" end
   if type(req.valid) == "function" and not req.valid() then
     close(self)
     return false, "notOpen"
   end
   local icon = self.selected
-  local c = (not self.fileIdOnly and lib.IsGlyph(icon)) and self.color or nil
+  local c = (not self.idOnly and lib.IsGlyph(icon)) and self.color or nil
   close(self)
   if type(req.onChoose) == "function" then req.onChoose(icon, c) end
   return true
@@ -1012,7 +1064,7 @@ function Browser:State()
   if not self.request then return nil end
   return { tab = self.tab, filter = self.filter, glyphSet = self.glyphSet, selected = self.selected,
     color = self.color, offset = self.offset, count = #self.list, total = self.total, search = self.search,
-    loaded = self.loaded, owner = self.request.owner }
+    loaded = self.loaded, owner = self.request.owner, fileIdOnly = self.idOnly }
 end
 
 --- The toolbar's and the footer's widgets (for tests), nil before the first Open.

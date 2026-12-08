@@ -1926,7 +1926,7 @@ Total.
 - sources: ColorFrom gives false for white and lowercase hex otherwise
 - sources: ValidColor takes none or six lowercase hex digits; Tint reads one as r, g, b
 
-### test_icon_browser.lua (31)
+### test_icon_browser.lua (33)
 
 - browser: the major gains New, its two files and the four owner tokens
 - browser: New needs the host's folder and its Options instance
@@ -1957,6 +1957,8 @@ Total.
 - browser: the swatch tints every glyph; Choose hands a glyph its color, white as none
 - browser: the color picker its swatch opened closes with the browser, and only that one
 - browser: a host's picker tracking is used in place of the browser's
+- browser: the swatch's picker tracking leaves nothing on the frame AceGUI pools
+- browser: onPickerOpen and onPickerClose hand the host the swatch, with no hook of its own
 - icon browser: the window is a companion of the settings row that opened it
 - icon browser: its close shows a tooltip on enter and hides it on leave
 
@@ -1977,7 +1979,7 @@ Total.
 - browser: a stand-down closes it and refuses an open until the stand-up
 - browser: two instances do not share selection or search
 
-### test_icon_browser_lease.lua (19)
+### test_icon_browser_lease.lua (23)
 
 - icon browser lease: IconBrowser.lua is at minor 4 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
 - icon browser lease: the stored pick and the lease live in IconBrowserLease.lua, read at call time
@@ -1989,6 +1991,10 @@ Total.
 - icon browser lease: Resolve never asks the client for its icon lists
 - icon browser lease: a FileDataID-only browser offers no Markers and no Glyphs
 - icon browser lease: a FileDataID-only browser hands out a FileDataID and refuses anything else
+- icon browser lease: one browser is full for one opener and FileDataID-only for the next
+- icon browser lease: a browser built FileDataID-only stays so whatever the request says
+- icon browser lease: a FileDataID-only request with no tab left to show is refused
+- icon browser lease: a lease hands the request's fileIdOnly to its browser
 - icon browser lease: Lease needs the host's folder
 - icon browser lease: nothing is built until the first ask, and only once
 - icon browser lease: a helpers function is read at the first build; nil asks again later
@@ -5109,9 +5115,9 @@ Total.
 - media: a Skin tab pick writes through the same seam and keeps the row a picker
 - media: without a picker the Skin tab's rows are stock Dropdowns
 
-### test_options_icon_chooser.lua (20)
+### test_options_icon_chooser.lua (22)
 
-- icon chooser: the Options major gains OptionsIconChooser minor 1 and O.IconChooser
+- icon chooser: the Options major gains OptionsIconChooser (minor 2) and O.IconChooser
 - icon chooser: the label over one row of preview, gap, Choose icon..., clear and swatch
 - icon chooser: no pick draws the default, and there is nothing to clear
 - icon chooser: a glyph is drawn whole and its swatch is live in its color
@@ -5120,6 +5126,7 @@ Total.
 - icon chooser: the clear goes back to the default through choose(nil, nil)
 - icon chooser: the swatch writes a glyph's color, white as none, only when it changed
 - icon chooser: the swatch hides the color picker it opened when it is released
+- icon chooser: the swatch's picker tracking leaves nothing on the frame AceGUI pools
 - icon chooser: in combat nothing opens and nothing is written
 - icon chooser: a combat that starts while the browser is open refuses its Choose
 - icon chooser: with the browser major absent the row is drawn disabled and says why
@@ -5127,6 +5134,7 @@ Total.
 - icon chooser: a FileDataID-only row has no swatch, a game-icons browser and takes ids only
 - icon chooser: the host's own lease is opened with the stored pick and the opener's fields
 - icon chooser: the host's stand-down closes the instance's lease and refuses opens until stand-up
+- icon chooser: a FileDataID-only row hands fileIdOnly to the host's own lease in the request
 - icon chooser: the instance's stand-down leaves a host's own lease alone
 - icon chooser: the words come from spec.L by key, read with rawget, and spec.label
 - icon chooser: a refresh repaints from the store; a released row stops painting
@@ -7018,9 +7026,9 @@ Total.
 | test_media.lua | 38 |
 | test_media_fonts.lua | 11 |
 | test_icon_browser_sources.lua | 26 |
-| test_icon_browser.lua | 31 |
+| test_icon_browser.lua | 33 |
 | test_icon_browser_search.lua | 14 |
-| test_icon_browser_lease.lua | 19 |
+| test_icon_browser_lease.lua | 23 |
 | test_skin.lua | 36 |
 | test_skin_override.lua | 28 |
 | test_skin_outline.lua | 19 |
@@ -7142,7 +7150,7 @@ Total.
 | test_header_band.lua | 11 |
 | test_options_switched.lua | 25 |
 | test_options_media.lua | 42 |
-| test_options_icon_chooser.lua | 20 |
+| test_options_icon_chooser.lua | 22 |
 | test_options_combat.lua | 33 |
 | test_options_combat_debug.lua | 16 |
 | test_options_pullout_close.lua | 24 |
@@ -7226,4 +7234,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6088** |
+| **Total** | **6096** |

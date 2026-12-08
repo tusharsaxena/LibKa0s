@@ -51,11 +51,11 @@ end
 
 -- ── the minor ───────────────────────────────────────────────────────────────────────────────
 
-test("icon chooser: the Options major gains OptionsIconChooser minor 1 and O.IconChooser", function()
+test("icon chooser: the Options major gains OptionsIconChooser (minor 2) and O.IconChooser", function()
   local m, _, O = env()
   local lib = m.LibStub("LibKa0s-Options-1.0")
   assertEqual(lib.MINOR, 40, "Options.lua attaches the file")
-  assertEqual(lib.MODULES.OptionsIconChooser, 1)
+  assertEqual(lib.MODULES.OptionsIconChooser, 2)
   assertEqual(type(O.IconChooser), "function")
   assertEqual(lib.STRINGS.ICON_CHOOSER_CHOOSE, "Choose icon...")
   assertEqual(lib.STRINGS.ICON_CHOOSER_LABEL, "Icon")
@@ -197,6 +197,24 @@ test("icon chooser: the swatch hides the color picker it opened when it is relea
   assertNil(lib.__iconChooserPickerOwner())
 end)
 
+test("icon chooser: the swatch's picker tracking leaves nothing on the frame AceGUI pools", function()
+  local m, _, O = env({ catalog = true })
+  local lib = m.LibStub("LibKa0s-Options-1.0")
+  m.ColorPickerFrame = m.CreateFrame("Frame")
+  local own = F.colorPickerType(m)
+  local h = draw(O, store(glyph(m, "star")).spec)
+  local frame = h.swatch.frame
+  -- red under: OptionsIconChooser minor 1, a HookScript on the pooled frame (LIB-QCS-15, options-ui-§19)
+  assertNil(rawget(frame, "__kitHooks"), "no one-way hook on a pooled frame")
+  frame:__fire("OnClick")
+  assertTrue(rawequal(lib.__iconChooserPickerOwner(), h.swatch), "the click is still noted")
+  O.AceGUI:Release(h.swatch)
+  assertFalse(m.ColorPickerFrame:IsShown())
+  assertTrue(rawequal(frame:GetScript("OnClick"), own), "the release puts the widget's OnClick back")
+  frame:__fire("OnClick")
+  assertNil(lib.__iconChooserPickerOwner(), "the frame's next owner's click is not the row's")
+end)
+
 -- ── refusals ────────────────────────────────────────────────────────────────────────────────
 
 test("icon chooser: in combat nothing opens and nothing is written", function()
@@ -315,6 +333,20 @@ test("icon chooser: the host's stand-down closes the instance's lease and refuse
   O.IconChooserStandUp()
   assertTrue(h.Open())
   assertTrue(rawequal(O.__iconChooserLease(), O.IconChooserLease()), "the tests' name answers the same lease")
+end)
+
+test("icon chooser: a FileDataID-only row hands fileIdOnly to the host's own lease in the request", function()
+  local _, _, O = env()
+  local opened = {}
+  local lease = { Open = function(_, req) opened[#opened + 1] = req; return true end }
+  local h = draw(O, store(136243, "ff0000").spec, { lease = lease, fileIdOnly = true })
+  assertTrue(h.Open())
+  -- red under: OptionsIconChooser minor 1, which passed no fileIdOnly in the request (LIB-ORB-17)
+  assertTrue(opened[1].fileIdOnly == true, "the shared browser is FileDataID-only for this open")
+  assertNil(opened[1].color, "and is handed no color")
+  local plain = draw(O, store(136243).spec, { lease = lease })
+  assertTrue(plain.Open())
+  assertNil(opened[2].fileIdOnly, "a plain row asks for nothing")
 end)
 
 test("icon chooser: the instance's stand-down leaves a host's own lease alone", function()
