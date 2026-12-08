@@ -83,7 +83,7 @@ the file you need:
 | `LibKa0s-Slash-1.0` | `<Slash>.<SlashParse>` | `LibStub("LibKa0s-Slash-1.0").MODULES` |
 | `LibKa0s-Launcher-1.0` | `<Launcher>` | `LibStub("LibKa0s-Launcher-1.0").MODULES` |
 | `LibKa0s-Options-1.0` | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>` | `LibStub("LibKa0s-Options-1.0").MODULES` |
-| `LibKa0s-IconBrowser-1.0` | `<IconBrowserSources>.<IconBrowserWindow>.<IconBrowser>` (one number at version 1, never shipped) | `LibStub("LibKa0s-IconBrowser-1.0").MODULES` |
+| `LibKa0s-IconBrowser-1.0` | `<IconBrowserSources>.<IconBrowserWindow>.<IconBrowser>.<IconBrowserLease>` (one number at version 1, never shipped; three from 1.1.1; four from 1.3.4.1) | `LibStub("LibKa0s-IconBrowser-1.0").MODULES` |
 | `LibKa0s-Perf-1.0` | `<Perf>.<PerfSampler>.<PerfCommands>.<PerfPanel>` | `LibStub("LibKa0s-Perf-1.0").MODULES` |
 | `LibKa0s-Sim-1.0` | `<Sim>.<SimTimeline>.<SimPanel>.<SimPanelRender>` | `LibStub("LibKa0s-Sim-1.0").MODULES` |
 
@@ -611,7 +611,7 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [1.3.4](./IconBrowser/version-1.3.4-docs.md) | `IconBrowserSources.lua` 1 · `IconBrowserWindow.lua` 3 · **`IconBrowser.lua` 4** (lint only: each unread receiver written `_`, no surface change; LKA-7) | v1.129.0 (unreleased) | **Current** |
+| [1.3.4.1](./IconBrowser/version-1.3.4.1-docs.md) | `IconBrowserSources.lua` 1 · `IconBrowserWindow.lua` 3 · **`IconBrowser.lua` 4** (lint only: each unread receiver written `_`, LKA-7; the stored pick and the lease peeled out, LK-128) · **`IconBrowserLease.lua` 1, new** (`IB.FALLBACK_ICON`, `IB.Resolve`, `IB.Lease`, moved unchanged; LibKa0s#128) | v1.129.0 (unreleased) | **Current** |
 | [1.3.3](./IconBrowser/version-1.3.3-docs.md) | `IconBrowserSources.lua` 1 · `IconBrowserWindow.lua` 3 · **`IconBrowser.lua` 3** (`IB.Resolve`, `IB.ValidFileId`, `IB.FALLBACK_ICON`, `IB.Lease` and `spec.fileIdOnly`; LibKa0s#123, `LK-123`) | v1.123.0 | Superseded |
 | [1.3.2](./IconBrowser/version-1.3.2-docs.md) | `IconBrowserSources.lua` 1 · **`IconBrowserWindow.lua` 3** (the header recorded as a companion, `FB-LK-03`) · `IconBrowser.lua` 2 | v1.112.0 – v1.122.0 | Superseded |
 | [1.2.2](./IconBrowser/version-1.2.2-docs.md) | `IconBrowserSources.lua` 1 · **`IconBrowserWindow.lua` 2** (opts out of the settings mark, with its reason; LibKa0s#86, `LK-86`) · **`IconBrowser.lua` 2** (a cell's tooltip beside the window, a toolbar control's above it, through `LibKa0s-Tooltip-1.0`; LibKa0s#92, `LK-92B`) | v1.105.0 | Superseded |

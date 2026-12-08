@@ -485,3 +485,17 @@ next Slash minor that adds parser cases, or 1400 lines**, whichever comes first;
 parser block peels before the append. **Split 2026-09-26**: the parser block is
 `tests/test_slash_parse.lua` and the disabled gate `tests/test_slash_disabled.lua`, and the file is
 848, out of the band.
+
+## 2026-12-08: the v1.129.0 peels
+
+Measured with the census command on `feat/2026-12-08-collection-sweep`.
+
+- `LibKa0s/IconBrowser.lua`: 1205 -> 1052 at minor 4 (`LK-128` of Ka0sAddonsCommonTasks
+  `docs/2026-12-08-COLLECTION_SWEEP/`, LibKa0s#128). The stored pick and the lease peeled, unchanged,
+  to the new `LibKa0s/IconBrowserLease.lua` (194, minor 1). The census entry's named seam, the build
+  half, was not taken: it reads about ten of the browser's file locals, where the stored pick and the
+  lease read none, and it would have left the file at about 1065. Accepted at 1052 with the build half
+  as the seam left; trigger 1150 lines, or the next IconBrowser minor that adds a function.
+- `tests/test_media.lua`: 1117 -> 763 (`LK-128`), out of the band. The font inventory and license
+  section moved to `tests/test_media_fonts.lua` (323, eleven cases) and the shared helpers to
+  `tests/fixture_media_files.lua` (68).

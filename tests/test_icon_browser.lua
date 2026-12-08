@@ -49,6 +49,24 @@ test("browser: without the window file the browser does not attach", function()
   assertNil(IB.New)
 end)
 
+test("browser: IconBrowser.lua alone builds and refuses a non-FileDataID, with no lease file", function()
+  local m, IB, helpers = env({ files = { "IconBrowserSources", "IconBrowserWindow", "IconBrowser" } })
+  -- red under: IconBrowser minor 3, which defined IB.Lease and IB.Resolve itself (LK-128, LibKa0s#128).
+  -- Pins the dependency direction: the browser never needs IconBrowserLease.lua.
+  assertNil(IB.Lease)
+  assertNil(IB.Resolve)
+  assertNil(IB.FALLBACK_ICON)
+  assertEqual(type(IB.ValidFileId), "function")
+  spells(m, { 136243 })
+  local B = browserOf(m, IB, helpers, { fileIdOnly = true,
+    tabs = { { key = "mine", label = "Mine", list = function() return { SKULL, 136243 } end,
+      owns = function(v) return v == SKULL or v == 136243 end } } })
+  assertTrue(B:Open({ icon = SKULL, onChoose = function() end }))
+  local ok, why = B:Choose()
+  assertFalse(ok)
+  assertEqual(why, "notFileId", "a path is refused, not raised on")
+end)
+
 -- ── the window ──────────────────────────────────────────────────────────────────────────────
 
 test("browser: the window is the template's chrome, titled by the host, above its own catcher", function()

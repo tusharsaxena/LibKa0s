@@ -1,4 +1,4 @@
-# `LibKa0s-IconBrowser-1.0` — version 1.3.4
+# `LibKa0s-IconBrowser-1.0` — version 1.3.4.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the IconBrowser surface points here rather than restating it. It describes the
@@ -8,18 +8,25 @@
 | | |
 |---|---|
 | Major | `LibKa0s-IconBrowser-1.0` |
-| Files and minors | `IconBrowserSources.lua` minor **1** · `IconBrowserWindow.lua` minor **3** · `IconBrowser.lua` minor **4** |
+| Files and minors | `IconBrowserSources.lua` minor **1** · `IconBrowserWindow.lua` minor **3** · `IconBrowser.lua` minor **4** · `IconBrowserLease.lua` minor **1** (new) |
 | Shipped in | v1.129.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 1.3.3](./version-1.3.3-docs.md) (v1.123.0) — the same surface, with its unread receivers declared as an implicit `self` |
+| Supersedes | [version 1.3.3](./version-1.3.3-docs.md) (v1.123.0) — the same surface, with its unread receivers declared as an implicit `self`, and the stored pick and the lease in a file of their own |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 and `LibKa0s-Media-1.0` ≥ 5 (the shell's floors); the browser needs the host's LibKa0s Options instance (`spec.helpers`) and AceGUI-3.0 through it |
 | Optional at call time | `LibKa0s-Compat-1.0` (the macro lists' secret guard), `LibKa0s-Skin-1.0` (the owner's facade and the four owner tokens), `LibKa0s-Widgets-1.0` (`CopyWindow`, the Wowhead link window), `LibKa0s-Tooltip-1.0` (where a tooltip opens) |
-| Confirm in-game | `LibStub("LibKa0s-IconBrowser-1.0").MODULES` → `{ IconBrowserSources = 1, IconBrowserWindow = 3, IconBrowser = 4 }` |
+| Confirm in-game | `LibStub("LibKa0s-IconBrowser-1.0").MODULES` → `{ IconBrowserSources = 1, IconBrowserWindow = 3, IconBrowser = 4, IconBrowserLease = 1 }` |
 
 ## What changed at this version
 
-**Lint only; the contract does not move.** `.luacheckrc`'s top-level `ignore = { "212/self", "212/event", "432/self" }` is gone, because the standard's lint section forbids any top-level `ignore` from v2.127.0 (`LKA-7` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, `LK-52` of `docs/audits/2026-12-08/`). In `IconBrowser.lua` (minor 4), every function that declared an implicit `self` and never read it now names that receiver `_`: `function lib.New(_, d)` where it read `function lib:New(d)`, and the same for an instance method that closes over its instance. A host calls each one exactly as before, with a colon, and the receiver lands in `_`. No member, argument, return value, string, chat line or floor moves, so the manifest differs from the previous version's only in the minor.
+**A pure move; the contract does not move, and a consumer owes nothing.** `IB.FALLBACK_ICON`, `IB.Resolve` and `IB.Lease` (with `Resolve`'s private helpers and every `Lease` method) move unchanged out of `IconBrowser.lua` into the new `IconBrowserLease.lua` (minor **1**), loaded after it in `LibKa0s.xml` and paired on the shell's minor as `IconBrowserWindow.lua` is (`lib.__leaseMinor`, `lib.__leaseShellMinor`). `layout-§1`'s size band asked for the peel: `IconBrowser.lua` was 1205 lines, past its 1100-line trigger (`LK-128` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, LibKa0s#128). `IB.ValidFileId` and the FileDataID-only tabs spec stay in `IconBrowser.lua`, because `New` and `Choose` call them, so the browser never needs the lease file; the lease file reads `New` and `ValidFileId` at call time only, and `Lease:Browser()` already answers nil without `New`. No member is added, removed or changed: the manifest differs from 1.3.3's only in `versionKey` and its fourth `modules` row. The key gains a fourth number, `<IconBrowserSources>.<IconBrowserWindow>.<IconBrowser>.<IconBrowserLease>`.
+
+- **Mixed copies.** An older copy (`IconBrowser.lua` 3, the lease inside it) loading first is overwritten by this one's `IconBrowser.lua` 4 and then `IconBrowserLease.lua` 1, which defines the same functions again; this copy loading first makes the older `IconBrowser.lua` 3 return at its guard. No lease object is created at load, so none is stranded under an old metatable.
+- **A host harness that hand-types the library's file list** adds `IconBrowserLease.lua` after `IconBrowser.lua`; without it `IB.Lease` and `IB.Resolve` are nil in that harness (a TOC loads `LibKa0s.xml` and needs nothing). A suite that pins `MODULES` re-pins `IconBrowser` 4 and pins `IconBrowserLease` 1.
+
+Cases: `tests/test_icon_browser_lease.lua`'s minor case rewritten and *the stored pick and the lease live in IconBrowserLease.lua, read at call time*, and `tests/test_icon_browser.lua`'s *IconBrowser.lua alone builds and refuses a non-FileDataID, with no lease file*, each red under the v1.128.0 tree.
+
+**And lint, in the same release:** `.luacheckrc`'s top-level `ignore = { "212/self", "212/event", "432/self" }` is gone, because the standard's lint section forbids any top-level `ignore` from v2.127.0 (`LKA-7` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, `LK-52` of `docs/audits/2026-12-08/`). In `IconBrowser.lua` (minor 4), every function that declared an implicit `self` and never read it now names that receiver `_`: `function lib.New(_, d)` where it read `function lib:New(d)`, and the same for an instance method that closes over its instance. A host calls each one exactly as before, with a colon, and the receiver lands in `_`. No member, argument, return value, string, chat line or floor moves, so the manifest differs from the previous version's only in the minor.
 
 ## What changed at this version: a stored pick, a FileDataID-only browser and the lease (`LK-123`, LibKa0s#123)
 
@@ -109,7 +116,7 @@ Read straight off the LibStub table. Every function is dot-called.
 | `STRINGS` | 1 | Every word the major can show (the browser's joined at 1.1.1: `HEADER`, `CHOOSE`, `CANCEL`, `COMBAT`, `HINT`, `COUNT`, `COUNT_OF` and the rest), by key (`TAB_MARKERS`, `TEXTURE_ID`, `MARKER_1`..`MARKER_8`, `SET_*`, `GLYPH_*` and the rest). A host overrides any of them with `spec.L`, read with `rawget`, so a locale table that answers its own key is ignored. |
 | `GLYPH_LABELS` | 1 | The curated glyphs' labels: catalog name → `STRINGS` key. Every other glyph is labeled from its name. |
 | `MAJOR` · `MINOR` | 1 | `"LibKa0s-IconBrowser-1.0"` and the live minor. |
-| `MODULES` | 1 | `{ IconBrowserSources = <minor>, IconBrowserWindow = <minor>, IconBrowser = <minor> }`: the value that picks this document. |
+| `MODULES` | 1 | `{ IconBrowserSources = <minor>, IconBrowserWindow = <minor>, IconBrowser = <minor>, IconBrowserLease = <minor> }` (`IconBrowserLease` from 1.3.4.1): the value that picks this document. |
 | `New(spec)` | 1.1.1 | Colon-called: `IB:New(spec)` → a browser (below). Raises when `spec.owner` or `spec.helpers` is missing. |
 | `SKIN_TOKENS` | 1.1.1 | The four owner tokens the browser draws in (below). |
 | `WOWHEAD_ICONS` | 1.1.1 | `"https://www.wowhead.com/icons"`, the address the Game icons hint's button shows. |

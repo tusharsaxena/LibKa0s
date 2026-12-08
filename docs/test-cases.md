@@ -1821,7 +1821,7 @@ Total.
 - skin: Reskin works for a host with no owner, and a card keeps its caller's color
 - skin: setCard puts the owner's face back on the figure
 
-### test_media.lua (49)
+### test_media.lua (38)
 
 - media: ICON_SETS names the three sets, each with a prefix, a folder and a license
 - media: every name in ICONS has a file, and every file has a name, in every set
@@ -1852,6 +1852,18 @@ Total.
 - media: an LSM without the locale bits gets a plain Register
 - media: an LSM without IsValid counts every Register call, as minor 3 did
 - media: no LibSharedMedia is 0 registrations, not an error
+- media: RegisterLSM offers the flat Solid border LSM does not ship, unless it is held
+- media: BORDERS and BACKGROUNDS hold the Glass art, and their paths are extensionless
+- media: the Glass art is uncompressed 32-bit TGA, power-of-two on both axes
+- media: every statusbar, Ka0s Default's bar among them, is a 256x32 32-bit TGA
+- media: every skin's own bar is in TEXTURES, opaque and gray, and tiles along the bar
+- media: RegisterLSM registers the Glass border and background, and counts them
+- media: dash follows the 113 hand-written names, unprefixed, in media/icons
+- media: dash is a white rounded bar as wide as the fat arrow's stem, 12 to 14 of 64 tall
+- media: dash's credit ships beside it: drawn for the library, MIT, by its generator
+
+### test_media_fonts.lua (11)
+
 - media: FONTS carries every skin face beside JetBrains Mono
 - media: each face names its own locales, and only a face with Cyrillic reaches ruRU
 - media: every OFL face ships with its license text beside it
@@ -1863,15 +1875,6 @@ Total.
 - media: the README points at FONTS.md and carries no font license or credit of its own
 - media: RegisterLSM('X') registers 'Ka0s Nunito' under X's own libs folder, each face with its mask
 - media: a ruRU client keeps every Cyrillic face and is refused the western-only ones
-- media: RegisterLSM offers the flat Solid border LSM does not ship, unless it is held
-- media: BORDERS and BACKGROUNDS hold the Glass art, and their paths are extensionless
-- media: the Glass art is uncompressed 32-bit TGA, power-of-two on both axes
-- media: every statusbar, Ka0s Default's bar among them, is a 256x32 32-bit TGA
-- media: every skin's own bar is in TEXTURES, opaque and gray, and tiles along the bar
-- media: RegisterLSM registers the Glass border and background, and counts them
-- media: dash follows the 113 hand-written names, unprefixed, in media/icons
-- media: dash is a white rounded bar as wide as the fat arrow's stem, 12 to 14 of 64 tall
-- media: dash's credit ships beside it: drawn for the library, MIT, by its generator
 
 ### test_icon_browser_sources.lua (26)
 
@@ -1902,11 +1905,12 @@ Total.
 - sources: ColorFrom gives false for white and lowercase hex otherwise
 - sources: ValidColor takes none or six lowercase hex digits; Tint reads one as r, g, b
 
-### test_icon_browser.lua (30)
+### test_icon_browser.lua (31)
 
 - browser: the major gains New, its two files and the four owner tokens
 - browser: New needs the host's folder and its Options instance
 - browser: without the window file the browser does not attach
+- browser: IconBrowser.lua alone builds and refuses a non-FileDataID, with no lease file
 - browser: the window is the template's chrome, titled by the host, above its own catcher
 - browser: the window sits in the host's strata and band; its transients go one strata up
 - browser: a client without the template gets the plain window, the host's title on its band
@@ -1952,9 +1956,10 @@ Total.
 - browser: a stand-down closes it and refuses an open until the stand-up
 - browser: two instances do not share selection or search
 
-### test_icon_browser_lease.lua (18)
+### test_icon_browser_lease.lua (19)
 
-- icon browser lease: IconBrowser.lua is at minor 4, with ValidFileId, Resolve and Lease
+- icon browser lease: IconBrowser.lua is at minor 4 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
+- icon browser lease: the stored pick and the lease live in IconBrowserLease.lua, read at call time
 - icon browser lease: ValidFileId takes a positive whole number and nothing else
 - icon browser lease: Resolve answers a usable pick as it is, untinted
 - icon browser lease: Resolve falls back to the default on every unusable pick
@@ -6906,11 +6911,12 @@ Total.
 | test_charts.lua | 15 |
 | test_charts_draw.lua | 15 |
 | test_charts_host.lua | 15 |
-| test_media.lua | 49 |
+| test_media.lua | 38 |
+| test_media_fonts.lua | 11 |
 | test_icon_browser_sources.lua | 26 |
-| test_icon_browser.lua | 30 |
+| test_icon_browser.lua | 31 |
 | test_icon_browser_search.lua | 14 |
-| test_icon_browser_lease.lua | 18 |
+| test_icon_browser_lease.lua | 19 |
 | test_skin.lua | 36 |
 | test_skin_override.lua | 28 |
 | test_skin_outline.lua | 19 |
@@ -7113,4 +7119,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6003** |
+| **Total** | **6005** |

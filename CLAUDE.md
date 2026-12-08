@@ -187,9 +187,6 @@ The band, measured 2026-12-08, largest first:
   through `lib.__mouseUp`) or the font section (`skinFacade` through `applyFont`), to a secondary
   paired on its shell. Trigger: 1300 lines, or the next WaypointArrow minor; the minor half fired at
   minor 3 (2026-11-20).
-- `LibKa0s/IconBrowser.lua` 1205 — on notice, unruled; issue #128 names the peel. Seam: the build
-  half (`buildToolbar` through `buildHint`), to a secondary paired on its shell. Trigger: 1100 lines,
-  or the next IconBrowser minor; both halves fired at v1.123.0.
 - `LibKa0s/OptionsTabs.lua` 1187 — tracked, the row of 2026-10-07. Seam: the tab paint. Trigger:
   the next member added, or 1300 lines.
 - `LibKa0s/OptionsWidgets.lua` 1164 — tracked, the row of 2026-10-07. Seam: the choice grid.
@@ -202,12 +199,14 @@ The band, measured 2026-12-08, largest first:
 - `LibKa0s/Callout.lua` 1119 — accepted 2026-11-21 with its two peels (`FU-LK-CALLOUT`). Seam: the
   animations section (`ANIM_STEPS` through `stopAnims`), to a secondary paired on its shell.
   Trigger: 1250 lines, or the next Callout minor that adds a function.
-- `tests/test_media.lua` 1117 — accepted at v1.85.0's re-cut; issue #128 names the peel. A suite.
-  Seam: the font inventory and license section, to a suite of its own. Trigger: 1100 lines, or the
-  next face added to `FONTS`; both halves have fired.
 - `tests/test_verdict_kernel.lua` 1092 — accepted (Drop Watcher's kernel suites, ported whole). A
   suite. Seam: the WoW Forever list section, to a suite of its own beside
   `tests/test_verdict_offspec.lua`. Trigger: 1250 lines.
+- `LibKa0s/IconBrowser.lua` 1052 — accepted 2026-12-08 (LibKa0s#128): 1205 -> 1052 at
+  minor 4, when the stored pick and the lease peeled to `LibKa0s/IconBrowserLease.lua`. Seam left:
+  the build half (`buildToolbar` through `buildHint`), to a secondary paired on its shell and handed
+  its locals as `lib.__browserKit`. Trigger: 1150 lines, or the next IconBrowser minor that adds a
+  function.
 - `LibKa0s/SkinPaint.lua` 1048 — tracked, register row `FX-LK-SIZE`. Seam: the window block, to
   `LibKa0s/SkinPaintExtras.lua`. Trigger: 1050 lines, or the next SkinPaint minor that adds a
   function, and that change peels first.
@@ -222,6 +221,10 @@ lines; next seam the search box), `LibKa0s/Slash.lua` (922; trigger 1000 lines; 
 verb, `lib.ProfileNames`, `Sl:ProfileSwitch` and `Sl:CliProfile`) and `LibKa0s/DebugLog.lua` (727;
 trigger 1000 lines; next seam the logging half, `append` through `CopyText`). `Perf.lua` and
 `Widgets.lua` are one line under theirs.
+
+`tests/test_media.lua` left the band on 2026-12-08 (LibKa0s#128): 1117 -> 763 when the font inventory
+and license section peeled to `tests/test_media_fonts.lua` (323) and the shared helpers to
+`tests/fixture_media_files.lua` (68).
 
 ## Documentation map
 

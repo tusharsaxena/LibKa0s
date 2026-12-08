@@ -249,11 +249,12 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-IconBrowser-1.0",
-    files = { "IconBrowserSources", "IconBrowserWindow", "IconBrowser" },
+    files = { "IconBrowserSources", "IconBrowserWindow", "IconBrowser", "IconBrowserLease" },
     primary = "IconBrowserSources",
     paired = {
       { file = "IconBrowserWindow", minorField = "__windowMinor", probeField = "__windowShellMinor" },
       { file = "IconBrowser", minorField = "__browserMinor", probeField = "__browserShellMinor" },
+      { file = "IconBrowserLease", minorField = "__leaseMinor", probeField = "__leaseShellMinor" },
     },
   },
   {

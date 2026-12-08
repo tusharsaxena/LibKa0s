@@ -5,7 +5,7 @@
 --
 -- Every env() is a fresh client: the mocks with the kit's paint and layer recorders, a stand-in for
 -- SettingsFrameTemplate, and the files the browser reads (Core, Compat, Media, the Skin major, the
--- Widgets copy window, the Options major and the three IconBrowser files), with a registered skin
+-- Widgets copy window, the Options major and the four IconBrowser files), with a registered skin
 -- owner and an Options instance as its helpers. The game icon list is memoized per session, so a
 -- shared environment would hand one case's list to the next.
 --
@@ -75,7 +75,7 @@ local function env(opts)
   files[#files + 1] = "WidgetsDropdown"
   files[#files + 1] = "WidgetsCopyWindow"; files[#files + 1] = "WidgetsHeader"
   for _, f in ipairs(OPTIONS) do files[#files + 1] = f end
-  for _, f in ipairs(opts.files or { "IconBrowserSources", "IconBrowserWindow", "IconBrowser" }) do
+  for _, f in ipairs(opts.files or { "IconBrowserSources", "IconBrowserWindow", "IconBrowser", "IconBrowserLease" }) do
     files[#files + 1] = f
   end
   for _, f in ipairs(files) do Loader.load("LibKa0s/" .. f .. ".lua", nil, m) end

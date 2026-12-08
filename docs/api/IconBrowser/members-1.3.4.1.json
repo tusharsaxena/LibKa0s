@@ -1,11 +1,12 @@
 {
   "major": "LibKa0s-IconBrowser-1.0",
-  "versionKey": "1.3.4",
+  "versionKey": "1.3.4.1",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "IconBrowserSources", "minor": 1 },
     { "file": "IconBrowserWindow", "minor": 3 },
-    { "file": "IconBrowser", "minor": 4 }
+    { "file": "IconBrowser", "minor": 4 },
+    { "file": "IconBrowserLease", "minor": 1 }
   ],
   "members": [
     { "name": "BUILTIN_TABS", "kind": "table" },
