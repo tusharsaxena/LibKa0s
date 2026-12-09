@@ -6379,7 +6379,7 @@ Total.
 - kit: assertSurfaceParity's table form honors ignore as a set or an array
 - kit: assertSurfaceParity refuses a live or degraded surface that is not a table
 
-### test_kit_secrets.lua (30)
+### test_kit_secrets.lua (36)
 
 - kit: Kit.SECRET_ERROR is the fixed marker `secret value`
 - kit: Kit.secret raises Kit.SECRET_ERROR on + (secret on the left)
@@ -6411,6 +6411,12 @@ Total.
 - kit: installSecretValue's restore puts back a present global
 - kit: a secret minted before a second kit load and mock build is still a secret after
 - kit: nothing installs issecretvalue by default
+- kit: installSecretValue(env) reaches a loaded chunk although the mock defines issecretvalue
+- kit: installSecretValue(env)'s restore puts back the mock's and the global's values, nil included
+- kit: installSecretType(env) answers the underlying type inside the env and table outside
+- kit: installSecretType(env)'s restore puts back a present env type
+- kit: installSecretType with no env, or one that is not a table, raises
+- kit: Kit.expose carries the simulator's six members and keeps a runner's own
 
 ### test_kit_latch.lua (9)
 
@@ -6815,7 +6821,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 72
+- the kit is revision 73
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -7430,7 +7436,7 @@ Total.
 | test_kit_limits.lua | 12 |
 | test_kit_after_suite.lua | 6 |
 | test_kit_asserts.lua | 11 |
-| test_kit_secrets.lua | 30 |
+| test_kit_secrets.lua | 36 |
 | test_kit_latch.lua | 9 |
 | test_kit_flush_notes.lua | 5 |
 | test_kit_bindings.lua | 20 |
@@ -7470,4 +7476,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6264** |
+| **Total** | **6270** |

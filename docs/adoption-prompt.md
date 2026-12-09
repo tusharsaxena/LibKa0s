@@ -1013,6 +1013,7 @@ index above.
 | Skin | `Skin.Escape(token, text, owner)` and the facade's `S.Escape` | v1.129.0 | a host color escape built from a token |
 | IconBrowser | `req.fileIdOnly` on `Open`, and `spec.onPickerOpen` / `spec.onPickerClose` | v1.129.0 | a second browser for a FileDataID-only opener, or a `HookScript` on the pooled swatch |
 | testkit | `Kit.run{ afterSuite = fn }` (revision 71), and `M.__hooks()` / `M.__fireHooks(...)` for one-way hooks (revision 72) | v1.128.0, v1.129.0 | a host's end-of-suite teardown, and a hand-written fire per hook |
+| testkit | `Kit.installSecretValue(env)` on the mock table, `Kit.installSecretType(env)`, and the simulator published by `Kit.expose` (revision 73) | v1.130.0 | a `mocks.issecretvalue` nil dance, a hand-written `type` shadow on the mock, and `secret = Kit.secret` threaded through the runner |
 
 ### History: the per-release sections this page carried before v1.129.0
 

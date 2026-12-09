@@ -80,6 +80,12 @@ Work toward LibKa0s v1.130.0 on `feat/2026-12-09-addon-polish` (the LG work list
 - Tests: `tests/test_waypoint_arrow_sample_strip.lua` (new, nine cases); `tests/test_waypoint_arrow.lua` re-pins WaypointArrow 4.
 - **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.WaypointArrow` 3 re-pins 4, and a stub of the instance gains `SampleStrip`. Adopters: TradeCraft and CharacterLedger pass `sampleStrip` and delete their own strip and its hide, never both.
 
+### The secret installers reach the mock env (LG-12)
+
+- **Kit revision 73** ([docs](docs/api/testkit/version-73-docs.md)): `Kit.installSecretValue(env)` also rawsets `env.issecretvalue`, so a chunk loaded through `Loader.makeEnv` sees it although the mock defines the name, and its restore puts back both prior values, nil included; with no argument it is unchanged. New `Kit.installSecretType(env)` shadows `type` on that mock table alone, answering a wrapper's underlying type, with a restore; no env raises, and `_G.type` is never touched. `Kit.expose` publishes `SECRET_ERROR`, `secret`, `isSecret`, `reveal` and both installers, each only where the runner left the key nil (G-22). No LibStub minor moves.
+- Tests: `tests/test_kit_secrets.lua` gains six cases; `tests/test_kit_inventory.lua` pins revision 73.
+- **What a consumer owes:** the whole-folder re-vendor of `tests/_kit/`; a suite pinning `KIT_VERSION` 72 re-pins 73. Adopters: PanelMaster replaces its `clientType` shadow with `T.installSecretType(M)`; PartyFrameEnhanced replaces its `mocks.issecretvalue` nil dance with `T.installSecretValue(mocks)`; runners that thread `Kit`, `secret` or `reveal` through may drop the line.
+
 ## v1.129.0 — 2026-12-08
 
 Opened 2026-12-08 on `feat/2026-12-08-collection-sweep`: milestone M3 of the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/01_SPEC.md` §3), one release for the issues, the library changes born of addon findings and LibKa0s's own findings. Each entry below names its item.

@@ -5,7 +5,9 @@
 -- arithmetic operator; that `Kit.isSecret` and `Kit.reveal` see through it and through nothing else;
 -- that `Kit.installSecretValue` sets the global and its restore puts back exactly what was there,
 -- absence included; and that the registry is process-wide, so a secret minted before a second load
--- of the kit or a second mock build is still one after it.
+-- of the kit or a second mock build is still one after it. From kit revision 73, that both installers
+-- reach the mock table a loaded chunk reads first, that `installSecretType` answers a wrapper's
+-- underlying type there and nowhere else, and that `Kit.expose` carries all six members.
 --
 -- WHAT IT DOES NOT PROVE, because the VM decides those cases before any metamethod runs: a boolean
 -- test, `==` against a non-table, `#` on a table, and a comparison between a secret and a plain
@@ -156,4 +158,107 @@ test("kit: nothing installs issecretvalue by default", function()
   local after = rawget(_G, "issecretvalue")
   rawset(_G, "issecretvalue", before)
   assertEqual(after, nil, "neither a kit load nor a mock build installs the global")
+end)
+
+-- ── kit revision 73: the installers reach the mock env, and Kit.expose carries the simulator ──
+--
+-- The loader's env reads the mock table before `_G` (`Loader.makeEnv`), so a `_G`-only install is
+-- silent wherever the mock defines the name; and `type(s)` answers "table" here where the client
+-- answers the underlying type, so a guard followed by `type(v) == "string"` cannot be shown to
+-- matter without an env-scoped shadow (G-22 of Ka0sAddonsCommonTasks docs/2026-12-09-ADDON_POLISH/).
+
+local Loader = dofile("tests/_kit/loader.lua")
+
+--- Run `src` as a chunk under the loader's env over `mocks`, handing it `...`.
+local function inEnv(mocks, src, ...)
+  local chunk = assert(loadstring(src))
+  setfenv(chunk, Loader.makeEnv(mocks))
+  return chunk(...)
+end
+
+test("kit: installSecretValue(env) reaches a loaded chunk although the mock defines issecretvalue", function()
+  -- red under: revision 72, whose install rawsets `_G.issecretvalue` alone, so the env answers the
+  -- mock's own function first and the install is silent.
+  local before = rawget(_G, "issecretvalue")
+  local mocks = { issecretvalue = function() return "the mock's own" end }
+  local restore = Kit.installSecretValue(mocks)
+  local ok, err = pcall(function()
+    assertEqual(inEnv(mocks, "return issecretvalue(...)", Kit.secret(5)), true,
+      "the chunk's issecretvalue answers Kit.isSecret")
+    assertEqual(inEnv(mocks, "return issecretvalue(...)", 5), false, "and false for a plain value")
+    assertEqual(type(rawget(_G, "issecretvalue")), "function", "the global is installed too")
+    restore()
+  end)
+  rawset(_G, "issecretvalue", before)
+  if not ok then error(err, 0) end
+end)
+
+test("kit: installSecretValue(env)'s restore puts back the mock's and the global's values, nil included", function()
+  -- red under: a restore that put back the global alone, leaving the installed function on the mock.
+  local before = rawget(_G, "issecretvalue")
+  local mine = function() return "the mock's own" end
+  local mocks = { issecretvalue = mine }
+  rawset(_G, "issecretvalue", nil)
+  local ok, err = pcall(function()
+    local restore = Kit.installSecretValue(mocks)
+    assertTrue(rawget(mocks, "issecretvalue") ~= mine, "the mock's value is replaced while installed")
+    restore()
+    assertTrue(rawget(mocks, "issecretvalue") == mine, "restore puts back the mock's function")
+    assertEqual(rawget(_G, "issecretvalue"), nil, "and the absent global")
+    local empty = {}
+    local restore2 = Kit.installSecretValue(empty)
+    assertEqual(type(rawget(empty, "issecretvalue")), "function", "an absent mock value is installed")
+    restore2()
+    assertEqual(rawget(empty, "issecretvalue"), nil, "and restored to absent")
+  end)
+  rawset(_G, "issecretvalue", before)
+  if not ok then error(err, 0) end
+end)
+
+test("kit: installSecretType(env) answers the underlying type inside the env and table outside", function()
+  -- red under: revision 72, which has no installSecretType (and a shadow on `_G.type` would hand
+  -- the kit's own asserts "string" for a wrapper, so the outside answer is pinned too).
+  local mocks = {}
+  local restore = Kit.installSecretType(mocks)
+  local ok, err = pcall(function()
+    assertEqual(inEnv(mocks, "return type(...)", Kit.secret("x")), "string", "a wrapped string")
+    assertEqual(inEnv(mocks, "return type(...)", Kit.secret(5)), "number", "a wrapped number")
+    assertEqual(inEnv(mocks, "return type(...)", "x"), "string", "a plain string")
+    assertEqual(inEnv(mocks, "return type(...)", {}), "table", "a plain table")
+    assertEqual(inEnv(mocks, "return type(...)", nil), "nil", "nil")
+    assertEqual(type(Kit.secret("x")), "table", "outside the env a wrapper is still a table")
+  end)
+  restore()
+  if not ok then error(err, 0) end
+  assertEqual(rawget(mocks, "type"), nil, "restore puts back an absent env type")
+end)
+
+test("kit: installSecretType(env)'s restore puts back a present env type", function()
+  -- red under: a restore that cleared the env's own `type` rather than restoring it.
+  local mine = function() return "the mock's own" end
+  local mocks = { type = mine }
+  local restore = Kit.installSecretType(mocks)
+  assertTrue(rawget(mocks, "type") ~= mine, "the env's type is replaced while installed")
+  restore()
+  assertTrue(rawget(mocks, "type") == mine, "restore puts back the env's function")
+end)
+
+test("kit: installSecretType with no env, or one that is not a table, raises", function()
+  -- red under: an installer that fell back to `_G.type` when handed nothing.
+  assertError(function() Kit.installSecretType() end, "no env")
+  assertError(function() Kit.installSecretType("mocks") end, "a string is not an env")
+  assertEqual(type(Kit.secret("x")), "table", "and the global type was not touched")
+end)
+
+test("kit: Kit.expose carries the simulator's six members and keeps a runner's own", function()
+  -- red under: revision 72's expose, which copies none of them.
+  local t = Kit.expose({})
+  assertEqual(t.SECRET_ERROR, Kit.SECRET_ERROR, "SECRET_ERROR")
+  for _, k in ipairs({ "secret", "isSecret", "reveal", "installSecretValue", "installSecretType" }) do
+    assertTrue(type(t[k]) == "function" and t[k] == Kit[k], k .. " is the kit's own")
+  end
+  local mine = function() return "the runner's own" end
+  local kept = Kit.expose({ secret = mine })
+  assertTrue(kept.secret == mine, "a pre-set secret is not overwritten")
+  assertTrue(kept.reveal == Kit.reveal, "while the members it did not set are carried")
 end)

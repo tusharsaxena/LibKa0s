@@ -338,9 +338,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 72", function()
-  assertEqual(Kit.VERSION, 72, "v1.129.0 ships revision 72: the mocks write an unused receiver as `_` (LKA-7)")
-  assertEqual(T.KIT_VERSION, 72, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 73", function()
+  assertEqual(Kit.VERSION, 73, "v1.130.0 ships revision 73: the secret installers reach the mock env, and Kit.expose carries the simulator (G-22)")
+  assertEqual(T.KIT_VERSION, 73, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────

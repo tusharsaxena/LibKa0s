@@ -10,9 +10,9 @@
 | Version | **72** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 71](version-71-docs.md) — five fake methods naming an unread receiver `_`, an `M.__fire` whose allocation no longer tracks unrelated registrations, two new members, `M.__hooks()` and `M.__fireHooks(filter, ...)`, and `Kit.flushNotes` in a new file |
-| Superseded by | — |
+| Superseded by | [version 73](version-73-docs.md) (v1.130.0) — the secret installers reach the mock env, `Kit.installSecretType`, and `Kit.expose` carries the simulator |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `72` |
 
@@ -123,3 +123,11 @@ assertEqual(#T.flushNotes(ctx.scroll), 0, "a note sits flush on the control belo
 It is what keeps `O.TextRow(ctx, text, { gapBelow = true })` from being forgotten: each adopting addon
 writes one such case per settings page it fixes, red before the fix. `tests/test_kit_flush_notes.lua`
 (five cases) pins it here.
+
+## Moving to revision 73
+
+Copy the whole folder again. Revision 73 is additive and opt-in: `Kit.installSecretValue(env)` also
+installs on the mock table the loader reads, the new `Kit.installSecretType(env)` answers a wrapper's
+underlying type inside the env, and `Kit.expose` carries the simulator's six members without
+overwriting a runner's own. A suite that pins `KIT_VERSION` at 72 re-pins it at 73. See
+[version 73](version-73-docs.md).
