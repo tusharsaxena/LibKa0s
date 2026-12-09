@@ -418,8 +418,8 @@ test("sim sample: SampleCrowd refuses an unknown client, a bad size and a bad se
   raises("SampleCrowd: seed must be", "retail", 3, "x")
 end)
 
-test("sim sample: the shell's minor is 7", function()
+test("sim sample: the shell's minor is 8", function()
   local _, Sim = env()
-  assertEqual(Sim.MINOR, 7)
-  assertEqual(Sim.MODULES.Sim, 7)
+  assertEqual(Sim.MINOR, 8)
+  assertEqual(Sim.MODULES.Sim, 8)
 end)

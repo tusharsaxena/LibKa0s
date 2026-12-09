@@ -5855,7 +5855,7 @@ Total.
 - sim seam: Live with no debug sink still re-raises
 - sim seam: Unwrapped() is empty straight after NewSeam
 - sim seam: Unwrapped() lists a late-added and a replaced member, sorted
-- sim cover: Sim.lua is at minor 7, and Cover is on the library beside NewSeam
+- sim cover: Sim.lua is at minor 8, and Cover is on the library beside NewSeam
 - sim cover: Cover wraps the table's non-pure functions in place and answers their keys
 - sim cover: Keys() lists the covered keys once, sorted, and SetProvider takes a cover-only key
 - sim cover: Unwrapped() reports a late or replaced member of a covered table
@@ -6148,13 +6148,23 @@ Total.
 - sim panel shown: the instance's ShowPanel is the library's own (no host wrapper needed)
 - sim panel shown: onShown must be a function
 
-### test_sim_panel_close.lua (5)
+### test_sim_panel_close.lua (15)
 
 - sim panel close: SimPanelRender minor 5 or later
 - sim panel close: close = false draws no close mark and keeps the panel off UISpecialFrames
 - sim panel close: the default (absent, or true) keeps the close mark and the Escape close
 - sim panel close: a pinned panel still hides through HidePanel
-- sim panel close: close must be a boolean
+- sim panel close: close must be a boolean or "session"
+- sim panel close: Sim minor 8, SimPanel minor 13 and SimPanelRender minor 6 or later
+- sim panel close: close = "session" while idle keeps the close mark and the Escape close
+- sim panel close: close = "session" pins at start, settings in the corner
+- sim panel close: close = "session" unpins at stop, never duplicated on UISpecialFrames
+- sim panel close: close = "session" pins again for a second session
+- sim panel close: close = "session" panel first built by the start is built pinned
+- sim panel close: a stood-down stop under close = "session" hides the panel and unpins it
+- sim panel close: HidePanel still hides a pinned "session" panel
+- sim panel close: close = false and true are unchanged by a session
+- sim panel close: any string other than "session" raises at New, naming panel.close
 
 ### test_sim_isolation.lua (11)
 
@@ -6212,7 +6222,7 @@ Total.
 - sim sample: the same seed names the same people on both clients, in the same order
 - sim sample: SampleCrowd() reads the client through Compat at call time
 - sim sample: SampleCrowd refuses an unknown client, a bad size and a bad seed at the caller's line
-- sim sample: the shell's minor is 7
+- sim sample: the shell's minor is 8
 
 ### test_sim_start_panel.lua (11)
 
@@ -7321,7 +7331,7 @@ Total.
 | test_sim_panel_controls.lua | 19 |
 | test_sim_panel_render.lua | 36 |
 | test_sim_panel_shown.lua | 9 |
-| test_sim_panel_close.lua | 5 |
+| test_sim_panel_close.lua | 15 |
 | test_sim_isolation.lua | 11 |
 | test_sim_stub.lua | 6 |
 | test_sim_host.lua | 7 |
@@ -7373,4 +7383,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6191** |
+| **Total** | **6201** |

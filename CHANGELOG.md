@@ -10,6 +10,21 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## Unreleased
+
+Work toward LibKa0s v1.130.0 on `feat/2026-12-09-addon-polish` (the LG work list of Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/GAPS.md`). Entries only: the version block, the release heading and its date are the release step's, which folds these entries into it.
+
+### The Sim document's host contract follows preview-mode (LG-01)
+
+- A correction to the current document, [version 7.3.12.5](docs/api/Sim/version-7.3.12.5-docs.md), made in place (G-02): the host wiring and H7 name the three surfaces onto one handler (the `sim` verb, the launcher's *Sim mode* entry, the Master-controls *Sim mode* checkbox) and no key binding; the C.11 ruling is *Unsaved (C.11, narrowed)*, so the step delay may be read from the host's own options-ui-§21 row; H8 and the marker row name the docked cyan `TestStrip`; H5 and the refusal row refuse in combat, an instance and a group in every host, with preview-mode's own waiver; *What a consumer owes* says a library-absent host draws no named sample person; two *What is not here* rows reworded. `SimTimeline.lua`'s two comments that repeated the old wording are reworded, comments only, so no minor moves.
+- Tests: `tests/test_sim_doc_contract.lua` (new, three cases, red before the edit).
+
+### A step-panel pin that follows the session (LG-02)
+
+- **Sim minor 8, SimPanel minor 13, SimPanelRender minor 6** ([docs](docs/api/Sim/version-8.3.13.6-docs.md)): `d.panel.close` also takes the string `"session"` (G-21). The panel is pinned (no close mark, settings in the corner, off `UISpecialFrames`) only while a session runs, and closable while idle; the pin is synced on every start, stop, `ShowPanel` and `HidePanel` through the renderer's new `SetPinned(active)`, once per edge, and a panel first built by a start is pinned before it shows. Any other string raises at `New`, naming `panel.close`. `true` and `false` are unchanged. No member moves; the manifest differs only in its key. KickCD pinned this by hand through the frame's unpublished global name (its SIM-13).
+- Tests: `tests/test_sim_panel_close.lua` gains ten cases (idle, start, stop, a second session, built by the start, a stand-down stop, `HidePanel`, `true`/`false` unchanged, a bad string, the minors); `tests/test_sim_seam.lua` and `tests/test_sim_sample.lua` re-pin Sim 8.
+- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.Sim` 7, `SimPanel` 12 or `SimPanelRender` 5 re-pins 8, 13 and 6. Adopter: KickCD passes `close = "session"` and deletes `Host.PinPanel` / `Host.UnpinPanel`; BankLedger and RangeMaster MAY switch from `close = false`.
+
 ## v1.129.0 — 2026-12-08
 
 Opened 2026-12-08 on `feat/2026-12-08-collection-sweep`: milestone M3 of the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/01_SPEC.md` §3), one release for the issues, the library changes born of addon findings and LibKa0s's own findings. Each entry below names its item.

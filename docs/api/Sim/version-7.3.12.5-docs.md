@@ -11,9 +11,9 @@
 | Files and minors | `Sim.lua` **7** · `SimTimeline.lua` **3** · `SimPanel.lua` **12** · `SimPanelRender.lua` **5** |
 | Version key | `<Sim>.<SimTimeline>.<SimPanel>.<SimPanelRender>` = `7.3.12.5` |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 6.3.11.4](./version-6.3.11.4-docs.md) (v1.120.0 – v1.128.0) — the step window told no host when it was shown or hidden, and `New` refused `d.panel.close`, so a host wrapped the instance's `ShowPanel`, hooked the frame by its global name, and pinned the panel by hiding its private `closeButton` and editing `UISpecialFrames`. |
-| Superseded by | — |
+| Superseded by | [version 8.3.13.6](./version-8.3.13.6-docs.md) (v1.130.0) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (no Core member is called); `SimTimeline.lua` needs nothing beyond the shell; `SimPanel.lua` has an attach-file floor of `LibKa0s-Core-1.0` ≥ 9 and `LibKa0s-Widgets-1.0` present (*The panel*, below) |
 | Confirm in-game | `LibStub("LibKa0s-Sim-1.0").MODULES` → `{ Sim = 7, SimTimeline = 3, SimPanel = 12, SimPanelRender = 5 }` |
 
@@ -1286,3 +1286,7 @@ bodies only define functions; no frame, timer or event registration exists until
 host that never simulates pays parse time and nothing else. Whole-folder vendoring ships the major
 into all fourteen consumers of this payload; the three adopters wire it, and the other eleven pay
 parse time only.
+
+## Moving to version 8.3.13.6
+
+**Take it; nothing to change.** `Sim.lua` 8, `SimPanel.lua` 13 and `SimPanelRender.lua` 6 add one value to `d.panel.close`: the string `"session"`, which pins the step panel only while a session runs (no close mark, settings in the corner, off `UISpecialFrames`) and gives the idle panel its close mark and Escape back. `true` and `false` are unchanged. A host that hid `frame.closeButton` and edited `UISpecialFrames` around its start and stop passes `close = "session"` and deletes that. A suite pinning `Sim` 7, `SimPanel` 12 or `SimPanelRender` 5 re-pins 8, 13 and 6. See [version 8.3.13.6](./version-8.3.13.6-docs.md).

@@ -1001,6 +1001,7 @@ index above.
 | Options | `O.SkinNoticeArm(spec, store, opts)`, the skin notice's combat retry | v1.129.0 | a host `NOTICE_RETRY` timer |
 | Slash | The descriptor's `isPerfHeld`: the perf-hold refusal, with the disabled line winning | v1.129.0 | a host refusal line per verb during a perf run |
 | Sim | `d.panel.onShown(shown)`, and `d.panel.close = false` for a pinned step panel | v1.129.0 | a host overwrite of `ShowPanel`, or a host close mark and `UISpecialFrames` patch |
+| Sim | `d.panel.close = "session"`: the step panel pinned only while a session runs, its close mark and Escape back once idle | v1.130.0 | a host that hides the panel's `closeButton` and edits `UISpecialFrames` around its start and stop |
 | DebugLog | The change gate's unchanged-pass suffix, opt-in by the descriptor's `unchangedSuffix` | v1.129.0 | a host count of skipped passes |
 | Skin | `Skin.Escape(token, text, owner)` and the facade's `S.Escape` | v1.129.0 | a host color escape built from a token |
 | IconBrowser | `req.fileIdOnly` on `Open`, and `spec.onPickerOpen` / `spec.onPickerClose` | v1.129.0 | a second browser for a FileDataID-only opener, or a `HookScript` on the pooled swatch |
