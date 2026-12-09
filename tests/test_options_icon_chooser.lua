@@ -54,7 +54,7 @@ end
 test("icon chooser: the Options major gains OptionsIconChooser (minor 2) and O.IconChooser", function()
   local m, _, O = env()
   local lib = m.LibStub("LibKa0s-Options-1.0")
-  assertEqual(lib.MINOR, 40, "Options.lua attaches the file")
+  assertTrue(lib.MINOR >= 39, "Options.lua attaches the file (from minor 39; 41 at LG-07)")
   assertEqual(lib.MODULES.OptionsIconChooser, 2)
   assertEqual(type(O.IconChooser), "function")
   assertEqual(lib.STRINGS.ICON_CHOOSER_CHOOSE, "Choose icon...")

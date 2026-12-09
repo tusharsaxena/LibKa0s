@@ -5307,6 +5307,14 @@ Total.
 - opt combat debug: no debug on the descriptor is silent, and the chat is unchanged
 - opt combat debug: a debug that is not a function is ignored
 
+### test_options_refuse_combat.lua (5)
+
+- refuse combat: O.RefuseInCombat is the library's own refusal, published
+- refuse combat: out of combat it answers false, prints nothing and logs nothing
+- refuse combat: in combat it answers true, one notice, one Cfg line per distinct act
+- refuse combat: the notice and the lines re-arm at the end of combat
+- refuse combat: Options is at minor 41 or later
+
 ### test_options_pullout_close.lua (24)
 
 - pullout close: opening a dropdown on a Ka0s page listens for a press
@@ -7333,6 +7341,7 @@ Total.
 | test_options_icon_chooser.lua | 22 |
 | test_options_combat.lua | 33 |
 | test_options_combat_debug.lua | 16 |
+| test_options_refuse_combat.lua | 5 |
 | test_options_pullout_close.lua | 24 |
 | test_options_compose.lua | 39 |
 | test_options_compose_arm.lua | 12 |
@@ -7418,4 +7427,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6228** |
+| **Total** | **6233** |
