@@ -1007,6 +1007,7 @@ index above.
 | Slash | The descriptor's `isPerfHeld`: the perf-hold refusal, with the disabled line winning | v1.129.0 | a host refusal line per verb during a perf run |
 | Sim | `d.panel.onShown(shown)`, and `d.panel.close = false` for a pinned step panel | v1.129.0 | a host overwrite of `ShowPanel`, or a host close mark and `UISpecialFrames` patch |
 | Callout | `Show(what, { tag })`, `Countdown{ tag }`: a test or simulated call-out's mode tag under the word (preview-mode) | v1.130.0 | a custom entry `{ text = word .. " · " .. tag }` that gives up the stock key's voice line |
+| WaypointArrow | `d.sampleStrip`: the sample's own TestStrip while `ShowSample` is up, hidden by `HideSample` and `Suspend` | v1.130.0 | a host `TestStrip` on `arrow:Frame()` shown beside `ShowSample` and hidden by hand in its stand-down |
 | Sim | `d.panel.close = "session"`: the step panel pinned only while a session runs, its close mark and Escape back once idle | v1.130.0 | a host that hides the panel's `closeButton` and edits `UISpecialFrames` around its start and stop |
 | DebugLog | The change gate's unchanged-pass suffix, opt-in by the descriptor's `unchangedSuffix` | v1.129.0 | a host count of skipped passes |
 | Skin | `Skin.Escape(token, text, owner)` and the facade's `S.Escape` | v1.129.0 | a host color escape built from a token |

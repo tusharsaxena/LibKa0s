@@ -1718,7 +1718,7 @@ Total.
 
 ### test_waypoint_arrow.lua (37)
 
-- arrow: the major loads at minor 3 and reports its two files
+- arrow: the major loads at minor 4 and reports its two files
 - arrow: without Core the major is absent (no NewLibrary)
 - arrow: New refuses a descriptor that does not say where the art sits
 - arrow: a method called on something that is not an instance raises
@@ -1824,6 +1824,18 @@ Total.
 - arrow menu: the sample's Clear ends the sample only; the real target under it stays
 - arrow menu: Clear acts only on the target the menu opened over
 - arrow menu: the arrow coming down closes its menu, and only its own
+
+### test_waypoint_arrow_sample_strip.lua (9)
+
+- arrow strip: the major loads at minor 4
+- arrow strip: with sampleStrip unset, ShowSample builds no strip (existing hosts unchanged)
+- arrow strip: sampleStrip = true docks one hud test strip on the frame, with the default text
+- arrow strip: a string is the strip's text, and d.strings.SAMPLE_STRIP wins over the default
+- arrow strip: a table passes text and icon through; without text it falls back
+- arrow strip: HideSample with a waiting target hides the strip and keeps the arrow shown
+- arrow strip: HideSample with no target hides the strip and the arrow
+- arrow strip: Suspend hides the strip, and a later sample shows it again
+- arrow strip: no Widgets major is no strip and no error; ShowSample still answers true
 
 ### test_charts.lua (15)
 
@@ -7231,6 +7243,7 @@ Total.
 | test_waypoint_arrow_text.lua | 17 |
 | test_waypoint_arrow_position.lua | 11 |
 | test_waypoint_arrow_menu.lua | 14 |
+| test_waypoint_arrow_sample_strip.lua | 9 |
 | test_charts.lua | 15 |
 | test_charts_draw.lua | 15 |
 | test_charts_host.lua | 15 |
@@ -7457,4 +7470,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6255** |
+| **Total** | **6264** |

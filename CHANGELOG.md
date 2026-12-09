@@ -74,6 +74,12 @@ Work toward LibKa0s v1.130.0 on `feat/2026-12-09-addon-polish` (the LG work list
 - Tests: `tests/test_callout_tag.lua` (new, ten cases); `tests/test_callout.lua` re-pins Callout 8.
 - **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.Callout` 7 re-pins 8. Adopters: CombatTrail's `Countdown.SampleSay` passes `tag`; CharacterLedger and CombatTrail tag their test toasts in `build`; any other Callout host whose test mode or simulation says a sample word passes `tag`.
 
+### The waypoint arrow's sample carries its own strip (LG-11)
+
+- **WaypointArrow minor 4** ([docs](docs/api/WaypointArrow/version-4.3-docs.md)): the descriptor's `sampleStrip` (`true`, the strip's text, or `{ text, icon }`) has `ShowSample` dock one `TestStrip` on the arrow's frame (`kind = "test"`, `dock = "hud"`, `target` the frame, in the `skin` owner's look) and show it, reused on every later sample; `HideSample` hides it before a waiting target is pointed at again, and `Suspend` and a take-down with no sample hide it too (G-20): preview-mode's *Where the strip sits* has a HUD display drawing test data carry a docked strip (anti-pattern #97), and every host that used the sample drew and hid its own. The text: the string, the table's `text`, `d.strings.SAMPLE_STRIP`, then the new `STRINGS.SAMPLE_STRIP` (*Test mode: the waypoint arrow shows a sample*). No Widgets major (or one without `TestStrip`) is no strip and no error. New: `SampleStrip()` (instance) and `Stats().sampleStrip`. Unset, nothing differs; `WaypointArrowSettings.lua` does not move. `WaypointArrow.lua`'s band trigger fired (1273 -> 1307 lines, a function added) and its `RESULTS.md` Disposition cell is re-ruled 2026-12-09 (seam unchanged; trigger 1350 lines, or the next minor that adds a function).
+- Tests: `tests/test_waypoint_arrow_sample_strip.lua` (new, nine cases); `tests/test_waypoint_arrow.lua` re-pins WaypointArrow 4.
+- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.WaypointArrow` 3 re-pins 4, and a stub of the instance gains `SampleStrip`. Adopters: TradeCraft and CharacterLedger pass `sampleStrip` and delete their own strip and its hide, never both.
+
 ## v1.129.0 — 2026-12-08
 
 Opened 2026-12-08 on `feat/2026-12-08-collection-sweep`: milestone M3 of the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/01_SPEC.md` §3), one release for the issues, the library changes born of addon findings and LibKa0s's own findings. Each entry below names its item.
