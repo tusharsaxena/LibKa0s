@@ -24,8 +24,11 @@
 local lib = LibStub and LibStub("LibKa0s-Options-1.0", true)
 if not lib or type(lib.__composeKit) ~= "table" then return end
 
-local MASTER_MINOR = 1
+local MASTER_MINOR = 2
 -- Minor 1: the Master controls block of compose minor 20, moved unchanged (compose minor 21).
+-- Minor 2: the Test mode row declares `default = false`, so Reset all settings ends test mode
+-- (options-ui-§15); `spec.defaults.testMode` still overrides it (LG-03, G-11 of Ka0sAddonsCommonTasks
+-- docs/2026-12-09-ADDON_POLISH/).
 -- Paired on the SHELL's minor as well as this file's own, as OptionsCompose.lua is.
 if lib.__masterMinor and lib.__masterMinor >= MASTER_MINOR
   and lib.__masterShellMinor == lib.MINOR then return end
@@ -154,7 +157,11 @@ local function masterTail(ms, rows, notes, spec, consoleRow, simBesideLock)
       -- `startsLine` key at all, which is the shape every other second-column row in this file
       -- has, and the shape the flow engine's `opensLine` reads. It opens its own line when there
       -- is no minimap row, or when the minimap row has packed beside the console.
-      sessionOnly = true, startsLine = (not minimapRow or not minimapRow.startsLine) or nil,
+      -- `default = false` (minor 2), as the Sim row's: Reset all settings writes each session row's
+      -- default (S.ApplyDefault restores nothing for a nil default), and options-ui-§15 ends test
+      -- mode on that reset. `spec.defaults.testMode` is applied after this literal and still wins.
+      sessionOnly = true, default = false,
+      startsLine = (not minimapRow or not minimapRow.startsLine) or nil,
     })
   end
   -- Sim mode BESIDE TEST MODE (compose minor 19): straight after it, pairing when Test mode opened
@@ -283,6 +290,8 @@ function lib.__AttachComposeMaster(O, desc)
   ---                              minimapPath (options-ui-§15). Taken VERBATIM, like the console path.
   ---                              Omit it when the addon has no test mode: most have none, and a
   ---                              one-shot test action is not one. The host binds get/set.
+  ---                              Reset all settings ends it (default false, since master minor 2);
+  ---                              the host's bound set must take a value, as the Sim row's does.
   ---   isSimMode        function  since compose minor 19, with `toggleSim`: the addon's simulation,
   ---   toggleSim        function  as a session-only "Sim mode" checkbox. The SAME pair the launcher
   ---                              descriptor takes (Launcher minor 7): isSimMode() answers whether

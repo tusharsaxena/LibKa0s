@@ -25,6 +25,12 @@ Work toward LibKa0s v1.130.0 on `feat/2026-12-09-addon-polish` (the LG work list
 - Tests: `tests/test_sim_panel_close.lua` gains ten cases (idle, start, stop, a second session, built by the start, a stand-down stop, `HidePanel`, `true`/`false` unchanged, a bad string, the minors); `tests/test_sim_seam.lua` and `tests/test_sim_sample.lua` re-pin Sim 8.
 - **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.Sim` 7, `SimPanel` 12 or `SimPanelRender` 5 re-pins 8, 13 and 6. Adopter: KickCD passes `close = "session"` and deletes `Host.PinPanel` / `Host.UnpinPanel`; BankLedger and RangeMaster MAY switch from `close = false`.
 
+### Reset all settings ends test mode (LG-03)
+
+- **OptionsComposeMaster minor 2** ([docs](docs/api/Options/version-40.5.47.3.7.2.9.18.3.1.4.21.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): the Master-controls *Test mode* row `O.MasterControls` emits for `testModePath` declares `default = false` beside `sessionOnly = true`, as its *Sim mode* row always has (G-11). options-ui-§15 ends test mode on Reset all settings because the row declares that default, and `S.ApplyDefault` restores nothing for a nil default, so a host binding the composed row as given stayed in test mode after the reset. `spec.defaults.testMode` still overrides it; without `testModePath` nothing moves, and no member moves. `Schema.lua`'s `S.ApplyDefault` doc comment no longer cites test mode as a row the reset skips (a comment, so Schema's minor does not move).
+- Tests: `tests/test_options_compose_master.lua` gains four cases (the default and `sessionOnly`; `spec.defaults` overriding it; a reset through `LibKa0s-Schema-1.0` ending the mode, red under minor 1; the rows unchanged without `testModePath`).
+- **What a consumer owes:** nothing; a suite pinning `MODULES.OptionsComposeMaster` 1 re-pins 2. CharacterLedger and TradeCraft delete their `row.default = false` patch; MultiMeters, BankLedger and PremadeGroupsFilterExtension may drop `defaults.testMode`; every other `testModePath` host adds a *Reset all settings ends test mode* case and checks its bound set takes a value.
+
 ## v1.129.0 — 2026-12-08
 
 Opened 2026-12-08 on `feat/2026-12-08-collection-sweep`: milestone M3 of the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/01_SPEC.md` §3), one release for the issues, the library changes born of addon findings and LibKa0s's own findings. Each entry below names its item.

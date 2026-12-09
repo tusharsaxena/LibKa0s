@@ -5378,7 +5378,7 @@ Total.
 - compose: a bound row takes its pairWith partner, keyed by its field
 - compose: disabledIf on a bound row reads the record through the bind, not the settings store
 
-### test_options_compose_master.lua (15)
+### test_options_compose_master.lua (19)
 
 - compose master: the alpha row is labeled Master opacity, everything else unchanged
 - compose master: each row's note appends one sentence to exactly that row
@@ -5394,6 +5394,10 @@ Total.
 - compose master: framed with Lock frame omitted packs minimap and gives Test mode its own line
 - compose master: with the console omitted too, frameless Minimap button opens its line
 - compose master: the flow engine draws Debug console and Minimap button on one line
+- compose master: the Test mode row declares default = false and stays session-only
+- compose master: spec.defaults still overrides the Test mode default
+- compose master: a reset through LibKa0s-Schema ends test mode, and a reset while off writes nothing new
+- compose master: without testModePath the rows are unchanged by minor 2
 - compose master: OptionsCompose is at minor 9 or later
 
 ### test_options_compose_sim.lua (19)
@@ -7302,7 +7306,7 @@ Total.
 | test_options_pullout_close.lua | 24 |
 | test_options_compose.lua | 39 |
 | test_options_compose_arm.lua | 12 |
-| test_options_compose_master.lua | 15 |
+| test_options_compose_master.lua | 19 |
 | test_options_compose_sim.lua | 19 |
 | test_options_compose_tooltips.lua | 13 |
 | test_options_reset_tooltip.lua | 7 |
@@ -7383,4 +7387,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6201** |
+| **Total** | **6205** |
