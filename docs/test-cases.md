@@ -5141,6 +5141,19 @@ Total.
 - header: the skin picker's title and close are on its band
 - header: a window with no skin owner keeps its own anchors
 
+### test_options_header_layout.lua (10)
+
+- header layout: without layout the builder gets two arguments and no group is made
+- header layout: Flow hands a parented, shown, laid-out SimpleGroup as the third argument
+- header layout: List and Fill are taken, anything else is no layout
+- header layout: the group takes the band frame's width
+- header layout: an IconChooser drawn into the group lands in it
+- header layout: OnSizeChanged re-flows the live group and does nothing on a stale one
+- header layout: a re-render releases the previous group one render late, its hook cleared
+- header layout: the band and its divider are the same with or without layout
+- header layout: without AceGUI the band is drawn and the builder gets a nil group
+- header layout: OptionsHeader is at minor 2 or later
+
 ### test_options_switched.lua (25)
 
 - switched: only the subsection the selector names is drawn, its heading with it
@@ -7314,6 +7327,7 @@ Total.
 | test_title_shape.lua | 10 |
 | test_shell_band.lua | 8 |
 | test_header_band.lua | 11 |
+| test_options_header_layout.lua | 10 |
 | test_options_switched.lua | 25 |
 | test_options_media.lua | 42 |
 | test_options_icon_chooser.lua | 22 |
@@ -7404,4 +7418,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6218** |
+| **Total** | **6228** |

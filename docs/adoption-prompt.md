@@ -1000,6 +1000,7 @@ index above.
 | Options | `lib.CreateMediaPicker(kind [, opts])` | v1.129.0 | a read of the private `__createLazyMedia` |
 | Options | `O.SkinNoticeArm(spec, store, opts)`, the skin notice's combat retry | v1.129.0 | a host `NOTICE_RETRY` timer |
 | Options | A group composer's `needs = { label, where }`: the options-ui-§21 dependent tail on every row it emits | v1.130.0 | a `tooltips` entry that restates the canonical words plus "Needs ...", or a patch of the returned rows |
+| Options | `O.PageHeader{ layout = "Flow" }`: the band's AceGUI container, the builder's third argument | v1.130.0 | a hand-parented, hand-sized, hand-released `SimpleGroup` in the band frame |
 | Slash | The descriptor's `isPerfHeld`: the perf-hold refusal, with the disabled line winning | v1.129.0 | a host refusal line per verb during a perf run |
 | Sim | `d.panel.onShown(shown)`, and `d.panel.close = false` for a pinned step panel | v1.129.0 | a host overwrite of `ShowPanel`, or a host close mark and `UISpecialFrames` patch |
 | Sim | `d.panel.close = "session"`: the step panel pinned only while a session runs, its close mark and Escape back once idle | v1.130.0 | a host that hides the panel's `closeButton` and edits `UISpecialFrames` around its start and stop |

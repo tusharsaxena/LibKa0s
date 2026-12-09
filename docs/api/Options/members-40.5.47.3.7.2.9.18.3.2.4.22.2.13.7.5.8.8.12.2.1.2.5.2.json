@@ -1,6 +1,6 @@
 {
   "major": "LibKa0s-Options-1.0",
-  "versionKey": "40.5.47.3.7.2.9.18.3.1.4.22.2.13.7.5.8.8.12.2.1.2.5.2",
+  "versionKey": "40.5.47.3.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Options", "minor": 40 },
@@ -12,7 +12,7 @@
     { "file": "OptionsIdList", "minor": 9 },
     { "file": "OptionsTabs", "minor": 18 },
     { "file": "OptionsTabbed", "minor": 3 },
-    { "file": "OptionsHeader", "minor": 1 },
+    { "file": "OptionsHeader", "minor": 2 },
     { "file": "OptionsCombat", "minor": 4 },
     { "file": "OptionsCompose", "minor": 22 },
     { "file": "OptionsComposeMaster", "minor": 2 },
