@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.130.1 — unreleased
+## v1.130.1 — 2026-12-10
 
 Opened 2026-12-10 on `feat/2026-12-10-side-findings`: KickCD's side finding KC-AT-1 of the 2026-12-09 addon polish (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SIDE_FINDINGS.md`), fixed upstream in the kit's runner rather than in KickCD's `tests/perf.lua`, since `tests/_kit/` is never patched downstream.
 
