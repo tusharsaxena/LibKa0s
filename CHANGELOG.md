@@ -22,6 +22,12 @@ Versions in this block: every file at its v1.130.0 minor, and the test kit at re
 - Tests: `tests/test_kit_runner.lua` gains three cases (five columns unchanged; six columns counted and tabled, red under revision 73; a wide row with a word after the count left out, red under revision 73); `tests/test_kit_inventory.lua` pins revision 74.
 - **What a consumer owes:** the whole-folder re-vendor of `tests/_kit/`; a suite pinning `KIT_VERSION` 73 re-pins 74. KickCD's next automated-tests run records its seven scenarios with no change to its `tests/perf.lua`.
 
+Release gate (`docs/automated-tests/20261210-011810/`): lint pass, 0/0 in 491 files;
+tests pass, 6283 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Not applicable — v1.130.1 moves no LibStub minor, so none of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` or `Widgets.lua` (`W.TestStrip`) moved; the kit's runner alone changed.
+
 ## v1.130.0 — 2026-12-09
 
 Opened 2026-12-09 on `feat/2026-12-09-addon-polish`: the LG work list of the 2026-12-09 addon polish (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/GAPS.md`, *LG work list*), thirteen items born of the addons' gap rows, released together with WowAddonStandards v2.129.0, whose preview-mode and options-ui rulings several of them carry. Each entry below names its item and its gap. **Consumers: every Ka0s addon re-vendors in this run's P4 follow-up**; each entry's *What a consumer owes* names the hosts that adopt or re-check, from that gap's consumer list.
