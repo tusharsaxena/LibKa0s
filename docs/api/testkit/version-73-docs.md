@@ -10,9 +10,9 @@
 | Version | **73** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.130.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 72](version-72-docs.md) — `Kit.installSecretValue` set `_G.issecretvalue` alone, which the loader's env never reaches while the mock defines the name; nothing answered a wrapper's underlying type; `Kit.expose` carried none of the simulator's members, so every runner threaded them through by hand; and the prose gate read three stores `documentation-§3` names frozen |
-| Superseded by | — |
+| Superseded by | [version 74](version-74-docs.md) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `73` |
 
@@ -99,3 +99,10 @@ hand-written `type` shadow with `T.installSecretType(M)`, Ka0s Party Frame Enhan
 `skipDirs` names `docs/seed-research/`, `docs/test-sim/` or `docs/settings-rework/` sees that entry
 disclosed as suppressing nothing and SHOULD delete it (TradeCraft's `tests/prose_waivers.lua`). No
 `NEEDS_*` floor rises.
+
+## Moving to revision 74
+
+Copy the whole folder again. Revision 74 changes one file, `run-automated-tests.sh`: its perf
+suite counts and tables a scenario row wider than five columns where every field after the iteration
+count is a number, and a five-column record is unchanged byte for byte. A suite pinning `KIT_VERSION`
+at 73 re-pins it at 74; nothing else moves. See [version 74](version-74-docs.md).

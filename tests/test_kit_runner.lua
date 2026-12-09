@@ -211,6 +211,74 @@ test("runner perf: KA0S_PERF_EXEMPT=1 counts only where no register exists", fun
     "a register without the row outranks the flag: " .. withReg)
 end)
 
+--- A fixture addon whose `tests/perf.lua` prints `lines`, one per element, and writes nothing else.
+local function perfRun(lines)
+  local body = {}
+  for _, line in ipairs(lines) do body[#body + 1] = ("print(%q)"):format(line) end
+  return runIn(addon{ ["tests/perf.lua"] = table.concat(body, "\n") .. "\n" }, "--suite perf",
+    { read = { "manifest", "docs/automated-tests/RESULTS.md" } })
+end
+
+--- The `## Perf` section of a RESULTS.md, up to the next `## ` heading.
+local function perfSection(results)
+  return (results or ""):match("\n## Perf\n(.-)\n## ") or ""
+end
+
+test("runner perf: five-column scenario rows are counted and tabled exactly as before", function()
+  -- pins kit revision 73's rendering byte for byte, so the wider parser cannot move a five-column record
+  local out, code, read = perfRun{
+    "Fixture offline perf", "",
+    "scenario            iters      ms/iter     api/iter   bytes/iter",
+    "alpha                 100      0.01000          1.0         12.5",
+    "beta                  200      0.00200          0.0          0.0",
+    "", "timings are for orientation only" }
+  assertEqual(code, 0, out)
+  assertTrue(out:find("2 scenarios", 1, true) ~= nil, "the console counts two: " .. out)
+  assertTrue((read.manifest or ""):find('"scenarios": 2,', 1, true) ~= nil, "manifest: " .. tostring(read.manifest))
+  local want = "| `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |\n"
+    .. "|---|---|---|---|---|\n"
+    .. "| `alpha` | 100 | 0.01000 | 1.0 | 12.5 |\n"
+    .. "| `beta` | 200 | 0.00200 | 0.0 | 0.0 |\n"
+  local section = perfSection(read["docs/automated-tests/RESULTS.md"])
+  assertTrue(section:find(want, 1, true) ~= nil, "the five-column table, unchanged:\n" .. section)
+end)
+
+test("runner perf: a sixth numeric column is counted, and tabled under its own header", function()
+  -- red under: kit revision 73's `NF==5`, which read KickCD's seven book/iter rows as 0 scenarios
+  -- and an empty table (KC-AT-1 of Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`)
+  local out, code, read = perfRun{
+    "Fixture offline perf", "",
+    "scenario                iters      ms/iter     api/iter    book/iter   bytes/iter",
+    "spellPoll                2000      0.02964         18.0          6.0       4992.2",
+    "castStart                2000      0.01237          0.0          0.0        208.3",
+    "cdText                   2000      0.00393          2.0          0.0        800.0",
+    "", "timings are for orientation only" }
+  assertEqual(code, 0, out)
+  assertTrue(out:find("3 scenarios", 1, true) ~= nil, "the console counts three: " .. out)
+  assertTrue((read.manifest or ""):find('"scenarios": 3,', 1, true) ~= nil, "manifest: " .. tostring(read.manifest))
+  local want = "| `scenario` | `iters` | `ms/iter` | `api/iter` | `book/iter` | `bytes/iter` |\n"
+    .. "|---|---|---|---|---|---|\n"
+    .. "| `spellPoll` | 2000 | 0.02964 | 18.0 | 6.0 | 4992.2 |\n"
+    .. "| `castStart` | 2000 | 0.01237 | 0.0 | 0.0 | 208.3 |\n"
+    .. "| `cdText` | 2000 | 0.00393 | 2.0 | 0.0 | 800.0 |\n"
+  local section = perfSection(read["docs/automated-tests/RESULTS.md"])
+  assertTrue(section:find(want, 1, true) ~= nil, "all six columns, named by the header:\n" .. section)
+end)
+
+test("runner perf: a wide row with a word past the iteration count is not a scenario", function()
+  -- red under: kit revision 73, which counted neither row, and a parser that took any row of five or
+  -- more fields with a numeric second field, which counted both
+  local out, code, read = perfRun{
+    "scenario                iters      ms/iter     api/iter    book/iter   bytes/iter",
+    "spellPoll                2000      0.02964         18.0          6.0       4992.2",
+    "total                       1      of the rows above",
+    "" }
+  assertEqual(code, 0, out)
+  assertTrue((read.manifest or ""):find('"scenarios": 1,', 1, true) ~= nil, "one scenario: " .. tostring(read.manifest))
+  local section = perfSection(read["docs/automated-tests/RESULTS.md"])
+  assertTrue(section:find("`total`", 1, true) == nil, "the prose row stays out of the table:\n" .. section)
+end)
+
 test("runner complexity: empty watch-list tables print their header rows, then 'None.'", function()
   -- red under: revision 25's fn_table/band_table early `printf 'None.'` exits (no header), and
   -- revisions 26 to 29's header with nothing under it (ATS-20)

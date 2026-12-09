@@ -6826,7 +6826,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 73
+- the kit is revision 74
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -6902,7 +6902,7 @@ Total.
 - prose scan-back: a restated kit folder in skipDirs that .pkgmeta ignores passes the refusal
 - prose lists: PUBLISHED_BRITISH == #BRITISH == 92 and PUBLISHED_ALLOWED == #ALLOWED == 33
 
-### test_kit_runner.lua (21)
+### test_kit_runner.lua (24)
 
 - runner perf: a performance-§12 register row records skip reason (2), in the manifest and RESULTS.md
 - runner perf: a library's root CLAUDE.md register is read when there is no docs/ARCHITECTURE.md
@@ -6911,6 +6911,9 @@ Total.
 - runner perf: a row that disclaims the exemption is not the exemption
 - runner perf: an unparseable register exits 2 before any bundle is written
 - runner perf: KA0S_PERF_EXEMPT=1 counts only where no register exists
+- runner perf: five-column scenario rows are counted and tabled exactly as before
+- runner perf: a sixth numeric column is counted, and tabled under its own header
+- runner perf: a wide row with a word past the iteration count is not a scenario
 - runner complexity: empty watch-list tables print their header rows, then 'None.'
 - runner complexity: a table with rows does not also say 'None.'
 - runner complexity: the band table leaves out what Kit.layoutCap.exempt names, and says so
@@ -7473,7 +7476,7 @@ Total.
 | test_kit_inventory.lua | 42 |
 | test_kit_eol.lua | 26 |
 | test_kit_prose.lua | 20 |
-| test_kit_runner.lua | 21 |
+| test_kit_runner.lua | 24 |
 | test_kit_vendor_sync.lua | 45 |
 | test_kit_skin_values.lua | 39 |
 | test_kit_skin_switch.lua | 54 |
@@ -7487,4 +7490,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6277** |
+| **Total** | **6280** |

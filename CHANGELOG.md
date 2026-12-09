@@ -10,6 +10,24 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.130.1 — 2026-12-10
+
+Opened 2026-12-10 on `feat/2026-12-10-side-findings`: KickCD's side finding KC-AT-1 of the 2026-12-09 addon polish (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SIDE_FINDINGS.md`), fixed upstream in the kit's runner rather than in KickCD's `tests/perf.lua`, since `tests/_kit/` is never patched downstream.
+
+Versions in this block: every file at its v1.130.0 minor, and the test kit at revision **74**. No payload file changes, no major is new, and no `NEEDS_*` floor rises.
+
+### The runner reads perf rows wider than five columns (SF-LIB, KC-AT-1)
+
+- **Test kit revision 74** ([docs](docs/api/testkit/version-74-docs.md)): `run-automated-tests.sh`'s perf suite counted and tabled a scenario row only when it had exactly five fields (`NF==5`). KickCD's `tests/perf.lua` prints a sixth column, `book/iter`, so its 20261209-191814 bundle recorded `suites.perf.scenarios` 0 and an empty `## Perf` table in `RESULTS.md`, though all seven scenarios ran. A row now counts when it has five fields with an integer second field, as before, or more than five with every field from the third on a number; the table is as wide as its widest row, each column named by the header line. A five-column table renders byte for byte as before. `perf.json` is the host's own file and the runner never rewrote it, so its extra columns were always kept.
+- Tests: `tests/test_kit_runner.lua` gains three cases (five columns unchanged; six columns counted and tabled, red under revision 73; a wide row with a word after the count left out, red under revision 73); `tests/test_kit_inventory.lua` pins revision 74.
+- **What a consumer owes:** the whole-folder re-vendor of `tests/_kit/`; a suite pinning `KIT_VERSION` 73 re-pins 74. KickCD's next automated-tests run records its seven scenarios with no change to its `tests/perf.lua`.
+
+Release gate (`docs/automated-tests/20261210-011810/`): lint pass, 0/0 in 491 files;
+tests pass, 6283 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Not applicable — v1.130.1 moves no LibStub minor, so none of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` or `Widgets.lua` (`W.TestStrip`) moved; the kit's runner alone changed.
+
 ## v1.130.0 — 2026-12-09
 
 Opened 2026-12-09 on `feat/2026-12-09-addon-polish`: the LG work list of the 2026-12-09 addon polish (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/GAPS.md`, *LG work list*), thirteen items born of the addons' gap rows, released together with WowAddonStandards v2.129.0, whose preview-mode and options-ui rulings several of them carry. Each entry below names its item and its gap. **Consumers: every Ka0s addon re-vendors in this run's P4 follow-up**; each entry's *What a consumer owes* names the hosts that adopt or re-check, from that gap's consumer list.
