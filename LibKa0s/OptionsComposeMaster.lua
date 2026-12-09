@@ -322,8 +322,8 @@ function lib.__AttachComposeMaster(O, desc)
   ---                              note for an omitted row, or one that is not a non-empty string,
   ---                              does nothing; `extra` rows are the host's and take none. This is
   ---                              the only way a host extends the composed words (options-ui-§15).
-  ---                              The group composers' `tooltips` (compose minor 10) is not read
-  ---                              here; `labels` keeps its behavior.
+  ---                              The group composers' `tooltips` (compose minor 10) and `needs`
+  ---                              (compose minor 22) are not read here; `labels` keeps its behavior.
   ---   resetPositionTooltip string since compose minor 9: replaces the Reset position tooltip, the
   ---                              one canonical text that has to name the addon's own frames.
   ---                              notes.resetPosition then follows it. No effect when frameless.
@@ -368,9 +368,10 @@ function lib.__AttachComposeMaster(O, desc)
     -- The group defaults to the canonical literal without writing to the caller's table. `__index`
     -- rather than a copy so that every other field is read straight off the spec.
     -- `tooltips = EMPTY` shadows the spec's own: the group composers' tooltip override never reaches
-    -- this tab, whose only route to its words is `notes` (options-ui-§15, compose minor 10).
-    local ms = setmetatable({ group = spec.group or MASTER_GROUP, omit = omit, tooltips = EMPTY },
-      { __index = spec })
+    -- this tab, whose only route to its words is `notes` (options-ui-§15, compose minor 10). `needs =
+    -- EMPTY` does the same for the dependent tail (compose minor 22): the tab has no parent switch.
+    local ms = setmetatable({ group = spec.group or MASTER_GROUP, omit = omit, tooltips = EMPTY,
+      needs = EMPTY }, { __index = spec })
     local notes = type(spec.notes) == "table" and spec.notes or EMPTY
 
     local rows = masterRows(ms, spec, notes)

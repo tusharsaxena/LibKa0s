@@ -13,7 +13,7 @@
 | Shipped in | v1.129.0 |
 | Status | Superseded |
 | Supersedes | [version 39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1](./version-39.5.46.3.7.2.9.18.3.1.4.21.1.13.7.5.8.7.12.1.1.2.4.1-docs.md) (v1.124.0) — the surface less `TextRow`'s `gapBelow`, `Section`'s `gapAbove`, the spacer record, function tooltips, `CreateMediaPicker`, `SkinNoticeArm` and the chooser's per-request `fileIdOnly` and pool-safe picker tracking, with its unread receivers declared as an implicit `self` |
-| Superseded by | [version 40.5.47.3.7.2.9.18.3.1.4.21.2.13.7.5.8.8.12.2.1.2.5.2](./version-40.5.47.3.7.2.9.18.3.1.4.21.2.13.7.5.8.8.12.2.1.2.5.2-docs.md) |
+| Superseded by | [version 40.5.47.3.7.2.9.18.3.1.4.22.2.13.7.5.8.8.12.2.1.2.5.2](./version-40.5.47.3.7.2.9.18.3.1.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `OptionsWidgets.lua` additionally requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 14.14.3.3. `OptionsRegistry.lua`, `OptionsIds.lua`, `OptionsIdList.lua` and `OptionsCombat.lua` declare no floor of their own, and neither do `OptionsDrawer.lua`, `OptionsKeybinds.lua` and `OptionsAppearance.lua` (which reads `LibKa0s-Skin-1.0` at call time, not as a floor). `O.IdList` uses `LibKa0s-Item-1.0`'s `LoadItem` when it is present, looked up at call time; it is not a floor, and without it an uncached item stays unnamed. `O.IdInput`'s pre-warm and name lookup use it too, and fall back to `C_Item.RequestLoadItemDataByID` with `C_Timer.After` without it; `OptionsNav.lua` requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 25.31.5.7.4.1. |
 | Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 40, OptionsRegistry = 5, OptionsWidgets = 47, OptionsFlow = 3, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 18, OptionsTabbed = 3, OptionsHeader = 1, OptionsCombat = 4, OptionsCompose = 21, OptionsComposeMaster = 1, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 8, OptionsSkinPicker = 12, OptionsSkinPickerQueue = 2, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 5, OptionsIconChooser = 2 }` |
 
@@ -4760,6 +4760,6 @@ it got.
 - `AppearanceRows`: no consumer as of v1.83.0, kept because `AppearanceTab` calls it; a host takes the tab whole, and the hits are degradation stubs. **It has a consumer from v1.129.0**: CombatTrail `settings/General.lua:228` (thin, [`CONSUMERS.md`](../CONSUMERS.md)).
 - `KeybindRows`: no consumer as of v1.83.0, kept because `KeybindingsTab` calls it; a host takes the tab whole, and the hits are degradation stubs.
 
-## Moving to version 40.5.47.3.7.2.9.18.3.1.4.21.2.13.7.5.8.8.12.2.1.2.5.2
+## Moving to version 40.5.47.3.7.2.9.18.3.1.4.22.2.13.7.5.8.8.12.2.1.2.5.2
 
-**Take it; nothing to change.** The Master-controls *Test mode* row now declares `default = false`, so Reset all settings ends test mode as options-ui-§15 says it does; a host that patched the default onto the row deletes the patch. See [version 40.5.47.3.7.2.9.18.3.1.4.21.2.13.7.5.8.8.12.2.1.2.5.2](./version-40.5.47.3.7.2.9.18.3.1.4.21.2.13.7.5.8.8.12.2.1.2.5.2-docs.md).
+**Take it; nothing to change.** The Master-controls *Test mode* row now declares `default = false`, so Reset all settings ends test mode as options-ui-§15 says it does; a host that patched the default onto the row deletes the patch. See [version 40.5.47.3.7.2.9.18.3.1.4.22.2.13.7.5.8.8.12.2.1.2.5.2](./version-40.5.47.3.7.2.9.18.3.1.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md).

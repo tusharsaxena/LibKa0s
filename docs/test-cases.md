@@ -5438,6 +5438,20 @@ Total.
 - compose tooltips: every golden is unchanged
 - compose tooltips: OptionsCompose is at minor 10 or later
 
+### test_options_compose_needs.lua (11)
+
+- compose needs: every row each group composer emits ends with the tail, companions included
+- compose needs: the string shorthand is the label
+- compose needs: on a swatch the tail follows the class-color sentence
+- compose needs: a tooltips override comes first, then the tail
+- compose needs: `where` names the parent's place in parentheses
+- compose needs: nil, empty or non-string labels emit byte-identical rows
+- compose needs: extra rows are the host's and are left alone
+- compose needs: the tail sets no disabledIf; it is wording only
+- compose needs: MasterControls ignores it
+- compose needs: the spec is never written
+- compose needs: OptionsCompose is at minor 22 or later
+
 ### test_options_reset_tooltip.lua (7)
 
 - reset tooltip: each host answers its own lib.STRINGS wording
@@ -5570,7 +5584,7 @@ Total.
 
 ### test_options_compose_follow.lua (13)
 
-- compose follow: OptionsCompose is at minor 21
+- compose follow: OptionsCompose is at minor 22
 - compose follow: FontGroup with no fromSkin emits Use the skin's font, on and governing the picker
 - compose follow: FontGroup with no flagsFromSkin leads Font flags with From skin and defaults to it
 - compose follow: flagsFromSkin = false is minor 19's typed Font flags row
@@ -7309,6 +7323,7 @@ Total.
 | test_options_compose_master.lua | 19 |
 | test_options_compose_sim.lua | 19 |
 | test_options_compose_tooltips.lua | 13 |
+| test_options_compose_needs.lua | 11 |
 | test_options_reset_tooltip.lua | 7 |
 | test_options_skin.lua | 22 |
 | test_options_tooltip_skin.lua | 9 |
@@ -7387,4 +7402,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6205** |
+| **Total** | **6216** |
