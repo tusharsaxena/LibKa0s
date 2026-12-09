@@ -6759,6 +6759,11 @@ Total.
 - versioning: every major's published member manifest matches its live surface
 - versioning: a dated changelog heading moves releasing.md's two version pointers with it
 
+### test_api_page_integrity.lua (2)
+
+- api page integrity: every members json has its version page, and the page names every member
+- api page integrity: every composite Version key row states its own page's key
+
 ### test_kitsync.lua (12)
 
 - kitsync: Kit.VERSION is a positive integer and reaches the exposed table
@@ -7460,6 +7465,7 @@ Total.
 | test_mock_foreverdb.lua | 8 |
 | test_surface_parity.lua | 7 |
 | test_versioning.lua | 14 |
+| test_api_page_integrity.lua | 2 |
 | test_kitsync.lua | 12 |
 | test_prose.lua | 8 |
 | test_lintconfig.lua | 4 |
@@ -7481,4 +7487,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6275** |
+| **Total** | **6277** |

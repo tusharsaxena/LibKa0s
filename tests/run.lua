@@ -120,7 +120,7 @@ Kit.run{
     "test_loader", "test_parallel", "test_kit_limits", "test_kit_after_suite", "test_kit_asserts", "test_kit_secrets", "test_kit_latch", "test_kit_flush_notes", "test_kit_bindings", "test_glyph_guard",
     "test_mock_base", "test_mock_ace", "test_mock_record", "test_mock_events", "test_mock_resize", "test_mock_client", "test_mock_lines", "test_mock_bindings", "test_mock_layers", "test_mock_paint", "test_mock_screen", "test_mock_foreverdb",
     "test_surface_parity",
-    "test_versioning", "test_kitsync", "test_prose", "test_lintconfig",
+    "test_versioning", "test_api_page_integrity", "test_kitsync", "test_prose", "test_lintconfig",
     "test_register", "test_kit_inventory", "test_kit_eol", "test_kit_prose", "test_kit_runner", "test_kit_vendor_sync", "test_kit_skin_values", "test_kit_skin_switch", "test_kit_client_globals", "test_kit_toc_paths",
     -- Shipped in the kit, so every consumer inherits the gate instead of re-typing it; the
     -- inventory assertion goes red in any repo that vendors it and leaves it undeclared.
