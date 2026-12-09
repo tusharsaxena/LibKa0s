@@ -6874,7 +6874,7 @@ Total.
 - eol case two: an appendix's bad entries are each reported
 - eol case two: a conforming appendix passes
 
-### test_kit_prose.lua (15)
+### test_kit_prose.lua (20)
 
 - prose scan-back: a store-root perf-analysis README is read though its folder is skipped
 - prose scan-back: a store-root automated-tests README is read
@@ -6884,11 +6884,16 @@ Total.
 - prose scan-back: a store-root name one folder down is a bundle file
 - prose scan-back: docs/superpowers/ is a frozen store and skipped
 - prose scan-back: docs/investigations/ is a frozen store and skipped
+- prose scan-back: docs/seed-research/ is a frozen store and skipped
+- prose scan-back: docs/test-sim/ is a frozen store and skipped
+- prose scan-back: docs/settings-rework/ is a frozen store and skipped
+- prose scan-back: beside the skipped test-sim and settings-rework bundles, docs/testing.md is read
 - prose lists: the British synchronize stem is published; a root README carrying it is red
 - prose lists: synchronism, synchronisms and synchronistic are allowed
 - prose scan-back: restating the kit's own folder in skipDirs does not un-scan the root README
 - prose scan-back: a restated kit folder in skipDirs is disclosed as suppressing nothing
 - prose scan-back: a restated kit folder in skipDirs, not ignored, is refused as matching nothing
+- prose scan-back: a skipDirs entry restating docs/test-sim/ is disclosed as suppressing nothing
 - prose scan-back: a restated kit folder in skipDirs that .pkgmeta ignores passes the refusal
 - prose lists: PUBLISHED_BRITISH == #BRITISH == 92 and PUBLISHED_ALLOWED == #ALLOWED == 33
 
@@ -7461,7 +7466,7 @@ Total.
 | test_register.lua | 5 |
 | test_kit_inventory.lua | 42 |
 | test_kit_eol.lua | 26 |
-| test_kit_prose.lua | 15 |
+| test_kit_prose.lua | 20 |
 | test_kit_runner.lua | 21 |
 | test_kit_vendor_sync.lua | 45 |
 | test_kit_skin_values.lua | 39 |
@@ -7476,4 +7481,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6270** |
+| **Total** | **6275** |

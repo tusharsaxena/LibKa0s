@@ -11,7 +11,7 @@
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.130.0 |
 | Status | **Current** |
-| Supersedes | [version 72](version-72-docs.md) — `Kit.installSecretValue` set `_G.issecretvalue` alone, which the loader's env never reaches while the mock defines the name; nothing answered a wrapper's underlying type; and `Kit.expose` carried none of the simulator's members, so every runner threaded them through by hand |
+| Supersedes | [version 72](version-72-docs.md) — `Kit.installSecretValue` set `_G.issecretvalue` alone, which the loader's env never reaches while the mock defines the name; nothing answered a wrapper's underlying type; `Kit.expose` carried none of the simulator's members, so every runner threaded them through by hand; and the prose gate read three stores `documentation-§3` names frozen |
 | Superseded by | — |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `73` |
@@ -19,7 +19,8 @@
 Everything revision 72 describes is unchanged here except what follows. No file is added or removed,
 and no kit suite is added, removed or renamed. One public member is added,
 `Kit.installSecretType(env)`, **Since 73**; `Kit.installSecretValue` gains an optional argument, and
-`Kit.expose` publishes six more members. None is removed or renamed. `Kit.VERSION` is 73.
+`Kit.expose` publishes six more members. None is removed or renamed. The prose gate's
+`SKIPPED_DIRS` gains three folders. `Kit.VERSION` is 73.
 
 ## What changed
 
@@ -62,10 +63,39 @@ absence included; `installSecretType` answering the underlying type inside the e
 outside it; its restore putting back a present env `type`; no env raising; `Kit.expose` carrying all
 six members and keeping a pre-set `t.secret`). `tests/test_kit_inventory.lua` pins revision 73.
 
+### The prose gate skips three more frozen stores (`prose_lists.lua`, G-23)
+
+`SKIPPED_DIRS` carries the exclusions `localization-§5` names, and its frozen-bundle half follows the
+stores `documentation-§3` names. Through revision 72 it missed three: `docs/seed-research/`, named
+frozen since standard v2.122.0, and `docs/test-sim/` and `docs/settings-rework/`, the bundles
+`/dev-copilot:wow-test-sim-mode-data` and `/dev-copilot:wow-settings-rework` write, named at
+v2.129.0. A bundle carrying one British spelling turned a consumer's gate red, so Ka0s TradeCraft
+carried a local `skipDirs` waiver for `docs/test-sim/`. All three are now skipped:
+
+```lua
+"docs/superpowers/", "docs/investigations/",
+"docs/seed-research/", "docs/test-sim/", "docs/settings-rework/",
+```
+
+Each is a folder, never a pattern, so `docs/testing.md` beside them is still read. `SCAN_BACK` is
+unchanged: none of the three has a store-root file rewritten in place. The gate only skips more, so
+nothing that passed fails. A repository `skipDirs` entry naming one of the three still works and is
+disclosed as suppressing nothing (`(0): nothing`), the same treatment a restated kit folder already
+had, which is the consumer's cue to delete it. `testkit/README.md`'s *What it reads* names the three.
+
+Kit cases: `prose_selftests.lua` gains one (a file under each of the three bundles is filtered out
+by the scan's own sets and `docs/testing.md` is read and reported), which runs wherever the kit's
+gate is wired. `tests/test_kit_prose.lua` gains five here: each store skipped through the gate in a
+git fixture, `docs/testing.md` read beside the test-sim and settings-rework bundles, a restated
+`docs/test-sim/` disclosed as suppressing nothing, and `SKIPPED_DIRS` naming the three.
+
 ## What a consumer owes
 
 The whole-folder copy of `tests/_kit/`, as at every revision. A suite that pins `KIT_VERSION` at 72
 re-pins it at 73. Nothing else moves unless a suite adopts: Ka0s Panel Master MAY replace its
 hand-written `type` shadow with `T.installSecretType(M)`, Ka0s Party Frame Enhanced its
 `mocks.issecretvalue` nil dance with `T.installSecretValue(mocks)`, and every runner that threads
-`Kit`, `secret` or `reveal` through to its exposed table MAY drop the line. No `NEEDS_*` floor rises.
+`Kit`, `secret` or `reveal` through to its exposed table MAY drop the line. A repository whose
+`skipDirs` names `docs/seed-research/`, `docs/test-sim/` or `docs/settings-rework/` sees that entry
+disclosed as suppressing nothing and SHOULD delete it (TradeCraft's `tests/prose_waivers.lua`). No
+`NEEDS_*` floor rises.

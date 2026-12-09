@@ -300,7 +300,9 @@ rule is two lists to keep whole, which is the divergence this file exists to end
 Every tracked `.lua`, `.md` and `.toc` file and `.luacheckrc`, minus `localization-§5`'s named
 exclusions, which live in `prose_lists.lua` beside the gate: vendored code (`libs/`, `tests/_kit/`),
 the frozen stores (`docs/audits/`, `docs/automated-tests/`, `docs/perf-analysis/`, `docs/reviews/`,
-`docs/revendor/`, and from revision 26 `docs/superpowers/` and `docs/investigations/`),
+`docs/revendor/`, from revision 26 `docs/superpowers/` and `docs/investigations/`, and from
+revision 73 `docs/seed-research/`, `docs/test-sim/` and `docs/settings-rework/`, the stores
+`documentation-§3` names frozen),
 `locales/enGB.lua` and the gate's own files. **From revision 26 three store-root files are read back
 out of those folders**, named file by file in `SCAN_BACK`: `docs/automated-tests/README.md`,
 `docs/automated-tests/RESULTS.md` and `docs/perf-analysis/README.md`. A store's dated bundles are

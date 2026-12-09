@@ -86,6 +86,12 @@ Work toward LibKa0s v1.130.0 on `feat/2026-12-09-addon-polish` (the LG work list
 - Tests: `tests/test_kit_secrets.lua` gains six cases; `tests/test_kit_inventory.lua` pins revision 73.
 - **What a consumer owes:** the whole-folder re-vendor of `tests/_kit/`; a suite pinning `KIT_VERSION` 72 re-pins 73. Adopters: PanelMaster replaces its `clientType` shadow with `T.installSecretType(M)`; PartyFrameEnhanced replaces its `mocks.issecretvalue` nil dance with `T.installSecretValue(mocks)`; runners that thread `Kit`, `secret` or `reveal` through may drop the line.
 
+### The prose gate skips the seed-research, test-sim and settings-rework stores (LG-13)
+
+- **Kit revision 73** (the same revision as LG-12, [docs](docs/api/testkit/version-73-docs.md)): `prose_lists.lua`'s `SKIPPED_DIRS` adds `docs/seed-research/` (named frozen by documentation-§3 since standard v2.122.0, which the kit missed), `docs/test-sim/` and `docs/settings-rework/` (named at v2.129.0). `SCAN_BACK` is unchanged; `docs/testing.md` is still read. The kit README's *What it reads* names the three (G-23).
+- Tests: `prose_selftests.lua` gains one case; `tests/test_kit_prose.lua` gains five.
+- **What a consumer owes:** the whole-folder re-vendor; the gate only skips more. A `skipDirs` entry naming one of the three is disclosed as suppressing nothing: TradeCraft deletes its `docs/test-sim/` waiver.
+
 ## v1.129.0 — 2026-12-08
 
 Opened 2026-12-08 on `feat/2026-12-08-collection-sweep`: milestone M3 of the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/01_SPEC.md` §3), one release for the issues, the library changes born of addon findings and LibKa0s's own findings. Each entry below names its item.

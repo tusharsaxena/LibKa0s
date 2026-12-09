@@ -3,8 +3,9 @@
 -- WHAT IT PROVES. That `testkit/test_prose.lua` reads the store-root files `documentation-§3` says
 -- are rewritten in place (`docs/automated-tests/README.md`, `docs/automated-tests/RESULTS.md`,
 -- `docs/perf-analysis/README.md`) although they sit under folders it otherwise skips, that it still
--- skips the dated bundles beside them and the two frozen stores `docs/superpowers/` and
--- `docs/investigations/`, and that it carries `localization-§5`'s lists whole, the British
+-- skips the dated bundles beside them and the frozen stores `docs/superpowers/`,
+-- `docs/investigations/`, and from kit revision 73 `docs/seed-research/`, `docs/test-sim/` and
+-- `docs/settings-rework/`, and that it carries `localization-§5`'s lists whole, the British
 -- stem of *synchronize* included. This repository does not wire the kit's copy of the gate
 -- (CLAUDE.md, register row 3), so without this file the scan-back would be proved nowhere before a
 -- consumer re-vendored it.
@@ -135,6 +136,11 @@ local GREEN = {
   { "a store-root name one folder down is a bundle file", "docs/perf-analysis/20260101-000000/README.md" },
   { "docs/superpowers/ is a frozen store and skipped", "docs/superpowers/specs/x.md" },
   { "docs/investigations/ is a frozen store and skipped", "docs/investigations/x.md" },
+  -- Kit revision 73 (G-23): documentation-§3 names these three as frozen stores, seed-research from
+  -- standard v2.122.0 and the other two from v2.129.0.
+  { "docs/seed-research/ is a frozen store and skipped", "docs/seed-research/2026-11-28-retail/x.md" },
+  { "docs/test-sim/ is a frozen store and skipped", "docs/test-sim/2026-12-09/01_INVENTORY.md" },
+  { "docs/settings-rework/ is a frozen store and skipped", "docs/settings-rework/2026-12-09/02_PROPOSAL.md" },
 }
 
 for _, c in ipairs(GREEN) do
@@ -144,6 +150,22 @@ for _, c in ipairs(GREEN) do
     assertEqual(out:match("RESULT %a+"), "RESULT OK", path .. " is not read: " .. out)
   end)
 end
+
+test("prose scan-back: beside the skipped test-sim and settings-rework bundles, docs/testing.md is read",
+function()
+  -- red under: a SKIPPED_DIRS entry spelled as a prefix wider than the store (`docs/test` would hide
+  -- docs/testing.md too).
+  local out = scanVerdict(tree{
+    ["docs/test-sim/2026-12-09/X.md"] = "Numbers " .. ANALYZED_UK .. " here.\n",
+    ["docs/settings-rework/2026-12-09/X.md"] = "Numbers " .. ANALYZED_UK .. " here.\n",
+    ["docs/testing.md"] = "Numbers " .. ANALYZED_UK .. " here.\n",
+  })
+  assertTrue(out:find("docs/testing.md:1 - " .. ANALYZE_STEM, 1, true) ~= nil,
+    "the authored doc is still read: " .. out)
+  assertTrue(out:find("docs/test-sim/", 1, true) == nil
+    and out:find("docs/settings-rework/", 1, true) == nil,
+    "while neither bundle is: " .. out)
+end)
 
 test("prose lists: the British synchronize stem is published; a root README carrying it is red", function()
   local out = scanVerdict{ ["README.md"] = "Settings " .. SYNC .. " across profiles.\n" }
@@ -201,6 +223,22 @@ function()
     "and never sent to .pkgmeta for a file the scan reads: " .. out)
 end)
 
+test("prose scan-back: a skipDirs entry restating docs/test-sim/ is disclosed as suppressing nothing",
+function()
+  -- red under: kit revision 72, whose SKIPPED_DIRS lacks docs/test-sim/, so the repository's entry
+  -- is what suppresses the bundle and the disclosure reads (1). TradeCraft carries this waiver.
+  local out = caseVerdict(tree{
+    ["docs/test-sim/2026-12-09/01_INVENTORY.md"] = "A clean bundle.\n",
+    ["tests/prose_waivers.lua"] = 'return { skipDirs = { "docs/test-sim/" } }\n',
+    ["Fixture.toc"] = "## Interface: 110200\nCore.lua\n",
+    [".pkgmeta"] = "ignore:\n  - docs\n",
+  }, "this repository declared suppressed")
+  assertTrue(out:find("suppressed 0 of ", 1, true) ~= nil, "no file is suppressed: " .. out)
+  assertTrue(out:find("docs/test-sim/ [skipDirs", 1, true) ~= nil
+    and out:find("(0): nothing", 1, true) ~= nil,
+    "and the entry is disclosed as covering nothing: " .. out)
+end)
+
 -- An entry .pkgmeta ignores is not refused for matching nothing, which is the refusal's standing
 -- contract rather than anything the scan-back changed; the disclosure above is what names it dead.
 test("prose scan-back: a restated kit folder in skipDirs that .pkgmeta ignores passes the refusal",
@@ -221,4 +259,8 @@ function()
   assertTrue(set["docs/automated-tests/README.md"] and set["docs/automated-tests/RESULTS.md"]
     and set["docs/perf-analysis/README.md"] and #lists.SCAN_BACK == 3,
     "SCAN_BACK names the three store-root files and nothing else")
+  local dirs = {}
+  for _, d in ipairs(lists.SKIPPED_DIRS) do dirs[d] = true end
+  assertTrue(dirs["docs/seed-research/"] and dirs["docs/test-sim/"] and dirs["docs/settings-rework/"],
+    "SKIPPED_DIRS names documentation-§3's seed-research, test-sim and settings-rework stores (kit 73)")
 end)

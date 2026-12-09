@@ -12,7 +12,7 @@
 | First released in | v1.129.0 |
 | Status | Superseded |
 | Supersedes | [version 71](version-71-docs.md) — five fake methods naming an unread receiver `_`, an `M.__fire` whose allocation no longer tracks unrelated registrations, two new members, `M.__hooks()` and `M.__fireHooks(filter, ...)`, and `Kit.flushNotes` in a new file |
-| Superseded by | [version 73](version-73-docs.md) (v1.130.0) — the secret installers reach the mock env, `Kit.installSecretType`, and `Kit.expose` carries the simulator |
+| Superseded by | [version 73](version-73-docs.md) (v1.130.0) — the secret installers reach the mock env, `Kit.installSecretType`, `Kit.expose` carries the simulator, and the prose gate skips three more frozen stores |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `72` |
 
@@ -129,5 +129,7 @@ writes one such case per settings page it fixes, red before the fix. `tests/test
 Copy the whole folder again. Revision 73 is additive and opt-in: `Kit.installSecretValue(env)` also
 installs on the mock table the loader reads, the new `Kit.installSecretType(env)` answers a wrapper's
 underlying type inside the env, and `Kit.expose` carries the simulator's six members without
-overwriting a runner's own. A suite that pins `KIT_VERSION` at 72 re-pins it at 73. See
+overwriting a runner's own. The prose gate also skips `docs/seed-research/`, `docs/test-sim/` and
+`docs/settings-rework/`, so a repository `skipDirs` entry naming one of them is now disclosed as
+suppressing nothing and may be deleted. A suite that pins `KIT_VERSION` at 72 re-pins it at 73. See
 [version 73](version-73-docs.md).
