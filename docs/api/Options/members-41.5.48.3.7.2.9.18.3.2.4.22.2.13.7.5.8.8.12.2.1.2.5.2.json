@@ -1,11 +1,11 @@
 {
   "major": "LibKa0s-Options-1.0",
-  "versionKey": "41.5.47.3.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2",
+  "versionKey": "41.5.48.3.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Options", "minor": 41 },
     { "file": "OptionsRegistry", "minor": 5 },
-    { "file": "OptionsWidgets", "minor": 47 },
+    { "file": "OptionsWidgets", "minor": 48 },
     { "file": "OptionsFlow", "minor": 3 },
     { "file": "OptionsIds", "minor": 7 },
     { "file": "OptionsIdSuggest", "minor": 2 },

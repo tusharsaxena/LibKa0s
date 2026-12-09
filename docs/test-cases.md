@@ -4338,6 +4338,15 @@ Total.
 - widgets: Section gapAbove with lastGroup set draws one top spacer, not two
 - widgets: AddSpacer registers its widget, and a host SimpleGroup is not a spacer
 
+### test_options_section_parent.lua (6)
+
+- section parent: the heading and its spacers land in the parent, and the page scroll is never made
+- section parent: the top gap is drawn only with gapAbove, whatever ctx.lastGroup holds
+- section parent: the heading is the page heading's twin, height and font
+- section parent: without a parent nothing changes, with or without gapAbove
+- section parent: a parent with no AddChild falls back to the page scroll
+- section parent: OptionsWidgets is at minor 48 or later
+
 ### test_options_ids.lua (35)
 
 - ResolveId: a number is an id, and a known one carries its name and icon
@@ -7299,6 +7308,7 @@ Total.
 | test_options_flow.lua | 48 |
 | test_options_flow_seams.lua | 17 |
 | test_options_landing.lua | 27 |
+| test_options_section_parent.lua | 6 |
 | test_options_ids.lua | 35 |
 | test_options_idlist.lua | 24 |
 | test_options_idlist_layout.lua | 39 |
@@ -7427,4 +7437,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6233** |
+| **Total** | **6239** |
