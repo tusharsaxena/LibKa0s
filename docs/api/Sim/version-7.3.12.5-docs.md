@@ -11,11 +11,23 @@
 | Files and minors | `Sim.lua` **7** · `SimTimeline.lua` **3** · `SimPanel.lua` **12** · `SimPanelRender.lua` **5** |
 | Version key | `<Sim>.<SimTimeline>.<SimPanel>.<SimPanelRender>` = `7.3.12.5` |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 6.3.11.4](./version-6.3.11.4-docs.md) (v1.120.0 – v1.128.0) — the step window told no host when it was shown or hidden, and `New` refused `d.panel.close`, so a host wrapped the instance's `ShowPanel`, hooked the frame by its global name, and pinned the panel by hiding its private `closeButton` and editing `UISpecialFrames`. |
-| Superseded by | — |
+| Superseded by | [version 8.3.13.6](./version-8.3.13.6-docs.md) (v1.130.0) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (no Core member is called); `SimTimeline.lua` needs nothing beyond the shell; `SimPanel.lua` has an attach-file floor of `LibKa0s-Core-1.0` ≥ 9 and `LibKa0s-Widgets-1.0` present (*The panel*, below) |
 | Confirm in-game | `LibStub("LibKa0s-Sim-1.0").MODULES` → `{ Sim = 7, SimTimeline = 3, SimPanel = 12, SimPanelRender = 5 }` |
+
+## Corrected in place at LibKa0s v1.130.0 (`LG-01`)
+
+No surface, minor or behavior moves; this is a documentation correction to the current document.
+The host contract below had fallen behind the standard's preview-mode, and a host that followed it
+shipped a non-compliant simulator. Corrected: the host wiring and H7 (three surfaces onto one
+handler, standard v2.99.0), the C.11 ruling (now *Unsaved (C.11, narrowed)*, the step delay may be
+read from the host's own options-ui-§21 row), H8 and the marker row (the docked cyan `TestStrip`,
+v2.110.0), H5 and the refusal row (combat, instance and group in every host, with preview-mode's
+own waiver), *What a consumer owes* (no named sample person with the library absent), and two
+*What is not here* rows. `SimTimeline.lua`'s two comments that repeated the old wording are
+reworded, comments only. `tests/test_sim_doc_contract.lua` keeps the overtaken phrases out.
 
 ## What changed at this version: `d.panel.close` passes through (`LIB-RNG-3`)
 
@@ -488,7 +500,7 @@ The default crowd's head (seed 1):
 
 ### What a consumer owes
 
-**At its re-vendor: nothing.** The two members are lib-level; the five hosts that check a Sim stub by name (BankLedger, KickCD, LootHistory, Skill Master, DropWatcher) compare it with the **instance** `Sim:New` builds, which gains no member, so no stub moves. A host that also stubs the library table by name adds `SAMPLE` and `Sample`, and since 5 `SampleCrowd` and `CROWD_MAX`. **At adoption** (phase [3] of the same run), a host's own sample characters move onto the data and its names onto the convention; a host that reads them without the library degrades to a copy of the rows above.
+**At its re-vendor: nothing.** The two members are lib-level; the five hosts that check a Sim stub by name (BankLedger, KickCD, LootHistory, Skill Master, DropWatcher) compare it with the **instance** `Sim:New` builds, which gains no member, so no stub moves. A host that also stubs the library table by name adds `SAMPLE` and `Sample`, and since 5 `SampleCrowd` and `CROWD_MAX`. **At adoption** (phase [3] of the same run), a host's own sample characters move onto the data and its names onto the convention; a host that reads them draws no named sample person with the library absent: its sample data degrades to unnamed rows, or to none, and never to a host-held list of the names above (preview-mode, *Sample characters*, after rule 6; anti-pattern #128).
 
 ## The seam: `Sim:NewSeam(compat, opts)`
 
@@ -586,7 +598,7 @@ field of the wrong type raises the same way.
 | `play` | yes | `fn(step, session) -> detail?`. Drives one step's events through `sim:Fire`; its answer is the step's `detail`. It runs under `pcall`, and an error pauses the run (*The step machine*). |
 | `refusal` | no | `fn(opts) -> line|nil`. Run **inside `seam:Live`**, so it reads the real world; it owns every host rule (stood-down wording, test mode, combat, instance, group, per-scenario prerequisites). The library adds no world rule and relaxes none. An error in it is re-raised by `Start` after `Live` writes its traceback. |
 | `gate` | no | `fn(session) -> open, line?`. Checked before every step: by `Step`, by every `Run` tick and by the panel's click-ahead. Closed means the host's world has not settled (LootHistory passes its Reconciler settle, OWNER_SCOPE C.12). With no gate, the gate is always open (DropWatcher). A gate that raises counts as closed and writes a debug line. |
-| `stepDelay` | no | A number, or `fn(step) -> seconds`: the pause after `step` before `Run` plays the next one. Default `2`. Read when each timer is set. The library reads no setting: a new simulator passes a fixed constant or a function of the step, with no schema row (OWNER_SCOPE C.11; BankLedger's is `math.max(1.5, step.settle or 0)`). DropWatcher's `sim.stepDelay` setting predates the major and survives its migration as a reader passed here. |
+| `stepDelay` | no | A number, or `fn(step) -> seconds`: the pause after `step` before `Run` plays the next one. Default `2`. Read when each timer is set. The library reads no setting: a host passes a fixed constant, a function of the step (BankLedger's is `math.max(1.5, step.settle or 0)`), or a function that reads its own profile row at call time. That row, where a host ships one, is options-ui-§21's *Simulation step delay (seconds)* under a *Simulator* heading (BankLedger's and KickCD's `sim.stepDelay`, DropWatcher's, which predates the major); it is the host's setting and never written by a simulation (*Unsaved (C.11, narrowed)*, below). |
 | `verbs` | no | `{ [verb] = { parse = fn(words) -> cmd|nil, run = fn(cmd, sim) -> ok, code, free = bool? } }`: the host's extra verbs, tried after the generic ones (*The verbs*). `words[1]` is the verb, lowercased. |
 | `why` | no | `{ [code] = line }`: the line a host verb's failure code prints. |
 | `usage` | no | `{ lines }`, printed verbatim after the library's usage. |
@@ -908,8 +920,12 @@ is split on whitespace and its first word, the verb, is lowercased.
 
 **Host wiring** (documented, not enforced): one Slash-1.0 feature-verb row,
 `{ "sim", desc, function(rest) NS.Sim:RunVerb(rest) end }`. Being a feature verb, the dispatcher
-refuses it while the addon is disabled. The simulator is slash-only: **no launcher entry and no key
-binding** (OWNER_SCOPE C.11).
+refuses it while the addon is disabled. That row is one of **three surfaces onto one handler, and no
+key binding** (preview-mode, *The in-game simulator*, standard v2.99.0/v2.100.0): the Slash-1.0 `sim`
+feature-verb row; the launcher's *Sim mode* entry (`toggleSim`, launcher-§2, Launcher minor 7); and
+the *Sim mode* checkbox in General → Master controls (options-ui-§15, OptionsCompose minor 19). The
+checkbox shows live state and is never persisted. The key binding stays *Show window*'s
+(launcher-§6). OWNER_SCOPE C.11's lone-verb reading is superseded by these rulings (H7).
 
 ### `ready()` (OWNER_SCOPE C.1)
 
@@ -1017,8 +1033,8 @@ the host's, and its row names what the host owes.
 | Dispatch fidelity | **no** | `deliver` calls only the handlers the client's registration would call, in client order, skipping events the client rejected (H3). |
 | Real input in the middle of a session | **no** | Classify it: stop and deliver it live (LootHistory's interference), stop first (BankLedger's real bank open), or absorb it. |
 | Test mode and simulation are exclusive | **no** | Refuse each while the other runs (H5). |
-| A marker on screen while a session runs | **no**: the library supplies `IsActive` | preview-mode's marker rule (standard v2.86.0): the title or a `W.TestStrip` label, plus the footer (H8). |
-| It refuses in a real group, an instance or combat | **no**: no world rule is the library's | Each host's `refusal` says which apply to it (H5). |
+| A marker on screen while a session runs | **no**: the library supplies `IsActive` | The step panel stays on screen for the whole session, and every window and HUD display drawing simulated data carries `LibKa0s-Widgets-1.0`'s `TestStrip` with `kind = "sim"`, placed by its own docking (H8). |
+| It refuses in a real group, an instance or combat | **no**: no world rule is the library's | Every host's `refusal` covers all three (H5), save preview-mode's instance and group waiver for a host whose simulation reads neither and sends nothing. |
 
 **Simulated delivery swallows errors on purpose.** A live dispatcher rethrows the first error;
 `Fire` turns an error in `deliver` into a debug line and answers `0`, so a session survives a bad
@@ -1044,17 +1060,31 @@ above says where it backs one up), so each is the host's to test.
   client rejected at registration.
 - **H4. Session-only storage** for every SavedVariables write the capture path reaches, plus a
   byte-identical before/after test of the saved tables across a whole session.
-- **H5. `refusal`** covers stood-down, test mode and the world rules that apply to the host (group,
-  instance, combat, per-scenario prerequisites), and test mode refuses while a simulation runs.
+- **H5. `refusal`** MUST refuse, on every surface alike: while stood down, while test mode is on,
+  and in combat, in an instance or in a group, all three in every host (preview-mode's refusal
+  bullet). The one relief is preview-mode's own (standard v2.129.0): combat always refuses, and a host
+  whose simulation computes, shows and fires nothing that reads group or instance state, and sends
+  nothing, MAY waive the instance refusal, the group refusal or both, naming each waiver at its
+  `refusal` checks and in its simulator spec. A host MAY add per-scenario prerequisites. A refused
+  tick of the *Sim mode* checkbox leaves it unticked. Test mode refuses while a simulation runs.
   Destructive host commands (a purge, a reset, a delete) refuse while a session is active.
 - **H6. `sim:Stop("standDown")` is the first stand-down step.** A host reason (a profile event,
   combat, a real frame opening) calls `Stop` with that reason, and a `stopText` entry where it wants
   its own line.
 - **H7. One Slash-1.0 feature-verb row**, `{ "sim", desc, function(rest) NS.Sim:RunVerb(rest) end }`,
-  which the dispatcher refuses while the addon is disabled. **Slash-only** (C.11): no launcher entry
-  and no key binding.
-- **H8. A preview-mode marker** while a session runs (the table above), a `sim` section in the
-  diagnostics dump, and a `Sim` debug tag (the descriptor's `debug` sink).
+  which the dispatcher refuses while the addon is disabled. **Three surfaces onto one handler, and no
+  key binding** (preview-mode, *The in-game simulator*, standard v2.99.0/v2.100.0): the Slash-1.0
+  `sim` feature-verb row; the launcher's *Sim mode* entry (`toggleSim`, launcher-§2, Launcher
+  minor 7); and the *Sim mode* checkbox in General → Master controls (options-ui-§15, OptionsCompose
+  minor 19). The checkbox shows live state and is never persisted. The key binding stays *Show
+  window*'s (launcher-§6). OWNER_SCOPE C.11's lone-verb reading is superseded by these rulings.
+- **H8. A preview-mode marker** while a session runs: `LibKa0s-Widgets-1.0`'s `TestStrip` with
+  `kind = "sim"` (cyan), placed by its own docking (Widgets minor 27, LibKa0s v1.103.0) and never
+  anchored by hand. In each window it sits directly under the title bar; on each HUD display, at its
+  top edge and outside it. The title bar carries no mode word while the strip shows. On an unlocked
+  HUD display, a `DragHandle` tagged `SIM` MAY stand in for the strip. The step panel stays on screen
+  (preview-mode, *Where the strip sits*, standard v2.110.0/v2.114.0/v2.125.0). Also a `sim` section
+  in the diagnostics dump, and a `Sim` debug tag (the descriptor's `debug` sink).
 - **H9. The degradation stub** below, with a surface-parity case for the session and the seam.
 - **H10. The panel position is session-only** (C.11, superseding design-sim's window-state reading):
   the library holds a dragged point in memory, the host writes nothing for it, it is never a schema
@@ -1070,8 +1100,11 @@ And four rulings that bind every host alongside them:
   (`sim:Session()`, the host bag). `tests/test_sim_host.lua` pins a host shaped this way.
 - **Restriction and chat-lockdown simulation stays host code (C.9).** DropWatcher's model, its
   providers and its verbs are DropWatcher's; the library carries no restriction notion.
-- **Fixed, slash-only, unsaved (C.11).** The step delay is a host constant or a function of the step,
-  never a schema row; the simulator has no launcher entry and no key binding; nothing is saved.
+- **Unsaved (C.11, narrowed).** Nothing a simulation does writes to SavedVariables, and the panel
+  position is session-only (H10). The step delay is a host constant, `fn(step)`, or a function that
+  reads the host's own profile row at call time. That row, where a host ships one, is the
+  *Simulation step delay (seconds)* row (options-ui-§21). It is the host's setting, never written by
+  a simulation. The launcher entry and the checkbox are H7's surfaces.
 - **A host whose world settles asynchronously passes a `gate` (C.12).** LootHistory's answers closed
   while its Reconciler has a pending settle, BankLedger's while a lag timer or a held baseline is
   pending, and each answers its own line, so a player stepping by hand is told what the world waits
@@ -1223,8 +1256,8 @@ BankLedger's stubs read as calls). No host calls or passes these:
 | `seam:IsActive()` | the session (`sim:IsActive()`) | never on the seam: OWNER_SCOPE C.7 |
 | `sim:RunTo(index)` | the panel's click-ahead, through the internal attach handshake | never public: OWNER_SCOPE C.7 |
 | A `help` verb | the usage, which any unknown word prints | never: OWNER_SCOPE C.7 |
-| A launcher entry or key binding for the simulator | the host's one `sim` slash row | never: OWNER_SCOPE C.11 |
-| A schema row for the step delay | a fixed host constant or `fn(step)` in `d.stepDelay` | never: OWNER_SCOPE C.11 |
+| A key binding for the simulator | *Show window*'s binding alone | never: launcher-§6 |
+| The step delay's storage | the host's profile, read through `d.stepDelay` as a function | never in the library: nothing a simulation does is saved (C.11) |
 | `sim:Live(fn, ...)` | the seam (`seam:Live`): one `Live` | never: OWNER_SCOPE C.7 |
 | `d.panel.button`, `d.panel.tooltip` | the library's own button and GameTooltip | never: OWNER_SCOPE C.7 (DropWatcher's visible line changes are accepted and on its smoke list) |
 | A saved panel position (`d.panel.store`) | a dragged point held in the instance's memory for the session (H10) | never: nothing a simulation does writes to SavedVariables (OWNER_SCOPE C.11) |
@@ -1253,3 +1286,7 @@ bodies only define functions; no frame, timer or event registration exists until
 host that never simulates pays parse time and nothing else. Whole-folder vendoring ships the major
 into all fourteen consumers of this payload; the three adopters wire it, and the other eleven pay
 parse time only.
+
+## Moving to version 8.3.13.6
+
+**Take it; nothing to change.** `Sim.lua` 8, `SimPanel.lua` 13 and `SimPanelRender.lua` 6 add one value to `d.panel.close`: the string `"session"`, which pins the step panel only while a session runs (no close mark, settings in the corner, off `UISpecialFrames`) and gives the idle panel its close mark and Escape back. `true` and `false` are unchanged. A host that hid `frame.closeButton` and edited `UISpecialFrames` around its start and stop passes `close = "session"` and deletes that. A suite pinning `Sim` 7, `SimPanel` 12 or `SimPanelRender` 5 re-pins 8, 13 and 6. See [version 8.3.13.6](./version-8.3.13.6-docs.md).

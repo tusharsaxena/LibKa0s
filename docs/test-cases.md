@@ -1477,7 +1477,7 @@ Total.
 
 ### test_callout.lua (52)
 
-- callout: the major loads at minor 7 and reports its primary file
+- callout: the major loads at minor 8 and reports its primary file
 - callout: without Core the major is absent (no NewLibrary)
 - callout: New refuses a descriptor without a db, naming it
 - callout: a method called on something that is not an instance raises
@@ -1703,9 +1703,22 @@ Total.
 - callout glow: the one tab's Look draws the Glow rows beside Colors, and a write reaches the halo
 - callout glow: the plain build draws the intensity as a percent
 
+### test_callout_tag.lua (10)
+
+- callout tag: the major loads at minor 8
+- callout tag: Show(key, { tag }) draws the tag under the word and keeps the stock voice line
+- callout tag: the tag is drawn in the word's kind color, smaller than the word
+- callout tag: a following Show with no tag hides the tag line
+- callout tag: Countdown{ tag } carries the tag on every number and on the finish
+- callout tag: a countdown without a tag draws none
+- callout tag: a non-string or empty tag is ignored
+- callout tag: a custom entry's own tag is drawn, and opts.tag overrides it
+- callout tag: Stats().tag reflects the current entry, and Hide and the fade clear it
+- callout tag: the unlocked sample draws no tag
+
 ### test_waypoint_arrow.lua (37)
 
-- arrow: the major loads at minor 3 and reports its two files
+- arrow: the major loads at minor 4 and reports its two files
 - arrow: without Core the major is absent (no NewLibrary)
 - arrow: New refuses a descriptor that does not say where the art sits
 - arrow: a method called on something that is not an instance raises
@@ -1811,6 +1824,18 @@ Total.
 - arrow menu: the sample's Clear ends the sample only; the real target under it stays
 - arrow menu: Clear acts only on the target the menu opened over
 - arrow menu: the arrow coming down closes its menu, and only its own
+
+### test_waypoint_arrow_sample_strip.lua (9)
+
+- arrow strip: the major loads at minor 4
+- arrow strip: with sampleStrip unset, ShowSample builds no strip (existing hosts unchanged)
+- arrow strip: sampleStrip = true docks one hud test strip on the frame, with the default text
+- arrow strip: a string is the strip's text, and d.strings.SAMPLE_STRIP wins over the default
+- arrow strip: a table passes text and icon through; without text it falls back
+- arrow strip: HideSample with a waiting target hides the strip and keeps the arrow shown
+- arrow strip: HideSample with no target hides the strip and the arrow
+- arrow strip: Suspend hides the strip, and a later sample shows it again
+- arrow strip: no Widgets major is no strip and no error; ShowSample still answers true
 
 ### test_charts.lua (15)
 
@@ -4237,7 +4262,7 @@ Total.
 - widgets: an extraColumn narrows the label column, and the line still fits one Flow row
 - widgets: with no extraColumn, ChoiceGrid's line shape is unchanged
 
-### test_options_flow.lua (48)
+### test_options_flow.lua (54)
 
 - widgets: a raising row costs that row and no other
 - widgets: RenderGrid lays arbitrary items out two per row
@@ -4287,6 +4312,12 @@ Total.
 - widgets: `startsLine` flushes a half-full line so a declared pair cannot be split
 - widgets: `startsLine` on a line that is already empty costs nothing
 - widgets: InlineButtonPair with no right-hand button draws one, at the pair's width
+- flow: a no-subgroup row after a subsection is reported once, and still drawn under it
+- flow: a leading no-subgroup row before the first subsection is not reported
+- flow: a no-subgroup row opening a new group is not reported
+- flow: skipRender and shownWhen-hidden rows with no subgroup are not reported
+- flow: two strays in one group are one report per render, and a second render reports again
+- flow: OptionsFlow is at minor 4 or later
 
 ### test_options_flow_seams.lua (17)
 
@@ -4337,6 +4368,15 @@ Total.
 - widgets: Section without opts keeps today's rule
 - widgets: Section gapAbove with lastGroup set draws one top spacer, not two
 - widgets: AddSpacer registers its widget, and a host SimpleGroup is not a spacer
+
+### test_options_section_parent.lua (6)
+
+- section parent: the heading and its spacers land in the parent, and the page scroll is never made
+- section parent: the top gap is drawn only with gapAbove, whatever ctx.lastGroup holds
+- section parent: the heading is the page heading's twin, height and font
+- section parent: without a parent nothing changes, with or without gapAbove
+- section parent: a parent with no AddChild falls back to the page scroll
+- section parent: OptionsWidgets is at minor 48 or later
 
 ### test_options_ids.lua (35)
 
@@ -5141,6 +5181,19 @@ Total.
 - header: the skin picker's title and close are on its band
 - header: a window with no skin owner keeps its own anchors
 
+### test_options_header_layout.lua (10)
+
+- header layout: without layout the builder gets two arguments and no group is made
+- header layout: Flow hands a parented, shown, laid-out SimpleGroup as the third argument
+- header layout: List and Fill are taken, anything else is no layout
+- header layout: the group takes the band frame's width
+- header layout: an IconChooser drawn into the group lands in it
+- header layout: OnSizeChanged re-flows the live group and does nothing on a stale one
+- header layout: a re-render releases the previous group one render late, its hook cleared
+- header layout: the band and its divider are the same with or without layout
+- header layout: without AceGUI the band is drawn and the builder gets a nil group
+- header layout: OptionsHeader is at minor 2 or later
+
 ### test_options_switched.lua (25)
 
 - switched: only the subsection the selector names is drawn, its heading with it
@@ -5294,6 +5347,14 @@ Total.
 - opt combat debug: no debug on the descriptor is silent, and the chat is unchanged
 - opt combat debug: a debug that is not a function is ignored
 
+### test_options_refuse_combat.lua (5)
+
+- refuse combat: O.RefuseInCombat is the library's own refusal, published
+- refuse combat: out of combat it answers false, prints nothing and logs nothing
+- refuse combat: in combat it answers true, one notice, one Cfg line per distinct act
+- refuse combat: the notice and the lines re-arm at the end of combat
+- refuse combat: Options is at minor 41 or later
+
 ### test_options_pullout_close.lua (24)
 
 - pullout close: opening a dropdown on a Ka0s page listens for a press
@@ -5378,7 +5439,7 @@ Total.
 - compose: a bound row takes its pairWith partner, keyed by its field
 - compose: disabledIf on a bound row reads the record through the bind, not the settings store
 
-### test_options_compose_master.lua (15)
+### test_options_compose_master.lua (19)
 
 - compose master: the alpha row is labeled Master opacity, everything else unchanged
 - compose master: each row's note appends one sentence to exactly that row
@@ -5394,6 +5455,10 @@ Total.
 - compose master: framed with Lock frame omitted packs minimap and gives Test mode its own line
 - compose master: with the console omitted too, frameless Minimap button opens its line
 - compose master: the flow engine draws Debug console and Minimap button on one line
+- compose master: the Test mode row declares default = false and stays session-only
+- compose master: spec.defaults still overrides the Test mode default
+- compose master: a reset through LibKa0s-Schema ends test mode, and a reset while off writes nothing new
+- compose master: without testModePath the rows are unchanged by minor 2
 - compose master: OptionsCompose is at minor 9 or later
 
 ### test_options_compose_sim.lua (19)
@@ -5433,6 +5498,20 @@ Total.
 - compose tooltips: MasterControls ignores tooltips (notes is its only route)
 - compose tooltips: every golden is unchanged
 - compose tooltips: OptionsCompose is at minor 10 or later
+
+### test_options_compose_needs.lua (11)
+
+- compose needs: every row each group composer emits ends with the tail, companions included
+- compose needs: the string shorthand is the label
+- compose needs: on a swatch the tail follows the class-color sentence
+- compose needs: a tooltips override comes first, then the tail
+- compose needs: `where` names the parent's place in parentheses
+- compose needs: nil, empty or non-string labels emit byte-identical rows
+- compose needs: extra rows are the host's and are left alone
+- compose needs: the tail sets no disabledIf; it is wording only
+- compose needs: MasterControls ignores it
+- compose needs: the spec is never written
+- compose needs: OptionsCompose is at minor 22 or later
 
 ### test_options_reset_tooltip.lua (7)
 
@@ -5528,8 +5607,9 @@ Total.
 - icon rule: W.IconText is inline markup cropped 5..59 of 64, at a size or the line's height
 - icon rule: the inline crop is what MarkText's full-art markup is not
 
-### test_options_compose_skin.lua (25)
+### test_options_compose_skin.lua (26)
 
+- compose skin: the font and texture companions say where the skin is set; the border's does not
 - compose skin: OptionsCompose is at minor 12 or later, and OptionsWidgets at 35 or later
 - compose skin: fromSkin = false emits exactly the rows the three groups did
 - compose skin: fromSkin appends one companion per picker, after the canonical rows
@@ -5556,17 +5636,18 @@ Total.
 - compose skin: the bar family governs the thickness, and fromSkin = true still does not
 - compose skin: flagsFromSkin = false leaves Font flags typed, for a host not drawing through S.FontFlags
 
-### test_options_compose_flags.lua (5)
+### test_options_compose_flags.lua (6)
 
 - compose flags: OptionsCompose is at minor 14 or later
 - compose flags: flagsFromSkin = false is minor 13's Font flags row
 - compose flags: flagsFromSkin leads with From skin and defaults to it
+- compose flags: From skin's tooltip names the Skin tab's place as an options-ui-§21 location
 - compose flags: fromSkin and flagsFromSkin together are the minimum font setting
 - compose flags: omit, keys, defaults and labels reach the From skin row
 
 ### test_options_compose_follow.lua (13)
 
-- compose follow: OptionsCompose is at minor 21
+- compose follow: OptionsCompose is at minor 22
 - compose follow: FontGroup with no fromSkin emits Use the skin's font, on and governing the picker
 - compose follow: FontGroup with no flagsFromSkin leads Font flags with From skin and defaults to it
 - compose follow: flagsFromSkin = false is minor 19's typed Font flags row
@@ -5855,7 +5936,7 @@ Total.
 - sim seam: Live with no debug sink still re-raises
 - sim seam: Unwrapped() is empty straight after NewSeam
 - sim seam: Unwrapped() lists a late-added and a replaced member, sorted
-- sim cover: Sim.lua is at minor 7, and Cover is on the library beside NewSeam
+- sim cover: Sim.lua is at minor 8, and Cover is on the library beside NewSeam
 - sim cover: Cover wraps the table's non-pure functions in place and answers their keys
 - sim cover: Keys() lists the covered keys once, sorted, and SetProvider takes a cover-only key
 - sim cover: Unwrapped() reports a late or replaced member of a covered table
@@ -6148,13 +6229,23 @@ Total.
 - sim panel shown: the instance's ShowPanel is the library's own (no host wrapper needed)
 - sim panel shown: onShown must be a function
 
-### test_sim_panel_close.lua (5)
+### test_sim_panel_close.lua (15)
 
 - sim panel close: SimPanelRender minor 5 or later
 - sim panel close: close = false draws no close mark and keeps the panel off UISpecialFrames
 - sim panel close: the default (absent, or true) keeps the close mark and the Escape close
 - sim panel close: a pinned panel still hides through HidePanel
-- sim panel close: close must be a boolean
+- sim panel close: close must be a boolean or "session"
+- sim panel close: Sim minor 8, SimPanel minor 13 and SimPanelRender minor 6 or later
+- sim panel close: close = "session" while idle keeps the close mark and the Escape close
+- sim panel close: close = "session" pins at start, settings in the corner
+- sim panel close: close = "session" unpins at stop, never duplicated on UISpecialFrames
+- sim panel close: close = "session" pins again for a second session
+- sim panel close: close = "session" panel first built by the start is built pinned
+- sim panel close: a stood-down stop under close = "session" hides the panel and unpins it
+- sim panel close: HidePanel still hides a pinned "session" panel
+- sim panel close: close = false and true are unchanged by a session
+- sim panel close: any string other than "session" raises at New, naming panel.close
 
 ### test_sim_isolation.lua (11)
 
@@ -6212,7 +6303,7 @@ Total.
 - sim sample: the same seed names the same people on both clients, in the same order
 - sim sample: SampleCrowd() reads the client through Compat at call time
 - sim sample: SampleCrowd refuses an unknown client, a bad size and a bad seed at the caller's line
-- sim sample: the shell's minor is 7
+- sim sample: the shell's minor is 8
 
 ### test_sim_start_panel.lua (11)
 
@@ -6227,6 +6318,12 @@ Total.
 - sim start panel: a headless session (no Widgets, no panel) starts and stays headless
 - sim start panel: a session that ended inside prepare shows nothing
 - sim start panel: a ShowPanel that raises never fails the start
+
+### test_sim_doc_contract.lua (3)
+
+- sim doc contract: the current Sim document carries none of the overtaken host-contract phrases
+- sim doc contract: the current Sim document names the three surfaces and the docked cyan strip
+- sim doc contract: SimTimeline.lua's comments carry no slash-only or never-a-schema-row wording
 
 ### test_loader.lua (6)
 
@@ -6282,7 +6379,7 @@ Total.
 - kit: assertSurfaceParity's table form honors ignore as a set or an array
 - kit: assertSurfaceParity refuses a live or degraded surface that is not a table
 
-### test_kit_secrets.lua (30)
+### test_kit_secrets.lua (36)
 
 - kit: Kit.SECRET_ERROR is the fixed marker `secret value`
 - kit: Kit.secret raises Kit.SECRET_ERROR on + (secret on the left)
@@ -6314,6 +6411,12 @@ Total.
 - kit: installSecretValue's restore puts back a present global
 - kit: a secret minted before a second kit load and mock build is still a secret after
 - kit: nothing installs issecretvalue by default
+- kit: installSecretValue(env) reaches a loaded chunk although the mock defines issecretvalue
+- kit: installSecretValue(env)'s restore puts back the mock's and the global's values, nil included
+- kit: installSecretType(env) answers the underlying type inside the env and table outside
+- kit: installSecretType(env)'s restore puts back a present env type
+- kit: installSecretType with no env, or one that is not a table, raises
+- kit: Kit.expose carries the simulator's six members and keeps a runner's own
 
 ### test_kit_latch.lua (9)
 
@@ -6656,6 +6759,11 @@ Total.
 - versioning: every major's published member manifest matches its live surface
 - versioning: a dated changelog heading moves releasing.md's two version pointers with it
 
+### test_api_page_integrity.lua (2)
+
+- api page integrity: every members json has its version page, and the page names every member
+- api page integrity: every composite Version key row states its own page's key
+
 ### test_kitsync.lua (12)
 
 - kitsync: Kit.VERSION is a positive integer and reaches the exposed table
@@ -6718,7 +6826,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 72
+- the kit is revision 73
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -6771,7 +6879,7 @@ Total.
 - eol case two: an appendix's bad entries are each reported
 - eol case two: a conforming appendix passes
 
-### test_kit_prose.lua (15)
+### test_kit_prose.lua (20)
 
 - prose scan-back: a store-root perf-analysis README is read though its folder is skipped
 - prose scan-back: a store-root automated-tests README is read
@@ -6781,11 +6889,16 @@ Total.
 - prose scan-back: a store-root name one folder down is a bundle file
 - prose scan-back: docs/superpowers/ is a frozen store and skipped
 - prose scan-back: docs/investigations/ is a frozen store and skipped
+- prose scan-back: docs/seed-research/ is a frozen store and skipped
+- prose scan-back: docs/test-sim/ is a frozen store and skipped
+- prose scan-back: docs/settings-rework/ is a frozen store and skipped
+- prose scan-back: beside the skipped test-sim and settings-rework bundles, docs/testing.md is read
 - prose lists: the British synchronize stem is published; a root README carrying it is red
 - prose lists: synchronism, synchronisms and synchronistic are allowed
 - prose scan-back: restating the kit's own folder in skipDirs does not un-scan the root README
 - prose scan-back: a restated kit folder in skipDirs is disclosed as suppressing nothing
 - prose scan-back: a restated kit folder in skipDirs, not ignored, is refused as matching nothing
+- prose scan-back: a skipDirs entry restating docs/test-sim/ is disclosed as suppressing nothing
 - prose scan-back: a restated kit folder in skipDirs that .pkgmeta ignores passes the refusal
 - prose lists: PUBLISHED_BRITISH == #BRITISH == 92 and PUBLISHED_ALLOWED == #ALLOWED == 33
 
@@ -7140,11 +7253,13 @@ Total.
 | test_callout_schema.lua | 25 |
 | test_callout_layout.lua | 18 |
 | test_callout_glow.lua | 16 |
+| test_callout_tag.lua | 10 |
 | test_waypoint_arrow.lua | 37 |
 | test_waypoint_arrow_settings.lua | 15 |
 | test_waypoint_arrow_text.lua | 17 |
 | test_waypoint_arrow_position.lua | 11 |
 | test_waypoint_arrow_menu.lua | 14 |
+| test_waypoint_arrow_sample_strip.lua | 9 |
 | test_charts.lua | 15 |
 | test_charts_draw.lua | 15 |
 | test_charts_host.lua | 15 |
@@ -7239,9 +7354,10 @@ Total.
 | test_options_fontpreload.lua | 11 |
 | test_options_widgets.lua | 55 |
 | test_options_choicegrid.lua | 22 |
-| test_options_flow.lua | 48 |
+| test_options_flow.lua | 54 |
 | test_options_flow_seams.lua | 17 |
 | test_options_landing.lua | 27 |
+| test_options_section_parent.lua | 6 |
 | test_options_ids.lua | 35 |
 | test_options_idlist.lua | 24 |
 | test_options_idlist_layout.lua | 39 |
@@ -7278,25 +7394,28 @@ Total.
 | test_title_shape.lua | 10 |
 | test_shell_band.lua | 8 |
 | test_header_band.lua | 11 |
+| test_options_header_layout.lua | 10 |
 | test_options_switched.lua | 25 |
 | test_options_media.lua | 42 |
 | test_options_icon_chooser.lua | 22 |
 | test_options_combat.lua | 33 |
 | test_options_combat_debug.lua | 16 |
+| test_options_refuse_combat.lua | 5 |
 | test_options_pullout_close.lua | 24 |
 | test_options_compose.lua | 39 |
 | test_options_compose_arm.lua | 12 |
-| test_options_compose_master.lua | 15 |
+| test_options_compose_master.lua | 19 |
 | test_options_compose_sim.lua | 19 |
 | test_options_compose_tooltips.lua | 13 |
+| test_options_compose_needs.lua | 11 |
 | test_options_reset_tooltip.lua | 7 |
 | test_options_skin.lua | 22 |
 | test_options_tooltip_skin.lua | 9 |
 | test_options_tooltip_fn.lua | 11 |
 | test_options_chrome_skin.lua | 15 |
 | test_icon_rule.lua | 12 |
-| test_options_compose_skin.lua | 25 |
-| test_options_compose_flags.lua | 5 |
+| test_options_compose_skin.lua | 26 |
+| test_options_compose_flags.lua | 6 |
 | test_options_compose_follow.lua | 13 |
 | test_options_throttle.lua | 4 |
 | test_perf_core.lua | 79 |
@@ -7315,18 +7434,19 @@ Total.
 | test_sim_panel_controls.lua | 19 |
 | test_sim_panel_render.lua | 36 |
 | test_sim_panel_shown.lua | 9 |
-| test_sim_panel_close.lua | 5 |
+| test_sim_panel_close.lua | 15 |
 | test_sim_isolation.lua | 11 |
 | test_sim_stub.lua | 6 |
 | test_sim_host.lua | 7 |
 | test_sim_sample.lua | 22 |
 | test_sim_start_panel.lua | 11 |
+| test_sim_doc_contract.lua | 3 |
 | test_loader.lua | 6 |
 | test_parallel.lua | 4 |
 | test_kit_limits.lua | 12 |
 | test_kit_after_suite.lua | 6 |
 | test_kit_asserts.lua | 11 |
-| test_kit_secrets.lua | 30 |
+| test_kit_secrets.lua | 36 |
 | test_kit_latch.lua | 9 |
 | test_kit_flush_notes.lua | 5 |
 | test_kit_bindings.lua | 20 |
@@ -7345,13 +7465,14 @@ Total.
 | test_mock_foreverdb.lua | 8 |
 | test_surface_parity.lua | 7 |
 | test_versioning.lua | 14 |
+| test_api_page_integrity.lua | 2 |
 | test_kitsync.lua | 12 |
 | test_prose.lua | 8 |
 | test_lintconfig.lua | 4 |
 | test_register.lua | 5 |
 | test_kit_inventory.lua | 42 |
 | test_kit_eol.lua | 26 |
-| test_kit_prose.lua | 15 |
+| test_kit_prose.lua | 20 |
 | test_kit_runner.lua | 21 |
 | test_kit_vendor_sync.lua | 45 |
 | test_kit_skin_values.lua | 39 |
@@ -7366,4 +7487,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6188** |
+| **Total** | **6277** |

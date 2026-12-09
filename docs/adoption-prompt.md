@@ -999,12 +999,21 @@ index above.
 | Options | A row's `tooltip` (or `desc`) may be a function answering a string, evaluated on each hover under `pcall` | v1.129.0 | a tooltip string rebuilt on every refresh |
 | Options | `lib.CreateMediaPicker(kind [, opts])` | v1.129.0 | a read of the private `__createLazyMedia` |
 | Options | `O.SkinNoticeArm(spec, store, opts)`, the skin notice's combat retry | v1.129.0 | a host `NOTICE_RETRY` timer |
+| Options | A group composer's `needs = { label, where }`: the options-ui-§21 dependent tail on every row it emits | v1.130.0 | a `tooltips` entry that restates the canonical words plus "Needs ...", or a patch of the returned rows |
+| Options | `O.PageHeader{ layout = "Flow" }`: the band's AceGUI container, the builder's third argument | v1.130.0 | a hand-parented, hand-sized, hand-released `SimpleGroup` in the band frame |
+| Options | `O.RefuseInCombat(kind, subject[, subject2])`: the combat refusal on a settings-page confirmation's press and `OnAccept` | v1.130.0 | an `InCombatLockdown()` check in a popup's `OnAccept` with the host's own combat sentence |
+| Options | `O.Section(ctx, label, { parent = container })`: a heading drawn into a bespoke editor's own container | v1.130.0 | a host-built `Heading` copying `SECTION_HEADING_H` and the label font |
+| Options | the flow engine reports a no-subgroup row after a subsection (options-ui-§7) | v1.130.0 | a row with no `subgroup` drawn under an earlier subsection's heading |
 | Slash | The descriptor's `isPerfHeld`: the perf-hold refusal, with the disabled line winning | v1.129.0 | a host refusal line per verb during a perf run |
 | Sim | `d.panel.onShown(shown)`, and `d.panel.close = false` for a pinned step panel | v1.129.0 | a host overwrite of `ShowPanel`, or a host close mark and `UISpecialFrames` patch |
+| Callout | `Show(what, { tag })`, `Countdown{ tag }`: a test or simulated call-out's mode tag under the word (preview-mode) | v1.130.0 | a custom entry `{ text = word .. " · " .. tag }` that gives up the stock key's voice line |
+| WaypointArrow | `d.sampleStrip`: the sample's own TestStrip while `ShowSample` is up, hidden by `HideSample` and `Suspend` | v1.130.0 | a host `TestStrip` on `arrow:Frame()` shown beside `ShowSample` and hidden by hand in its stand-down |
+| Sim | `d.panel.close = "session"`: the step panel pinned only while a session runs, its close mark and Escape back once idle | v1.130.0 | a host that hides the panel's `closeButton` and edits `UISpecialFrames` around its start and stop |
 | DebugLog | The change gate's unchanged-pass suffix, opt-in by the descriptor's `unchangedSuffix` | v1.129.0 | a host count of skipped passes |
 | Skin | `Skin.Escape(token, text, owner)` and the facade's `S.Escape` | v1.129.0 | a host color escape built from a token |
 | IconBrowser | `req.fileIdOnly` on `Open`, and `spec.onPickerOpen` / `spec.onPickerClose` | v1.129.0 | a second browser for a FileDataID-only opener, or a `HookScript` on the pooled swatch |
 | testkit | `Kit.run{ afterSuite = fn }` (revision 71), and `M.__hooks()` / `M.__fireHooks(...)` for one-way hooks (revision 72) | v1.128.0, v1.129.0 | a host's end-of-suite teardown, and a hand-written fire per hook |
+| testkit | `Kit.installSecretValue(env)` on the mock table, `Kit.installSecretType(env)`, and the simulator published by `Kit.expose` (revision 73) | v1.130.0 | a `mocks.issecretvalue` nil dance, a hand-written `type` shadow on the mock, and `secret = Kit.secret` threaded through the runner |
 
 ### History: the per-release sections this page carried before v1.129.0
 

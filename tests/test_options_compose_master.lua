@@ -232,6 +232,55 @@ test("compose master: the flow engine draws Debug console and Minimap button on 
   assertTrue(Fixture.rowWithLabel(ctx.scroll, "Enable X") ~= line)
 end)
 
+-- ── Reset all settings ends test mode (OptionsComposeMaster minor 2, LG-03) ─────────────────────
+--
+-- options-ui-§15 says the Test mode row is session-only and that Reset all settings ends the mode
+-- "because the row declares `default = false`". Through minor 1 it declared none, and
+-- LibKa0s-Schema-1.0's `S.ApplyDefault` restores nothing for a nil default, so a host binding the
+-- composed row as given stayed in test mode after the reset (G-11 of Ka0sAddonsCommonTasks
+-- docs/2026-12-09-ADDON_POLISH/; CharacterLedger and TradeCraft patched `row.default` by hand).
+
+test("compose master: the Test mode row declares default = false and stays session-only", function()
+  -- red under: OptionsComposeMaster minor 1, whose row carries no default.
+  local row = rowAt(O.MasterControls(full()), "state.test")
+  assertEqual(row.default, false, "Reset all settings writes this default")
+  assertEqual(row.sessionOnly, true)
+end)
+
+test("compose master: spec.defaults still overrides the Test mode default", function()
+  -- red under: the literal written after `spec.defaults`, which would close the host's seam.
+  local row = rowAt(O.MasterControls(full{ defaults = { testMode = true } }), "state.test")
+  assertEqual(row.default, true)
+end)
+
+test("compose master: a reset through LibKa0s-Schema ends test mode, and a reset while off writes nothing new", function()
+  -- red under: minor 1, where ApplyDefault answers false and test mode stays on.
+  local row = rowAt(O.MasterControls(full()), "state.test")
+  local state, writes = { on = true }, 0
+  row.get = function() return state.on end
+  row.set = function(v) writes = writes + 1; state.on = v end
+  local S = T.schema:New{ rows = { row } }
+  assertTrue(S.ApplyDefault(row), "the reset reaches the row")
+  assertEqual(writes, 1, "one write")
+  assertEqual(state.on, false, "test mode ended")
+  S.ApplyDefault(row)
+  assertEqual(state.on, false, "a second reset leaves it off")
+end)
+
+test("compose master: without testModePath the rows are unchanged by minor 2", function()
+  -- red under: the default leaking onto another row, or a row appearing with no testModePath.
+  local spec = { page = "general", addonName = "X", minimapPath = "global.minimap.hide",
+    onResetAll = function() end, onResetPosition = function() end }
+  local without = O.MasterControls(spec)
+  assertNil(rowAt(without, "state.test"))
+  local with = O.MasterControls(full())
+  local kept = {}
+  for _, row in ipairs(with) do
+    if row.path ~= "state.test" then kept[#kept + 1] = row end
+  end
+  assertEqual(Golden.serialize(kept), Golden.serialize(without))
+end)
+
 -- ── the minor ────────────────────────────────────────────────────────────────────────────────
 
 test("compose master: OptionsCompose is at minor 9 or later", function()

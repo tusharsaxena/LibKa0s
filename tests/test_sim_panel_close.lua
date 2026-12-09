@@ -57,7 +57,7 @@ test("sim panel close: a pinned panel still hides through HidePanel", function()
   end)
 end)
 
-test("sim panel close: close must be a boolean", function()
+test("sim panel close: close must be a boolean or \"session\"", function()
   local _, Sim = F.env()
   local seam = Sim:NewSeam({}, { name = "Bad" })
   local err = T.assertError(function()
@@ -67,4 +67,143 @@ test("sim panel close: close must be a boolean", function()
   end)
   assertTrue(tostring(err):find("panel.close", 1, true) ~= nil, "named: " .. tostring(err))
   assertEqual(type(err), "string")
+end)
+
+-- ── close = "session" (Sim minor 8, SimPanel minor 13, SimPanelRender minor 6; LG-02 of
+-- Ka0sAddonsCommonTasks docs/2026-12-09-ADDON_POLISH/, its G-21) ──────────────────────────────
+--
+-- `close = false` is fixed for the instance, so the idle panel stays pinned too. KickCD pinned its
+-- panel only while a session ran by reaching the frame through its unpublished global name, hiding
+-- the private closeButton and editing UISpecialFrames itself (its SIM-13). "session" says it in the
+-- descriptor: pinned while IsActive(), the close mark and Escape back on the idle panel.
+
+local function specialCount(m, name)
+  local n = 0
+  for _, v in ipairs(m.UISpecialFrames) do if v == name then n = n + 1 end end
+  return n
+end
+
+local function closeShown(f) return f.closeButton ~= nil and f.closeButton:IsShown() and true or false end
+
+test("sim panel close: Sim minor 8, SimPanel minor 13 and SimPanelRender minor 6 or later", function()
+  local b = bench()
+  assertTrue(b.Sim.MODULES.Sim >= 8, "close = \"session\" is accepted from Sim minor 8")
+  assertTrue(b.Sim.MODULES.SimPanel >= 13, "SimPanel forwards \"session\" and syncs the pin from minor 13")
+  assertTrue(b.Sim.MODULES.SimPanelRender >= 6, "the renderer's SetPinned arrived at SimPanelRender minor 6")
+end)
+
+test("sim panel close: close = \"session\" while idle keeps the close mark and the Escape close", function()
+  local b = bench(nil, false, { close = "session" })
+  F.recording(b.m, function()
+    local f = F.shown(b)
+    assertTrue(closeShown(f), "the idle panel's close mark is shown")
+    assertEqual(specialCount(b.m, "HostSimPanel"), 1, "on UISpecialFrames once")
+  end)
+end)
+
+test("sim panel close: close = \"session\" pins at start, settings in the corner", function()
+  local b = bench(nil, false, { close = "session" })
+  F.recording(b.m, function()
+    local f = F.shown(b)
+    local hb = f.headerButtons
+    local idleSettings = hb.offsets.settings
+    assertTrue(b.sim:Start({ scenario = "three" }), "Start")
+    assertTrue(not closeShown(f), "no close mark while a session runs")
+    assertEqual(specialCount(b.m, "HostSimPanel"), 0, "Escape does not close a running session's panel")
+    assertNil(hb.offsets.close, "the hidden close mark takes no slot")
+    assertTrue(hb.offsets.settings > idleSettings, "settings moves into the corner")
+    assertTrue(b.sim:IsPanelShown())
+  end)
+end)
+
+test("sim panel close: close = \"session\" unpins at stop, never duplicated on UISpecialFrames", function()
+  local b = bench(nil, false, { close = "session" })
+  F.recording(b.m, function()
+    local f = F.shown(b)
+    local idleSettings = f.headerButtons.offsets.settings
+    b.sim:Start({ scenario = "three" })
+    b.sim:Stop()
+    assertTrue(closeShown(f), "the close mark is back on the idle panel")
+    assertEqual(specialCount(b.m, "HostSimPanel"), 1, "back on UISpecialFrames, once")
+    assertEqual(f.headerButtons.offsets.settings, idleSettings, "settings back beside the close mark")
+    assertTrue(f.headerButtons.offsets.close ~= nil, "the close mark has its slot again")
+  end)
+end)
+
+test("sim panel close: close = \"session\" pins again for a second session", function()
+  local b = bench(nil, false, { close = "session" })
+  F.recording(b.m, function()
+    local f = F.shown(b)
+    b.sim:Start({ scenario = "three" })
+    b.sim:Stop()
+    b.sim:Start({ scenario = "three" })
+    assertTrue(not closeShown(f), "pinned again")
+    assertEqual(specialCount(b.m, "HostSimPanel"), 0, "off UISpecialFrames again")
+    b.sim:Stop()
+    assertEqual(specialCount(b.m, "HostSimPanel"), 1, "and back once")
+  end)
+end)
+
+test("sim panel close: close = \"session\" panel first built by the start is built pinned", function()
+  local b = bench(nil, false, { close = "session" })
+  F.recording(b.m, function()
+    assertTrue(b.sim:Start({ scenario = "three" }), "the start builds and shows the panel")
+    local f = b.m.__named["HostSimPanel"]
+    assertTrue(f ~= nil and b.sim:IsPanelShown(), "built and shown by the start")
+    assertTrue(not closeShown(f), "no close mark on a panel born into a session")
+    assertEqual(specialCount(b.m, "HostSimPanel"), 0, "never on UISpecialFrames while it runs")
+    b.sim:Stop()
+    assertTrue(closeShown(f), "closable once idle")
+    assertEqual(specialCount(b.m, "HostSimPanel"), 1)
+  end)
+end)
+
+test("sim panel close: a stood-down stop under close = \"session\" hides the panel and unpins it", function()
+  local b = bench(nil, false, { close = "session" })
+  F.recording(b.m, function()
+    local f = F.shown(b)
+    b.sim:Start({ scenario = "three" })
+    b.stoodDown = true
+    b.sim:Stop("standDown")
+    assertTrue(not b.sim:IsPanelShown(), "the stand-down stop still hides it")
+    assertTrue(closeShown(f), "unpinned for the next show")
+    assertEqual(specialCount(b.m, "HostSimPanel"), 1)
+  end)
+end)
+
+test("sim panel close: HidePanel still hides a pinned \"session\" panel", function()
+  local b = bench(nil, false, { close = "session" })
+  F.recording(b.m, function()
+    F.shown(b)
+    b.sim:Start({ scenario = "three" })
+    b.sim:HidePanel()
+    assertTrue(not b.sim:IsPanelShown(), "the host's own hide still works mid-session")
+  end)
+end)
+
+test("sim panel close: close = false and true are unchanged by a session", function()
+  for _, close in ipairs({ false, true }) do
+    local b = bench(nil, false, { close = close })
+    F.recording(b.m, function()
+      local f = F.shown(b)
+      b.sim:Start({ scenario = "three" })
+      assertEqual(closeShown(f), close, tostring(close) .. ": the close mark as built, mid-session")
+      assertEqual(specialCount(b.m, "HostSimPanel"), close and 1 or 0, tostring(close) .. ": Escape as built")
+      b.sim:Stop()
+      assertEqual(closeShown(f), close, tostring(close) .. ": the close mark as built, idle")
+      assertEqual(specialCount(b.m, "HostSimPanel"), close and 1 or 0, tostring(close) .. ": Escape as built, idle")
+    end)
+  end
+end)
+
+test("sim panel close: any string other than \"session\" raises at New, naming panel.close", function()
+  local _, Sim = F.env()
+  local seam = Sim:NewSeam({}, { name = "Bad" })
+  local err = T.assertError(function()
+    Sim:New({ name = "Bad", seam = seam, slash = "/bad sim", deliver = function() return 0 end,
+      isStoodDown = function() return false end, scenarios = { names = {}, defs = {} },
+      prepare = function() end, play = function() end, panel = { close = "Session" } })
+  end)
+  assertTrue(tostring(err):find("panel.close", 1, true) ~= nil, "named: " .. tostring(err))
+  assertTrue(tostring(err):find('"session"', 1, true) ~= nil, "says what it accepts: " .. tostring(err))
 end)

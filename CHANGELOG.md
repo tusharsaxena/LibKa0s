@@ -10,6 +10,103 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.130.0 — 2026-12-09
+
+Opened 2026-12-09 on `feat/2026-12-09-addon-polish`: the LG work list of the 2026-12-09 addon polish (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/GAPS.md`, *LG work list*), thirteen items born of the addons' gap rows, released together with WowAddonStandards v2.129.0, whose preview-mode and options-ui rulings several of them carry. Each entry below names its item and its gap. **Consumers: every Ka0s addon re-vendors in this run's P4 follow-up**; each entry's *What a consumer owes* names the hosts that adopt or re-check, from that gap's consumer list.
+
+Versions in this block: `LibKa0s-Options-1.0` key **41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2** (Options minor 41, OptionsWidgets minor 48, OptionsFlow minor 4, OptionsHeader minor 2, OptionsCompose minor 22, OptionsComposeMaster minor 2); `LibKa0s-Sim-1.0` key **8.3.13.6** (Sim minor 8, SimPanel minor 13, SimPanelRender minor 6); `LibKa0s-Callout-1.0` key **8.1.1.7** (Callout minor 8); `LibKa0s-WaypointArrow-1.0` key **4.3** (WaypointArrow minor 4); every file not named here at its v1.129.0 minor, and the test kit at revision **73**. No payload file is added, no major is new, and no `NEEDS_*` floor rises.
+
+### The Sim document's host contract follows preview-mode (LG-01)
+
+- A correction to the current document, [version 7.3.12.5](docs/api/Sim/version-7.3.12.5-docs.md), made in place (G-02): the host wiring and H7 name the three surfaces onto one handler (the `sim` verb, the launcher's *Sim mode* entry, the Master-controls *Sim mode* checkbox) and no key binding; the C.11 ruling is *Unsaved (C.11, narrowed)*, so the step delay may be read from the host's own options-ui-§21 row; H8 and the marker row name the docked cyan `TestStrip`; H5 and the refusal row refuse in combat, an instance and a group in every host, with preview-mode's own waiver; *What a consumer owes* says a library-absent host draws no named sample person; two *What is not here* rows reworded. `SimTimeline.lua`'s two comments that repeated the old wording are reworded, comments only, so no minor moves.
+- Tests: `tests/test_sim_doc_contract.lua` (new, three cases, red before the edit).
+- **What a consumer owes:** nothing in code; no minor moves. A host whose own docs restate the old contract re-reads it at the v1.130.0 re-vendor: LootHistory rewrites its `docs/simulator.md` H7 and H8 rows to the corrected H7, H8 and H5; BankLedger, KickCD, Skill Master and AbsorbTracker re-read their host-contract restatement (KickCD also confirms its library-absent sample draws no named person); DropWatcher closes the Upstream items of its `docs/test-sim/2026-12-09/03_FIX_LIST.md`; RangeMaster re-checks that its refusal covers combat, an instance and a group, all three (G-02).
+
+### A step-panel pin that follows the session (LG-02)
+
+- **Sim minor 8, SimPanel minor 13, SimPanelRender minor 6** ([docs](docs/api/Sim/version-8.3.13.6-docs.md)): `d.panel.close` also takes the string `"session"` (G-21). The panel is pinned (no close mark, settings in the corner, off `UISpecialFrames`) only while a session runs, and closable while idle; the pin is synced on every start, stop, `ShowPanel` and `HidePanel` through the renderer's new `SetPinned(active)`, once per edge, and a panel first built by a start is pinned before it shows. Any other string raises at `New`, naming `panel.close`. `true` and `false` are unchanged. No member moves; the manifest differs only in its key. KickCD pinned this by hand through the frame's unpublished global name (its SIM-13).
+- Tests: `tests/test_sim_panel_close.lua` gains ten cases (idle, start, stop, a second session, built by the start, a stand-down stop, `HidePanel`, `true`/`false` unchanged, a bad string, the minors); `tests/test_sim_seam.lua` and `tests/test_sim_sample.lua` re-pin Sim 8.
+- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.Sim` 7, `SimPanel` 12 or `SimPanelRender` 5 re-pins 8, 13 and 6. Adopter: KickCD passes `close = "session"` and deletes `Host.PinPanel` / `Host.UnpinPanel`; BankLedger and RangeMaster MAY switch from `close = false`.
+
+### Reset all settings ends test mode (LG-03)
+
+- **OptionsComposeMaster minor 2** ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): the Master-controls *Test mode* row `O.MasterControls` emits for `testModePath` declares `default = false` beside `sessionOnly = true`, as its *Sim mode* row always has (G-11). options-ui-§15 ends test mode on Reset all settings because the row declares that default, and `S.ApplyDefault` restores nothing for a nil default, so a host binding the composed row as given stayed in test mode after the reset. `spec.defaults.testMode` still overrides it; without `testModePath` nothing moves, and no member moves. `Schema.lua`'s `S.ApplyDefault` doc comment no longer cites test mode as a row the reset skips (a comment, so Schema's minor does not move).
+- Tests: `tests/test_options_compose_master.lua` gains four cases (the default and `sessionOnly`; `spec.defaults` overriding it; a reset through `LibKa0s-Schema-1.0` ending the mode, red under minor 1; the rows unchanged without `testModePath`).
+- **What a consumer owes:** nothing; a suite pinning `MODULES.OptionsComposeMaster` 1 re-pins 2. CharacterLedger and TradeCraft delete their `row.default = false` patch; MultiMeters, BankLedger and PremadeGroupsFilterExtension may drop `defaults.testMode`; every other `testModePath` host adds a *Reset all settings ends test mode* case and checks its bound set takes a value.
+
+### `needs`, the dependent tail on composed rows (LG-04)
+
+- **OptionsCompose minor 22** ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): `ColorPair`, `PositionBlock`, `FontGroup`, `BorderGroup` and `BarGroup` take `spec.needs = { label, where }` (or `needs = "<label>"`) and end every row they emit with options-ui-§21's ` Needs <label>.` (` Needs <label> (<where>).` with a location), after a `tooltips` override and after the class-color sentence on a swatch (G-29). `extra` rows and `MasterControls` take none (`OptionsComposeMaster.lua`, already at 2 on this release, shadows the field), no `disabledIf` is set, and without `needs` the rows are byte-identical. No member moves.
+- Tests: `tests/test_options_compose_needs.lua` (new, eleven cases); `tests/test_options_compose_follow.lua` re-pins compose 22.
+- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.OptionsCompose` 21 re-pins 22. Adopter: ConsumableMaster passes `needs = "Enable flyout"` to its flyout `ColorPair`; every other host with a composed group under a feature switch MAY pick it up at re-vendor (a SHOULD, never a blocker); BankLedger's hand-written companions already carry the wording.
+
+### The skin tooltips name the Skin tab's place (LG-05)
+
+- **OptionsCompose minor 22**, the same bump as LG-04 ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): Font flags' *From skin* tooltip reads *From skin follows Font outline on the General page > Skin* where it read *the Font outline setting on this addon's Skin tab*, and *Use the skin's font* and *Use the skin's texture* each end *The skin and its font (texture) are set on the General page > Skin.*, options-ui-§21's location form for the tab skinning-§3 fixes (G-47). *Use the skin's border* is unchanged. Wording only.
+- Tests: one case each in `tests/test_options_compose_flags.lua` and `tests/test_options_compose_skin.lua`.
+- **What a consumer owes:** nothing; a smoke row or test quoting the old words re-quotes them. AbsorbTracker and every skin-adopted host composing `FontGroup` or `BarGroup` pick up the wording with the re-vendor and no host edit.
+
+### The page band's AceGUI container (LG-06)
+
+- **OptionsHeader minor 2** ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): `O.PageHeader{ layout = "Flow" | "List" | "Fill" }` hands its builder a third argument, an AceGUI `SimpleGroup` the library parents to the band frame, shows explicitly (AceGUI's pool can hand one back hidden), sizes, re-flows on `OnSizeChanged` and releases one render late with that hook cleared, and returns it second (G-36). A library row widget (`O.IconChooser`, a `RenderGrid` make) draws into it. Without `layout` the builder gets exactly two arguments and nothing is acquired; without AceGUI it gets `nil`. `OptionsTabs.lua` does not move. No member moves.
+- Tests: `tests/test_options_header_layout.lua` (new, ten cases).
+- **The v1.129.0 Options document is whole again** ([docs](docs/api/Options/version-40.5.47.3.7.2.9.18.3.1.4.21.1.13.7.5.8.8.12.2.1.2.5.2-docs.md)): the LG-06 commit cut it from 4761 lines to 189, dropping its whole member reference. It is restored from `master`, with only the edits a superseded page takes: its Status, its Superseded by row and the appended Moving to section. Its Version key row also now states its own key (`40.5.47...`, where it said `39.5.46...` as shipped). `tests/test_api_page_integrity.lua` (new, two cases) closes the gap that let the cut through: `test_versioning` reads only the current page of each major, so it never checked that an older page still names every member its members json lists, or that a composite Version key row states its page's own key.
+- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.OptionsHeader` 1 re-pins 2. Adopters: ConsumableMaster, KickCD, QuickComms and RangeMaster replace their hand-built band `SimpleGroup`; PanelMaster adopts or records the decline.
+
+### `O.RefuseInCombat`, the combat refusal for a host's own confirmation (LG-07)
+
+- **Options minor 41** ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): `O.RefuseInCombat(kind, subject[, subject2])`, the library's combat refusal published for a host-owned act it cannot see, a settings-page StaticPopup's press and its `OnAccept` (options-ui-§2, G-37): true while the lock is on, with the gray notice once per combat and one `Cfg` line per refused text; false otherwise. An alias of `O.__combatRefused`, which stays, so no internal caller or probe moves.
+- Tests: `tests/test_options_refuse_combat.lua` (new, five cases).
+- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.Options` 40 re-pins 41. Adopters: ConsumableMaster, AuraMaster and CharacterLedger replace their own combat check and sentence in a confirmation's press and `OnAccept`; every other host with a settings-page StaticPopup sweeps its confirmations.
+
+### A section heading in a bespoke editor (LG-08)
+
+- **OptionsWidgets minor 48** ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): `O.Section(ctx, label, { parent = container })` draws the gap, the Heading and the bottom spacer into an AceGUI container a bespoke editor draws into, at the page's constants and through `O.AddSpacer`, and never makes the page scroll; the top gap comes only with `gapAbove`, since `ctx.lastGroup` tracks the page (options-ui-§7 U-05e, G-38). A parent with no `AddChild` falls back to the page; without `parent` nothing changes. No member moves.
+- Tests: `tests/test_options_section_parent.lua` (new, six cases).
+- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.OptionsWidgets` 47 re-pins 48. Adopter: PanelMaster replaces its hand-built `editorHeading`.
+
+### A row with no subgroup after a subsection is reported (LG-09)
+
+- **OptionsFlow minor 4** ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): the flow engine reports, through `geterrorhandler` and once per group per render, a drawn row with no `subgroup` that follows a subsection in the same group, which draws under that subsection's heading against options-ui-§7 (G-39). The row still draws where it did. A leading row, a new group's first row, and a `skipRender` or `shownWhen`-hidden row are never reported.
+- Tests: `tests/test_options_flow.lua` (six new cases).
+- **What a consumer owes:** a page carrying such a row now raises a Lua error report when opened; fix the row (a `subgroup`, or above the first subsection). LootHistory's six *Toasts > Behavior* rows are the known case. Every host that vendors `LibKa0s-Options-1.0` opens each settings page, headless or in-game, after the v1.130.0 re-vendor and fixes any row the report names. A suite pinning `MODULES.OptionsFlow` 3 re-pins 4.
+
+### The call-out's tag line (LG-10)
+
+- **Callout minor 8** ([docs](docs/api/Callout/version-8.1.1.7-docs.md)): `Show(what, { tag })`, `Countdown{ tag }` and a custom entry's `tag` draw a second, smaller line under the word (its face, flags, shadow and kind color, at 0.45 of its size, on the content frame, so it animates, holds and fades with it), and a stock key keeps its voice line (G-16): preview-mode (WowAddonStandards v2.129.0) has a test or simulated call-out carry the mode's tag in its own text, where through minor 7 only a custom entry could, giving up the pack line. A countdown's tag rides every number and the finish (a custom finish's own wins); `opts.tag` overrides a custom entry's; anything but a non-empty string is ignored; every present without one, `Hide` and the end of the fade clear the line. `Stats()` gains `tag`. No member moves; the manifest differs only in its key.
+- Toast: [version 5](docs/api/Toast/version-5-docs.md) gains a note, *A test toast carries the mode's tag in its own text*: the host's `build` draws it. Docs only, so Toast's minor does not move.
+- Tests: `tests/test_callout_tag.lua` (new, ten cases); `tests/test_callout.lua` re-pins Callout 8.
+- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.Callout` 7 re-pins 8. Adopters: CombatTrail's `Countdown.SampleSay` passes `tag`; CharacterLedger and CombatTrail tag their test toasts in `build`; any other Callout host whose test mode or simulation says a sample word passes `tag`.
+
+### The waypoint arrow's sample carries its own strip (LG-11)
+
+- **WaypointArrow minor 4** ([docs](docs/api/WaypointArrow/version-4.3-docs.md)): the descriptor's `sampleStrip` (`true`, the strip's text, or `{ text, icon }`) has `ShowSample` dock one `TestStrip` on the arrow's frame (`kind = "test"`, `dock = "hud"`, `target` the frame, in the `skin` owner's look) and show it, reused on every later sample; `HideSample` hides it before a waiting target is pointed at again, and `Suspend` and a take-down with no sample hide it too (G-20): preview-mode's *Where the strip sits* has a HUD display drawing test data carry a docked strip (anti-pattern #97), and every host that used the sample drew and hid its own. The text: the string, the table's `text`, `d.strings.SAMPLE_STRIP`, then the new `STRINGS.SAMPLE_STRIP` (*Test mode: the waypoint arrow shows a sample*). No Widgets major (or one without `TestStrip`) is no strip and no error. New: `SampleStrip()` (instance) and `Stats().sampleStrip`. Unset, nothing differs; `WaypointArrowSettings.lua` does not move. `WaypointArrow.lua`'s band trigger fired (1273 -> 1307 lines, a function added) and its `RESULTS.md` Disposition cell is re-ruled 2026-12-09 (seam unchanged; trigger 1350 lines, or the next minor that adds a function).
+- Tests: `tests/test_waypoint_arrow_sample_strip.lua` (new, nine cases); `tests/test_waypoint_arrow.lua` re-pins WaypointArrow 4.
+- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.WaypointArrow` 3 re-pins 4, and a stub of the instance gains `SampleStrip`. Adopters: TradeCraft and CharacterLedger pass `sampleStrip` and delete their own strip and its hide, never both.
+
+### The secret installers reach the mock env (LG-12)
+
+- **Kit revision 73** ([docs](docs/api/testkit/version-73-docs.md)): `Kit.installSecretValue(env)` also rawsets `env.issecretvalue`, so a chunk loaded through `Loader.makeEnv` sees it although the mock defines the name, and its restore puts back both prior values, nil included; with no argument it is unchanged. New `Kit.installSecretType(env)` shadows `type` on that mock table alone, answering a wrapper's underlying type, with a restore; no env raises, and `_G.type` is never touched. `Kit.expose` publishes `SECRET_ERROR`, `secret`, `isSecret`, `reveal` and both installers, each only where the runner left the key nil (G-22). No LibStub minor moves.
+- Tests: `tests/test_kit_secrets.lua` gains six cases; `tests/test_kit_inventory.lua` pins revision 73.
+- **What a consumer owes:** the whole-folder re-vendor of `tests/_kit/`; a suite pinning `KIT_VERSION` 72 re-pins 73. Adopters: PanelMaster replaces its `clientType` shadow with `T.installSecretType(M)`; PartyFrameEnhanced replaces its `mocks.issecretvalue` nil dance with `T.installSecretValue(mocks)`; runners that thread `Kit`, `secret` or `reveal` through may drop the line.
+
+### The prose gate skips the seed-research, test-sim and settings-rework stores (LG-13)
+
+- **Kit revision 73** (the same revision as LG-12, [docs](docs/api/testkit/version-73-docs.md)): `prose_lists.lua`'s `SKIPPED_DIRS` adds `docs/seed-research/` (named frozen by documentation-§3 since standard v2.122.0, which the kit missed), `docs/test-sim/` and `docs/settings-rework/` (named at v2.129.0). `SCAN_BACK` is unchanged; `docs/testing.md` is still read. The kit README's *What it reads* names the three (G-23).
+- Tests: `prose_selftests.lua` gains one case; `tests/test_kit_prose.lua` gains five.
+- **What a consumer owes:** the whole-folder re-vendor; the gate only skips more. A `skipDirs` entry naming one of the three is disclosed as suppressing nothing: TradeCraft deletes its `docs/test-sim/` waiver; KickCD and every host keeping `docs/test-sim/` or `docs/settings-rework/` name both stores in its Documentation map's out-of-scope sentence.
+
+### Three functions under the release gate's CCN 15 (LG-REL)
+
+- The first release run, `docs/automated-tests/20261209-155446/`, read three functions above CCN 15, all written in this release; the tag's gate is zero (`automated-tests-§3`). Each is split with no behavior change, and no minor or kit revision moves again: `O.PageHeader` (16) hands the builder's call and its report to `runBuilder` (OptionsHeader minor 2, already moved); OptionsCompose's `emit` (16) hands the per-leaf label, default, tooltip and `needs` tail to `decorate` (OptionsCompose minor 22, already moved); WaypointArrow's `sampleStrip` (17) builds the strip's options in `stripOpts` (WaypointArrow minor 4, already moved). No member moves, so no manifest changes.
+- Tests: none new; the existing cases (`tests/test_options_header_layout.lua` and the header-band suites, `tests/test_options_compose*.lua`, `tests/test_waypoint_arrow_sample_strip.lua`) pass unchanged.
+
+Release gate (`docs/automated-tests/20261209-160439/`): lint pass, 0/0 in 491 files;
+tests pass, 6280 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Refreshed — Sim 8, SimPanel 13 and SimPanelRender 6 (`a1514d5e`: `panel.close = "session"`, opt-in) and the in-place correction of the Sim 7.3.12.5 document (`b3437fda`) re-read against `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` (`test_sim_doc_contract.lua` new, `test_sim_panel_close.lua` ten cases more) and `docs/api/Sim/version-8.3.13.6-docs.md`; Widgets does not move, so `W.TestStrip` and `tests/test_widgets_teststrip.lua` are unchanged, WaypointArrow's opt-in `sampleStrip` its one new caller. Hosts for step 8: KickCD as adopter, BankLedger and RangeMaster as MAY, and LootHistory, BankLedger, KickCD, DropWatcher, RangeMaster, Skill Master and AbsorbTracker for the contract re-read.
+
 ## v1.129.0 — 2026-12-08
 
 Opened 2026-12-08 on `feat/2026-12-08-collection-sweep`: milestone M3 of the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/01_SPEC.md` §3), one release for the issues, the library changes born of addon findings and LibKa0s's own findings. Each entry below names its item.

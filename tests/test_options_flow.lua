@@ -896,3 +896,100 @@ function()
   assertEqual(row.children[1].relativeWidth, O.BUTTON_PAIR_REL,
     "a lone button still takes the pair's width, so it lines up with every other page's")
 end)
+
+-- ── a row with no subgroup after a subsection is reported (OptionsFlow minor 4, LG-09) ──────────
+--
+-- options-ui-§7 lets only a leading master switch (and the note explaining it) sit unheaded, and the
+-- engine drew a no-subgroup row that follows a subsection under that subsection's heading with no
+-- word: startSubgroup returns early on a nil subgroup and the tracker stays set (LootHistory shipped
+-- six such rows under Toasts > Behavior). Minor 4 reports it through geterrorhandler, once per group
+-- per render, and draws exactly as before (G-39 of Ka0sAddonsCommonTasks
+-- docs/2026-12-09-ADDON_POLISH/).
+
+--- Run `fn(errors)` with a recording geterrorhandler, put back however it ends.
+local function withErrorHandler(fn)
+  local saved = T.mocks.geterrorhandler
+  local errors = {}
+  T.mocks.geterrorhandler = function() return function(e) errors[#errors + 1] = tostring(e) end end
+  local ok, err = pcall(fn, errors)
+  T.mocks.geterrorhandler = saved
+  if not ok then error(err, 0) end
+end
+
+test("flow: a no-subgroup row after a subsection is reported once, and still drawn under it", function()
+  -- red under: OptionsFlow minor 3, which draws it there without a word.
+  withErrorHandler(function(errors)
+    local O, _, ctx = bench()
+    O.RenderRows(ctx, {
+      { path = "x1", group = "Behavior", subgroup = "On screen", type = "bool", label = "Shown" },
+      { path = "x2", group = "Behavior", type = "bool", label = "Stray" },
+    }, nil, nil, { noHeadings = true })
+    assertEqual(#errors, 1, "one report")
+    assertTrue(errors[1]:find("'x2'", 1, true) ~= nil, "names the row: " .. errors[1])
+    assertTrue(errors[1]:find("'On screen'", 1, true) ~= nil, "names the subsection")
+    assertTrue(errors[1]:find("'Behavior'", 1, true) ~= nil, "names the group")
+    assertEqual(table.concat(headings(ctx), "|"), "On screen", "rendering unchanged: no new heading")
+    assertTrue(Fixture.rowWithLabel(ctx.scroll, "Stray") ~= nil, "the row is still drawn")
+  end)
+end)
+
+test("flow: a leading no-subgroup row before the first subsection is not reported", function()
+  -- red under: reporting the master switch options-ui-§7 allows unheaded.
+  withErrorHandler(function(errors)
+    local O, _, ctx = bench()
+    O.RenderRows(ctx, {
+      { path = "m", group = "G", type = "bool", label = "Enable" },
+      { path = "s", group = "G", subgroup = "Look", type = "bool", label = "Look one" },
+    }, nil, nil, { noHeadings = true })
+    assertEqual(#errors, 0)
+  end)
+end)
+
+test("flow: a no-subgroup row opening a new group is not reported", function()
+  -- red under: the tracker read across a group boundary, where startGroup resets it.
+  withErrorHandler(function(errors)
+    local O, _, ctx = bench()
+    O.RenderRows(ctx, {
+      { path = "a", group = "A", subgroup = "Sub", type = "bool", label = "A one" },
+      { path = "b", group = "B", type = "bool", label = "B one" },
+    }, nil, nil, { noHeadings = true })
+    assertEqual(#errors, 0)
+  end)
+end)
+
+test("flow: skipRender and shownWhen-hidden rows with no subgroup are not reported", function()
+  -- red under: a report for a row the engine never draws.
+  withErrorHandler(function(errors)
+    local O, _, ctx = bench()
+    O.RenderRows(ctx, {
+      { path = "a", group = "G", subgroup = "Sub", type = "bool", label = "A one" },
+      { path = "h", group = "G", type = "bool", label = "Host drawn", skipRender = true },
+      { path = "w", group = "G", type = "bool", label = "Hidden",
+        shownWhen = { path = "locked", value = "never" } },
+    }, nil, nil, { noHeadings = true })
+    assertEqual(#errors, 0)
+  end)
+end)
+
+test("flow: two strays in one group are one report per render, and a second render reports again", function()
+  -- red under: a flood of one report per row, or a once-ever ledger that hides the next render.
+  withErrorHandler(function(errors)
+    local O, _, ctx = bench()
+    local rows = {
+      { path = "a", group = "G", subgroup = "Sub", type = "bool", label = "A one" },
+      { path = "s1", group = "G", type = "bool", label = "Stray one" },
+      { path = "s2", group = "G", type = "bool", label = "Stray two" },
+    }
+    O.RenderRows(ctx, rows, nil, nil, { noHeadings = true })
+    assertEqual(#errors, 1, "one per group per render")
+    O.ClearScroll(ctx)
+    O.RenderRows(ctx, rows, nil, nil, { noHeadings = true })
+    assertEqual(#errors, 2, "the next render reports again")
+  end)
+end)
+
+test("flow: OptionsFlow is at minor 4 or later", function()
+  -- red under: the report landing without its bump.
+  assertTrue(lib.MODULES.OptionsFlow >= 4)
+end)
+
