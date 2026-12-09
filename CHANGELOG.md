@@ -10,14 +10,17 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## Unreleased
+## v1.130.0 — 2026-12-09
 
-Work toward LibKa0s v1.130.0 on `feat/2026-12-09-addon-polish` (the LG work list of Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/GAPS.md`). Entries only: the version block, the release heading and its date are the release step's, which folds these entries into it.
+Opened 2026-12-09 on `feat/2026-12-09-addon-polish`: the LG work list of the 2026-12-09 addon polish (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/GAPS.md`, *LG work list*), thirteen items born of the addons' gap rows, released together with WowAddonStandards v2.129.0, whose preview-mode and options-ui rulings several of them carry. Each entry below names its item and its gap. **Consumers: every Ka0s addon re-vendors in this run's P4 follow-up**; each entry's *What a consumer owes* names the hosts that adopt or re-check, from that gap's consumer list.
+
+Versions in this block: `LibKa0s-Options-1.0` key **41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2** (Options minor 41, OptionsWidgets minor 48, OptionsFlow minor 4, OptionsHeader minor 2, OptionsCompose minor 22, OptionsComposeMaster minor 2); `LibKa0s-Sim-1.0` key **8.3.13.6** (Sim minor 8, SimPanel minor 13, SimPanelRender minor 6); `LibKa0s-Callout-1.0` key **8.1.1.7** (Callout minor 8); `LibKa0s-WaypointArrow-1.0` key **4.3** (WaypointArrow minor 4); every file not named here at its v1.129.0 minor, and the test kit at revision **73**. No payload file is added, no major is new, and no `NEEDS_*` floor rises.
 
 ### The Sim document's host contract follows preview-mode (LG-01)
 
 - A correction to the current document, [version 7.3.12.5](docs/api/Sim/version-7.3.12.5-docs.md), made in place (G-02): the host wiring and H7 name the three surfaces onto one handler (the `sim` verb, the launcher's *Sim mode* entry, the Master-controls *Sim mode* checkbox) and no key binding; the C.11 ruling is *Unsaved (C.11, narrowed)*, so the step delay may be read from the host's own options-ui-§21 row; H8 and the marker row name the docked cyan `TestStrip`; H5 and the refusal row refuse in combat, an instance and a group in every host, with preview-mode's own waiver; *What a consumer owes* says a library-absent host draws no named sample person; two *What is not here* rows reworded. `SimTimeline.lua`'s two comments that repeated the old wording are reworded, comments only, so no minor moves.
 - Tests: `tests/test_sim_doc_contract.lua` (new, three cases, red before the edit).
+- **What a consumer owes:** nothing in code; no minor moves. A host whose own docs restate the old contract re-reads it at the v1.130.0 re-vendor: LootHistory rewrites its `docs/simulator.md` H7 and H8 rows to the corrected H7, H8 and H5; BankLedger, KickCD, Skill Master and AbsorbTracker re-read their host-contract restatement (KickCD also confirms its library-absent sample draws no named person); DropWatcher closes the Upstream items of its `docs/test-sim/2026-12-09/03_FIX_LIST.md`; RangeMaster re-checks that its refusal covers combat, an instance and a group, all three (G-02).
 
 ### A step-panel pin that follows the session (LG-02)
 
@@ -35,13 +38,13 @@ Work toward LibKa0s v1.130.0 on `feat/2026-12-09-addon-polish` (the LG work list
 
 - **OptionsCompose minor 22** ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): `ColorPair`, `PositionBlock`, `FontGroup`, `BorderGroup` and `BarGroup` take `spec.needs = { label, where }` (or `needs = "<label>"`) and end every row they emit with options-ui-§21's ` Needs <label>.` (` Needs <label> (<where>).` with a location), after a `tooltips` override and after the class-color sentence on a swatch (G-29). `extra` rows and `MasterControls` take none (`OptionsComposeMaster.lua`, already at 2 on this release, shadows the field), no `disabledIf` is set, and without `needs` the rows are byte-identical. No member moves.
 - Tests: `tests/test_options_compose_needs.lua` (new, eleven cases); `tests/test_options_compose_follow.lua` re-pins compose 22.
-- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.OptionsCompose` 21 re-pins 22. Adopter: ConsumableMaster passes `needs = "Enable flyout"` to its flyout `ColorPair`.
+- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.OptionsCompose` 21 re-pins 22. Adopter: ConsumableMaster passes `needs = "Enable flyout"` to its flyout `ColorPair`; every other host with a composed group under a feature switch MAY pick it up at re-vendor (a SHOULD, never a blocker); BankLedger's hand-written companions already carry the wording.
 
 ### The skin tooltips name the Skin tab's place (LG-05)
 
 - **OptionsCompose minor 22**, the same bump as LG-04 ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): Font flags' *From skin* tooltip reads *From skin follows Font outline on the General page > Skin* where it read *the Font outline setting on this addon's Skin tab*, and *Use the skin's font* and *Use the skin's texture* each end *The skin and its font (texture) are set on the General page > Skin.*, options-ui-§21's location form for the tab skinning-§3 fixes (G-47). *Use the skin's border* is unchanged. Wording only.
 - Tests: one case each in `tests/test_options_compose_flags.lua` and `tests/test_options_compose_skin.lua`.
-- **What a consumer owes:** nothing; a smoke row or test quoting the old words re-quotes them.
+- **What a consumer owes:** nothing; a smoke row or test quoting the old words re-quotes them. AbsorbTracker and every skin-adopted host composing `FontGroup` or `BarGroup` pick up the wording with the re-vendor and no host edit.
 
 ### The page band's AceGUI container (LG-06)
 
@@ -66,7 +69,7 @@ Work toward LibKa0s v1.130.0 on `feat/2026-12-09-addon-polish` (the LG work list
 
 - **OptionsFlow minor 4** ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): the flow engine reports, through `geterrorhandler` and once per group per render, a drawn row with no `subgroup` that follows a subsection in the same group, which draws under that subsection's heading against options-ui-§7 (G-39). The row still draws where it did. A leading row, a new group's first row, and a `skipRender` or `shownWhen`-hidden row are never reported.
 - Tests: `tests/test_options_flow.lua` (six new cases).
-- **What a consumer owes:** a page carrying such a row now raises a Lua error report when opened; fix the row (a `subgroup`, or above the first subsection). LootHistory's six *Toasts > Behavior* rows are the known case. A suite pinning `MODULES.OptionsFlow` 3 re-pins 4.
+- **What a consumer owes:** a page carrying such a row now raises a Lua error report when opened; fix the row (a `subgroup`, or above the first subsection). LootHistory's six *Toasts > Behavior* rows are the known case. Every host that vendors `LibKa0s-Options-1.0` opens each settings page, headless or in-game, after the v1.130.0 re-vendor and fixes any row the report names. A suite pinning `MODULES.OptionsFlow` 3 re-pins 4.
 
 ### The call-out's tag line (LG-10)
 
@@ -91,7 +94,7 @@ Work toward LibKa0s v1.130.0 on `feat/2026-12-09-addon-polish` (the LG work list
 
 - **Kit revision 73** (the same revision as LG-12, [docs](docs/api/testkit/version-73-docs.md)): `prose_lists.lua`'s `SKIPPED_DIRS` adds `docs/seed-research/` (named frozen by documentation-§3 since standard v2.122.0, which the kit missed), `docs/test-sim/` and `docs/settings-rework/` (named at v2.129.0). `SCAN_BACK` is unchanged; `docs/testing.md` is still read. The kit README's *What it reads* names the three (G-23).
 - Tests: `prose_selftests.lua` gains one case; `tests/test_kit_prose.lua` gains five.
-- **What a consumer owes:** the whole-folder re-vendor; the gate only skips more. A `skipDirs` entry naming one of the three is disclosed as suppressing nothing: TradeCraft deletes its `docs/test-sim/` waiver.
+- **What a consumer owes:** the whole-folder re-vendor; the gate only skips more. A `skipDirs` entry naming one of the three is disclosed as suppressing nothing: TradeCraft deletes its `docs/test-sim/` waiver; KickCD and every host keeping `docs/test-sim/` or `docs/settings-rework/` name both stores in its Documentation map's out-of-scope sentence.
 
 ## v1.129.0 — 2026-12-08
 
