@@ -67,6 +67,13 @@ Work toward LibKa0s v1.130.0 on `feat/2026-12-09-addon-polish` (the LG work list
 - Tests: `tests/test_options_flow.lua` (six new cases).
 - **What a consumer owes:** a page carrying such a row now raises a Lua error report when opened; fix the row (a `subgroup`, or above the first subsection). LootHistory's six *Toasts > Behavior* rows are the known case. A suite pinning `MODULES.OptionsFlow` 3 re-pins 4.
 
+### The call-out's tag line (LG-10)
+
+- **Callout minor 8** ([docs](docs/api/Callout/version-8.1.1.7-docs.md)): `Show(what, { tag })`, `Countdown{ tag }` and a custom entry's `tag` draw a second, smaller line under the word (its face, flags, shadow and kind color, at 0.45 of its size, on the content frame, so it animates, holds and fades with it), and a stock key keeps its voice line (G-16): preview-mode (WowAddonStandards v2.129.0) has a test or simulated call-out carry the mode's tag in its own text, where through minor 7 only a custom entry could, giving up the pack line. A countdown's tag rides every number and the finish (a custom finish's own wins); `opts.tag` overrides a custom entry's; anything but a non-empty string is ignored; every present without one, `Hide` and the end of the fade clear the line. `Stats()` gains `tag`. No member moves; the manifest differs only in its key.
+- Toast: [version 5](docs/api/Toast/version-5-docs.md) gains a note, *A test toast carries the mode's tag in its own text*: the host's `build` draws it. Docs only, so Toast's minor does not move.
+- Tests: `tests/test_callout_tag.lua` (new, ten cases); `tests/test_callout.lua` re-pins Callout 8.
+- **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.Callout` 7 re-pins 8. Adopters: CombatTrail's `Countdown.SampleSay` passes `tag`; CharacterLedger and CombatTrail tag their test toasts in `build`; any other Callout host whose test mode or simulation says a sample word passes `tag`.
+
 ## v1.129.0 — 2026-12-08
 
 Opened 2026-12-08 on `feat/2026-12-08-collection-sweep`: milestone M3 of the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/01_SPEC.md` §3), one release for the issues, the library changes born of addon findings and LibKa0s's own findings. Each entry below names its item.

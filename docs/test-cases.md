@@ -1477,7 +1477,7 @@ Total.
 
 ### test_callout.lua (52)
 
-- callout: the major loads at minor 7 and reports its primary file
+- callout: the major loads at minor 8 and reports its primary file
 - callout: without Core the major is absent (no NewLibrary)
 - callout: New refuses a descriptor without a db, naming it
 - callout: a method called on something that is not an instance raises
@@ -1702,6 +1702,19 @@ Total.
 - callout glow: AuraMaster's two columns; the swatch and its class companion never dim
 - callout glow: the one tab's Look draws the Glow rows beside Colors, and a write reaches the halo
 - callout glow: the plain build draws the intensity as a percent
+
+### test_callout_tag.lua (10)
+
+- callout tag: the major loads at minor 8
+- callout tag: Show(key, { tag }) draws the tag under the word and keeps the stock voice line
+- callout tag: the tag is drawn in the word's kind color, smaller than the word
+- callout tag: a following Show with no tag hides the tag line
+- callout tag: Countdown{ tag } carries the tag on every number and on the finish
+- callout tag: a countdown without a tag draws none
+- callout tag: a non-string or empty tag is ignored
+- callout tag: a custom entry's own tag is drawn, and opts.tag overrides it
+- callout tag: Stats().tag reflects the current entry, and Hide and the fade clear it
+- callout tag: the unlocked sample draws no tag
 
 ### test_waypoint_arrow.lua (37)
 
@@ -7212,6 +7225,7 @@ Total.
 | test_callout_schema.lua | 25 |
 | test_callout_layout.lua | 18 |
 | test_callout_glow.lua | 16 |
+| test_callout_tag.lua | 10 |
 | test_waypoint_arrow.lua | 37 |
 | test_waypoint_arrow_settings.lua | 15 |
 | test_waypoint_arrow_text.lua | 17 |
@@ -7443,4 +7457,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6245** |
+| **Total** | **6255** |

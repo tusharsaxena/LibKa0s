@@ -212,6 +212,21 @@ The host's stand-down calls `Clear()`; its profile reload calls `Refresh()`; its
 `PLAYER_REGEN_DISABLED` and `Release()` on `PLAYER_REGEN_ENABLED`, and its "the drop left the feed"
 path becomes `Remove(dropId)`.
 
+### A test toast carries the mode's tag in its own text
+
+*A note added with LibKa0s v1.130.0 (LG-10, G-16 of Ka0sAddonsCommonTasks
+`docs/2026-12-09-ADDON_POLISH/`); docs only, the Toast minor does not move.* preview-mode
+(WowAddonStandards v2.129.0, *Where the strip sits*, the toast and call-out bullet) rules that a toast
+or a toast stack drawn from test or simulated data carries no `TestStrip`: the head's frame changes as
+toasts come and go (`Frame()` answers the head, and followers hang off it), so a docked strip ends up
+on the wrong toast or over a follower. Each such toast **MUST** show the mode's localized tag (`TEST`,
+or `SIM` in a simulation) in its own visible text instead, in every layout it shows in. This major
+needs no member for that: the host already draws every toast's text in `build`, so the builder draws
+the tag in the toast's title or label line, off a flag the host puts on the payload (the sample it
+hands `Preview`, or the payload its simulation shows). A real toast that fires while test mode is on
+carries no tag. The stack's drag handle does not replace the tag, because the handle hides while the
+toasts still show.
+
 ### The degradation stub
 
 A host that degrades without the library (anti-pattern #47) carries a stub of the **instance**,
