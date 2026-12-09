@@ -310,26 +310,30 @@ end
 --- `spec.tooltips` (compose minor 10, options-ui-§16) is read here too, keyed by the canonical LEAF
 --- exactly as `labels` is, never by a `keys` rename: see withTooltip below for what it does. Then
 --- `spec.needs` (minor 22) appends its tail to whatever tooltip that left (THE DEPENDENT TAIL).
+-- The caller's per-leaf label, default and tooltip, then the `needs` tail (emit's second half).
+local function decorate(spec, row, leaf)
+  local labels   = spec.labels or EMPTY
+  local tooltips = spec.tooltips or EMPTY
+  local defaults = spec.defaults or EMPTY
+  if labels[leaf]   ~= nil then row.label   = labels[leaf]   end
+  if defaults[leaf] ~= nil then row.default = defaults[leaf] end
+  withTooltip(row, tooltips[leaf])
+  local tail = needsTail(spec)
+  if tail and type(row.tooltip) == "string" then row.tooltip = row.tooltip .. tail end
+end
+
 local function emit(spec, rows, leaf, row)
   local omit = spec.omit or EMPTY
   if omit[leaf] then return nil end
 
-  local keys     = spec.keys or EMPTY
-  local labels   = spec.labels or EMPTY
-  local tooltips = spec.tooltips or EMPTY
-  local defaults = spec.defaults or EMPTY
-
+  local keys = spec.keys or EMPTY
   local key = row.path or ((spec.prefix or "") .. (keys[leaf] or leaf))
   if spec.bind then bindRow(spec.bind, row, key) else row.path = key end
   row.page     = spec.page
   row.group    = spec.group
   row.subgroup = spec.subgroup
   row.order    = (tonumber(spec.order) or 0) + (#rows * ORDER_STEP)
-  if labels[leaf]   ~= nil then row.label   = labels[leaf]   end
-  if defaults[leaf] ~= nil then row.default = defaults[leaf] end
-  withTooltip(row, tooltips[leaf])
-  local tail = needsTail(spec)
-  if tail and type(row.tooltip) == "string" then row.tooltip = row.tooltip .. tail end
+  decorate(spec, row, leaf)
 
   rows[#rows + 1] = row
   return row

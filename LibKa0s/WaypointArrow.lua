@@ -1094,15 +1094,19 @@ end
 --- Minor 4: the sample's TestStrip, built once on the frame when the descriptor's `sampleStrip` asks
 --- for it and the Widgets major has TestStrip; nil otherwise. Its text is `sampleStrip` itself (a
 --- string) or its `text` (a table, beside `icon`), else `d.strings.SAMPLE_STRIP`, else STRINGS'.
+local function stripOpts(S, spec)
+  local own = type(spec) == "table" and spec.text or spec
+  return { kind = "test", owner = S.d.skin or S.d.addon, dock = "hud", target = S.frame,
+    text = type(own) == "string" and own or word(S, "SAMPLE_STRIP"),
+    icon = type(spec) == "table" and spec.icon or nil }
+end
+
 local function sampleStrip(S)
   local spec = S.d.sampleStrip
   if S.strip or not (spec == true or type(spec) == "string" or type(spec) == "table") then return S.strip end
   local W = resolve("LibKa0s-Widgets-1.0")
   if not (W and type(W.TestStrip) == "function") then return nil end
-  local own = type(spec) == "table" and spec.text or spec
-  local ok, strip = pcall(W.TestStrip, S.frame, { kind = "test", owner = S.d.skin or S.d.addon,
-    text = type(own) == "string" and own or word(S, "SAMPLE_STRIP"),
-    icon = type(spec) == "table" and spec.icon or nil, dock = "hud", target = S.frame })
+  local ok, strip = pcall(W.TestStrip, S.frame, stripOpts(S, spec))
   if not ok then return debugOut(S, "sample strip failed: " .. tostring(strip)) end
   S.strip = type(strip) == "table" and strip or nil
   return S.strip

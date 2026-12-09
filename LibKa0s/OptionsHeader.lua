@@ -132,6 +132,16 @@ function lib.__AttachHeader(O, h)
   --- call returns `frame, group`. Without it (or any other value) build(ctx, frame) as before and no
   --- group; with it but no AceGUI, build(ctx, frame, nil). Feature-detect with
   --- `lib.MODULES.OptionsHeader >= 2`.
+  -- The host's builder, pcall'd and reported (O.PageHeader's comment says why), handed the band's
+  -- group third only when `spec.layout` asked for one.
+  local function runBuilder(ctx, spec, frame, layout, group)
+    if type(spec.build) ~= "function" then return end
+    local ok, err
+    if layout then ok, err = pcall(spec.build, ctx, frame, group)
+    else ok, err = pcall(spec.build, ctx, frame) end
+    if not ok then print(lib.STRINGS.HEADER_FAILED:format(tostring(err))) end
+  end
+
   function O.PageHeader(ctx, spec)
     if not (ctx and ctx.chrome and spec) then return nil end
     local height = tonumber(spec.height)
@@ -169,12 +179,7 @@ function lib.__AttachHeader(O, h)
     -- page under it rather than the block.
     local layout = LAYOUTS[spec.layout] and spec.layout or nil
     local group = layout and bandGroup(ctx, frame, layout) or nil
-    if type(spec.build) == "function" then
-      local ok, err
-      if layout then ok, err = pcall(spec.build, ctx, frame, group)
-      else ok, err = pcall(spec.build, ctx, frame) end
-      if not ok then print(lib.STRINGS.HEADER_FAILED:format(tostring(err))) end
-    end
+    runBuilder(ctx, spec, frame, layout, group)
     if group then group:DoLayout() end
     -- After the builder, not before: a builder that makes a Dropdown of its own must not be handed
     -- back the banner's, which may still be running its callback (see releaseStaleBanner).
