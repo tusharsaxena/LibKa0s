@@ -5546,8 +5546,9 @@ Total.
 - icon rule: W.IconText is inline markup cropped 5..59 of 64, at a size or the line's height
 - icon rule: the inline crop is what MarkText's full-art markup is not
 
-### test_options_compose_skin.lua (25)
+### test_options_compose_skin.lua (26)
 
+- compose skin: the font and texture companions say where the skin is set; the border's does not
 - compose skin: OptionsCompose is at minor 12 or later, and OptionsWidgets at 35 or later
 - compose skin: fromSkin = false emits exactly the rows the three groups did
 - compose skin: fromSkin appends one companion per picker, after the canonical rows
@@ -5574,11 +5575,12 @@ Total.
 - compose skin: the bar family governs the thickness, and fromSkin = true still does not
 - compose skin: flagsFromSkin = false leaves Font flags typed, for a host not drawing through S.FontFlags
 
-### test_options_compose_flags.lua (5)
+### test_options_compose_flags.lua (6)
 
 - compose flags: OptionsCompose is at minor 14 or later
 - compose flags: flagsFromSkin = false is minor 13's Font flags row
 - compose flags: flagsFromSkin leads with From skin and defaults to it
+- compose flags: From skin's tooltip names the Skin tab's place as an options-ui-§21 location
 - compose flags: fromSkin and flagsFromSkin together are the minimum font setting
 - compose flags: omit, keys, defaults and labels reach the From skin row
 
@@ -7330,8 +7332,8 @@ Total.
 | test_options_tooltip_fn.lua | 11 |
 | test_options_chrome_skin.lua | 15 |
 | test_icon_rule.lua | 12 |
-| test_options_compose_skin.lua | 25 |
-| test_options_compose_flags.lua | 5 |
+| test_options_compose_skin.lua | 26 |
+| test_options_compose_flags.lua | 6 |
 | test_options_compose_follow.lua | 13 |
 | test_options_throttle.lua | 4 |
 | test_perf_core.lua | 79 |
@@ -7402,4 +7404,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6216** |
+| **Total** | **6218** |

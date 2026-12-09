@@ -56,6 +56,25 @@ local function shape(rows)
   return table.concat(out, "\n")
 end
 
+test("compose skin: the font and texture companions say where the skin is set; the border's does not", function()
+  -- red under: compose minor 21, whose companions never said where the skin override lives (LG-05,
+  -- G-47 of Ka0sAddonsCommonTasks docs/2026-12-09-ADDON_POLISH/). The Skin tab has no border
+  -- override to point at, so Use the skin's border keeps its words.
+  local O = Fixture.new({ addonName = OWNER })
+  local function tipOf(rows, path)
+    for _, r in ipairs(rows) do if r.path == path then return r.tooltip end end
+  end
+  assertEqual(tipOf(O.FontGroup({ prefix = "t." }), "t.fontFromSkin"),
+    "Draw this text in the skin's font. The font picker is not read while this is on. The skin and its "
+    .. "font are set on the General page > Skin.")
+  assertEqual(tipOf(O.BarGroup({ prefix = "b." }), "b.barTextureFromSkin"),
+    "Draw this bar in the skin's texture. The texture picker is not read while this is on. The skin and "
+    .. "its texture are set on the General page > Skin.")
+  local border = tipOf(O.BorderGroup({ prefix = "b." }), "b.borderStyleFromSkin")
+  assertTrue(border ~= nil, "the border companion was emitted")
+  assertNil(border:find("General page", 1, true), "borderStyle unchanged")
+end)
+
 test("compose skin: OptionsCompose is at minor 12 or later, and OptionsWidgets at 35 or later", function()
   assertTrue(T.options.MODULES.OptionsCompose >= 12)
   assertTrue(T.options.MODULES.OptionsWidgets >= 35)

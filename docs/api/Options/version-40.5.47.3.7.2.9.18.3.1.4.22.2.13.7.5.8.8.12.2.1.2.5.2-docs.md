@@ -29,6 +29,18 @@
 
 Cases: `tests/test_options_compose_needs.lua` (new, eleven: every emitted row of each composer; the shorthand; after the class-color sentence; after a `tooltips` override; `where`; bad labels byte-identical; `extra` untouched; no `disabledIf`; `MasterControls` ignores it; the spec unwritten; the minor).
 
+## What changed at this version, too: the skin tooltips name the Skin tab's place (`LG-05`)
+
+Still `OptionsCompose.lua` **22** (one bump with `LG-04`; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-47). Wording only, library-owned (`options-ui-§16`), so no host rewrites it. The Skin tab's place is fixed (`skinning-§3`: a tab on the General page labeled *Skin*), so the composer writes it as `options-ui-§21`'s location, *the General page > Skin*, which is right whether or not the addon also has a General tab:
+
+- **Font flags' *From skin*** (`FontGroup`): *Outline and monochrome rendering. From skin follows Font outline on the General page > Skin; any other choice is drawn as picked.* It read *the Font outline setting on this addon's Skin tab*.
+- ***Use the skin's font*** and ***Use the skin's texture*** each gain a sentence: *The skin and its font are set on the General page > Skin.* / *The skin and its texture are set on the General page > Skin.*
+- ***Use the skin's border*** is unchanged: the Skin tab has no border override.
+- No signature, key, default or stored path moves; `tooltips` still replaces a row's whole tooltip. `LibKa0s-WaypointArrow-1.0`'s settings carry their own copies of these words, untouched here.
+- **What a consumer owes at its re-vendor:** nothing in its source. A host smoke row or test that quotes the old tooltip re-quotes it.
+
+Cases: `tests/test_options_compose_flags.lua` (*From skin's tooltip names the Skin tab's place*), `tests/test_options_compose_skin.lua` (*the font and texture companions say where the skin is set; the border's does not*).
+
 ## What changed at this version, too: Reset all settings ends test mode (`LG-03`)
 
 `OptionsComposeMaster.lua` 1 -> **2** (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-11). The *Test mode* row `O.MasterControls` emits for `testModePath` declares **`default = false`** beside `sessionOnly = true`, as the *Sim mode* row from the same composer always has. options-ui-§15 ends test mode on Reset all settings "because the row declares `default = false`", and `LibKa0s-Schema-1.0`'s `S.ApplyDefault` restores nothing for a nil default, so through minor 1 a host that bound the composed row as given stayed in test mode after the reset.
@@ -4464,11 +4476,13 @@ An even row count plus `startsLine` on rows 1 and 3 is what makes that layout pa
 than a property of how many rows happen to precede the block. **From C20** the block follows the skin
 unless `fromSkin = false`: it ends with `fontFromSkin`, `fontColorFromSkin` and `fontShadowFromSkin`
 (three bools defaulting true; Font shadow disabled while its companion is on, the swatch never), and
-Font flags leads with *From skin* unless `flagsFromSkin = false`. **From C12** `fromSkin = true` appends
+Font flags leads with *From skin* unless `flagsFromSkin = false`. **From C22** *Use the skin's font*'s
+tooltip ends *The skin and its font are set on the General page > Skin.* **From C12** `fromSkin = true` appends
 `fontFromSkin` on a line of its own; see [Following the skin in the group composers](#following-the-skin-in-the-group-composers-c12-w35).
 
 **From C14** `flagsFromSkin = true` leads `fontFlags` with *From skin* (`"@skin"`, the Skin major's
-`FROM_SKIN`) and makes it the default; its tooltip says what it follows. The host draws with the Skin
+`FROM_SKIN`) and makes it the default; its tooltip says what it follows, since **C22** as an
+`options-ui-§21` location: *From skin follows Font outline on the General page > Skin*. The host draws with the Skin
 facade's `S.FontFlags(stored)` (`LibKa0s-Skin-1.0` SkinPaintExtras minor 7), which answers a picked
 flag as stored and resolves From skin through the owner's *Font outline*. With `fromSkin = true` as
 well, the block is the minimum font setting every element carries (ruling D-07 of Ka0sAddonsCommonTasks
@@ -4491,7 +4505,10 @@ the style's companion; `fromSkin = false` emits neither, `colorFromSkin = false`
 `barTexture` (`Ka0sMedia_Statusbar`), `barAlpha` (*Bar opacity*, a percentage), `barColor`,
 `useClassColorBar`. **From C12** `fromSkin = true` appends `barTextureFromSkin` after them. **From C20**
 no `fromSkin` is `true`, and `barColorFromSkin` (*Use the skin's color*, default true, the swatch left
-live) follows it; `fromSkin = false` emits neither, `colorFromSkin = false` the color's alone.
+live) follows it; `fromSkin = false` emits neither, `colorFromSkin = false` the color's alone. **From
+C22** *Use the skin's texture*'s tooltip ends *The skin and its texture are set on the General page >
+Skin.*; *Use the skin's border* (`O.BorderGroup`) keeps its words, since the Skin tab has no border
+override to point at.
 
 A host whose *Bar opacity* is applied to more than the fill (AbsorbTracker's, to the whole frame)
 keeps the canonical label and passes `tooltips = { barAlpha = "..." }` (**C10**, `options-ui-§16`);

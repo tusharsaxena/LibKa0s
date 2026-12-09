@@ -37,6 +37,12 @@ Work toward LibKa0s v1.130.0 on `feat/2026-12-09-addon-polish` (the LG work list
 - Tests: `tests/test_options_compose_needs.lua` (new, eleven cases); `tests/test_options_compose_follow.lua` re-pins compose 22.
 - **What a consumer owes:** nothing unless it adopts; a suite pinning `MODULES.OptionsCompose` 21 re-pins 22. Adopter: ConsumableMaster passes `needs = "Enable flyout"` to its flyout `ColorPair`.
 
+### The skin tooltips name the Skin tab's place (LG-05)
+
+- **OptionsCompose minor 22**, the same bump as LG-04 ([docs](docs/api/Options/version-40.5.47.3.7.2.9.18.3.1.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md)): Font flags' *From skin* tooltip reads *From skin follows Font outline on the General page > Skin* where it read *the Font outline setting on this addon's Skin tab*, and *Use the skin's font* and *Use the skin's texture* each end *The skin and its font (texture) are set on the General page > Skin.*, options-ui-§21's location form for the tab skinning-§3 fixes (G-47). *Use the skin's border* is unchanged. Wording only.
+- Tests: one case each in `tests/test_options_compose_flags.lua` and `tests/test_options_compose_skin.lua`.
+- **What a consumer owes:** nothing; a smoke row or test quoting the old words re-quotes them.
+
 ## v1.129.0 — 2026-12-08
 
 Opened 2026-12-08 on `feat/2026-12-08-collection-sweep`: milestone M3 of the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/01_SPEC.md` §3), one release for the issues, the library changes born of addon findings and LibKa0s's own findings. Each entry below names its item.

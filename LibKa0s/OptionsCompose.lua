@@ -88,6 +88,9 @@ local COMPOSE_MINOR = 22
 -- or " Needs <label> (<where>).", to every row it emits, after `labels` / `defaults` / `tooltips` and
 -- after the class-color sentence on a swatch (THE DEPENDENT TAIL, below). `extra` rows and
 -- MasterControls take none, and no `disabledIf` is set. Without `needs` the rows are byte-identical.
+-- Also minor 22 (LG-05, G-47 of the same bundle): Font flags' From skin tooltip and the font and bar
+-- texture companions name the Skin tab as options-ui-§21's location, "the General page > Skin"; the
+-- border companion keeps its words (the Skin tab has no border override). Wording only.
 -- Paired on the SHELL's minor as well as this file's own — see OptionsScroll.lua for why the
 -- file's own counter is not enough.
 if lib.__composeMinor and lib.__composeMinor >= COMPOSE_MINOR
@@ -173,8 +176,11 @@ local FONT_FLAGS_SKIN = { [FLAGS_FROM_SKIN] = "From skin" }
 for k, v in pairs(FONT_FLAGS) do FONT_FLAGS_SKIN[k] = v end
 local FONT_FLAGS_SKIN_SORT = { FLAGS_FROM_SKIN }
 for _, k in ipairs(FONT_FLAGS_SORT) do FONT_FLAGS_SKIN_SORT[#FONT_FLAGS_SKIN_SORT + 1] = k end
-local FLAGS_SKIN_TIP = "Outline and monochrome rendering. From skin follows the Font outline setting on "
-  .. "this addon's Skin tab; any other choice is drawn as picked."
+-- The Skin tab's place is fixed (skinning-§3: a tab on the General page labeled Skin), so its
+-- options-ui-§21 location is a constant, and "the General page > Skin" is right whether or not the
+-- addon also has a General tab (minor 22, LG-05).
+local FLAGS_SKIN_TIP = "Outline and monochrome rendering. From skin follows Font outline on the General "
+  .. "page > Skin; any other choice is drawn as picked."
 
 -- General visibility is a DROPDOWN and not a boolean (options-ui-§15): a boolean can only ever
 -- answer two of the four, which is why every addon that shipped a "show only in combat" checkbox
@@ -431,12 +437,14 @@ local SKIN_PICK = { font = "Ka0s Prototype", borderStyle = "None", barTexture = 
 -- with and the companion's words.
 local FROM_SKIN = {
   font = { token = "hud.font", label = "Use the skin's font",
-    tooltip = "Draw this text in the skin's font. The font picker is not read while this is on." },
+    tooltip = "Draw this text in the skin's font. The font picker is not read while this is on. The skin "
+      .. "and its font are set on the General page > Skin." },
   borderStyle = { token = "bar.borderStyle", label = "Use the skin's border",
     tooltip = "Draw this border in the skin's border style. A skin with no border style of its own "
       .. "leaves it to the border picker and Show border." },
   barTexture = { token = "bar.texture", label = "Use the skin's texture",
-    tooltip = "Draw this bar in the skin's texture. The texture picker is not read while this is on." },
+    tooltip = "Draw this bar in the skin's texture. The texture picker is not read while this is on. The "
+      .. "skin and its texture are set on the General page > Skin." },
 }
 
 -- The two tokens a skin's None hands back to the player (Skin:Resolve, Skin minor 15).

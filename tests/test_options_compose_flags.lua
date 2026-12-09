@@ -65,6 +65,17 @@ test("compose flags: flagsFromSkin leads with From skin and defaults to it", fun
   assertEqual(#O.FONT_FLAGS_SORT, 5, "nor its order")
 end)
 
+test("compose flags: From skin's tooltip names the Skin tab's place as an options-ui-§21 location", function()
+  -- red under: compose minor 21's "the Font outline setting on this addon's Skin tab", which is no
+  -- location string (LG-05, G-47 of Ka0sAddonsCommonTasks docs/2026-12-09-ADDON_POLISH/).
+  local O = host()
+  local tip = rowAt(O.FontGroup({ prefix = "t." }), "t.fontFlags").tooltip
+  assertEqual(tip, "Outline and monochrome rendering. From skin follows Font outline on the General "
+    .. "page > Skin; any other choice is drawn as picked.")
+  assertTrue(tip:find("the General page > Skin", 1, true) ~= nil)
+  assertNil(tip:find("Skin tab", 1, true), "no bare tab name")
+end)
+
 test("compose flags: fromSkin and flagsFromSkin together are the minimum font setting", function()
   local O = host()
   local rows = O.FontGroup({ prefix = "t.", fromSkin = true, flagsFromSkin = true })
