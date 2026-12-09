@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-160439`](20261209-160439/) | `0b002608` | clean | 1.129.0 → 1.130.0 | 0/0 | 491 | 6276/4/6280 | skip | 143433 | 20284 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261209-155446`](20261209-155446/) | `f8d0114a` | clean | 1.129.0 → 1.130.0 | 0/0 | 491 | 6276/4/6280 | skip | 143425 | 20281 | 6.9 | 2.2 | 17 | 3 | **green** |
 | [`20261208-174215`](20261208-174215/) | `06292add` | clean | 1.128.0 → 1.129.0 | 0/0 | 483 | 6187/4/6191 | skip | 142089 | 20072 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261208-173207`](20261208-173207/) | `4819cd20` | clean | 1.128.0 → 1.129.0 | 0/0 | 483 | 6187/4/6191 | skip | 142076 | 20066 | 6.9 | 2.2 | 19 | 5 | **green** |
@@ -258,10 +259,10 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **6280 cases** — 6276 passed, 0 failed, 4 skipped. The generated inventory
-[`20261209-155446/test-cases.md`](20261209-155446/test-cases.md) is the authority on which cases existed at this run;
+[`20261209-160439/test-cases.md`](20261209-160439/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **6191 → 6280** since the previous run.
+Unchanged from the previous run at 6280 cases.
 
 **4 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -285,8 +286,8 @@ never asked.
 
 ## Complexity watch list
 
-Current as of [`20261209-155446`](20261209-155446/) — **this run's measurement, not its diff.** Max CCN **17** across 20281
-functions, **3** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-160439`](20261209-160439/) — **this run's measurement, not its diff.** Max CCN **15** across 20284
+functions, **0** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -298,9 +299,8 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 
 | Function | CCN | Location | Disposition |
 |---|---|---|---|
-| `O.PageHeader` | 16 | `LibKa0s/OptionsHeader.lua` |  |
-| `emit` | 16 | `LibKa0s/OptionsCompose.lua` |  |
-| `sampleStrip` | 17 | `LibKa0s/WaypointArrow.lua` |  |
+
+None.
 
 ### Files by `layout-§1` band
 
@@ -317,7 +317,7 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 | 1000–1500 (on notice) | `LibKa0s/Sim.lua` | 1070 | **Accepted 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): the session engine and its sample people, a peel is a release.** New to the band at minor 6 (`L4`, LibKa0s#111): 973 -> 1039 with `Sim:Cover` and its header note. Seam: the sample people section (`lib.SAMPLE` through `lib.SampleCrowd`, about 230 lines), to a secondary paired on the Sim shell. **Re-check trigger: 1100 lines, or the next Sim minor that adds a public member.** |
 | 1000–1500 (on notice) | `LibKa0s/Skin.lua` | 1144 | **Tracked as `FX-LK-SIZE`, the `automated-tests-§4` register row of `CLAUDE.md` § *Documented deviations* (re-ruled 2026-12-08); that row names the file and defers its seam and trigger to this cell.** Re-ruled 2026-12-08 (`LKA-2` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): its 1100-line trigger fired on 2026-11-08 (b1702bb9, W1-LK-01, 1098 -> 1121, minor 18's per-client default skin) and that change neither peeled nor re-ruled. Measured 1121, under the 1300 the ruling set for a peel, so it is re-ruled rather than peeled. The owner-token block peeled to `LibKa0s/SkinOwnerTokens.lua` at minor 11. Seam now: the frame registry and the repaint, to a secondary paired on the Skin shell. **Re-check trigger: 1200 lines.** |
 | 1000–1500 (on notice) | `LibKa0s/SkinPaint.lua` | 1048 | **Tracked as `FX-LK-SIZE`, the `automated-tests-§4` register row of `CLAUDE.md` § *Documented deviations* (re-ruled 2026-12-08); that row names the file and defers its seam and trigger to this cell.** The next-minor trigger fired at minors 14, 15 and 16, and the peel waits, ruled in that row (2026-11-01). Seam: the window block, to `LibKa0s/SkinPaintExtras.lua`. **Re-check trigger: 1050 lines, or the next SkinPaint minor that adds a function, and that change peels first.** |
-| 1000–1500 (on notice) | `LibKa0s/WaypointArrow.lua` | 1307 | **Accepted 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): the arrow, its text, position and menu, one consumer-facing widget; a peel is a release.** New to the band at minor 2 (2026-11-14, Skill Master round 9): 778 -> 1204 with the text, position and menu, 1253 with the review's fixes, 1273 at minor 3 (2026-11-20), which fired the old trigger's minor half. Seam: the right-click menu section (`word` through `lib.__mouseUp`) or the font section (`skinFacade` through `applyFont`), to a secondary paired on the WaypointArrow shell. Both halves fired 2026-12-09 at minor 4 (`LG-11` of Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`: the sample's TestStrip, a `sampleStrip` builder and `SampleStrip()`, 1273 -> 1307) and are **re-ruled 2026-12-09**: the strip is the sample's lifecycle (shown by `ShowSample`, hidden by `HideSample`, `Suspend` and the take-down), which reads the sample and frame state those methods own, so it sits beside them rather than on either seam, and a peel is a release of its own. Seam unchanged. **Re-check trigger: 1350 lines, or the next WaypointArrow minor that adds a function.** |
+| 1000–1500 (on notice) | `LibKa0s/WaypointArrow.lua` | 1311 | **Accepted 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): the arrow, its text, position and menu, one consumer-facing widget; a peel is a release.** New to the band at minor 2 (2026-11-14, Skill Master round 9): 778 -> 1204 with the text, position and menu, 1253 with the review's fixes, 1273 at minor 3 (2026-11-20), which fired the old trigger's minor half. Seam: the right-click menu section (`word` through `lib.__mouseUp`) or the font section (`skinFacade` through `applyFont`), to a secondary paired on the WaypointArrow shell. Both halves fired 2026-12-09 at minor 4 (`LG-11` of Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`: the sample's TestStrip, a `sampleStrip` builder and `SampleStrip()`, 1273 -> 1307) and are **re-ruled 2026-12-09**: the strip is the sample's lifecycle (shown by `ShowSample`, hidden by `HideSample`, `Suspend` and the take-down), which reads the sample and frame state those methods own, so it sits beside them rather than on either seam, and a peel is a release of its own. Seam unchanged. **Re-check trigger: 1350 lines, or the next WaypointArrow minor that adds a function.** |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN

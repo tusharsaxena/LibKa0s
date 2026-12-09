@@ -101,6 +101,12 @@ Versions in this block: `LibKa0s-Options-1.0` key **41.5.48.4.7.2.9.18.3.2.4.22.
 - The first release run, `docs/automated-tests/20261209-155446/`, read three functions above CCN 15, all written in this release; the tag's gate is zero (`automated-tests-§3`). Each is split with no behavior change, and no minor or kit revision moves again: `O.PageHeader` (16) hands the builder's call and its report to `runBuilder` (OptionsHeader minor 2, already moved); OptionsCompose's `emit` (16) hands the per-leaf label, default, tooltip and `needs` tail to `decorate` (OptionsCompose minor 22, already moved); WaypointArrow's `sampleStrip` (17) builds the strip's options in `stripOpts` (WaypointArrow minor 4, already moved). No member moves, so no manifest changes.
 - Tests: none new; the existing cases (`tests/test_options_header_layout.lua` and the header-band suites, `tests/test_options_compose*.lua`, `tests/test_waypoint_arrow_sample_strip.lua`) pass unchanged.
 
+Release gate (`docs/automated-tests/20261209-160439/`): lint pass, 0/0 in 491 files;
+tests pass, 6280 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Refreshed — Sim 8, SimPanel 13 and SimPanelRender 6 (`a1514d5e`: `panel.close = "session"`, opt-in) and the in-place correction of the Sim 7.3.12.5 document (`b3437fda`) re-read against `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` (`test_sim_doc_contract.lua` new, `test_sim_panel_close.lua` ten cases more) and `docs/api/Sim/version-8.3.13.6-docs.md`; Widgets does not move, so `W.TestStrip` and `tests/test_widgets_teststrip.lua` are unchanged, WaypointArrow's opt-in `sampleStrip` its one new caller. Hosts for step 8: KickCD as adopter, BankLedger and RangeMaster as MAY, and LootHistory, BankLedger, KickCD, DropWatcher, RangeMaster, Skill Master and AbsorbTracker for the contract re-read.
+
 ## v1.129.0 — 2026-12-08
 
 Opened 2026-12-08 on `feat/2026-12-08-collection-sweep`: milestone M3 of the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/01_SPEC.md` §3), one release for the issues, the library changes born of addon findings and LibKa0s's own findings. Each entry below names its item.
