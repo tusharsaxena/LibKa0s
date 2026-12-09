@@ -6228,6 +6228,12 @@ Total.
 - sim start panel: a session that ended inside prepare shows nothing
 - sim start panel: a ShowPanel that raises never fails the start
 
+### test_sim_doc_contract.lua (3)
+
+- sim doc contract: the current Sim document carries none of the overtaken host-contract phrases
+- sim doc contract: the current Sim document names the three surfaces and the docked cyan strip
+- sim doc contract: SimTimeline.lua's comments carry no slash-only or never-a-schema-row wording
+
 ### test_loader.lua (6)
 
 - loader: a cached chunk gives each instance its own global namespace
@@ -7321,6 +7327,7 @@ Total.
 | test_sim_host.lua | 7 |
 | test_sim_sample.lua | 22 |
 | test_sim_start_panel.lua | 11 |
+| test_sim_doc_contract.lua | 3 |
 | test_loader.lua | 6 |
 | test_parallel.lua | 4 |
 | test_kit_limits.lua | 12 |
@@ -7366,4 +7373,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6188** |
+| **Total** | **6191** |
