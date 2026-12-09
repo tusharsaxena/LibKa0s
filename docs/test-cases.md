@@ -4237,7 +4237,7 @@ Total.
 - widgets: an extraColumn narrows the label column, and the line still fits one Flow row
 - widgets: with no extraColumn, ChoiceGrid's line shape is unchanged
 
-### test_options_flow.lua (48)
+### test_options_flow.lua (54)
 
 - widgets: a raising row costs that row and no other
 - widgets: RenderGrid lays arbitrary items out two per row
@@ -4287,6 +4287,12 @@ Total.
 - widgets: `startsLine` flushes a half-full line so a declared pair cannot be split
 - widgets: `startsLine` on a line that is already empty costs nothing
 - widgets: InlineButtonPair with no right-hand button draws one, at the pair's width
+- flow: a no-subgroup row after a subsection is reported once, and still drawn under it
+- flow: a leading no-subgroup row before the first subsection is not reported
+- flow: a no-subgroup row opening a new group is not reported
+- flow: skipRender and shownWhen-hidden rows with no subgroup are not reported
+- flow: two strays in one group are one report per render, and a second render reports again
+- flow: OptionsFlow is at minor 4 or later
 
 ### test_options_flow_seams.lua (17)
 
@@ -7305,7 +7311,7 @@ Total.
 | test_options_fontpreload.lua | 11 |
 | test_options_widgets.lua | 55 |
 | test_options_choicegrid.lua | 22 |
-| test_options_flow.lua | 48 |
+| test_options_flow.lua | 54 |
 | test_options_flow_seams.lua | 17 |
 | test_options_landing.lua | 27 |
 | test_options_section_parent.lua | 6 |
@@ -7437,4 +7443,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6239** |
+| **Total** | **6245** |
