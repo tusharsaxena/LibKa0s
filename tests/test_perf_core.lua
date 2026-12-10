@@ -628,6 +628,28 @@ test("lib: FormatReport omits buckets that never fired", function()
   assertEqual(lines:find("inner", 1, true), nil, "unfired bucket absent")
 end)
 
+test("lib: FormatReport says (no bucket fired) under the header when the record has no bucket",
+function()
+  -- PF-LK-01: a bare column header with nothing under it read as a paste cut off mid-table (Item
+  -- Search 20261210-122253, PremadeGroupsFilterExtension 20261210-121508). The line sits directly
+  -- under the header, so the table itself says it is empty.
+  local p = Fixture.new()
+  local lines = p.FormatReport(p.BuildRecord("cap"))
+  local header
+  for i, line in ipairs(lines) do
+    if line:find("total ms", 1, true) then header = i end
+  end
+  T.assertTrue(header ~= nil, "the bucket table's header is still printed")
+  assertEqual(lines[header + 1], "(no bucket fired)", "and the next line says the table is empty")
+end)
+
+test("lib: FormatReport prints no (no bucket fired) line once any bucket fired", function()
+  local p = Fixture.new()
+  p.Note("outer", 1)
+  local lines = table.concat(p.FormatReport(p.BuildRecord("cap")), "\n")
+  assertEqual(lines:find("no bucket fired", 1, true), nil, "a table with a row needs no such line")
+end)
+
 test("lib: FormatReport indents a nested bucket under its parent", function()
   local p = Fixture.new()
   p.Note("outer", 4)

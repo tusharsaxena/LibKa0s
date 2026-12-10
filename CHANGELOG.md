@@ -10,6 +10,18 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.131.0 — unreleased
+
+Opened 2026-12-10 on `feat/2026-12-10-perf-findings`: the library half (milestone M1) of the 2026-12-10 perf findings remediation (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`), born of that day's sixteen in-game perf captures, plus the owner's first-run defaults ruling of the same day. Each entry below names its item. The version is provisional until the release.
+
+Versions in this block: `LibKa0s-Perf-1.0` key **18.1.1.14** (Perf minor 18); every file not named here at its v1.130.1 minor, and the test kit at revision **74**. No payload file is added, no major is new, and no `NEEDS_*` floor rises.
+
+### An empty bucket table says so (PF-LK-01)
+
+- **Perf minor 18** ([docs](docs/api/Perf/version-18.1.1.14-docs.md)): `P.FormatReport` prints `(no bucket fired)` directly under the bucket table's column header when the record's `buckets` table is empty. The header used to stand with nothing under it, and Item Search's 20261210-122253 and Premade Groups Filter Extension's 20261210-121508 reports read as pastes cut off mid-table. A record with any bucket renders as before. No member, argument or record field moves; `Perf.lua` stays at 999 lines, under its 1000-line trigger.
+- Tests: `tests/test_perf_core.lua` gains two cases (the line directly under the header for an empty record, red under Perf 17; no such line once a bucket fired).
+- **What a consumer owes:** nothing in code; every perf host takes it at the v1.131.0 re-vendor. A host suite that pins an empty capture's report line count counts one more.
+
 ## v1.130.1 — 2026-12-10
 
 Opened 2026-12-10 on `feat/2026-12-10-side-findings`: KickCD's side finding KC-AT-1 of the 2026-12-09 addon polish (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SIDE_FINDINGS.md`), fixed upstream in the kit's runner rather than in KickCD's `tests/perf.lua`, since `tests/_kit/` is never patched downstream.

@@ -5668,7 +5668,7 @@ Total.
 - throttle: the window re-arms after it fires, for a nil-returning host
 - throttle: a host whose timer answers a handle is unchanged
 
-### test_perf_core.lua (79)
+### test_perf_core.lua (81)
 
 - lib: registers under its major with a schema and a default ring
 - lib: New requires a name, an sv global and a lifecycle latch
@@ -5726,6 +5726,8 @@ Total.
 - lib: FormatReport derives ms/s from the active seconds only
 - lib: FormatReport warns that buckets nest
 - lib: FormatReport omits buckets that never fired
+- lib: FormatReport says (no bucket fired) under the header when the record has no bucket
+- lib: FormatReport prints no (no bucket fired) line once any bucket fired
 - lib: FormatReport indents a nested bucket under its parent
 - lib: a declared parent nobody supplied is reported as declared, NOT as observed
 - lib: a supplied parent is reported as observed
@@ -7421,7 +7423,7 @@ Total.
 | test_options_compose_flags.lua | 6 |
 | test_options_compose_follow.lua | 13 |
 | test_options_throttle.lua | 4 |
-| test_perf_core.lua | 79 |
+| test_perf_core.lua | 81 |
 | test_perf_run.lua | 42 |
 | test_perf_panel.lua | 46 |
 | test_perf_command.lua | 22 |
@@ -7490,4 +7492,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6280** |
+| **Total** | **6282** |

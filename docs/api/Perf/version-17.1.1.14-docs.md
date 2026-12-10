@@ -11,9 +11,9 @@
 | Files and minors | `Perf.lua` **17** · `PerfSampler.lua` **1** · `PerfCommands.lua` **1** · `PerfPanel.lua` **14** |
 | Version key | `<Perf>.<PerfSampler>.<PerfCommands>.<PerfPanel>`, in load order — the same four numbers `lib.MODULES` reports |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 16.1.1.14](./version-16.1.1.14-docs.md) (v1.105.0) — the same surface, with its unread receivers declared as an implicit `self` |
-| Superseded by | — |
+| Superseded by | [version 18.1.1.14](./version-18.1.1.14-docs.md) (v1.131.0) — an empty bucket table prints `(no bucket fired)` |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Lifecycle-1.0` minor ≥ 1 (`NEEDS_LIFECYCLE = 1`) |
 | Record schema | 2 — see [`docs/record-schema.md`](../../record-schema.md) |
 | Confirm in-game | `LibStub("LibKa0s-Perf-1.0").MODULES` → `{ Perf = 17, PerfSampler = 1, PerfCommands = 1, PerfPanel = 14 }` |
@@ -531,3 +531,7 @@ The four files move as one. A consumer holding `Perf.lua` from one vendored copy
 `PerfSampler.lua`, `PerfCommands.lua` or `PerfPanel.lua` from another is not a supported state; each secondary file is
 paired on the probe's minor so a mismatch re-attaches rather than persisting silently, which is why
 `docs/releasing.md` mandates whole-folder re-vendoring.
+
+## Moving to version 18.1.1.14
+
+**Take it; nothing to change.** `FormatReport` prints one more line, `(no bucket fired)` under the bucket table's header, for a record whose `buckets` table is empty; every other report renders as before, and no member, argument or record field moves (`PF-LK-01`). A suite pinning `Perf` 17, or the line count of an empty capture's report, re-pins it. See [version 18.1.1.14](./version-18.1.1.14-docs.md).
