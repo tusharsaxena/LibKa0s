@@ -35,6 +35,10 @@ Versions in this block: `LibKa0s-TooltipBlock-1.0` key **3** (TooltipBlock minor
 - Tests: `tests/test_options_skin_picker_default.lua` (new, fifteen cases, Retail and Forever faked through `LibKa0s-Compat-1.0`; eleven red under OptionsSkinPicker 12, and the two combat cases red before the review's fix); `tests/test_options_skin_picker.lua`, `tests/test_options_skin_picker_preview.lua` and `tests/test_options_skin_notice_arm.lua` re-pin the minors.
 - **What a consumer owes:** nothing in code; a suite pinning `MODULES.OptionsSkinPicker` 12 or `MODULES.OptionsSkinPickerQueue` 2 re-pins 13 and 3. Every picker host takes it at the v1.131.0 re-vendor. The preset half of the ruling (a preset picker closed with no choice applies the addon's simplest preset) is each host's, not the library's.
 
+Release gate (`docs/automated-tests/20261210-150428/`): lint pass, 0/0 in 492 files;
+tests pass, 6305 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
 Preview and simulation re-look: Not applicable — v1.131.0 moves no minor of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` or `Widgets.lua` (`W.TestStrip`); only TooltipBlock, OptionsSkinPicker, OptionsSkinPickerQueue and Perf moved, and no host's scenario or test-mode strip reads what they changed.
 
 ## v1.130.1 — 2026-12-10
