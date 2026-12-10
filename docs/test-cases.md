@@ -4805,7 +4805,7 @@ Total.
 
 ### test_options_skin_picker.lua (43)
 
-- skin picker: OptionsSkinPicker is minor 12, paired on the shell, and attaches three members
+- skin picker: OptionsSkinPicker is minor 13, paired on the shell, and attaches three members
 - skin picker: a newer attach of the file adopts the queue already on the library table
 - skin picker: shows one small DIALOG, toplevel, clamped window naming the addon and the skin worn now
 - skin picker: the window's center sits 75% of the way up UIParent, re-anchored on every show
@@ -4878,9 +4878,25 @@ Total.
 - skin picker close: a press arriving after the list closed calls nothing and lets go
 - skin picker close: without Core's SafeRegisterEvent the list registers nothing and still toggles
 
+### test_options_skin_picker_default.lua (13)
+
+- skin picker default (Retail): the close control on a new profile stores ka0s
+- skin picker default (Retail): Escape after a preview undoes it and stores ka0s
+- skin picker default (Retail): Apply with no pick stores ka0s
+- skin picker default (Retail): a skin the player chose is never overridden
+- skin picker default (Retail): the host's own close stores nothing, a later player's close does
+- skin picker default (Retail): Apply to all leaves every owner on ka0s
+- skin picker default (Forever): the close control on a new profile stores forever
+- skin picker default (Forever): Escape after a preview undoes it and stores forever
+- skin picker default (Forever): Apply with no pick stores forever
+- skin picker default (Forever): a skin the player chose is never overridden
+- skin picker default (Forever): the host's own close stores nothing, a later player's close does
+- skin picker default (Forever): Apply to all leaves every owner on forever
+- skin picker default: a queued picker dismissed with no copy seam still stores the default
+
 ### test_options_skin_picker_preview.lua (23)
 
-- skin picker preview: OptionsSkinPicker is minor 12, with the eye's per-mode words
+- skin picker preview: OptionsSkinPicker is minor 13, with the eye's per-mode words
 - skin picker preview: a fresh show with the surface hidden and the mode off enters it, then raises
 - skin picker preview: a host with no isShown counts as hidden
 - skin picker preview: a shown surface, or a mode already on, is not entered and not undone
@@ -4999,7 +5015,7 @@ Total.
 
 ### test_options_skin_notice_arm.lua (11)
 
-- skin notice arm: OptionsSkinPickerQueue is at minor 2 and every instance carries SkinNoticeArm
+- skin notice arm: OptionsSkinPickerQueue is at minor 3 and every instance carries SkinNoticeArm
 - skin notice arm: out of combat Ask shows the notice exactly as SkinNotice does, and arms nothing
 - skin notice arm: in combat Ask arms ONE retry, and the retry after combat shows it
 - skin notice arm: Cancel puts the retry out, so nothing fires on a stood-down addon
@@ -7387,6 +7403,7 @@ Total.
 | test_options_skin_picker.lua | 43 |
 | test_options_skin_picker_shared.lua | 10 |
 | test_options_skin_picker_close.lua | 13 |
+| test_options_skin_picker_default.lua | 13 |
 | test_options_skin_picker_preview.lua | 23 |
 | test_options_skin_picker_faces.lua | 15 |
 | test_options_skin_picker_rows.lua | 53 |
@@ -7497,4 +7514,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6287** |
+| **Total** | **6300** |

@@ -6,7 +6,7 @@
 -- the queue. The history is that file's header.
 --
 -- WHO CALLS IN. OptionsSkinPicker.lua reads lib.__pickerQueueKit (queue, admit, inLockdown,
--- advance, dismissWaiting, dropWaiting) at call time, never caching it, so the newest copy of this
+-- advance, dismissWaiting, dropWaiting, settleDefault) at call time, never caching it, so the newest copy of this
 -- file is every picker's. OptionsAppearance.lua's Skin tab calls lib.__pickerSettle and
 -- lib.__pickerRebase around a write. Options.lua's lib:New calls lib.__AttachSkinNoticeArm (minor
 -- 2), which builds O.SkinNoticeArm over the instance's own O.SkinNotice. Nothing else crosses the cut.
@@ -38,7 +38,11 @@ if not lib then return end
 -- review U-1): O.SkinNoticeArm, the skin notice's combat retry owned by the library (THE NOTICE'S
 -- COMBAT RETRY, at the foot). Here rather than in OptionsSkinPicker.lua, which sits one line under
 -- its band trigger; it is the same kind of thing the queue is, a wait for combat to end.
-local QUEUE_MINOR = 2
+-- Minor 3 (PF-LK-04 of Ka0sAddonsCommonTasks docs/2026-12-10-PERF_FINDINGS_REMEDIATION, the owner's
+-- ruling of 2026-12-10): settleDefault, a close with no choice leaves the client's default skin
+-- applied and stored (THE CLIENT DEFAULT ON A CLOSE, below), and dismissWaiting settles each owner it
+-- dismisses. Here for the reason minor 2 is: OptionsSkinPicker.lua sits one line under its trigger.
+local QUEUE_MINOR = 3
 -- Paired on the SHELL's minor as well as this file's own: see OptionsScroll.lua.
 if lib.__pickerQueueMinor and lib.__pickerQueueMinor >= QUEUE_MINOR
   and lib.__pickerQueueShellMinor == lib.MINOR then return end
@@ -137,12 +141,52 @@ function advance()
   end
 end
 
---- Apply to all: every queued picker is dismissed, its onClose run, none shown.
+-- ── THE CLIENT DEFAULT ON A CLOSE (minor 3) ──────────────────────────────────────────────────
+--
+-- The owner's ruling (PF-LK-04): a player who closes a new profile's picker without choosing still
+-- gets the client's default skin, WoW Forever on the Forever client and Ka0s Default on Retail
+-- (LibKa0s-Skin-1.0's DefaultSkin). OptionsSkinPicker.lua's closed() calls settleDefault after its
+-- put-back, on every close but O.HideSkinPicker's (the host's own close, a stand-down or a profile
+-- event, when the store may be mid-switch: that close marks the record `quiet`, read and cleared
+-- here), and dismissWaiting below calls it for every owner Apply to all dismisses unshown. When the
+-- owner's spec.get answers NO skin (nil, "", not a string), the Skin major moves to DefaultSkin()
+-- and the owner's write seam stores it, the stored source kept (else the one worn). A stored skin is
+-- never touched: the player's own, the profile default's, or a key this copy does not know (a newer
+-- copy's skin). Nor is anything settled without a get, or past one that raises (reported): there is
+-- no store to read. Every Ka0s host's profile default reads DefaultSkin(), so its get answers it and
+-- its close already wore it; before minor 3 a get that answered nothing stored nothing, and a
+-- preview was put back to whatever the window had opened with.
+
+--- Settle picker record `p` (`{ Skin, owner, spec, quiet }`) on the client's default skin when its
+--- store holds none. Answers the skin it settled on, or nil when it left the owner alone.
+local function settleDefault(p)
+  local quiet = p.quiet
+  p.quiet = nil
+  local Skin, spec = p.Skin, p.spec
+  if quiet or type(spec) ~= "table" or type(spec.get) ~= "function" then return nil end
+  if not (Skin and type(Skin.DefaultSkin) == "function" and Skin:IsOwner(p.owner)) then return nil end
+  local ok, source, skin = pcall(spec.get)
+  if not ok then report(source); return nil end
+  if type(source) == "table" then source, skin = source.source or source[1], source.skin or source[2] end
+  if type(skin) == "string" and skin ~= "" then return nil end
+  if source ~= "eui" and source ~= "ka0s" then source = (Skin:GetChoice(p.owner)) end
+  local default = Skin:DefaultSkin()
+  Skin:SetChoice(p.owner, source, default)
+  safeCall(spec.set, source, default)
+  return default
+end
+
+--- Apply to all: every queued picker is dismissed, its owner settled on the default when its store
+--- holds no skin (minor 3), its onClose run, none shown.
 local function dismissWaiting()
   local q = queue()
   local list = q.waiting
   q.waiting = {}
-  for _, e in ipairs(list) do safeCall(e.spec and e.spec.onClose) end
+  local Skin = LibStub and LibStub("LibKa0s-Skin-1.0", true)
+  for _, e in ipairs(list) do
+    settleDefault({ Skin = Skin, owner = e.owner, spec = e.spec })
+    safeCall(e.spec and e.spec.onClose)
+  end
 end
 
 --- O.HideSkinPicker: the instance's queued owners leave the queue, never seen, so no onClose.
@@ -171,7 +215,7 @@ end
 -- What OptionsSkinPicker.lua reads at call time.
 lib.__pickerQueueKit = {
   queue = queue, admit = admit, inLockdown = inLockdown, advance = advance,
-  dismissWaiting = dismissWaiting, dropWaiting = dropWaiting,
+  dismissWaiting = dismissWaiting, dropWaiting = dropWaiting, settleDefault = settleDefault,
 }
 
 -- ── THE NOTICE'S COMBAT RETRY (minor 2) ──────────────────────────────────────────────────────

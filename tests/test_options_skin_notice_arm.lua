@@ -61,9 +61,9 @@ local function bench()
   return m, O, a, lib
 end
 
-test("skin notice arm: OptionsSkinPickerQueue is at minor 2 and every instance carries SkinNoticeArm", function()
+test("skin notice arm: OptionsSkinPickerQueue is at minor 3 and every instance carries SkinNoticeArm", function()
   local _, O, _, lib = bench()
-  assertEqual(lib.MODULES.OptionsSkinPickerQueue, 2)
+  assertEqual(lib.MODULES.OptionsSkinPickerQueue, 3)
   assertEqual(type(O.SkinNoticeArm), "function")
 end)
 

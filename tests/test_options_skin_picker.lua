@@ -60,10 +60,10 @@ local pickRow = Bench.pickRow
 
 -- ── the attach ───────────────────────────────────────────────────────────────────────────────
 
-test("skin picker: OptionsSkinPicker is minor 12, paired on the shell, and attaches three members", function()
+test("skin picker: OptionsSkinPicker is minor 13, paired on the shell, and attaches three members", function()
   local _, _, lib = env()
-  assertEqual(lib.MODULES.OptionsSkinPicker, 12)
-  assertEqual(lib.__pickerMinor, 12)
+  assertEqual(lib.MODULES.OptionsSkinPicker, 13)
+  assertEqual(lib.__pickerMinor, 13)
   assertTrue(lib.SKIN_PICKER_STRINGS.APPLY_ALL_TIP:find("skin source, skin, scope, font, texture and font outline", 1, true) ~= nil,
     "the tooltip words it as the Skin tab's copy does")
   assertEqual(lib.__pickerShellMinor, lib.MINOR, "paired on the shell's minor")
@@ -75,8 +75,8 @@ test("skin picker: OptionsSkinPicker is minor 12, paired on the shell, and attac
   assertEqual(lib.SKIN_PICKER_STRINGS.APPLY_ALL, "Apply to all Ka0s addons")
   assertEqual(type(lib.__pickerQueue), "table", "the library-level queue")
   assertEqual(type(lib.__pickerQueue.waiting), "table")
-  assertEqual(lib.MODULES.OptionsSkinPickerQueue, 2, "the queue, peeled at picker minor 12 (LK-P1), and SkinNoticeArm at its minor 2")
-  assertEqual(lib.__pickerQueueMinor, 2)
+  assertEqual(lib.MODULES.OptionsSkinPickerQueue, 3, "the queue, peeled at picker minor 12 (LK-P1), SkinNoticeArm at its minor 2, settleDefault at 3")
+  assertEqual(lib.__pickerQueueMinor, 3)
   assertEqual(lib.__pickerQueueShellMinor, lib.MINOR, "the queue paired on the shell's minor")
   local O = instance(lib, OWNER)
   assertEqual(type(O.SkinPicker), "function")
