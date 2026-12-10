@@ -10,6 +10,37 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.131.0 — 2026-12-10
+
+Opened 2026-12-10 on `feat/2026-12-10-perf-findings`: the library half (milestone M1) of the 2026-12-10 perf findings remediation (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`), born of that day's sixteen in-game perf captures, plus the owner's first-run defaults ruling of the same day. Each entry below names its item.
+
+Versions in this block: `LibKa0s-TooltipBlock-1.0` key **3** (TooltipBlock minor 3); `LibKa0s-Options-1.0` key **41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.13.3.1.2.5.2** (OptionsSkinPicker minor 13, OptionsSkinPickerQueue minor 3); `LibKa0s-Perf-1.0` key **18.1.1.14** (Perf minor 18); every file not named here at its v1.130.1 minor, and the test kit at revision **74**. No payload file is added, no major is new, and no `NEEDS_*` floor rises.
+
+### An empty bucket table says so (PF-LK-01)
+
+- **Perf minor 18** ([docs](docs/api/Perf/version-18.1.1.14-docs.md)): `P.FormatReport` prints `(no bucket fired)` directly under the bucket table's column header when the record's `buckets` table is empty. The header used to stand with nothing under it, and Item Search's 20261210-122253 and Premade Groups Filter Extension's 20261210-121508 reports read as pastes cut off mid-table. A record with any bucket renders as before. No member, argument or record field moves; `Perf.lua` stays at 999 lines, under its 1000-line trigger.
+- Tests: `tests/test_perf_core.lua` gains two cases (the line directly under the header for an empty record, red under Perf 17; no such line once a bucket fired).
+- **What a consumer owes:** nothing in code; every perf host takes it at the v1.131.0 re-vendor. A host suite that pins an empty capture's report line count counts one more.
+
+### The tooltip block's bracket states where it ran (PF-LK-02)
+
+- **TooltipBlock minor 3** ([docs](docs/api/TooltipBlock/version-3-docs.md)): `block:Guard` bracketed into `perf.Note(perfKey, ms)` with no parent, so LibKa0s-Perf-1.0 reported the tooltip bucket as unstated in every capture and its placement was never observed (Trade Craft 20261210-122656 A3, Item Search 20261210-122253). It now passes a third argument: the new optional `NewBlock` field `perfParent` (a bucket key, or `false`), and `false`, observed at top level, when the spec names none. Any other `perfParent` raises at `NewBlock`, naming the field. A host facade whose `Note` takes two arguments ignores the third and records as before. No member moves.
+- Tests: `tests/test_tooltip_block.lua` gains five cases (`false` passed when no parent is named, red under TooltipBlock 2; the named parent passed; a two-argument facade still records; a real Perf capture records both observations; a bad `perfParent` refused) and re-pins the minor.
+- **What a consumer owes:** nothing in code; a suite pinning `MODULES.TooltipBlock` 2 re-pins 3. At the v1.131.0 re-vendor, Item Search, Loot History and Trade Craft (the three blocks with `perf`) read their next capture's tooltip bucket as observed at top level, or pass `perfParent` where the block runs inside one of their buckets.
+
+### A skin picker closed with no choice leaves the client's default skin (PF-LK-04)
+
+- **OptionsSkinPicker minor 13, OptionsSkinPickerQueue minor 3** ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.13.3.1.2.5.2-docs.md)): the owner's ruling of 2026-12-10, on a new profile a player who just closes the skin window still gets the client's default skin, WoW Forever on the Forever client and Ka0s Default on Retail (`Skin:DefaultSkin()`). Read from the code first: a close wrote nothing, and a pending preview was put back to `spec.get`'s skin, else the skin the window opened with. Every Ka0s host's profile default reads `DefaultSkin()`, so its close already left the default applied; for a `get` that answers no skin, the store stayed empty and a preview went back to whatever the window had opened with. Now every close the player makes (the close control, Escape, Apply, the gear, *Apply to all*) settles a store whose `get` answers no skin on `DefaultSkin()`, applied and written through `spec.set`, after the put-back and before `onClose`; *Apply to all*'s dismissal settles each queued owner the same way. A stored skin (the player's or the profile default's), a key this copy does not know, an absent or raising `get` and `O.HideSkinPicker()` (the host's own close) are left alone. No member moves. The logic lives in the queue file (`settleDefault`, through `lib.__pickerQueueKit`), and `OptionsSkinPicker.lua` stays at 1399 lines, under its 1400-line trigger (header comments reflowed to make room).
+- In combat the settle writes nothing (the close control and Escape still close): it waits on the end-of-combat park and, when combat ends, reads the store again and settles only if it still holds no skin. From the item's independent review.
+- Tests: `tests/test_options_skin_picker_default.lua` (new, fifteen cases, Retail and Forever faked through `LibKa0s-Compat-1.0`; eleven red under OptionsSkinPicker 12, and the two combat cases red before the review's fix); `tests/test_options_skin_picker.lua`, `tests/test_options_skin_picker_preview.lua` and `tests/test_options_skin_notice_arm.lua` re-pin the minors.
+- **What a consumer owes:** nothing in code; a suite pinning `MODULES.OptionsSkinPicker` 12 or `MODULES.OptionsSkinPickerQueue` 2 re-pins 13 and 3. Every picker host takes it at the v1.131.0 re-vendor. The preset half of the ruling (a preset picker closed with no choice applies the addon's simplest preset) is each host's, not the library's.
+
+Release gate (`docs/automated-tests/20261210-150428/`): lint pass, 0/0 in 492 files;
+tests pass, 6305 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Not applicable — v1.131.0 moves no minor of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` or `Widgets.lua` (`W.TestStrip`); only TooltipBlock, OptionsSkinPicker, OptionsSkinPickerQueue and Perf moved, and no host's scenario or test-mode strip reads what they changed.
+
 ## v1.130.1 — 2026-12-10
 
 Opened 2026-12-10 on `feat/2026-12-10-side-findings`: KickCD's side finding KC-AT-1 of the 2026-12-09 addon polish (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SIDE_FINDINGS.md`), fixed upstream in the kit's runner rather than in KickCD's `tests/perf.lua`, since `tests/_kit/` is never patched downstream.

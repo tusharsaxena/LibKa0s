@@ -1,0 +1,42 @@
+{
+  "major": "LibKa0s-Options-1.0",
+  "versionKey": "41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.13.3.1.2.5.2",
+  "generator": "tools/gen-api-members.lua",
+  "modules": [
+    { "file": "Options", "minor": 41 },
+    { "file": "OptionsRegistry", "minor": 5 },
+    { "file": "OptionsWidgets", "minor": 48 },
+    { "file": "OptionsFlow", "minor": 4 },
+    { "file": "OptionsIds", "minor": 7 },
+    { "file": "OptionsIdSuggest", "minor": 2 },
+    { "file": "OptionsIdList", "minor": 9 },
+    { "file": "OptionsTabs", "minor": 18 },
+    { "file": "OptionsTabbed", "minor": 3 },
+    { "file": "OptionsHeader", "minor": 2 },
+    { "file": "OptionsCombat", "minor": 4 },
+    { "file": "OptionsCompose", "minor": 22 },
+    { "file": "OptionsComposeMaster", "minor": 2 },
+    { "file": "OptionsScroll", "minor": 13 },
+    { "file": "OptionsNav", "minor": 7 },
+    { "file": "OptionsDrawer", "minor": 5 },
+    { "file": "OptionsKeybinds", "minor": 8 },
+    { "file": "OptionsAppearance", "minor": 8 },
+    { "file": "OptionsSkinPicker", "minor": 13 },
+    { "file": "OptionsSkinPickerQueue", "minor": 3 },
+    { "file": "OptionsSkinPickerRows", "minor": 1 },
+    { "file": "OptionsSwitch", "minor": 2 },
+    { "file": "OptionsMedia", "minor": 5 },
+    { "file": "OptionsIconChooser", "minor": 2 }
+  ],
+  "members": [
+    { "name": "APPEARANCE_STRINGS", "kind": "table" },
+    { "name": "CreateMediaPicker", "kind": "function" },
+    { "name": "KEYBIND_STRINGS", "kind": "table" },
+    { "name": "LAYOUT", "kind": "table" },
+    { "name": "New", "kind": "function" },
+    { "name": "PatchAlwaysShowScrollbar", "kind": "function" },
+    { "name": "SKIN_NOTICE_VERSION", "kind": "number" },
+    { "name": "SKIN_PICKER_STRINGS", "kind": "table" },
+    { "name": "STRINGS", "kind": "table" }
+  ]
+}

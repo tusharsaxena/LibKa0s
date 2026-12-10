@@ -242,9 +242,9 @@ Total.
 - tooltip follow: ShowLines: nothing to show shows nothing; follow = true follows growth
 - tooltip follow: ShowLines: follow with opts.owner follows the owner, and Replace still places for el
 
-### test_tooltip_block.lua (23)
+### test_tooltip_block.lua (28)
 
-- tooltip block: the major is published at minor 2 with its module row
+- tooltip block: the major is published at minor 3 with its module row
 - tooltip block: HookType registers one client post call per data type, resolved by name
 - tooltip block: UnhookType swaps the list: the trampoline stays and calls nothing for the removed fn
 - tooltip block: one hook's error reaches the error handler and the next hook still runs
@@ -262,6 +262,11 @@ Total.
 - tooltip block: Guard is per block: a re-entry of the same block writes nothing, another block runs
 - tooltip block: Guard releases the busy flag before raising again
 - tooltip block: Guard brackets the call into perf.Note while perf.on
+- tooltip block: Guard passes perf.Note false, observed at top level, when the spec names no parent
+- tooltip block: Guard passes the spec's perfParent as the observed parent
+- tooltip block: Guard still records through a host facade whose Note takes two arguments
+- tooltip block: Guard's placement reaches a real Perf capture as an observation
+- tooltip block: NewBlock refuses a perfParent that is neither a bucket key nor false
 - tooltip block: Mark holds until the tooltip clears or hides, hooking each script once (HasScript checked)
 - tooltip block: one watch per tooltip across blocks; each block clears only its own mark
 - tooltip block: Mark refuses a forbidden tooltip and a nil key
@@ -4800,7 +4805,7 @@ Total.
 
 ### test_options_skin_picker.lua (43)
 
-- skin picker: OptionsSkinPicker is minor 12, paired on the shell, and attaches three members
+- skin picker: OptionsSkinPicker is minor 13, paired on the shell, and attaches three members
 - skin picker: a newer attach of the file adopts the queue already on the library table
 - skin picker: shows one small DIALOG, toplevel, clamped window naming the addon and the skin worn now
 - skin picker: the window's center sits 75% of the way up UIParent, re-anchored on every show
@@ -4873,9 +4878,27 @@ Total.
 - skin picker close: a press arriving after the list closed calls nothing and lets go
 - skin picker close: without Core's SafeRegisterEvent the list registers nothing and still toggles
 
+### test_options_skin_picker_default.lua (15)
+
+- skin picker default (Retail): the close control on a new profile stores ka0s
+- skin picker default (Retail): Escape after a preview undoes it and stores ka0s
+- skin picker default (Retail): Apply with no pick stores ka0s
+- skin picker default (Retail): a skin the player chose is never overridden
+- skin picker default (Retail): the host's own close stores nothing, a later player's close does
+- skin picker default (Retail): Apply to all leaves every owner on ka0s
+- skin picker default (Forever): the close control on a new profile stores forever
+- skin picker default (Forever): Escape after a preview undoes it and stores forever
+- skin picker default (Forever): Apply with no pick stores forever
+- skin picker default (Forever): a skin the player chose is never overridden
+- skin picker default (Forever): the host's own close stores nothing, a later player's close does
+- skin picker default (Forever): Apply to all leaves every owner on forever
+- skin picker default: a queued picker dismissed with no copy seam still stores the default
+- skin picker default: a close in combat writes nothing until combat ends
+- skin picker default: a skin chosen during combat is kept when the parked settle runs
+
 ### test_options_skin_picker_preview.lua (23)
 
-- skin picker preview: OptionsSkinPicker is minor 12, with the eye's per-mode words
+- skin picker preview: OptionsSkinPicker is minor 13, with the eye's per-mode words
 - skin picker preview: a fresh show with the surface hidden and the mode off enters it, then raises
 - skin picker preview: a host with no isShown counts as hidden
 - skin picker preview: a shown surface, or a mode already on, is not entered and not undone
@@ -4994,7 +5017,7 @@ Total.
 
 ### test_options_skin_notice_arm.lua (11)
 
-- skin notice arm: OptionsSkinPickerQueue is at minor 2 and every instance carries SkinNoticeArm
+- skin notice arm: OptionsSkinPickerQueue is at minor 3 and every instance carries SkinNoticeArm
 - skin notice arm: out of combat Ask shows the notice exactly as SkinNotice does, and arms nothing
 - skin notice arm: in combat Ask arms ONE retry, and the retry after combat shows it
 - skin notice arm: Cancel puts the retry out, so nothing fires on a stood-down addon
@@ -5668,7 +5691,7 @@ Total.
 - throttle: the window re-arms after it fires, for a nil-returning host
 - throttle: a host whose timer answers a handle is unchanged
 
-### test_perf_core.lua (79)
+### test_perf_core.lua (81)
 
 - lib: registers under its major with a schema and a default ring
 - lib: New requires a name, an sv global and a lifecycle latch
@@ -5726,6 +5749,8 @@ Total.
 - lib: FormatReport derives ms/s from the active seconds only
 - lib: FormatReport warns that buckets nest
 - lib: FormatReport omits buckets that never fired
+- lib: FormatReport says (no bucket fired) under the header when the record has no bucket
+- lib: FormatReport prints no (no bucket fired) line once any bucket fired
 - lib: FormatReport indents a nested bucket under its parent
 - lib: a declared parent nobody supplied is reported as declared, NOT as observed
 - lib: a supplied parent is reported as observed
@@ -7202,7 +7227,7 @@ Total.
 | test_tooltip_sites.lua | 24 |
 | test_tooltip_guard.lua | 3 |
 | test_tooltip_follow.lua | 20 |
-| test_tooltip_block.lua | 23 |
+| test_tooltip_block.lua | 28 |
 | test_tooltip_block_paint.lua | 22 |
 | test_env.lua | 9 |
 | test_compat.lua | 64 |
@@ -7380,6 +7405,7 @@ Total.
 | test_options_skin_picker.lua | 43 |
 | test_options_skin_picker_shared.lua | 10 |
 | test_options_skin_picker_close.lua | 13 |
+| test_options_skin_picker_default.lua | 15 |
 | test_options_skin_picker_preview.lua | 23 |
 | test_options_skin_picker_faces.lua | 15 |
 | test_options_skin_picker_rows.lua | 53 |
@@ -7421,7 +7447,7 @@ Total.
 | test_options_compose_flags.lua | 6 |
 | test_options_compose_follow.lua | 13 |
 | test_options_throttle.lua | 4 |
-| test_perf_core.lua | 79 |
+| test_perf_core.lua | 81 |
 | test_perf_run.lua | 42 |
 | test_perf_panel.lua | 46 |
 | test_perf_command.lua | 22 |
@@ -7490,4 +7516,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6280** |
+| **Total** | **6302** |

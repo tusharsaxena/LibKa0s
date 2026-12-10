@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261210-150428`](20261210-150428/) | `034cfdcb` | clean | 1.130.1 → 1.131.0 | 0/0 | 492 | 6301/4/6305 | skip | 143744 | 20328 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261210-011810`](20261210-011810/) | `8fbfb952` | clean | 1.130.0 → 1.130.1 | 0/0 | 491 | 6279/4/6283 | skip | 143489 | 20289 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261209-160439`](20261209-160439/) | `0b002608` | clean | 1.129.0 → 1.130.0 | 0/0 | 491 | 6276/4/6280 | skip | 143433 | 20284 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261209-155446`](20261209-155446/) | `f8d0114a` | clean | 1.129.0 → 1.130.0 | 0/0 | 491 | 6276/4/6280 | skip | 143425 | 20281 | 6.9 | 2.2 | 17 | 3 | **green** |
@@ -259,18 +260,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**6283 cases** — 6279 passed, 0 failed, 4 skipped. The generated inventory
-[`20261210-011810/test-cases.md`](20261210-011810/test-cases.md) is the authority on which cases existed at this run;
+**6305 cases** — 6301 passed, 0 failed, 4 skipped. The generated inventory
+[`20261210-150428/test-cases.md`](20261210-150428/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **6280 → 6283** since the previous run.
+Moved **6283 → 6305** since the previous run.
 
 **4 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 491 files** (`luacheck .`).
+**0 warnings / 0 errors over 492 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 1 path(s) from it — `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -287,7 +288,7 @@ never asked.
 
 ## Complexity watch list
 
-Current as of [`20261210-011810`](20261210-011810/) — **this run's measurement, not its diff.** Max CCN **15** across 20289
+Current as of [`20261210-150428`](20261210-150428/) — **this run's measurement, not its diff.** Max CCN **15** across 20328
 functions, **0** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 

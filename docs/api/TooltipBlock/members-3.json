@@ -1,0 +1,24 @@
+{
+  "major": "LibKa0s-TooltipBlock-1.0",
+  "versionKey": "3",
+  "generator": "tools/gen-api-members.lua",
+  "modules": [
+    { "file": "TooltipBlock", "minor": 3 }
+  ],
+  "members": [
+    { "name": "CurrencyID", "kind": "function" },
+    { "name": "HookType", "kind": "function" },
+    { "name": "IsComparison", "kind": "function" },
+    { "name": "ItemID", "kind": "function" },
+    { "name": "LeftLine", "kind": "function" },
+    { "name": "NewBlock", "kind": "function" },
+    { "name": "NumLines", "kind": "function" },
+    { "name": "RULE_INSET", "kind": "number" },
+    { "name": "RULE_TEXTURE", "kind": "string" },
+    { "name": "RULE_TOKEN", "kind": "string" },
+    { "name": "RightLine", "kind": "function" },
+    { "name": "ShownItemID", "kind": "function" },
+    { "name": "UnhookType", "kind": "function" },
+    { "name": "Writable", "kind": "function" }
+  ]
+}
