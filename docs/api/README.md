@@ -152,7 +152,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [2](./TooltipBlock/version-2-docs.md) | **`TooltipBlock.lua` 2** (`block:LineFont` reads the string's font, its object and that object's font once each per call; no member moves; LIB-IS-43) | v1.129.0 | **Current** |
+| [3](./TooltipBlock/version-3-docs.md) | **`TooltipBlock.lua` 3** (`block:Guard` passes `perf.Note` a parent, the new `spec.perfParent` or `false`, observed at top level; no member moves; PF-LK-02) | v1.131.0 (unreleased) | **Current** |
+| [2](./TooltipBlock/version-2-docs.md) | **`TooltipBlock.lua` 2** (`block:LineFont` reads the string's font, its object and that object's font once each per call; no member moves; LIB-IS-43) | v1.129.0 – v1.130.1 | Superseded |
 | [1](./TooltipBlock/version-1-docs.md) | **`TooltipBlock.lua` 1** (the new major: content in a tooltip someone else owns; the reads `HookType`, `UnhookType`, `ItemID`, `CurrencyID`, `Writable`, `IsComparison`, `ShownItemID`, `LeftLine`, `RightLine`, `NumLines`; `NewBlock` with `Guard`, `Mark`, `AppendRows`, `Separator`, `LineFont`, `RestoreFonts`, `Hang`, `MinWidth`, `ResetWidth`, `Repaint`, `ReleaseAll`; LibKa0s#124 part 1 and #116, `LK-124B`) | v1.123.0 – v1.128.0 | Superseded |
 
 ### `LibKa0s-Env-1.0`

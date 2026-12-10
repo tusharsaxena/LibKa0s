@@ -242,9 +242,9 @@ Total.
 - tooltip follow: ShowLines: nothing to show shows nothing; follow = true follows growth
 - tooltip follow: ShowLines: follow with opts.owner follows the owner, and Replace still places for el
 
-### test_tooltip_block.lua (23)
+### test_tooltip_block.lua (28)
 
-- tooltip block: the major is published at minor 2 with its module row
+- tooltip block: the major is published at minor 3 with its module row
 - tooltip block: HookType registers one client post call per data type, resolved by name
 - tooltip block: UnhookType swaps the list: the trampoline stays and calls nothing for the removed fn
 - tooltip block: one hook's error reaches the error handler and the next hook still runs
@@ -262,6 +262,11 @@ Total.
 - tooltip block: Guard is per block: a re-entry of the same block writes nothing, another block runs
 - tooltip block: Guard releases the busy flag before raising again
 - tooltip block: Guard brackets the call into perf.Note while perf.on
+- tooltip block: Guard passes perf.Note false, observed at top level, when the spec names no parent
+- tooltip block: Guard passes the spec's perfParent as the observed parent
+- tooltip block: Guard still records through a host facade whose Note takes two arguments
+- tooltip block: Guard's placement reaches a real Perf capture as an observation
+- tooltip block: NewBlock refuses a perfParent that is neither a bucket key nor false
 - tooltip block: Mark holds until the tooltip clears or hides, hooking each script once (HasScript checked)
 - tooltip block: one watch per tooltip across blocks; each block clears only its own mark
 - tooltip block: Mark refuses a forbidden tooltip and a nil key
@@ -7204,7 +7209,7 @@ Total.
 | test_tooltip_sites.lua | 24 |
 | test_tooltip_guard.lua | 3 |
 | test_tooltip_follow.lua | 20 |
-| test_tooltip_block.lua | 23 |
+| test_tooltip_block.lua | 28 |
 | test_tooltip_block_paint.lua | 22 |
 | test_env.lua | 9 |
 | test_compat.lua | 64 |
@@ -7492,4 +7497,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6282** |
+| **Total** | **6287** |

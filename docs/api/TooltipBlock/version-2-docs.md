@@ -10,9 +10,9 @@
 | Major | `LibKa0s-TooltipBlock-1.0` |
 | Files and minors | `TooltipBlock.lua` minor **2** |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 1](./version-1-docs.md) (v1.123.0 to v1.128.0) — the same surface, with `block:LineFont` reading the string's font, its object and that object's font up to three times each per call |
-| Superseded by | — |
+| Superseded by | [version 3](./version-3-docs.md) (v1.131.0) — `Guard` passes `perf.Note` a parent, `spec.perfParent` or `false` |
 | Requires | LibStub only. No `NEEDS_*` floor: `LibKa0s-Core-1.0` (`PixelSize`, else `__PixelSize`) and `LibKa0s-Skin-1.0` (`Color`, `IsOwner`, `OnLooksChanged`) are looked up at call time, each optional. Client globals (`TooltipDataProcessor`, `Enum.TooltipDataType`, `C_Timer`, `CreateFont`, `issecretvalue`, `geterrorhandler`, `debugprofilestop`) are existence-checked at call time |
 | Confirm in-game | `LibStub("LibKa0s-TooltipBlock-1.0").MODULES` → `{ TooltipBlock = 2 }` |
 
@@ -208,3 +208,11 @@ New at v1.123.0, so there is nothing to move from before that. **No consumer yet
 the font, hang and width helpers. A host feature-detects with
 `LibStub("LibKa0s-TooltipBlock-1.0", true)` while an older copy without the major can still win
 LibStub.
+
+## Moving to version 3
+
+**Take it; nothing to change.** `block:Guard` passes `perf.Note` a third argument, the new optional
+`spec.perfParent` or `false`, so a capture observes the tooltip bucket's placement instead of
+reporting it unstated (`PF-LK-02`). A host whose block runs inside one of its buckets passes
+`perfParent`; a two-argument facade `Note` ignores the argument. A suite pinning `TooltipBlock` 2
+re-pins it. See [version 3](./version-3-docs.md).

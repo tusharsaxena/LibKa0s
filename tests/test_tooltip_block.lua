@@ -35,10 +35,10 @@ end
 
 -- ── the major ───────────────────────────────────────────────────────────────────────────────
 
-test("the major is published at minor 2 with its module row", function()
+test("the major is published at minor 3 with its module row", function()
   assertTrue(TB ~= nil, "LibKa0s-TooltipBlock-1.0 loads")
-  assertEqual(TB.MINOR, 2)
-  assertEqual(TB.MODULES.TooltipBlock, 2)
+  assertEqual(TB.MINOR, 3)
+  assertEqual(TB.MODULES.TooltipBlock, 3)
   assertEqual(TB.RULE_TEXTURE, "Interface\\Buttons\\WHITE8X8")
   assertEqual(TB.RULE_INSET, 8)
   assertEqual(TB.RULE_TOKEN, "divider")
@@ -236,6 +236,55 @@ test("Guard brackets the call into perf.Note while perf.on", function()
   local b = TB.NewBlock({ name = blockName(), perf = { on = true, Note = perf.Note }, perfKey = "holdings" })
   b:Guard(function() end)
   assertEqual(notes[2][1], "holdings")
+end)
+
+-- PF-LK-02: the bracket states where it ran, so the capture observes the tooltip bucket's placement
+-- (Trade Craft 20261210-122656 A3, Item Search 20261210-122253). Perf's Note takes a third argument:
+-- a parent key observed inside it, `false` observed at top level, nil nothing stated.
+test("Guard passes perf.Note false, observed at top level, when the spec names no parent", function()
+  local notes = {}
+  local perf = { on = true, Note = function(...) notes[#notes + 1] = { n = select("#", ...), ... } end }
+  TB.NewBlock({ name = blockName(), perf = perf }):Guard(function() end)
+  assertEqual(notes[1].n, 3, "three arguments")
+  assertEqual(notes[1][3], false, "false: observed at top level, never nil (not stated)")
+end)
+
+test("Guard passes the spec's perfParent as the observed parent", function()
+  local notes = {}
+  local perf = { on = true, Note = function(key, ms, parent) notes[#notes + 1] = { key, ms, parent } end }
+  local blk = TB.NewBlock({ name = blockName(), perf = perf, perfKey = "tooltip", perfParent = "bagScan" })
+  blk:Guard(function() end)
+  assertEqual(notes[1][1], "tooltip"); assertEqual(notes[1][3], "bagScan")
+  assertEqual(blk.perfParent, "bagScan", "held on the block")
+end)
+
+test("Guard still records through a host facade whose Note takes two arguments", function()
+  local notes = {}
+  local perf = { on = true, Note = function(key, ms) notes[#notes + 1] = { key, ms } end }
+  local blk = TB.NewBlock({ name = blockName(), perf = perf, perfParent = "outer" })
+  assertEqual(blk:Guard(function() return "done" end), "done", "the call's answer is unchanged")
+  assertEqual(#notes, 1); assertEqual(notes[1][1], "tooltipBlock")
+  assertEqual(type(notes[1][2]), "number", "the elapsed ms still lands")
+end)
+
+test("Guard's placement reaches a real Perf capture as an observation", function()
+  local Perf = mocks.LibStub("LibKa0s-Perf-1.0")
+  local latch = T.lifecycle:New{ name = "TBPerf", standDown = function() end, standUp = function() end }
+  local P = Perf:New({ name = "TBPerf", sv = "TBPerfDB", lifecycle = latch, log = function() end,
+    print = function() end, buckets = { { key = "outer" }, { key = "tooltipBlock" }, { key = "tip" } } })
+  P.on = true
+  TB.NewBlock({ name = blockName(), perf = P }):Guard(function() end)
+  TB.NewBlock({ name = blockName(), perf = P, perfKey = "tip", perfParent = "outer" }):Guard(function() end)
+  local r = P.BuildRecord("cap")
+  assertEqual(r.buckets.tooltipBlock.observedWithin, false, "observed at top level")
+  assertEqual(r.buckets.tip.observedWithin, "outer", "observed inside the named parent")
+  _G.TBPerfDB = nil
+end)
+
+test("NewBlock refuses a perfParent that is neither a bucket key nor false", function()
+  local ok, err = pcall(TB.NewBlock, { name = blockName(), perfParent = 7 })
+  assertFalse(ok)
+  assertTrue(tostring(err):find("perfParent", 1, true) ~= nil, "names the field: " .. tostring(err))
 end)
 
 -- ── Mark and the clear ──────────────────────────────────────────────────────────────────────

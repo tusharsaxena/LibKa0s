@@ -14,13 +14,19 @@ cannot drift. Release order is in
 
 Opened 2026-12-10 on `feat/2026-12-10-perf-findings`: the library half (milestone M1) of the 2026-12-10 perf findings remediation (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`), born of that day's sixteen in-game perf captures, plus the owner's first-run defaults ruling of the same day. Each entry below names its item. The version is provisional until the release.
 
-Versions in this block: `LibKa0s-Perf-1.0` key **18.1.1.14** (Perf minor 18); every file not named here at its v1.130.1 minor, and the test kit at revision **74**. No payload file is added, no major is new, and no `NEEDS_*` floor rises.
+Versions in this block: `LibKa0s-TooltipBlock-1.0` key **3** (TooltipBlock minor 3); `LibKa0s-Perf-1.0` key **18.1.1.14** (Perf minor 18); every file not named here at its v1.130.1 minor, and the test kit at revision **74**. No payload file is added, no major is new, and no `NEEDS_*` floor rises.
 
 ### An empty bucket table says so (PF-LK-01)
 
 - **Perf minor 18** ([docs](docs/api/Perf/version-18.1.1.14-docs.md)): `P.FormatReport` prints `(no bucket fired)` directly under the bucket table's column header when the record's `buckets` table is empty. The header used to stand with nothing under it, and Item Search's 20261210-122253 and Premade Groups Filter Extension's 20261210-121508 reports read as pastes cut off mid-table. A record with any bucket renders as before. No member, argument or record field moves; `Perf.lua` stays at 999 lines, under its 1000-line trigger.
 - Tests: `tests/test_perf_core.lua` gains two cases (the line directly under the header for an empty record, red under Perf 17; no such line once a bucket fired).
 - **What a consumer owes:** nothing in code; every perf host takes it at the v1.131.0 re-vendor. A host suite that pins an empty capture's report line count counts one more.
+
+### The tooltip block's bracket states where it ran (PF-LK-02)
+
+- **TooltipBlock minor 3** ([docs](docs/api/TooltipBlock/version-3-docs.md)): `block:Guard` bracketed into `perf.Note(perfKey, ms)` with no parent, so LibKa0s-Perf-1.0 reported the tooltip bucket as unstated in every capture and its placement was never observed (Trade Craft 20261210-122656 A3, Item Search 20261210-122253). It now passes a third argument: the new optional `NewBlock` field `perfParent` (a bucket key, or `false`), and `false`, observed at top level, when the spec names none. Any other `perfParent` raises at `NewBlock`, naming the field. A host facade whose `Note` takes two arguments ignores the third and records as before. No member moves.
+- Tests: `tests/test_tooltip_block.lua` gains five cases (`false` passed when no parent is named, red under TooltipBlock 2; the named parent passed; a two-argument facade still records; a real Perf capture records both observations; a bad `perfParent` refused) and re-pins the minor.
+- **What a consumer owes:** nothing in code; a suite pinning `MODULES.TooltipBlock` 2 re-pins 3. At the v1.131.0 re-vendor, Item Search, Loot History and Trade Craft (the three blocks with `perf`) read their next capture's tooltip bucket as observed at top level, or pass `perfParent` where the block runs inside one of their buckets.
 
 ## v1.130.1 — 2026-12-10
 
