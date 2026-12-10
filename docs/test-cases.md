@@ -4878,7 +4878,7 @@ Total.
 - skin picker close: a press arriving after the list closed calls nothing and lets go
 - skin picker close: without Core's SafeRegisterEvent the list registers nothing and still toggles
 
-### test_options_skin_picker_default.lua (13)
+### test_options_skin_picker_default.lua (15)
 
 - skin picker default (Retail): the close control on a new profile stores ka0s
 - skin picker default (Retail): Escape after a preview undoes it and stores ka0s
@@ -4893,6 +4893,8 @@ Total.
 - skin picker default (Forever): the host's own close stores nothing, a later player's close does
 - skin picker default (Forever): Apply to all leaves every owner on forever
 - skin picker default: a queued picker dismissed with no copy seam still stores the default
+- skin picker default: a close in combat writes nothing until combat ends
+- skin picker default: a skin chosen during combat is kept when the parked settle runs
 
 ### test_options_skin_picker_preview.lua (23)
 
@@ -7403,7 +7405,7 @@ Total.
 | test_options_skin_picker.lua | 43 |
 | test_options_skin_picker_shared.lua | 10 |
 | test_options_skin_picker_close.lua | 13 |
-| test_options_skin_picker_default.lua | 13 |
+| test_options_skin_picker_default.lua | 15 |
 | test_options_skin_picker_preview.lua | 23 |
 | test_options_skin_picker_faces.lua | 15 |
 | test_options_skin_picker_rows.lua | 53 |
@@ -7514,4 +7516,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6300** |
+| **Total** | **6302** |

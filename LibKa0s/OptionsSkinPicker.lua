@@ -47,7 +47,7 @@
 -- gear, Escape, O.HideSkinPicker) calls `spec.onClose` once, where the host records that the picker was
 -- seen; all but O.HideSkinPicker first settle a store holding no skin on the client's default (minor 13,
 -- OptionsSkinPickerQueue.lua). Apply, Apply to all, the gear and a pick are refused in combat and leave the
--- window up; the close control and Escape still close it, and the preview put back is no write.
+-- window up; the close control and Escape still close it: the put-back is no write, the settle waits out combat.
 --
 -- ONE WINDOW ACROSS ADDONS, and never shown mid-combat by the queue: lib.__pickerQueue, the one
 -- queue every Ka0s addon's picker shares, lives in OptionsSkinPickerQueue.lua (peeled at minor 12),

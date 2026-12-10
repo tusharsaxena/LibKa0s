@@ -26,6 +26,7 @@
 - **Every close the player makes settles an empty store on the client's default.** After the put-back and before `spec.onClose`, the close control, Escape, Apply, the gear and *Apply to all* read `spec.get`. When it answers no skin (nil, `""`, not a string), the Skin major moves to `Skin:DefaultSkin()` (`Skin:SetChoice`) and the owner's write seam stores it (`spec.set(source, default)`). The source is the stored one, else the one worn. The queue file's internal `settleDefault` does it, and `lib.__pickerQueueKit` carries it.
 - **Apply to all's dismissal settles each queued owner the same way**, before its `onClose`, so it does not lean on the copy (`lib.__copySkinTo`) reaching that owner.
 - **Never overridden:** a stored skin (the player's own, or the profile default's), a skin key this copy does not know (a newer copy's skin, left as stored), and a store with no `get` or a `get` that raises (reported). `O.HideSkinPicker()` (the host's own close: a stand-down, a profile event) settles nothing; `spec.onClose` still runs.
+- **In combat nothing is written.** The close control and Escape still close in combat, but the settle waits on the end-of-combat park (`lib.__parkRegistration`): when combat ends it reads `spec.get` again and settles only if the store still holds no skin and the owner is still registered. A copy without the park settles nothing in combat; the next close does.
 
 **What a consumer owes at its re-vendor:** nothing in code. A host whose `get` already answers `DefaultSkin()` for an empty store sees no change. A suite that asserted a close writes nothing, for a store with no skin, re-pins it. A suite pinning `MODULES.OptionsSkinPicker` 12 or `OptionsSkinPickerQueue` 2 re-pins 13 and 3.
 
@@ -3452,7 +3453,9 @@ put-back and before `onClose`, reads `spec.get`; when it answers no skin (nil, `
 the Skin major moves to `Skin:DefaultSkin()` (WoW Forever on the Forever client, Ka0s Default on
 Retail) and `spec.set(source, default)` stores it, the stored source kept, else the one worn. A
 stored skin, a key this copy does not know, an absent `get` and a raising one are left alone. *Apply
-to all* settles each queued owner it dismisses the same way, before its `onClose`.
+to all* settles each queued owner it dismisses the same way, before its `onClose`. Under
+`InCombatLockdown()` the settle writes nothing: it is parked until combat ends, when the store is
+read again and settled only if it still holds no skin.
 
 **Apply to all Ka0s addons** (`O.__combatRefused("skin picker", "copy")` in combat, the window left
 up): Apply for this owner, then every other registered owner (`lib.__skinOthers`, the Skin tab's

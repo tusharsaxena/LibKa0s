@@ -157,13 +157,15 @@ end
 -- its close already wore it; before minor 3 a get that answered nothing stored nothing, and a
 -- preview was put back to whatever the window had opened with.
 
---- Settle picker record `p` (`{ Skin, owner, spec, quiet }`) on the client's default skin when its
---- store holds none. Answers the skin it settled on, or nil when it left the owner alone.
-local function settleDefault(p)
-  local quiet = p.quiet
-  p.quiet = nil
+-- IN COMBAT NOTHING IS WRITTEN (the review of PF-LK-04). The close control and Escape close in
+-- combat because their put-back is no write, so a settle there waits on the end-of-combat park
+-- (lib.__parkRegistration) and, when combat ends, reads the store again and settles only if it
+-- still holds no skin and the owner is still registered. A copy without the park settles nothing:
+-- the next close, or the host's own default, does.
+
+--- Settle `p` now, out of combat: the store re-read, the default applied and stored if it holds none.
+local function settleNow(p)
   local Skin, spec = p.Skin, p.spec
-  if quiet or type(spec) ~= "table" or type(spec.get) ~= "function" then return nil end
   if not (Skin and type(Skin.DefaultSkin) == "function" and Skin:IsOwner(p.owner)) then return nil end
   local ok, source, skin = pcall(spec.get)
   if not ok then report(source); return nil end
@@ -174,6 +176,24 @@ local function settleDefault(p)
   Skin:SetChoice(p.owner, source, default)
   safeCall(spec.set, source, default)
   return default
+end
+
+--- Settle picker record `p` (`{ Skin, owner, spec, quiet }`) on the client's default skin when its
+--- store holds none. Answers the skin it settled on, or nil when it left the owner alone or parked
+--- the settle until combat ends.
+local function settleDefault(p)
+  local quiet = p.quiet
+  p.quiet = nil
+  local spec = p.spec
+  if quiet or type(spec) ~= "table" or type(spec.get) ~= "function" then return nil end
+  if inLockdown() then
+    local rec = { Skin = p.Skin, owner = p.owner, spec = spec }
+    if type(lib.__parkRegistration) == "function" then
+      lib.__parkRegistration(function() settleNow(rec) end)
+    end
+    return nil
+  end
+  return settleNow(p)
 end
 
 --- Apply to all: every queued picker is dismissed, its owner settled on the default when its store

@@ -169,3 +169,36 @@ function()
   assertEqual(storeB.closed, 1, "onClose ran after it")
   assertTrue(storeA.closed == nil, "the owner shown is untouched by the dismissal")
 end)
+
+test("skin picker default: a close in combat writes nothing until combat ends", function()
+  -- The review of PF-LK-04: the close control and Escape are allowed in combat because their put-back
+  -- is no write, so the settle waits on the end-of-combat park, re-reading the store when it runs.
+  local m, Skin, lib = clientEnv(RETAIL)
+  local store = newProfile(Skin, OWNER)
+  local O = instance(lib, OWNER)
+  local f = O.SkinPicker(specFor(store))
+  m.InCombatLockdown = function() return true end
+  f.close:__fire("OnClick")
+  assertNil(store.skin, "nothing stored in combat")
+  assertNil(store.calls and store.calls[1], "the write seam not called in combat")
+  assertEqual(store.closed, 1, "the window still closed")
+  m.InCombatLockdown = function() return false end
+  assertTrue(lib.__parkFrame ~= nil, "parked on the end-of-combat park")
+  lib.__parkFrame:__fire("OnEvent", "PLAYER_REGEN_ENABLED")
+  assertEqual(store.skin, "ka0s", "stored when combat ends")
+  assertEqual(applied(Skin, OWNER), "ka0s", "and worn")
+end)
+
+test("skin picker default: a skin chosen during combat is kept when the parked settle runs", function()
+  local m, Skin, lib = clientEnv(FOREVER)
+  local store = newProfile(Skin, OWNER)
+  local O = instance(lib, OWNER)
+  local f = O.SkinPicker(specFor(store))
+  m.InCombatLockdown = function() return true end
+  f.close:__fire("OnClick")
+  store.skin = "glass"                         -- the Skin tab, or a profile switch, stored one meanwhile
+  m.InCombatLockdown = function() return false end
+  lib.__parkFrame:__fire("OnEvent", "PLAYER_REGEN_ENABLED")
+  assertEqual(store.skin, "glass", "the store re-read when the park runs: nothing overridden")
+  assertNil(store.calls and store.calls[1], "no write")
+end)
