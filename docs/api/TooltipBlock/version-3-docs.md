@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-TooltipBlock-1.0` |
 | Files and minors | `TooltipBlock.lua` minor **3** |
-| Shipped in | v1.131.0 (unreleased) |
+| Shipped in | v1.131.0 |
 | Status | **Current** |
 | Supersedes | [version 2](./version-2-docs.md) (v1.129.0 to v1.130.1) — the same surface, with `Guard` bracketing into `perf.Note(perfKey, ms)` and no parent, so the tooltip bucket's placement was never observed |
 | Superseded by | — |

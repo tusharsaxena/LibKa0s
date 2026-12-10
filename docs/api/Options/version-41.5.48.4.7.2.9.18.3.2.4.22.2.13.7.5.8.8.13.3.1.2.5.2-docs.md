@@ -10,7 +10,7 @@
 | Major | `LibKa0s-Options-1.0` |
 | Files and minors | `Options.lua` **41** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **48** · `OptionsFlow.lua` **4** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **18** · `OptionsTabbed.lua` **3** · `OptionsHeader.lua` **2** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **22** · `OptionsComposeMaster.lua` **2** · `OptionsScroll.lua` **13** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **8** · `OptionsSkinPicker.lua` **13** · `OptionsSkinPickerQueue.lua` **3** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **5** · `OptionsIconChooser.lua` **2** |
 | Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>` = `41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.13.3.1.2.5.2` |
-| Shipped in | v1.131.0 (unreleased) |
+| Shipped in | v1.131.0 |
 | Status | **Current** |
 | Supersedes | [version 41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2](./version-41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.12.2.1.2.5.2-docs.md) (v1.130.0 – v1.130.1) — the same surface; a skin picker closed with no choice stored no skin for a profile whose store held none |
 | Superseded by | — |

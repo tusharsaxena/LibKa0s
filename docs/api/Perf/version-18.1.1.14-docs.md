@@ -10,7 +10,7 @@
 | Major | `LibKa0s-Perf-1.0` |
 | Files and minors | `Perf.lua` **18** · `PerfSampler.lua` **1** · `PerfCommands.lua` **1** · `PerfPanel.lua` **14** |
 | Version key | `<Perf>.<PerfSampler>.<PerfCommands>.<PerfPanel>`, in load order — the same four numbers `lib.MODULES` reports |
-| Shipped in | v1.131.0 (unreleased) |
+| Shipped in | v1.131.0 |
 | Status | **Current** |
 | Supersedes | [version 17.1.1.14](./version-17.1.1.14-docs.md) (v1.129.0 – v1.130.1) — the same surface; an empty bucket table printed its header and nothing under it |
 | Superseded by | — |

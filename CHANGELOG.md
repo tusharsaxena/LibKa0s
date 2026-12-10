@@ -10,9 +10,9 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.131.0 — unreleased
+## v1.131.0 — 2026-12-10
 
-Opened 2026-12-10 on `feat/2026-12-10-perf-findings`: the library half (milestone M1) of the 2026-12-10 perf findings remediation (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`), born of that day's sixteen in-game perf captures, plus the owner's first-run defaults ruling of the same day. Each entry below names its item. The version is provisional until the release.
+Opened 2026-12-10 on `feat/2026-12-10-perf-findings`: the library half (milestone M1) of the 2026-12-10 perf findings remediation (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`), born of that day's sixteen in-game perf captures, plus the owner's first-run defaults ruling of the same day. Each entry below names its item.
 
 Versions in this block: `LibKa0s-TooltipBlock-1.0` key **3** (TooltipBlock minor 3); `LibKa0s-Options-1.0` key **41.5.48.4.7.2.9.18.3.2.4.22.2.13.7.5.8.8.13.3.1.2.5.2** (OptionsSkinPicker minor 13, OptionsSkinPickerQueue minor 3); `LibKa0s-Perf-1.0` key **18.1.1.14** (Perf minor 18); every file not named here at its v1.130.1 minor, and the test kit at revision **74**. No payload file is added, no major is new, and no `NEEDS_*` floor rises.
 
@@ -34,6 +34,8 @@ Versions in this block: `LibKa0s-TooltipBlock-1.0` key **3** (TooltipBlock minor
 - In combat the settle writes nothing (the close control and Escape still close): it waits on the end-of-combat park and, when combat ends, reads the store again and settles only if it still holds no skin. From the item's independent review.
 - Tests: `tests/test_options_skin_picker_default.lua` (new, fifteen cases, Retail and Forever faked through `LibKa0s-Compat-1.0`; eleven red under OptionsSkinPicker 12, and the two combat cases red before the review's fix); `tests/test_options_skin_picker.lua`, `tests/test_options_skin_picker_preview.lua` and `tests/test_options_skin_notice_arm.lua` re-pin the minors.
 - **What a consumer owes:** nothing in code; a suite pinning `MODULES.OptionsSkinPicker` 12 or `MODULES.OptionsSkinPickerQueue` 2 re-pins 13 and 3. Every picker host takes it at the v1.131.0 re-vendor. The preset half of the ruling (a preset picker closed with no choice applies the addon's simplest preset) is each host's, not the library's.
+
+Preview and simulation re-look: Not applicable — v1.131.0 moves no minor of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` or `Widgets.lua` (`W.TestStrip`); only TooltipBlock, OptionsSkinPicker, OptionsSkinPickerQueue and Perf moved, and no host's scenario or test-mode strip reads what they changed.
 
 ## v1.130.1 — 2026-12-10
 
