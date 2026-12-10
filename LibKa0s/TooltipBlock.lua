@@ -335,7 +335,9 @@ local function weak() return setmetatable({}, { __mode = "k" }) end
 ---            brackets its call while `perf.on` is true. perfKey: the bucket, "tooltipBlock" by
 ---            default. perfParent (minor 3): the bucket the call runs inside, passed as Note's third
 ---            argument; absent, `false`, Perf's "observed at top level" (PF-LK-02), so the capture
----            observes the bucket's placement. A two-argument facade Note ignores it.
+---            observes the bucket's placement. A two-argument facade Note ignores it. The default
+---            is a claim the library cannot check: a host whose Guard can be reached from inside one
+---            of its own brackets (a scan tooltip filled in a bag-scan bucket) MUST name perfParent.
 --- @return table block
 function lib.NewBlock(spec)
   if type(spec) ~= "table" or type(spec.name) ~= "string" or spec.name == "" then

@@ -37,7 +37,16 @@ unobserved, and its placement (inside a host bucket, or at top level) could neve
 
 **What a consumer owes at its re-vendor:** nothing in code. A host whose tooltip block runs inside one
 of its own buckets passes `perfParent = "<that bucket>"`; otherwise its next capture reports the
-tooltip bucket as observed at top level. A host suite that captured `Note`'s arguments sees a third.
+tooltip bucket as observed at top level.
+
+**The `false` default is a claim the library cannot check.** `Guard` cannot see the host's brackets,
+so a spec that names no parent states *observed at top level* whether or not that is true. A host
+whose `Guard` can be reached from inside one of its own buckets (for example a hidden scan tooltip
+filled inside a bag-scan bucket, the usual route on WoW Forever, which lacks `C_TooltipInfo`) **must**
+name `perfParent`, or its record reads *declares itself within X but was observed at top level*. Every
+host at v1.131.0 (Item Search, Loot History, Trade Craft) fires the block from the client's tooltip
+post-calls at top level, so the default is true for each of them; check Loot History's Forever scan
+path at its re-vendor. A host suite that captured `Note`'s arguments sees a third.
 
 ## What changed at version 2: `LineFont` reads each font once (`LIB-IS-43`)
 
