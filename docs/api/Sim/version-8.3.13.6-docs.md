@@ -11,9 +11,9 @@
 | Files and minors | `Sim.lua` **8** · `SimTimeline.lua` **3** · `SimPanel.lua` **13** · `SimPanelRender.lua` **6** |
 | Version key | `<Sim>.<SimTimeline>.<SimPanel>.<SimPanelRender>` = `8.3.13.6` |
 | Shipped in | v1.130.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 7.3.12.5](./version-7.3.12.5-docs.md) (v1.129.0) — `d.panel.close` was a boolean fixed for the instance, so a pinned panel stayed pinned while idle, and a host that wanted the pin only during a session hid the frame's private `closeButton` and edited `UISpecialFrames` around its start and stop. |
-| Superseded by | — |
+| Superseded by | [version 8.3.13.7](./version-8.3.13.7-docs.md) (v1.131.1) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (no Core member is called); `SimTimeline.lua` needs nothing beyond the shell; `SimPanel.lua` has an attach-file floor of `LibKa0s-Core-1.0` ≥ 9 and `LibKa0s-Widgets-1.0` present (*The panel*, below) |
 | Confirm in-game | `LibStub("LibKa0s-Sim-1.0").MODULES` → `{ Sim = 8, SimTimeline = 3, SimPanel = 13, SimPanelRender = 6 }` |
 
@@ -1324,3 +1324,10 @@ bodies only define functions; no frame, timer or event registration exists until
 host that never simulates pays parse time and nothing else. Whole-folder vendoring ships the major
 into all fourteen consumers of this payload; the three adopters wire it, and the other eleven pay
 parse time only.
+
+## Moving to version 8.3.13.7
+
+**Take it; nothing to change.** `SimPanelRender.lua` 7 fixes the unpin under `d.panel.close =
+"session"`: after a session stops, the idle panel's close mark gets its slot on the header strip
+back, and settings sits beside it rather than on top of it. A suite pinning
+`MODULES.SimPanelRender` 6 re-pins 7.

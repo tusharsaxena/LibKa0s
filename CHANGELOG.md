@@ -10,6 +10,20 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.131.1 — 2026-12-12
+
+Opened 2026-12-12 on `fix/2026-12-12-sim-pin-close-slot`: the owner's report of that day, the idle `/kcd sim` step panel drawing its settings gear over its close mark.
+
+Versions in this block: `LibKa0s-Sim-1.0` key **8.3.13.7** (SimPanelRender minor 7); every file not named here at its v1.131.0 minor, and the test kit at revision **74**. No payload file is added, no major is new, and no `NEEDS_*` floor rises.
+
+### The session pin's unpin gives the close mark its slot back
+
+- **SimPanelRender minor 7** ([docs](docs/api/Sim/version-8.3.13.7-docs.md)): under `d.panel.close = "session"` the unpin at a session's stop set the close mark's strip flag with `close.__shown = (not active) and nil or false`, which is `false` both ways (`x and nil` is never truthy). The mark was shown but the HeaderButtons strip gave it no slot, so once a session had started and stopped, the idle panel laid settings in the corner on top of the close mark. An idle panel never pinned looked right, which is why it showed in KickCD (where a sim had run) and not in a Loot History panel opened fresh. Now an explicit branch: `false` while pinned, `nil` once idle.
+- Tests: `tests/test_sim_panel_close.lua` gains a case with the client's visibility on the close mark (red under SimPanelRender 6). The kit's mock keeps a frame's visibility in `__shown`, the field the strip reads as a mark's slot, so the mock's `Show()` at the unpin gave the slot back and the existing unpin case passed over the bug.
+- **What a consumer owes:** nothing in code; every host with `close = "session"` (BankLedger, DropWatcher, KickCD, LootHistory, RangeMaster) takes it at the v1.131.1 re-vendor. A suite pinning `MODULES.SimPanelRender` 6 re-pins 7.
+
+Preview and simulation re-look: `SimPanelRender.lua` moved, so `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` and the new `docs/api/Sim/` document were re-read against the change. The fixture's mock `Show()` writing `__shown` is the blind spot this release names; the new case takes the client's visibility instead. Hosts affected, for step 8: every host with `d.panel.close = "session"` (BankLedger, DropWatcher, KickCD, LootHistory, RangeMaster); no scenario or test-mode strip changes.
+
 ## v1.131.0 — 2026-12-10
 
 Opened 2026-12-10 on `feat/2026-12-10-perf-findings`: the library half (milestone M1) of the 2026-12-10 perf findings remediation (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`), born of that day's sixteen in-game perf captures, plus the owner's first-run defaults ruling of the same day. Each entry below names its item.

@@ -130,6 +130,35 @@ test("sim panel close: close = \"session\" unpins at stop, never duplicated on U
   end)
 end)
 
+--- Show and Hide as the client has them: a frame's visibility is its own, and `__shown` (the
+--- HeaderButtons strip's slot flag) is left alone. The kit's mock keeps visibility in `__shown`, so
+--- there the close mark's `Show()` at the unpin quietly gave it back its slot.
+local function clientVisibility(btn)
+  btn.__vis = btn:IsShown()
+  function btn:Show() self.__vis = true; return self end
+  function btn:Hide() self.__vis = false; return self end
+  function btn:SetShown(v) self.__vis = not not v; return self end
+  function btn:IsShown() return self.__vis end
+end
+
+test("sim panel close: close = \"session\" unpin gives the close mark its slot back (client Show)", function()
+  -- red under SimPanelRender minor 6: `close.__shown = (not active) and nil or false` is always
+  -- false, so after the first stop the strip laid settings in the corner, over the shown close mark
+  -- (the owner's KickCD screenshot, 2026-12-12).
+  local b = bench(nil, false, { close = "session" })
+  F.recording(b.m, function()
+    local f = F.shown(b)
+    clientVisibility(f.closeButton)
+    local idleSettings = f.headerButtons.offsets.settings
+    b.sim:Start({ scenario = "three" })
+    b.sim:Stop()
+    assertTrue(closeShown(f), "the close mark is shown on the idle panel")
+    assertTrue(f.closeButton:GetShownState(), "the strip counts the shown close mark")
+    assertTrue(f.headerButtons.offsets.close ~= nil, "the close mark has its slot again")
+    assertEqual(f.headerButtons.offsets.settings, idleSettings, "settings back beside the close mark")
+  end)
+end)
+
 test("sim panel close: close = \"session\" pins again for a second session", function()
   local b = bench(nil, false, { close = "session" })
   F.recording(b.m, function()
