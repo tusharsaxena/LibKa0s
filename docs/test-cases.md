@@ -6254,7 +6254,7 @@ Total.
 - sim panel shown: the instance's ShowPanel is the library's own (no host wrapper needed)
 - sim panel shown: onShown must be a function
 
-### test_sim_panel_close.lua (15)
+### test_sim_panel_close.lua (16)
 
 - sim panel close: SimPanelRender minor 5 or later
 - sim panel close: close = false draws no close mark and keeps the panel off UISpecialFrames
@@ -6265,6 +6265,7 @@ Total.
 - sim panel close: close = "session" while idle keeps the close mark and the Escape close
 - sim panel close: close = "session" pins at start, settings in the corner
 - sim panel close: close = "session" unpins at stop, never duplicated on UISpecialFrames
+- sim panel close: close = "session" unpin gives the close mark its slot back (client Show)
 - sim panel close: close = "session" pins again for a second session
 - sim panel close: close = "session" panel first built by the start is built pinned
 - sim panel close: a stood-down stop under close = "session" hides the panel and unpins it
@@ -7463,7 +7464,7 @@ Total.
 | test_sim_panel_controls.lua | 19 |
 | test_sim_panel_render.lua | 36 |
 | test_sim_panel_shown.lua | 9 |
-| test_sim_panel_close.lua | 15 |
+| test_sim_panel_close.lua | 16 |
 | test_sim_isolation.lua | 11 |
 | test_sim_stub.lua | 6 |
 | test_sim_host.lua | 7 |
@@ -7516,4 +7517,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6302** |
+| **Total** | **6303** |
