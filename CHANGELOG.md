@@ -35,6 +35,12 @@ Preview and simulation re-look: `Sim.lua` moved, so `tests/fixture_sim_panel.lua
 - Tests: `tests/test_header_minimize.lua` (new) fourteen cases, each but the minor pin red under WidgetsHeader 4; `tests/test_header_buttons_state.lua`'s minor pin moves to 5.
 - **What a consumer owes:** nothing at the re-vendor beyond re-pinning a suite that pins `MODULES.WidgetsHeader` 4; a host that stubs the Widgets library table by name adds `Fold`. No window carries the mark until its host passes `spec.minimize`. At adoption (Multi Meters first): one `Fold` per window in place of `ApplyMinimized` (`resize = false`, the anchor re-pin in `onFold`, `gripShown` reading the lock, `get`/`set` through the `frame.minimized` write seam), `fold:Apply()` at the tail of its config apply, and `minimize = { fold = fold, shown = <showMinimize> }` in place of the hand-rolled control; its icon declaration names `minimise` and `expand`. The standard rule and the per-addon HUD rollout are separate follow-up issues.
 
+### The Lock frame preview sentence names the player's own content (LK-135, LibKa0s#135)
+
+- **OptionsComposeMaster minor 3** ([docs](docs/api/Options/version-41.5.48.4.7.2.9.18.3.2.4.22.3.13.7.5.8.8.13.3.1.2.5.2-docs.md)): with `lockIsPreview = true`, *Lock frame*'s tooltip reads "Stop the frame being dragged. While it is unlocked the display shows placeholder content, or your own content, so it can be seen and placed; this is the addon's test mode." It said only "placeholder content", which misdescribed a host whose unlocked view is the player's own content with its edit chrome (preview-mode's exception): Panel Master shows the player's own panels (LibKa0s#135, PanelMaster S-2). No member, field or refusal moves; `notes.locked` still follows the sentence. options-ui-§15 quotes the sentence exactly, so the WowAddonStandards quote moves with it.
+- Tests: `tests/test_options_compose_master.lua` re-pins the sentence and gains one case (the new wording and the minor pin), both red under minor 2.
+- **What a consumer owes:** nothing in code. A suite pinning `MODULES.OptionsComposeMaster` 2 re-pins 3; a suite or smoke row that compares the `lockIsPreview` tooltip byte for byte re-pins the new sentence (Panel Master's PANEL-38 at its re-vendor).
+
 ## v1.131.1 — 2026-12-12
 
 Opened 2026-12-12 on `fix/2026-12-12-sim-pin-close-slot`: the owner's report of that day, the idle `/kcd sim` step panel drawing its settings gear over its close mark.

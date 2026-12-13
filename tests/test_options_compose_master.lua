@@ -19,9 +19,11 @@ local Golden  = dofile("tests/fixture_compose_golden.lua")
 
 local O = Fixture.new()
 
--- The text options-ui-§15 quotes for `lockIsPreview`, byte for byte.
+-- The text options-ui-§15 quotes for `lockIsPreview`, byte for byte. Since OptionsComposeMaster
+-- minor 3 (LibKa0s#135, PM S-2) it names both unlocked views preview-mode allows: placeholder
+-- content, or the player's own content (Panel Master's panels).
 local LOCK_PREVIEW_TIP = "Stop the frame being dragged. While it is unlocked the display shows " ..
-  "placeholder content, so it can be seen and placed; this is the addon's test mode."
+  "placeholder content, or your own content, so it can be seen and placed; this is the addon's test mode."
 
 --- Every row's path, joined.
 local function paths(rows)
@@ -173,6 +175,15 @@ test("compose master: lockIsPreview gives Lock frame the library's preview sente
     LOCK_PREVIEW_TIP .. " It ends when combat starts.")
   assertEqual(rowAt(O.MasterControls{ page = "general", addonName = "X" }, "locked").tooltip,
     "Stop the frame being dragged.")
+end)
+
+test("compose master: the preview sentence names the player's own content (minor 3, LibKa0s#135)", function()
+  -- red under: OptionsComposeMaster minor 2, whose sentence said only "placeholder content", which
+  -- misdescribed a host that shows the player's own panels when unlocked (Panel Master).
+  local tip = rowAt(O.MasterControls{ page = "general", addonName = "X", lockIsPreview = true },
+    "locked").tooltip
+  assertTrue(tip:find("placeholder content, or your own content", 1, true) ~= nil)
+  assertEqual(T.options.MODULES.OptionsComposeMaster, 3)
 end)
 
 test("compose master: lockIsPreview with a testModePath is refused", function()
