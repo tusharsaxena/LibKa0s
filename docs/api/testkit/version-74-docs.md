@@ -10,9 +10,9 @@
 | Version | **74** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.130.1 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 73](version-73-docs.md) — the runner's perf suite counted and tabled only five-column scenario rows, so a host that printed a sixth column recorded 0 scenarios and an empty Perf table over a run that measured every scenario |
-| Superseded by | — |
+| Superseded by | [version 75](version-75-docs.md) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `74` |
 
@@ -65,3 +65,11 @@ The whole-folder copy of `tests/_kit/`, as at every revision. A suite that pins 
 re-pins it at 74. A host whose `tests/perf.lua` prints more than five columns (KickCD) sees its
 scenario count and its Perf table on the next run after the re-vendor, with nothing to change in its
 `tests/perf.lua`. No `NEEDS_*` floor rises.
+
+## Moving to revision 75
+
+Copy the whole folder again. Revision 75 adds one file, `real_name.lua`: `Kit.guardRealName` and
+`Kit.assertNoRealName` put a sentinel identity behind the player's name readers while a fixture runs
+and fail when it reaches any recorded text, and `Kit.REAL_NAME` is the sentinel. `framework.lua`
+loads it and `Kit.expose` publishes the three. A suite pinning `KIT_VERSION` at 74 re-pins it at 75;
+nothing else moves. See [version 75](version-75-docs.md).

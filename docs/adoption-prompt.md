@@ -1009,11 +1009,13 @@ index above.
 | Callout | `Show(what, { tag })`, `Countdown{ tag }`: a test or simulated call-out's mode tag under the word (preview-mode) | v1.130.0 | a custom entry `{ text = word .. " · " .. tag }` that gives up the stock key's voice line |
 | WaypointArrow | `d.sampleStrip`: the sample's own TestStrip while `ShowSample` is up, hidden by `HideSample` and `Suspend` | v1.130.0 | a host `TestStrip` on `arrow:Frame()` shown beside `ShowSample` and hidden by hand in its stand-down |
 | Sim | `d.panel.close = "session"`: the step panel pinned only while a session runs, its close mark and Escape back once idle | v1.130.0 | a host that hides the panel's `closeButton` and edits `UISpecialFrames` around its start and stop |
+| Sim | `SampleYou(client)` and `SampleYouAs(client, classFile, spec)`: the sample "you" (name and realm), with the player's real class and spec, swapped at the display edge and never in a self-detection key | v1.132.0 | a host read of `UnitName("player")` / `GetRealmName()` in test or sim data |
 | DebugLog | The change gate's unchanged-pass suffix, opt-in by the descriptor's `unchangedSuffix` | v1.129.0 | a host count of skipped passes |
 | Skin | `Skin.Escape(token, text, owner)` and the facade's `S.Escape` | v1.129.0 | a host color escape built from a token |
 | IconBrowser | `req.fileIdOnly` on `Open`, and `spec.onPickerOpen` / `spec.onPickerClose` | v1.129.0 | a second browser for a FileDataID-only opener, or a `HookScript` on the pooled swatch |
 | testkit | `Kit.run{ afterSuite = fn }` (revision 71), and `M.__hooks()` / `M.__fireHooks(...)` for one-way hooks (revision 72) | v1.128.0, v1.129.0 | a host's end-of-suite teardown, and a hand-written fire per hook |
 | testkit | `Kit.installSecretValue(env)` on the mock table, `Kit.installSecretType(env)`, and the simulator published by `Kit.expose` (revision 73) | v1.130.0 | a `mocks.issecretvalue` nil dance, a hand-written `type` shadow on the mock, and `secret = Kit.secret` threaded through the runner |
+| testkit | `Kit.assertNoRealName(M, fn)` and `Kit.guardRealName(M)`: a sentinel behind the player's name readers, red when it reaches a fixture's rendered text or chat (revision 75) | v1.132.0 | nothing: the mock's own stand-in name ("Testchar") is one no assertion flags |
 
 ### History: the per-release sections this page carried before v1.129.0
 

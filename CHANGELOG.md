@@ -10,6 +10,19 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.132.0 (unreleased)
+
+Opened 2026-12-13 on `feat/2026-12-13-issue-batch`: the library half of the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`). Each section below names its item; the release agent writes the version block and dates the heading.
+
+### The sample "you": never the player's real name in a test or sim (LK-138, LibKa0s#138)
+
+- **Sim minor 9** ([docs](docs/api/Sim/version-9.3.13.7-docs.md)): `Sim.SAMPLE_YOU`, `Sim.SampleYou(client)` and `Sim.SampleYouAs(client, classFile, spec)`, one sample row per client that stands for the player wherever a test mode, a sim or a showcase would name them (Retail `Sampleself-Samplerealm`; WoW Forever `Sampleself Mockmirror`, realm `Samplerealm` as the stand-in label). The owner's ruling: only the name and realm come from the sample, the class and spec stay the player's real ones, so the row carries none and `SampleYouAs` takes the real `classFile` and the spec as the client keys it (Retail's `specID`, Forever's `tree`). A host swaps at the display edge, never in a self-detection key. `SAMPLE` keeps its five people per client, unchanged. `Sim.lua` goes 1070 -> 1121 lines, past its 1100-line trigger; its band cell in `docs/automated-tests/RESULTS.md` is re-ruled (1200 lines, and the next minor that adds to the sample people section peels it).
+- **Test kit revision 75** ([docs](docs/api/testkit/version-75-docs.md)): `real_name.lua` (new), `Kit.guardRealName(M [, opts])` and `Kit.assertNoRealName(M, fn [, opts])` with the sentinel `Kit.REAL_NAME`, all three published by `Kit.expose`. While installed, the player's name readers the mock set has answer a sentinel (Forever's surname included) and every string later frames, `GameTooltip`, `UIParent`, watched frames, paint regions and chat are told is recorded; any string carrying the sentinel is a leak, reported by where and which part. The mock's own "Testchar" is one no assertion would flag, which is why the check swaps it.
+- Tests: `tests/test_sim_sample.lua` gains nine cases (the data, the convention, no class or spec on the row, nobody else's name, the copy, the client read at call time, `SampleYouAs` on both clients and with a missing class or spec, the refusals) and its minor pin, like `tests/test_sim_seam.lua`'s, moves to 9, and `tests/test_kit_real_name.lua` (new) twelve, each red under revision 74; `tests/test_kit_inventory.lua` pins revision 75.
+- **What a consumer owes:** nothing at the re-vendor beyond re-pinning a suite that pins `MODULES.Sim` 8 or `KIT_VERSION` 74; a host that stubs the Sim library table by name adds the three members. At adoption (Drop Watcher, Party Frame Enhanced, Multi Meters, and any roster addon whose test or sim data reads `UnitName("player")`, `UnitFullName`, `GetRealmName` or `CharacterKey`), the fixture draws `SampleYouAs(nil, <real classFile>, <real spec>)` where it would name the player, and its suite wraps that fixture in `T.assertNoRealName`.
+
+Preview and simulation re-look: `Sim.lua` moved, so `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua`, `tests/test_widgets_teststrip.lua` and the new `docs/api/Sim/` document were re-read against the change: the members are lib-level data and readers, no session, panel, verb or strip path reads them, and no case outside `tests/test_sim_sample.lua` and the minor pin in `tests/test_sim_seam.lua` moves. Hosts affected, for step 8: those whose test or sim data names the player (Drop Watcher, Party Frame Enhanced, Multi Meters, and the roster grep the adoption items run); no scenario or test-mode strip changes.
+
 ## v1.131.1 — 2026-12-12
 
 Opened 2026-12-12 on `fix/2026-12-12-sim-pin-close-slot`: the owner's report of that day, the idle `/kcd sim` step panel drawing its settings gear over its close mark.
