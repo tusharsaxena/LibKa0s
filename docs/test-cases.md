@@ -4568,6 +4568,14 @@ Total.
 - widgets: a wrapped SUB strip's geometry is invariant under the selected sub tab
 - widgets: SubTabStrip refuses politely with no AceGUI, no parent and no tabs
 
+### test_options_tabs_muted.lua (5)
+
+- tabs muted: a muted tab is measured as a plain one, so the strip's geometry never moves
+- tabs muted: an unselected muted tab is gray and dim; a selected one keeps its font, dimmed
+- tabs muted: a pooled button forgets the muted state at its next dress
+- tabs muted: a secondary strip honors `muted` too
+- tabs muted: a skin still paints a muted label in the tab roles, and the dim survives a switch
+
 ### test_options_tabbed.lua (20)
 
 - widgets: a host tab sits before the group it names and renders through its callback
@@ -7467,6 +7475,7 @@ Total.
 | test_options_idlist.lua | 24 |
 | test_options_idlist_layout.lua | 39 |
 | test_options_tabs.lua | 41 |
+| test_options_tabs_muted.lua | 5 |
 | test_options_tabbed.lua | 20 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
@@ -7595,4 +7604,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6365** |
+| **Total** | **6370** |
