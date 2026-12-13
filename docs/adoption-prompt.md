@@ -991,6 +991,7 @@ index above.
 | Widgets | `WidgetsDragPlace`'s place spec and unlock anchor | v1.123.0 | a host placement of a drag handle |
 | Widgets | `place.width = n` or a function answering one: the floor `ApplyWidth` takes and the width docked strips get. Never compare a secret width; pass `place.width` | v1.129.0 | a host override of the extent's `GetWidth` |
 | Widgets | `Footer(parent, { pixelStopAt = frame })` | v1.129.0 | a host-built edge where the footer grafts onto a frame the host does not own |
+| Widgets | `HeaderButtons`' `spec.minimize = { fold = W.Fold(frame, spec) }`: the stock two-state minimize mark inward of settings, and a fold to the header that hides the body and grip, persists through the host's getter and setter and refuses in combat for secure children | v1.132.0 | a hand-rolled minimize control, its collapse and its grip handover (Multi Meters' `HeaderControls` minimize, `ApplyMinimized`) |
 | Core | `Core.PixelSize(frame[, n])`: read the public name, not `__PixelSize` | v1.123.0 | a host one-pixel computation |
 | Core | `Core.PixelStop(root)` and `RefreshPixels()`: the pixel watch stops at a frame the host owns | v1.129.0 | a host-built edge beside a Blizzard frame |
 | Core | A host `skin` table with `skinBands` in `ApplySkin` | v1.108.0 | a host repaint of a window's bands |
