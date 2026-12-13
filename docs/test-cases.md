@@ -2572,7 +2572,7 @@ Total.
 - skin controls: an EditBox hint and a sort header's texts take the skin's face
 - skin controls: a slider's track is a thin bar centered in it
 
-### test_skin_eui.lua (30)
+### test_skin_eui.lua (32)
 
 - skin eui: SkinEUI attaches to the shell and makes no frame until an owner registers
 - skin eui: without SkinEUI the engine keeps eui a stored choice on the owner's Ka0s skin
@@ -2599,6 +2599,8 @@ Total.
 - skin eui: a facade lacking only the optional SetTabSelection is accepted
 - skin eui: a primitive that raises stops EllesmereUI painting the owner, once
 - skin eui: Ka0s-only option keys are stripped before EllesmereUI sees a call
+- skin eui: a Checkbox hands EllesmereUI borderInset and hover, and strips the rest
+- skin eui: a Checkbox option of the wrong type never reaches EllesmereUI
 - skin eui: an eui-owned AceGUI CheckBox makes zero calls to EllesmereUI
 - skin eui: another owner's frames and tokens never see EllesmereUI
 - skin eui: every token a Ka0s skin follows from a driven token follows it here too
@@ -3325,7 +3327,7 @@ Total.
 - header minimize: a secret height is never stored
 - header minimize: WidgetsHeader is at minor 5
 
-### test_widgets_framepick.lua (14)
+### test_widgets_framepick.lua (15)
 
 - frame pick: the file is minor 1, paired on the shell, with its members
 - frame pick: the walk reaches the nearest named ancestor and never the screen
@@ -3335,6 +3337,7 @@ Total.
 - frame pick: it arms only once both buttons are up, then a left-click takes the frame
 - frame pick: a left-click with no named frame under the cursor picks nothing
 - frame pick: right-click, Escape and combat cancel
+- frame pick: a pick hands the keyboard on, even when an Escape's deferred hand-back never ran
 - frame pick: it refuses to start in combat, through onRefuse or the client's error line
 - frame pick: one pick at a time; a second cancels the first, and Stop runs no callback
 - frame pick: a raising onPick reaches the error handler and the pick still ends
@@ -6531,7 +6534,7 @@ Total.
 - flushNotes: an empty container, a non-table and a trailing Label are clean
 - flushNotes: a holder shaped like a spacer is not one, and no predicate means every gap is missing
 
-### test_kit_real_name.lua (12)
+### test_kit_real_name.lua (13)
 
 - real name: the kit publishes the check and its sentinel
 - real name: the player's readers answer the sentinel, other units the reader they replaced
@@ -6541,6 +6544,7 @@ Total.
 - real name: the surname is reported as the surname, not the name
 - real name: a fixture that draws the sample you is clean, one that draws the player is red
 - real name: a frame's own text method still runs, and in-place frames are put back
+- real name: a frame whose text method comes through its metatable still reaches it
 - real name: a frame built before install is not watched until handed to watch()
 - real name: a paint region's text is read, and chat can be left out
 - real name: an error inside the fixture restores the readers before it propagates
@@ -7399,7 +7403,7 @@ Total.
 | test_skin_primary_disabled.lua | 19 |
 | test_skin_paint.lua | 46 |
 | test_skin_paint_controls.lua | 35 |
-| test_skin_eui.lua | 30 |
+| test_skin_eui.lua | 32 |
 | test_skin_ace.lua | 28 |
 | test_skin_ace_tree.lua | 14 |
 | test_widgets.lua | 58 |
@@ -7429,7 +7433,7 @@ Total.
 | test_header_buttons.lua | 27 |
 | test_header_buttons_state.lua | 19 |
 | test_header_minimize.lua | 14 |
-| test_widgets_framepick.lua | 14 |
+| test_widgets_framepick.lua | 15 |
 | test_export.lua | 24 |
 | test_export_window.lua | 14 |
 | test_widgets_reorder.lua | 7 |
@@ -7565,7 +7569,7 @@ Total.
 | test_kit_secrets.lua | 36 |
 | test_kit_latch.lua | 9 |
 | test_kit_flush_notes.lua | 5 |
-| test_kit_real_name.lua | 12 |
+| test_kit_real_name.lua | 13 |
 | test_kit_bindings.lua | 20 |
 | test_glyph_guard.lua | 12 |
 | test_mock_base.lua | 33 |
@@ -7604,4 +7608,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6370** |
+| **Total** | **6374** |

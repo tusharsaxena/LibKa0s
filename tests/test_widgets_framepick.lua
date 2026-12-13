@@ -210,6 +210,25 @@ test("frame pick: right-click, Escape and combat cancel", function()
   m.InCombatLockdown = function() return false end
 end)
 
+test("frame pick: a pick hands the keyboard on, even when an Escape's deferred hand-back never ran", function()
+  -- red under: WidgetsFramePick minor 1 as first written (LK-REV), which set propagation once, at
+  -- build, so a hand-back lost to combat left the next pick's overlay swallowing every key
+  local m, _, W = env()
+  hover(m, plant(m, "TargetFrame", screen(m)))
+  local state = pick(W)
+  local props = {}
+  rawset(W.__framePick.overlay, "SetPropagateKeyboardInput", function(_, v) props[#props + 1] = v end)
+  local after = m.C_Timer and m.C_Timer.After
+  m.C_Timer = m.C_Timer or {}
+  m.C_Timer.After = function() end   -- the deferred hand-back is lost
+  W.__framePick.overlay:__fire("OnKeyDown", "ESCAPE")
+  m.C_Timer.After = after
+  assertEqual(state.canceled, 1)
+  assertEqual(props[#props], false, "the Escape left the keyboard swallowed")
+  pick(W)
+  assertEqual(props[#props], true, "the next pick hands the keyboard on again")
+end)
+
 test("frame pick: it refuses to start in combat, through onRefuse or the client's error line", function()
   local m, _, W = env()
   m.InCombatLockdown = function() return true end

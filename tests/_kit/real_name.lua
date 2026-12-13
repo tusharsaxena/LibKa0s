@@ -26,7 +26,8 @@
 --       * a text recorder. Every frame `M.CreateFrame` (and `M.__stubFrame`) builds from now on,
 --         plus `M.GameTooltip`, `M.UIParent` and any frame handed to `guard:watch(frame)`, records
 --         each string told `SetText`, `SetFormattedText`, `AddLine`, `AddDoubleLine` and
---         `AddMessage`, then calls the frame's own method if it had one (else answers the frame).
+--         `AddMessage`, then calls the frame's own method if it had one, raw or through its
+--         metatable (else answers the frame).
 --         The base mock's `CreateFontString` answers the frame itself, so a font string's text is
 --         recorded on its frame; a mock_paint.lua region's current text is read at check time.
 --       * the chat: every line `M.__printed()` gains while installed (opts.chat = false skips it).
@@ -102,6 +103,13 @@ local function newGuard(Kit, M, opts)
     for _, m in ipairs(TEXT_METHODS) do
       local own = rawget(f, m)
       before[m] = own
+      -- A method the frame reaches through its metatable (a host mock's tooltip, say) is its own
+      -- too: calling only a raw one would drop every line that mock keeps. Read under pcall, since a
+      -- strict mock raises on a method it does not model; restore() still puts back the raw value.
+      if own == nil then
+        local ok, v = pcall(function() return f[m] end)
+        if ok and type(v) == "function" then own = v end
+      end
       rawset(f, m, function(self, ...)
         if m == "SetFormattedText" then
           local ok, line = pcall(string.format, ...)

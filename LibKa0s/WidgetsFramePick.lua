@@ -346,6 +346,9 @@ function lib.FramePick(spec)
   if P.spec then finish("onCancel") end
   if not P.overlay then build() end
   P.spec, P.armed = spec, false
+  -- Hand the keyboard on at every start, not only at build: an Escape's deferred hand-back that
+  -- never ran (blocked by combat in that one frame) would otherwise leave this pick swallowing keys.
+  call(P.overlay, "SetPropagateKeyboardInput", true)
   paint(spec)
   P.outline:Hide()
   P.overlay:Show()

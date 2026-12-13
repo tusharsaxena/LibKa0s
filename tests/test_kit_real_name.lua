@@ -133,6 +133,25 @@ test("real name: a frame's own text method still runs, and in-place frames are p
   assertNil(rawget(f, "__realNameGuard"))
 end)
 
+test("real name: a frame whose text method comes through its metatable still reaches it", function()
+  -- red under: kit revision 75 as first written (LK-REV), which called only a RAW method and
+  -- otherwise answered the frame, so a host mock keeping its methods on a metatable lost every line
+  local M = env("retail")
+  local lines = {}
+  local tip = setmetatable({ __name = "HostTip" }, { __index = {
+    AddLine = function(_, v) lines[#lines + 1] = v; return "added" end,
+  } })
+  local g = T.guardRealName(M)
+  g:watch(tip)
+  assertEqual(tip:AddLine(S.name), "added", "the metatable's AddLine answered")
+  assertEqual(lines[1], S.name, "and kept the line")
+  assertEqual(wheres(g:leaks()), "HostTip:name")
+  g:restore()
+  assertNil(rawget(tip, "AddLine"), "restore leaves the metatable's method in charge again")
+  tip:AddLine("z")
+  assertEqual(lines[2], "z")
+end)
+
 test("real name: a frame built before install is not watched until handed to watch()", function()
   local M = env("retail")
   local early = M.CreateFrame("Frame", "Early")

@@ -55,8 +55,9 @@ had; any unit other than `"player"` goes to the reader it replaced. `M.__context
 **The recorder.** Every frame `M.CreateFrame` and `M.__stubFrame` build while the guard is
 installed, `M.GameTooltip`, `M.UIParent`, and any frame handed to `guard:watch(frame)` record each
 string told `SetText`, `SetFormattedText` (formatted), `AddLine`, `AddDoubleLine` and `AddMessage`,
-then call the frame's own method when it had one raw, else answer the frame (the base metatable's
-answer). The base mock's `CreateFontString` answers the frame itself, so a font string's text is
+then call the frame's own method, whether it is raw or reached through the frame's metatable (a
+host mock's tooltip keeps its lines), else answer the frame; `restore()` puts back only the raw
+value, so a metatable method is in charge again. The base mock's `CreateFontString` answers the frame itself, so a font string's text is
 recorded on its frame; a `mock_paint.lua` region's current text (`__text`) is read when the leaks are
 asked for. Every line `M.__printed()` gains while installed is read too, unless `opts.chat == false`.
 The record is a history: a string set and then overwritten while installed is still reported.

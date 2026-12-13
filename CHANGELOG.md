@@ -59,6 +59,12 @@ Preview and simulation re-look: `Sim.lua` moved, so `tests/fixture_sim_panel.lua
 - Tests: `tests/test_skin_eui.lua` gains two cases (the keys reach the facade with `hover = true` translated; a wrong-typed value is dropped and the owner stays painted), both red under SkinEUI 4.
 - **What a consumer owes:** nothing at the re-vendor beyond re-pinning a suite that pins `MODULES.SkinEUI` 4. A host already calling `S.Checkbox(cb, { borderInset = N })` (Premade Groups Filter Extension, `modules/Panel.lua`) gets EllesmereUI's inset border under `eui` with no change of its own, after a `/reload` (EllesmereUI's paint is one-way). The Premade Groups Filter dialog's accent ring and square mark are PGFE's own work (PGFE-28), not the library's.
 
+### Independent review of the branch (LK-REV)
+
+- **WidgetsFramePick minor 1** (unreleased, so no new minor): every `FramePick` start hands the keyboard on (`SetPropagateKeyboardInput(true)`), not only the first build, so an Escape whose deferred hand-back was lost (combat in that one frame) cannot leave the next pick swallowing every key. `tests/test_widgets_framepick.lua` gains one case, red before the fix.
+- **Test kit revision 75** (unreleased, so no new revision): the real-name recorder calls a frame's text method reached through its metatable as well as a raw one, so a host mock keeping `AddLine` or `SetText` on a metatable still keeps its lines under the guard; `restore()` puts back only the raw value. `tests/test_kit_real_name.lua` gains one case, red before the fix. `docs/test-cases.md` regenerated.
+- WowAddonStandards: options-ui-§15's exact quote of the *Lock frame* preview sentence follows OptionsComposeMaster minor 3 (it had been left at the old words).
+
 ## v1.131.1 — 2026-12-12
 
 Opened 2026-12-12 on `fix/2026-12-12-sim-pin-close-slot`: the owner's report of that day, the idle `/kcd sim` step panel drawing its settings gear over its close mark.
