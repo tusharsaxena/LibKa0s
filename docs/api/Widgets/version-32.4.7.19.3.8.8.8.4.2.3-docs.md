@@ -12,7 +12,7 @@
 | Shipped in | v1.129.0 |
 | Status | Superseded |
 | Supersedes | [version 31.4.7.18.3.8.8.7.4.2.2](./version-31.4.7.18.3.8.8.7.4.2.2-docs.md) (v1.126.0) — its unread receivers named `_`, a drag handle with no host guard that compared a secret scale or width (`LKA-25`), the Footer's `opts.pixelStopAt` (the pixel watch stops at the host's window), and `place.width` (the width a placed handle and its docked strips take, stated by the host) |
-| Superseded by | [version 32.4.7.19.3.8.8.8.5.2.3](./version-32.4.7.19.3.8.8.8.5.2.3-docs.md) (v1.132.0) — the stock minimize mark (`spec.minimize`) and the fold helper `Fold` (LibKa0s#137) |
+| Superseded by | [version 32.4.7.19.3.8.8.8.5.2.3.1](./version-32.4.7.19.3.8.8.8.5.2.3.1-docs.md) (v1.132.0) — the stock minimize mark (`spec.minimize`) and the fold helper `Fold` (LibKa0s#137), and the frame picker `FramePick` (`LK-FP`) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 32, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 8, WidgetsHeader = 4, WidgetsBar = 2, WidgetsDragPlace = 3 }` |
 
@@ -2643,10 +2643,16 @@ visual fidelity as unverified.
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws `CopyWindow` its own way; every host left it at the skinning rollout for the skin owner path.
 
-## Moving to version 32.4.7.19.3.8.8.8.5.2.3
+## Moving to version 32.4.7.19.3.8.8.8.5.2.3.1
 
 **Take it; nothing to change at the re-vendor.** `WidgetsHeader.lua` 5 adds the opt-in stock
 minimize mark (`HeaderButtons`' `spec.minimize`, `hb.minimize`, `btn:SetMinimized`,
 `btn:GetMinimized`), the fold helper `Fold(frame, spec)` and five `HEADER_STRINGS` words. No window
 carries the mark until its host asks for it, so every strip lays out as before. A suite pinning
 `MODULES.WidgetsHeader` 4 re-pins 5; a host that stubs the Widgets table by name adds `Fold`.
+
+`WidgetsFramePick.lua` 1 is a new file after `WidgetsDragPlace.lua`: the frame picker (`FramePick`,
+`FramePickStop`, `FramePickActive`, `FramePickTarget`), `MouseFocus`, `ResolveFrame`, `FRAME_PICK`,
+`FRAME_PICK_STRINGS`, `ANCHOR_POINTS` and `ANCHOR_POINT_LABELS`. Nothing runs until a host starts a
+pick. A host whose tests load library files by name adds `WidgetsFramePick` after `WidgetsDragPlace`;
+a host that stubs the Widgets table by name adds the ten members.

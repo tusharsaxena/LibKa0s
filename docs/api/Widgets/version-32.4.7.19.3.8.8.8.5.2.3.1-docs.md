@@ -1,4 +1,4 @@
-# `LibKa0s-Widgets-1.0` — version 32.4.7.19.3.8.8.8.5.2.3
+# `LibKa0s-Widgets-1.0` — version 32.4.7.19.3.8.8.8.5.2.3.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Widgets surface points here rather than restating it. It describes the
@@ -8,17 +8,74 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Widgets-1.0` |
-| Files and minors | `Widgets.lua` **32** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **8** · `WidgetsHeader.lua` **5** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** |
+| Files and minors | `Widgets.lua` **32** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **8** · `WidgetsHeader.lua` **5** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** |
 | Shipped in | v1.132.0 |
 | Status | **Current** |
-| Supersedes | [version 32.4.7.19.3.8.8.8.4.2.3](./version-32.4.7.19.3.8.8.8.4.2.3-docs.md) (v1.129.0) — no stock minimize mark and no fold: a window that wanted one (Multi Meters) drew both by hand (LibKa0s#137) |
+| Supersedes | [version 32.4.7.19.3.8.8.8.4.2.3](./version-32.4.7.19.3.8.8.8.4.2.3-docs.md) (v1.129.0) — no stock minimize mark and no fold: a window that wanted one (Multi Meters) drew both by hand (LibKa0s#137), and no frame picker: Aura Master carried its own (`modules/FramePicker.lua`) and AbsorbTracker#6 and PanelMaster#13 needed one (`LK-FP`) |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
-| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 32, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 8, WidgetsHeader = 5, WidgetsBar = 2, WidgetsDragPlace = 3 }` |
+| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 32, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 8, WidgetsHeader = 5, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1 }` |
+
+## What changed at this version: the frame picker (`LK-FP`, for AbsorbTracker#6 and PanelMaster#13)
+
+Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/` (`LK-FP`, the owner's rulings on AbsorbTracker#6 and PanelMaster#13: both build on one library picker peeled out of Aura Master). Aura Master's `modules/FramePicker.lua` moves into the library with its behavior kept and its host ties cut (no profile write, no chat line, no host locale, no host skin token). New file **`WidgetsFramePick.lua` 1**, after `WidgetsDragPlace.lua`, paired on the shell (`__framePickMinor`, `__framePickShellMinor`); `MODULES.WidgetsFramePick`. Every other file but `WidgetsHeader.lua` (below) stays at its minor.
+
+### The pick: `FramePick(spec)`, `FramePickStop()`, `FramePickActive()` (Since `WidgetsFramePick` 1)
+
+`W.FramePick(spec)` starts a pick and answers true, or false when it refused (no `spec.onPick`, or `InCombatLockdown()`).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `onPick` | `fn(name, frame)` | required: the picked frame's global name, and the frame |
+| `onCancel` | `fn()` | optional: a right-click, Escape, combat beginning, or another pick taking over |
+| `onRefuse` | `fn(words)` | optional: says a start refused in combat (default `UIErrorsFrame:AddMessage(words, 1, 0.1, 0.1)`); `words` is `COMBAT` |
+| `owner` | string | the skin owner the overlay is painted for, and the default `rejectPrefix` |
+| `rejectPrefix` | string or list | name prefixes never picked; default `{ owner }`, so an addon never attaches to its own frames |
+| `reject` | `fn(frame, name)` | truthy: skip this frame and offer its named parent (a raising one rejects nothing) |
+| `edge` | token name | the outline's color token; default `FRAME_PICK.EDGE_TOKEN`, `sem.info` (Aura Master passes its owner token `am.pick`) |
+| `L` | table | word overrides by key: `PICK`, `POINT`, `COMBAT` |
+
+- **The overlay** covers the screen at `FRAME_PICK.STRATA` (`TOOLTIP`, over the frame under the cursor's own GameTooltip) and **never takes the mouse**: if it did, it would be the frame under the cursor. Each frame it reads `MouseFocus()`, walks to the target (`FramePickTarget`), outlines it and writes its name beside the cursor (`FRAME_PICK.OFFSET` 16 up and right) with the `PICK` hint under it; with no target it hides the outline and shows the `POINT` hint.
+- **It arms once both buttons are up.** The click on the host's "Pick a frame" button that started it is still down on the first frame, so it cannot pick the frame behind that button. The arming frame draws nothing.
+- **Left-click on a target** ends the pick and calls `onPick(name, frame)`. **Right-click** or **Escape** ends it and calls `onCancel()`; the Escape is swallowed for that one key (`SetPropagateKeyboardInput(false)`, handed back next frame) so it does not also close a window. **Combat beginning** ends it with `onCancel()`: the overlay toggles keyboard propagation, which is protected under lockdown.
+- **One pick at a time, for the whole client.** One overlay serves every addon, as one popup menu serves every dropdown. A pick started while another runs cancels the first (its `onCancel`) first.
+- **`FramePickStop()`** ends a pick with no callback, its `OnUpdate` with it: a host's stand-down (slash-commands-§7). **`FramePickActive()`** answers whether one runs.
+- **Every host callback runs under `pcall`**, its error handed to `geterrorhandler()`; the pick has ended before it runs.
+- **The paint**, set when each pick starts, for its owner: the outline's edge in `spec.edge`, the name in `text.accent` and the owner's body face (`GameFontNormalLarge` as the template, recorded, so Ignore fonts reaches it), the hints in `cover.text`. An owner-less pick, or one whose owner is not registered, paints Ka0s Default's values (`sem.info` 0.3, 0.8, 1; GameFontNormalLarge's gold; `cover.text` gray). A skin switch during a pick takes effect at the next pick.
+- **The outline reads no size.** It anchors to arbitrary frames, another addon's aura container among them, which accepts anchors only from a frame carrying `DisableUntrustedLayoutScriptsTemplate`; covering one makes the outline's size read secret. So it is a plain frame with that template (a plain frame where the client has none) and its edge is four strips `FRAME_PICK.EDGE` (2) thick hung from its corners, never a BackdropTemplate. A target the client refuses to anchor to (`SetAllPoints` raises) is named but not outlined.
+
+### The walk: `FramePickTarget(f [, spec])` (Since `WidgetsFramePick` 1)
+
+Answers the nearest named ancestor of `f`, `f` itself included, that a pick may take, and its name; nil when there is none. A host stores a target by its global name, so an unnamed frame, which cannot be found again after a /reload, hands the pick to its named parent.
+
+- A **forbidden** frame (`IsForbidden() == true`) is asked first and ends the walk: any other method raises on it.
+- **Skipped, walking on:** the names in `FRAME_PICK.REJECT` (`UIParent`, `WorldFrame`), a name starting with any of `spec`'s prefixes, a frame `spec.reject` refuses. **Ended:** the picker's own overlay or outline, a frame that is its own parent, and `FRAME_PICK.HOPS` (32) steps.
+- Every read is guarded (`pcall`), so a frame whose method raises reads as unnamed or parentless. `spec` may be nil: only the fixed set is rejected.
+
+### The reads: `MouseFocus()`, `ResolveFrame(name)` (Since `WidgetsFramePick` 1)
+
+- **`MouseFocus()`**: the frame under the cursor, the first (topmost) of `GetMouseFoci()`; nil without the function, with an empty answer or when it raises. Both clients have `GetMouseFoci` (`GetMouseFocus` is gone on both); Aura Master's `Compat.GetMouseFocus` is this read.
+- **`ResolveFrame(name)`**: the frame a stored name names now, `_G[name]` when it is a table with `GetObjectType` and not forbidden; else nil. What a host calls on `ADDON_LOADED` and `PLAYER_ENTERING_WORLD` to re-resolve a target that loads late (a third-party unit frame), falling back to its own geometry while it answers nil.
+
+### `FRAME_PICK`, `FRAME_PICK_STRINGS`, `ANCHOR_POINTS`, `ANCHOR_POINT_LABELS` (Since `WidgetsFramePick` 1)
+
+- `FRAME_PICK = { REJECT = { UIParent = true, WorldFrame = true }, HOPS = 32, EDGE = 2, STRATA = "TOOLTIP", OFFSET = 16, EDGE_TOKEN = "sem.info" }`. Read-only; writing to it moves nothing a pick already read.
+- `FRAME_PICK_STRINGS = { PICK = "Left-click to pick, right-click to cancel", POINT = "Point at a named frame. Right-click to cancel.", COMBAT = "Can't pick a frame in combat." }`; `spec.L` overrides any by key.
+- `ANCHOR_POINTS`: the nine points in reading order, `TOPLEFT`, `TOP`, `TOPRIGHT`, `LEFT`, `CENTER`, `RIGHT`, `BOTTOMLEFT`, `BOTTOM`, `BOTTOMRIGHT`, for an anchor-point dropdown; `ANCHOR_POINT_LABELS[point]` its US English label ("Top left", "Center", ...).
+
+### What the host still owns
+
+Everything after the name: where it is stored, the anchor points and offsets, the re-resolve on `ADDON_LOADED` / `PLAYER_ENTERING_WORLD` and the fallback while the target is missing, what a combat refusal says (`onRefuse`), and the settings row (a typed name and a "Pick a frame" button). A host anchoring to a protected or secret-aspect frame guards its own geometry reads; the picker reads none of the target's.
+
+`tests/test_widgets_framepick.lua` (new) carries fourteen cases: the members and minor pin, the walk (named ancestor, the screen, a forbidden frame, the owner's prefix, a prefix list, `reject`, a raising `reject`, a self-parent loop and `HOPS`), the arming, the pick, a click with no target, right-click, Escape and combat, the combat refusal through `onRefuse` and the client's error line, one pick at a time and `FramePickStop`, a raising `onPick`, the paint owner-less and owned with `spec.edge` and `spec.L`, `MouseFocus` and `ResolveFrame`. Each is red under a Widgets major without `WidgetsFramePick.lua`.
+
+**What a consumer owes at its re-vendor:** nothing in code; nothing runs until a host calls `FramePick`. A host whose tests load library files by name adds `WidgetsFramePick` after `WidgetsDragPlace`; a host that stubs the Widgets table by name adds `FramePick`, `FramePickStop`, `FramePickActive`, `FramePickTarget`, `MouseFocus`, `ResolveFrame`, `FRAME_PICK`, `FRAME_PICK_STRINGS`, `ANCHOR_POINTS` and `ANCHOR_POINT_LABELS`. `.luacheckrc` reads `GetMouseFoci`.
+
+**Adopting it.** Aura Master: `FP.Start(pick, cancel)` becomes `W.FramePick({ owner = "AuraMaster", edge = "am.pick", onPick = pick, onCancel = cancel, L = { PICK = L["Left-click to attach, right-click to cancel"], POINT = L["Point at a named frame. Right-click to cancel."] } })`, `FP.NamedAncestor(f)` becomes `W.FramePickTarget(f, { owner = "AuraMaster" })`, `FP.Stop` and `FP.IsActive` become `FramePickStop` and `FramePickActive`, and `Compat.GetMouseFocus` may become `W.MouseFocus`; `FP.PickFor` keeps its own refusal line and container writes, passing `onRefuse` or refusing before it calls. AbsorbTracker#6 and PanelMaster#13: a typed name plus a "Pick a frame" button that calls `W.FramePick({ owner = <folder>, onPick = <store the name> })`, the anchor dropdowns over `ANCHOR_POINTS`, and `ResolveFrame` on `ADDON_LOADED` and `PLAYER_ENTERING_WORLD`.
 
 ## What changed at this version: the stock minimize mark and the fold (`LK-137`, LibKa0s#137)
 
-Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/` (`LK-137`, the owner's ruling: the library mark, the fold helper, then Multi Meters' adoption; the standard rule and the per-addon HUD rollout are separate follow-ups). Multi Meters drew the collection's only minimize control by hand: `modules/HeaderControls.lua`'s two-state `minimize` control, `Window_Header.lua`'s `ApplyMinimized` and the grip handover with `Window_Frame.lua`'s `ApplyLock`. Both halves move here, opt-in. `WidgetsHeader.lua` moves 4 -> **5**; every other file stays at its minor.
+Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/` (`LK-137`, the owner's ruling: the library mark, the fold helper, then Multi Meters' adoption; the standard rule and the per-addon HUD rollout are separate follow-ups). Multi Meters drew the collection's only minimize control by hand: `modules/HeaderControls.lua`'s two-state `minimize` control, `Window_Header.lua`'s `ApplyMinimized` and the grip handover with `Window_Frame.lua`'s `ApplyLock`. Both halves move here, opt-in. `WidgetsHeader.lua` moves 4 -> **5**; every other file but the new `WidgetsFramePick.lua` (above) stays at its minor.
 
 ### The mark: `spec.minimize`, `hb.minimize`, `btn:SetMinimized(on)`, `btn:GetMinimized()` (Since `WidgetsHeader` 5)
 
