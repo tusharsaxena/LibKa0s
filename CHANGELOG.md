@@ -10,9 +10,11 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.132.0 (unreleased)
+## v1.132.0 — 2026-12-13
 
-Opened 2026-12-13 on `feat/2026-12-13-issue-batch`: the library half of the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`). Each section below names its item; the release agent writes the version block and dates the heading.
+Opened 2026-12-13 on `feat/2026-12-13-issue-batch`: the library half of the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`), released with WowAddonStandards v2.131.1. Each section below names its item.
+
+Versions in this block: `LibKa0s-Options-1.0` key **41.5.48.4.7.2.9.19.3.2.4.22.3.13.7.5.8.8.13.3.1.2.5.2** (OptionsTabs minor 19, OptionsComposeMaster minor 3); `LibKa0s-Widgets-1.0` key **32.4.7.19.3.8.8.8.5.2.3.1** (WidgetsHeader minor 5, and the new WidgetsFramePick minor 1, a twelfth number); `LibKa0s-Skin-1.0` key **19.1.28.11.20.19.2.1.21.1.5.10** (SkinEUI minor 5); `LibKa0s-Sim-1.0` key **9.3.13.7** (Sim minor 9); `LibKa0s-Perf-1.0` key **19.1.1.14** (Perf minor 19); every file not named here at its v1.131.1 minor, and the test kit at revision **75**. One payload file is added (`WidgetsFramePick.lua`, loaded by `LibKa0s.xml` directly after `WidgetsDragPlace.lua`), no major is new, and no `NEEDS_*` floor rises.
 
 ### A muted tab: a grayed label for a switched-off section (LK-TABS, PrettyChat#21)
 
