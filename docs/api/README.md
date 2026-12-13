@@ -641,7 +641,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [18.1.1.14](./Perf/version-18.1.1.14-docs.md) | **`Perf.lua` 18** · `PerfSampler.lua` 1 · `PerfCommands.lua` 1 · `PerfPanel.lua` 14 (`FormatReport` prints `(no bucket fired)` under the bucket header for a record with no bucket; no member moves; PF-LK-01) | v1.131.0 | **Current** |
+| [19.1.1.14](./Perf/version-19.1.1.14-docs.md) | **`Perf.lua` 19** · `PerfSampler.lua` 1 · `PerfCommands.lua` 1 · `PerfPanel.lua` 14 (`context.client`, additive within schema 2, and on WoW Forever the full name and the ruleset realm through Compat's `CharacterKey`/`RealmKey`, no floor; `ContextLines(ctx [, interface])` leads with a `client:` line; LibKa0s#136, `LK-136`) | v1.132.0 | **Current** |
+| [18.1.1.14](./Perf/version-18.1.1.14-docs.md) | **`Perf.lua` 18** · `PerfSampler.lua` 1 · `PerfCommands.lua` 1 · `PerfPanel.lua` 14 (`FormatReport` prints `(no bucket fired)` under the bucket header for a record with no bucket; no member moves; PF-LK-01) | v1.131.0 | Superseded |
 | [17.1.1.14](./Perf/version-17.1.1.14-docs.md) | **`Perf.lua` 17** · `PerfSampler.lua` 1 · `PerfCommands.lua` 1 · `PerfPanel.lua` 14 (lint only: each unread receiver written `_`, no surface change; LKA-7) | v1.129.0 – v1.130.1 | Superseded |
 | [16.1.1.14](./Perf/version-16.1.1.14-docs.md) | `Perf.lua` 16 · `PerfSampler.lua` 1 · `PerfCommands.lua` 1 · **`PerfPanel.lua` 14** (the title band's marks are Widgets' `HeaderButtons`: settings beside the close; LibKa0s#86, `LK-86`) | v1.105.0 | Superseded |
 | [16.1.1.13](./Perf/version-16.1.1.13-docs.md) | **`Perf.lua` 16** (the spec name's namespaced rung, `WFP-LK-04`) · `PerfSampler.lua` 1 · `PerfCommands.lua` 1 · `PerfPanel.lua` 13 | v1.92.0 – v1.104.0 | Superseded |
