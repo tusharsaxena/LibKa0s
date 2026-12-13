@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261213-225640`](20261213-225640/) | `9371f3da` | clean | 1.131.1 → 1.132.0 | 0/0 | 499 | 6373/4/6377 | skip | 145552 | 20631 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261210-150428`](20261210-150428/) | `034cfdcb` | clean | 1.130.1 → 1.131.0 | 0/0 | 492 | 6301/4/6305 | skip | 143744 | 20328 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261210-011810`](20261210-011810/) | `8fbfb952` | clean | 1.130.0 → 1.130.1 | 0/0 | 491 | 6279/4/6283 | skip | 143489 | 20289 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261209-160439`](20261209-160439/) | `0b002608` | clean | 1.129.0 → 1.130.0 | 0/0 | 491 | 6276/4/6280 | skip | 143433 | 20284 | 6.9 | 2.2 | 15 | 0 | **green** |
@@ -260,18 +261,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**6305 cases** — 6301 passed, 0 failed, 4 skipped. The generated inventory
-[`20261210-150428/test-cases.md`](20261210-150428/test-cases.md) is the authority on which cases existed at this run;
+**6377 cases** — 6373 passed, 0 failed, 4 skipped. The generated inventory
+[`20261213-225640/test-cases.md`](20261213-225640/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **6283 → 6305** since the previous run.
+Moved **6305 → 6377** since the previous run.
 
 **4 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 492 files** (`luacheck .`).
+**0 warnings / 0 errors over 499 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 1 path(s) from it — `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -288,8 +289,8 @@ never asked.
 
 ## Complexity watch list
 
-Current as of [`20261210-150428`](20261210-150428/) — **this run's measurement, not its diff.** Max CCN **15** across 20328
-functions, **0** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261213-225640`](20261213-225640/) — **this run's measurement, not its diff.** Max CCN **15** across 20631
+functions, **0** of them warned on; 13 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -317,7 +318,7 @@ None.
 | 1000–1500 (on notice) | `LibKa0s/OptionsTabs.lua` | 1209 | **Tracked as the `automated-tests-§4` register row of 2026-10-07 (`LK-17d`), `CLAUDE.md` § *Documented deviations*; that row names the file and defers its seam and trigger to this cell.** Peeled 2026-09-26 (`LK-ATS-03`) to `LibKa0s/OptionsCombat.lua`, then accepted at 1293; that acceptance outlived its shelf life and is not renewed. The tabbed page peeled to `LibKa0s/OptionsTabbed.lua` and the header block and the sub-strip to `LibKa0s/OptionsHeader.lua`. Seam now: the tab paint. **Re-check trigger: the next member added, or 1300 lines.** |
 | 1000–1500 (on notice) | `LibKa0s/OptionsWidgets.lua` | 1262 | **Tracked as the `automated-tests-§4` register row of 2026-10-07 (`LK-17d`), `CLAUDE.md` § *Documented deviations*; that row names the file and defers its seam and trigger to this cell.** Came off the census (3852) when the id surface moved out; the flow engine peeled to `LibKa0s/OptionsFlow.lua` at minor 39. Its 1250-line trigger was reached on 2026-12-08 at minor 47 (1164 -> 1204 by `ISS-LK127`'s gap options and spacer record, -> 1250 by `ISS-LK133`'s function tooltips, one release, no maker added) and is **re-ruled 2026-12-08** (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): both additions are options on existing makers and read the file's own locals, so neither had a file of its own to go to, and 250 lines under the cap leave the peel for a release of its own. Seam unchanged: the choice grid (`O.ChoiceGrid` and its helpers). **Re-check trigger: 1300 lines, or the next maker added.** |
 | 1000–1500 (on notice) | `LibKa0s/Perf.lua` | 1048 | **Accepted 2026-12-13 (`LK-136` of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, LibKa0s#136): the probe's instance factory and its record, a peel is a release.** New to the band at minor 19: 999 -> 1048 with the client and Forever identity reads (`compatRead` through `foreverIdentity`) and the context lines' client and who helpers. Seam: the report sections (`addFpsLines` through `addBudgetLines`, with `clientLine` and `whoName`), to a secondary paired on the Perf shell as `PerfSampler.lua` and `PerfCommands.lua` are. **Re-check trigger: 1100 lines, or the next Perf minor that adds a function.** |
-| 1000–1500 (on notice) | `LibKa0s/Sim.lua` | 1070 | **Accepted 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): the session engine and its sample people, a peel is a release.** New to the band at minor 6 (`L4`, LibKa0s#111): 973 -> 1039 with `Sim:Cover` and its header note. Seam: the sample people section (`lib.SAMPLE` through `lib.SampleCrowd`, about 230 lines), to a secondary paired on the Sim shell. Re-ruled 2026-12-13 (`LK-138` of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, LibKa0s#138): minor 9 adds `SAMPLE_YOU`, `SampleYou` and `SampleYouAs` to that section (1070 -> 1121), firing both triggers; the peel waits, because the seam is unchanged and a peel is a release that gives the Sim version key a fifth number every host suite re-pins. **Re-check trigger: 1200 lines, or the next Sim minor that adds a public member; the next one that adds to the sample people section peels it.** |
+| 1000–1500 (on notice) | `LibKa0s/Sim.lua` | 1121 | **Accepted 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): the session engine and its sample people, a peel is a release.** New to the band at minor 6 (`L4`, LibKa0s#111): 973 -> 1039 with `Sim:Cover` and its header note. Seam: the sample people section (`lib.SAMPLE` through `lib.SampleCrowd`, about 230 lines), to a secondary paired on the Sim shell. Re-ruled 2026-12-13 (`LK-138` of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, LibKa0s#138): minor 9 adds `SAMPLE_YOU`, `SampleYou` and `SampleYouAs` to that section (1070 -> 1121), firing both triggers; the peel waits, because the seam is unchanged and a peel is a release that gives the Sim version key a fifth number every host suite re-pins. **Re-check trigger: 1200 lines, or the next Sim minor that adds a public member; the next one that adds to the sample people section peels it.** |
 | 1000–1500 (on notice) | `LibKa0s/Skin.lua` | 1144 | **Tracked as `FX-LK-SIZE`, the `automated-tests-§4` register row of `CLAUDE.md` § *Documented deviations* (re-ruled 2026-12-08); that row names the file and defers its seam and trigger to this cell.** Re-ruled 2026-12-08 (`LKA-2` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): its 1100-line trigger fired on 2026-11-08 (b1702bb9, W1-LK-01, 1098 -> 1121, minor 18's per-client default skin) and that change neither peeled nor re-ruled. Measured 1121, under the 1300 the ruling set for a peel, so it is re-ruled rather than peeled. The owner-token block peeled to `LibKa0s/SkinOwnerTokens.lua` at minor 11. Seam now: the frame registry and the repaint, to a secondary paired on the Skin shell. **Re-check trigger: 1200 lines.** |
 | 1000–1500 (on notice) | `LibKa0s/SkinPaint.lua` | 1048 | **Tracked as `FX-LK-SIZE`, the `automated-tests-§4` register row of `CLAUDE.md` § *Documented deviations* (re-ruled 2026-12-08); that row names the file and defers its seam and trigger to this cell.** The next-minor trigger fired at minors 14, 15 and 16, and the peel waits, ruled in that row (2026-11-01). Seam: the window block, to `LibKa0s/SkinPaintExtras.lua`. **Re-check trigger: 1050 lines, or the next SkinPaint minor that adds a function, and that change peels first.** |
 | 1000–1500 (on notice) | `LibKa0s/WaypointArrow.lua` | 1311 | **Accepted 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): the arrow, its text, position and menu, one consumer-facing widget; a peel is a release.** New to the band at minor 2 (2026-11-14, Skill Master round 9): 778 -> 1204 with the text, position and menu, 1253 with the review's fixes, 1273 at minor 3 (2026-11-20), which fired the old trigger's minor half. Seam: the right-click menu section (`word` through `lib.__mouseUp`) or the font section (`skinFacade` through `applyFont`), to a secondary paired on the WaypointArrow shell. Both halves fired 2026-12-09 at minor 4 (`LG-11` of Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`: the sample's TestStrip, a `sampleStrip` builder and `SampleStrip()`, 1273 -> 1307) and are **re-ruled 2026-12-09**: the strip is the sample's lifecycle (shown by `ShowSample`, hidden by `HideSample`, `Suspend` and the take-down), which reads the sample and frame state those methods own, so it sits beside them rather than on either seam, and a peel is a release of its own. Seam unchanged. **Re-check trigger: 1350 lines, or the next WaypointArrow minor that adds a function.** |

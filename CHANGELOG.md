@@ -67,6 +67,12 @@ Preview and simulation re-look: `Sim.lua` moved, so `tests/fixture_sim_panel.lua
 - **Test kit revision 75** (unreleased, so no new revision): the real-name recorder calls a frame's text method reached through its metatable as well as a raw one, so a host mock keeping `AddLine` or `SetText` on a metatable still keeps its lines under the guard; `restore()` puts back only the raw value. `tests/test_kit_real_name.lua` gains one case, red before the fix. `docs/test-cases.md` regenerated.
 - WowAddonStandards: options-ui-§15's exact quote of the *Lock frame* preview sentence follows OptionsComposeMaster minor 3 (it had been left at the old words).
 
+Release gate (`docs/automated-tests/20261213-225640/`): lint pass, 0/0 in 499 files;
+tests pass, 6377 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Current — `Sim.lua` moved (minor 9), so `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua`, `tests/test_widgets_teststrip.lua` and the new `docs/api/Sim/` and `docs/api/Widgets/` documents were re-read at LK-138; the new members are lib-level data and readers no session, panel, verb or strip path reads, and `Widgets.lua` (`W.TestStrip`) did not move. Hosts affected, for step 8: those whose test or sim data names the player (Drop Watcher, Party Frame Enhanced, Multi Meters, and the roster grep the adoption items run); no scenario or test-mode strip changes.
+
 ## v1.131.1 — 2026-12-12
 
 Opened 2026-12-12 on `fix/2026-12-12-sim-pin-close-slot`: the owner's report of that day, the idle `/kcd sim` step panel drawing its settings gear over its close mark.
