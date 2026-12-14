@@ -10,9 +10,9 @@
 | Major | `LibKa0s-DebugLog-1.0` |
 | Files and minors | `DebugLog.lua` minor **24** · `DebugLogDiagnostics.lua` minor **17** · `DebugLogGates.lua` minor **2** · `DebugLogWindow.lua` minor **5** |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 23.16.1.5](./version-23.16.1.5-docs.md) (v1.127.0) — the same surface without the unchanged-pass suffix (descriptor `unchangedSuffix`, `lib.UNCHANGED_SUFFIX_FORMAT`), and with its unread receivers declared as an implicit `self` |
-| Superseded by | — |
+| Superseded by | [version 24.17.2.6](./version-24.17.2.6-docs.md) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Widgets-1.0` minor ≥ 7 (`NEEDS_WIDGETS = 7`) |
 | Confirm in-game | `LibStub("LibKa0s-DebugLog-1.0").MODULES` → `{ DebugLog = 24, DebugLogDiagnostics = 17, DebugLogGates = 2, DebugLogWindow = 5 }` |
 
@@ -1155,3 +1155,7 @@ does not permit. Re-vendor the whole folder and the floor is unobservable.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws the debug console its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to version 24.17.2.6
+
+**Take it; nothing to change.** The console gains the stock minimize mark between Clear and settings and folds to its title bar for the session (`DebugLogWindow.lua` 6, LibKa0s#139). No member a host calls moves. A suite that pins `titleBarOffsets` re-pins Clear and Copy one slot further in (Clear -78 and Copy -102 with the art, Copy -126 with the words), one that pins the console's title-bar order or minimum width re-pins it, and one that pins `MODULES.DebugLogWindow` 5 re-pins 6.

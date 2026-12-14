@@ -10,6 +10,18 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.133.0 — unreleased
+
+Opened 2026-12-14 on `feat/2026-12-13-issue-batch`: the library half of the M6 minimize rollout (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, ruling D9), released with WowAddonStandards v2.132.0 (`STD-31`, every titled window folds through the stock minimize mark).
+
+Versions in this block: `LibKa0s-DebugLog-1.0` key **24.17.2.6** (DebugLogWindow minor 6); every file not named here at its v1.132.0 minor, and the test kit at revision **75**. No payload file is added, no major is new, and no `NEEDS_*` floor rises.
+
+### The debug console folds to its title bar (LK-139, LibKa0s#139)
+
+- **DebugLogWindow minor 6** ([docs](docs/api/DebugLog/version-24.17.2.6-docs.md)): the console's title bar passes `HeaderButtons` the stock `spec.minimize` (WidgetsHeader minor 5), so the mark sits inward of settings (Copy, Clear, minimize, settings, close), and one `W.Fold` folds the window to its title bar: the log, the scrollbar, the footer and the resize grip hide, and an expand gives back the height the fold left, so a size the grip set survives; the width is never touched. The console keeps no persistent state of its own (its size and position live on the frame for the session and are never saved), so the folded state is the session's too: the fold's own, no `get` or `set`; a hide and a show keep it and every session opens expanded. A click first pins the window by its top-left where it already is, so the title bar does not move under a centered anchor. No secure children, so it folds in combat. Resolved at call time and guarded: a Widgets without `Fold` builds the console as at minor 5. Two frame fields, `f.fold` and `f.minimizeButton`. The sim step panel does not take the mark (D9), and the copy window is carved out (D7).
+- Tests: `tests/test_debuglog_fold.lua` (new) twelve cases: three characterization cases committed first and green before the change (the console's body and grip shown; no mark on the copy window or the step panel), and nine more, eight of them red under DebugLogWindow 5 (the ninth pins the guarded path: a Widgets without `Fold` builds the minor-5 console). `tests/test_debuglog.lua`, `tests/test_header_buttons.lua` and `tests/test_resize_windows.lua` re-pin the title-bar order, the offsets (Clear and Copy one slot further in) and the minimum widths.
+- **What a consumer owes:** nothing to adopt; every console carries the mark from the re-vendor on. A suite that pins `titleBarOffsets` re-pins Clear and Copy one slot further in (Ka0s Bank Ledger's and Ka0s Panel Master's `tests/test_libka0s.lua`: Clear -78, Copy -102), one that pins the console's title-bar order or minimum width re-pins it, and one that pins `MODULES.DebugLogWindow` 5 re-pins 6 (Ka0s Loot History's `tests/test_libka0s_releases.lua`).
+
 ## v1.132.0 — 2026-12-13
 
 Opened 2026-12-13 on `feat/2026-12-13-issue-batch`: the library half of the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`), released with WowAddonStandards v2.131.1. Each section below names its item.

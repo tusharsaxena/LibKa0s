@@ -758,8 +758,9 @@ test("dbg: a close-button factory returning nil is survivable, as Core's own is"
 end)
 
 test("dbg: the title-bar offsets are derived from the close button's width", function()
-  -- Copy | Clear | settings | Close read right to left, each with a six-pixel gap (DebugLogWindow
-  -- minor 5, LibKa0s#86: the settings mark joins beside the close). Minor 3 hard-coded -30 and
+  -- Copy | Clear | minimize | settings | Close read right to left, each with a six-pixel gap
+  -- (DebugLogWindow minor 5, LibKa0s#86: the settings mark joins beside the close; minor 6,
+  -- LibKa0s#139: the minimize mark inward of settings). Minor 3 hard-coded -30 and
   -- -78, which are correct ONLY for an 18-wide button: a host supplying a 24-wide one would have
   -- the next mark's right edge land exactly on that button's left edge and the gap would vanish.
   --
@@ -771,8 +772,9 @@ test("dbg: the title-bar offsets are derived from the close button's width", fun
   T.assertTrue(off ~= nil, "the computed offsets are recorded on the frame")
   assertEqual(off.close, -6)
   assertEqual(off.settings, -30, "the settings glyph, 18 wide, beside the default 18-wide close")
-  assertEqual(off.clear, -54, "-30 - 18 - 6")
-  assertEqual(off.copy, -102, "-54 - 42 - 6, the CLEAR word's width")
+  assertEqual(off.minimize, -54, "-30 - 18 - 6")
+  assertEqual(off.clear, -78, "-54 - 18 - 6")
+  assertEqual(off.copy, -126, "-78 - 42 - 6, the CLEAR word's width")
 end)
 
 test("dbg: with addonName the title bar draws icons, and they are narrower than the words", function()
@@ -785,8 +787,9 @@ test("dbg: with addonName the title bar draws icons, and they are narrower than 
   T.assertTrue(f.copyButton.icon ~= nil, "Copy did not draw an icon")
   T.assertTrue(f.clearButton.icon ~= nil, "Clear did not draw an icon")
   assertEqual(f.titleBarOffsets.settings, -30, "the close button is still 18 wide")
-  assertEqual(f.titleBarOffsets.clear, -54, "-30 - 18 - 6")
-  assertEqual(f.titleBarOffsets.copy, -78, "-54 - 18 - 6, where a 42-wide word gave -102")
+  assertEqual(f.titleBarOffsets.minimize, -54, "-30 - 18 - 6 (minor 6)")
+  assertEqual(f.titleBarOffsets.clear, -78, "-54 - 18 - 6")
+  assertEqual(f.titleBarOffsets.copy, -102, "-78 - 18 - 6, where a 42-wide word gave -126")
 end)
 
 test("dbg: an icon control's tooltip opens above it, never under it on the log", function()
@@ -849,7 +852,7 @@ test("dbg: no addonName is the minor-8 title bar, word for word", function()
   D:Show()
   local f = D._frameForTest
   assertEqual(f.copyButton.icon, nil, "an icon was drawn for a host that never asked")
-  assertEqual(f.titleBarOffsets.copy, -102, "the word-width offsets, past the settings glyph")
+  assertEqual(f.titleBarOffsets.copy, -126, "the word-width offsets, past the settings and minimize glyphs")
 end)
 
 test("dbg: an addonName the art does not answer for falls back to words", function()
@@ -858,10 +861,10 @@ test("dbg: an addonName the art does not answer for falls back to words", functi
   local D = newLog{ addonName = "" }
   D:Show()
   assertEqual(D._frameForTest.copyButton.icon, nil)
-  assertEqual(D._frameForTest.titleBarOffsets.copy, -102)
+  assertEqual(D._frameForTest.titleBarOffsets.copy, -126)
 end)
 
-test("dbg: a wider host close button pushes settings, Clear and Copy out of its way", function()
+test("dbg: a wider host close button pushes settings, minimize, Clear and Copy out of its way", function()
   local D = newLog{ makeCloseButton = function()
     local b = T.mocks.__stubFrame()
     function b.GetWidth(_) return 24 end
@@ -871,8 +874,9 @@ test("dbg: a wider host close button pushes settings, Clear and Copy out of its 
   local off = D._frameForTest.titleBarOffsets
   assertEqual(off.close, -6)
   assertEqual(off.settings, -36, "-6 - 24 - 6")
-  assertEqual(off.clear, -60, "-36 - 18 - 6")
-  assertEqual(off.copy, -108, "-60 - 42 - 6")
+  assertEqual(off.minimize, -60, "-36 - 18 - 6")
+  assertEqual(off.clear, -84, "-60 - 18 - 6")
+  assertEqual(off.copy, -132, "-84 - 42 - 6")
 end)
 
 test("dbg: a close button with no measurable width falls back to the library's own", function()
@@ -884,13 +888,14 @@ test("dbg: a close button with no measurable width falls back to the library's o
 end)
 
 test("dbg: with no close button at all the settings mark takes the corner", function()
-  -- Minor 5 (LibKa0s#86): settings is the outermost mark the factory left, so Clear and Copy land
-  -- where they stood at minor 3.
+  -- Minor 5 (LibKa0s#86): settings is the outermost mark the factory left; from minor 6
+  -- (LibKa0s#139) the minimize mark sits inward of it, so Clear and Copy land one slot further in.
   local D = newLog{ makeCloseButton = function() return nil end }
   D:Show()
   assertEqual(D._frameForTest.titleBarOffsets.settings, -6)
-  assertEqual(D._frameForTest.titleBarOffsets.clear, -30)
-  assertEqual(D._frameForTest.titleBarOffsets.copy, -78)
+  assertEqual(D._frameForTest.titleBarOffsets.minimize, -30)
+  assertEqual(D._frameForTest.titleBarOffsets.clear, -54)
+  assertEqual(D._frameForTest.titleBarOffsets.copy, -102)
 end)
 
 -- ── the copy window is LibKa0s-Widgets-1.0's, as of minor 12 ─────────────────────────────────
