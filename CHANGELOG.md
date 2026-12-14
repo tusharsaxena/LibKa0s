@@ -22,6 +22,12 @@ Versions in this block: `LibKa0s-DebugLog-1.0` key **24.17.2.6** (DebugLogWindow
 - Tests: `tests/test_debuglog_fold.lua` (new) twelve cases: three characterization cases committed first and green before the change (the console's body and grip shown; no mark on the copy window or the step panel), and nine more, eight of them red under DebugLogWindow 5 (the ninth pins the guarded path: a Widgets without `Fold` builds the minor-5 console). `tests/test_debuglog.lua`, `tests/test_header_buttons.lua` and `tests/test_resize_windows.lua` re-pin the title-bar order, the offsets (Clear and Copy one slot further in) and the minimum widths.
 - **What a consumer owes:** nothing to adopt; every console carries the mark from the re-vendor on. A suite that pins `titleBarOffsets` re-pins Clear and Copy one slot further in (Ka0s Bank Ledger's and Ka0s Panel Master's `tests/test_libka0s.lua`: Clear -78, Copy -102), one that pins the console's title-bar order or minimum width re-pins it, and one that pins `MODULES.DebugLogWindow` 5 re-pins 6 (Ka0s Loot History's `tests/test_libka0s_releases.lua`).
 
+Release gate (`docs/automated-tests/20261214-102353/`): lint pass, 0/0 in 500 files;
+tests pass, 6389 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Not applicable — the release moved none of step 5's minors (`Sim.lua`, `SimTimeline.lua`, `SimPanel.lua`, `Widgets.lua`); only `DebugLogWindow.lua` moved, and the sim step panel's carve-out (no minimize mark) is pinned in `tests/test_debuglog_fold.lua`. No host's scenarios or test-mode strips are affected.
+
 ## v1.132.0 — 2026-12-13
 
 Opened 2026-12-13 on `feat/2026-12-13-issue-batch`: the library half of the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`), released with WowAddonStandards v2.131.1. Each section below names its item.
