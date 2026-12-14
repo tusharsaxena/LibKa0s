@@ -26,6 +26,9 @@ read_globals = {
   -- or guarded, for the combat refusal, or type-checked for IB.Lease's OnHide hook (IconBrowser
   -- minor 3). `HideUIPanel` is that refusal's older fallback.
   "Settings", "SettingsPanel", "HideUIPanel", "GameTooltip",
+  -- The client's red error line, LibKa0s-Widgets-1.0's fold refusal in combat when the host says
+  -- nothing itself (WidgetsHeader minor 5), type-checked at call time.
+  "UIErrorsFrame",
   -- LibKa0s-TooltipBlock-1.0: the post-call registry and the item tooltips ShownItemID reads,
   -- each existence-checked at call time.
   "TooltipDataProcessor", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2",
@@ -33,6 +36,9 @@ read_globals = {
   -- coordinates, so callers divide by UIParent:GetEffectiveScale(); IsMouseButtonDown is polled
   -- to end a drag whose release was never delivered back to the handle.
   "GetCursorPosition", "IsMouseButtonDown",
+  -- The frame under the cursor, for LibKa0s-Widgets-1.0's frame picker (WidgetsFramePick minor 1);
+  -- both clients have it, read at call time and guarded.
+  "GetMouseFoci",
   -- Blizzard stopwatch, driven by the measurement windows. Called as Lua functions rather than
   -- via "/sw play": RunMacroText is protected and would fail in combat.
   "Stopwatch_Clear", "Stopwatch_Play", "Stopwatch_Pause", "StopwatchFrame",

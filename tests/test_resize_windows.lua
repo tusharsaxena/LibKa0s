@@ -137,10 +137,11 @@ test("resize console: it has a grip and bounds that keep the title bar's control
   assertTrue(f:IsResizable(), "resizable")
   assertTrue(type(f.resizeGrip) == "table", "from a grip")
   local minW, minH, maxW, maxH = f:GetResizeBounds()
-  -- No addonName, so the text controls: Copy's left edge is 102 + 40 = 142 from the right (the
-  -- settings glyph joined beside the close at DebugLogWindow minor 5, LibKa0s#86), wider than the
-  -- 8 + 80 toggle on the left; the title "Test Host - Debug" is 19 bytes at 7px each.
-  assertEqual(minW, 2 * (142 + 6) + 19 * 7, "every control plus the centered title fits")
+  -- No addonName, so the text controls: Copy's left edge is 126 + 40 = 166 from the right (the
+  -- settings glyph joined beside the close at DebugLogWindow minor 5, LibKa0s#86, and the minimize
+  -- glyph inward of it at minor 6, LibKa0s#139), wider than the 8 + 80 toggle on the left; the title
+  -- "Test Host - Debug" is 19 bytes at 7px each.
+  assertEqual(minW, 2 * (166 + 6) + 19 * 7, "every control plus the centered title fits")
   -- The footer is Widgets' FOOTER.HEIGHT, 24, from DebugLogWindow minor 5 (LibKa0s#90); it was a 16 px
   -- hand-drawn status line.
   assertEqual(minH, 30 + 6 + 4 * (10 + 2) + 24 + 4, "the title bar, the footer and four lines fit")
@@ -163,27 +164,31 @@ test("resize console: the icon controls are narrower, and so is the minimum", fu
   D:Show()
   local f = D._frameForTest
   local minW = f:GetResizeBounds()
-  -- Icons: Copy's left edge is 78 + 18 = 96 with the settings mark (minor 5, LibKa0s#86), past the
-  -- toggle's 88, so the marks set it; at 54 + 18 = 72 the toggle did.
-  assertEqual(minW, 2 * (96 + 6) + 19 * 7)
+  -- Icons: Copy's left edge is 102 + 18 = 120 with the settings mark (minor 5, LibKa0s#86) and the
+  -- minimize mark (minor 6, LibKa0s#139), past the toggle's 88, so the marks set it; at 54 + 18 = 72
+  -- the toggle did.
+  assertEqual(minW, 2 * (120 + 6) + 19 * 7)
 end)
 
 test("resize console: the Diagnostics link widens the left group, and the minimum grows", function()
   -- red under: leave the link out of consoleMinWidth's left group
-  local D = newConsole("ResizeDiagLink")
+  -- The icon console, whose marks reach 120 from the right (DebugLogWindow minor 6): the left group
+  -- is the wider side there. With the text controls the right group reaches 166 from minor 6, one
+  -- past the link's 165, so it is the text console's right side that sets its minimum.
+  local D = newIconConsole("ResizeDiagLink")
   D:Show()
   local minW = D._frameForTest:GetResizeBounds()
   -- Headless, every width is 7px per byte: the wider toggle word "Debug: OFF" is 70, the 10px gap,
-  -- "Diagnostics" 77, from x = 8. 165 is wider than the text controls' 142 on the right.
+  -- "Diagnostics" 77, from x = 8. 165 is wider than the icon controls' 120 on the right.
   assertEqual(minW, 2 * (8 + 70 + 10 + 77 + 6) + 19 * 7)
   local without
-  withoutDiagnostics(function() without = newConsole("ResizeDiagNone") end)
+  withoutDiagnostics(function() without = newIconConsole("ResizeDiagNone") end)
   without:Show()
   assertTrue(minW > without._frameForTest:GetResizeBounds(), "wider than the console without it")
-  -- The icon controls do not change it: the left group is the wider side either way.
-  local icons = newIconConsole("ResizeDiagIcons")
-  icons:Show()
-  assertEqual(icons._frameForTest:GetResizeBounds(), minW)
+  -- The text controls' 166 is the wider side by one pixel, so the text console's minimum is theirs.
+  local words = newConsole("ResizeDiagWords")
+  words:Show()
+  assertEqual(words._frameForTest:GetResizeBounds(), 2 * (166 + 6) + 19 * 7)
 end)
 
 test("resize console: a resize resyncs the scrollbar and the line counter, and keeps the buffer", function()

@@ -418,8 +418,132 @@ test("sim sample: SampleCrowd refuses an unknown client, a bad size and a bad se
   raises("SampleCrowd: seed must be", "retail", 3, "x")
 end)
 
-test("sim sample: the shell's minor is 8", function()
+-- -- the sample "you" (minor 9, LibKa0s#138) ----------------------------------------------------
+--
+-- One sample row per client that stands for the player in a test mode, a sim or a showcase, so no
+-- capture shows the real character's name or realm. The owner's ruling (Ka0sAddonsCommonTasks
+-- docs/2026-12-13-ISSUE_BATCH/, LK-138): only the name and realm come from the sample; the class
+-- and spec stay the player's real ones, so the row carries no class or spec of its own and
+-- SampleYouAs takes the real pair. SAMPLE keeps its five people (hosts index it).
+
+local IDENTITY = { "name", "realm", "fullName", "surname" }
+
+test("sim sample: SAMPLE_YOU holds one identity per client, and SAMPLE keeps its five", function()
   local _, Sim = env()
-  assertEqual(Sim.MINOR, 8)
-  assertEqual(Sim.MODULES.Sim, 8)
+  assertEqual(type(Sim.SAMPLE_YOU), "table")
+  assertEqual(sortedKeys(Sim.SAMPLE_YOU), "forever,retail")
+  assertEqual(#Sim.SAMPLE.retail, 5, "SAMPLE.retail")
+  assertEqual(#Sim.SAMPLE.forever, 5, "SAMPLE.forever")
+  assertEqual(sortedKeys(Sim.SAMPLE_YOU.retail), "fullName,name,realm", "retail")
+  assertEqual(sortedKeys(Sim.SAMPLE_YOU.forever), "fullName,name,realm,surname", "forever")
+end)
+
+test("sim sample: the sample you follows the convention in each client's identity shape", function()
+  local _, Sim = env()
+  for client, row in pairs(Sim.SAMPLE_YOU) do
+    assertTrue(fictional(row.name), client .. ": name " .. tostring(row.name))
+    assertTrue(REALMS[row.realm] == true, client .. ": realm " .. tostring(row.realm))
+    for _, field in ipairs(IDENTITY) do
+      if row[field] ~= nil then noRealRealm(row[field], client .. "." .. field) end
+    end
+  end
+  local r, f = Sim.SAMPLE_YOU.retail, Sim.SAMPLE_YOU.forever
+  assertEqual(r.fullName, r.name .. "-" .. r.realm, "retail is Name-Realm")
+  assertTrue(fictional(f.surname), "forever surname " .. tostring(f.surname))
+  assertEqual(f.fullName, f.name .. " " .. f.surname, "forever is First Surname, no realm")
+  assertEqual(r.name, f.name, "the same you on both clients")
+end)
+
+test("sim sample: the sample you carries no class or spec: those stay the player's (owner ruling)", function()
+  local _, Sim = env()
+  for client, row in pairs(Sim.SAMPLE_YOU) do
+    for _, field in ipairs({ "classFile", "spec", "specID", "tree", "role", "pet" }) do
+      assertNil(row[field], client .. ": " .. field)
+    end
+  end
+end)
+
+test("sim sample: the sample you is nobody else: not one of the five, the crowd, a surname or a pet", function()
+  local _, Sim = env()
+  for _, client in ipairs({ "retail", "forever" }) do
+    local you, taken = Sim.SAMPLE_YOU[client], {}
+    local people = Sim.Sample(client)
+    for _, c in ipairs(Sim.SampleCrowd(client, Sim.CROWD_MAX, 1)) do people[#people + 1] = c end
+    for _, c in ipairs(people) do
+      for _, field in ipairs({ "name", "surname", "pet", "fullName" }) do
+        if c[field] then taken[c[field]] = c.name .. "." .. field end
+      end
+    end
+    for _, field in ipairs({ "name", "surname", "fullName" }) do
+      if you[field] then assertNil(taken[you[field]], client .. ": " .. field .. " is " .. tostring(taken[you[field]])) end
+    end
+  end
+end)
+
+test("sim sample: SampleYou names its client, and answers a copy the caller owns", function()
+  local _, Sim = env()
+  for _, client in ipairs({ "retail", "forever" }) do
+    local got = Sim.SampleYou(client)
+    assertFalse(rawequal(got, Sim.SAMPLE_YOU[client]), client .. ": the shared row itself")
+    assertEqual(sortedKeys(got), sortedKeys(Sim.SAMPLE_YOU[client]), client)
+    for k, v in pairs(got) do assertEqual(v, Sim.SAMPLE_YOU[client][k], client .. "." .. k) end
+    got.name = "Changed"
+    assertTrue(Sim.SAMPLE_YOU[client].name ~= "Changed", client .. ": a write reached SAMPLE_YOU")
+  end
+end)
+
+test("sim sample: SampleYou() reads the client through Compat at call time, Retail without it", function()
+  local m, Sim = env("retail")
+  assertEqual(Sim.SampleYou().fullName, Sim.SAMPLE_YOU.retail.fullName, "on retail")
+  MockClient.apply(m, "forever")
+  assertEqual(Sim.SampleYou().fullName, Sim.SAMPLE_YOU.forever.fullName, "on forever, read at call time")
+  local _, bare = env("forever", { noCompat = true })
+  assertEqual(bare.SampleYou().fullName, bare.SAMPLE_YOU.retail.fullName, "no Compat")
+end)
+
+test("sim sample: SampleYouAs keeps the real class and spec, in the client's spec field", function()
+  local _, Sim = env()
+  local r = Sim.SampleYouAs("retail", "DRUID", 105)
+  assertEqual(r.fullName, Sim.SAMPLE_YOU.retail.fullName, "retail identity")
+  assertEqual(r.classFile, "DRUID", "retail class")
+  assertEqual(r.specID, 105, "retail specID")
+  assertNil(r.tree, "retail has no tree")
+  local f = Sim.SampleYouAs("forever", "WARLOCK", 2)
+  assertEqual(f.fullName, Sim.SAMPLE_YOU.forever.fullName, "forever identity")
+  assertEqual(f.surname, Sim.SAMPLE_YOU.forever.surname, "forever surname")
+  assertEqual(f.classFile, "WARLOCK", "forever class")
+  assertEqual(f.tree, 2, "forever tree")
+  assertNil(f.specID, "forever has no specID")
+  f.name = "Changed"
+  assertTrue(Sim.SAMPLE_YOU.forever.name ~= "Changed", "a write reached SAMPLE_YOU")
+end)
+
+test("sim sample: SampleYouAs with no spec, or no class, answers what it was given and no more", function()
+  local _, Sim = env()
+  local a = Sim.SampleYouAs("retail", "MAGE")
+  assertEqual(a.classFile, "MAGE")
+  assertNil(a.specID, "no spec given")
+  local b = Sim.SampleYouAs("forever")
+  assertNil(b.classFile, "no class given")
+  assertNil(b.tree, "no tree given")
+  assertEqual(b.fullName, Sim.SAMPLE_YOU.forever.fullName)
+end)
+
+test("sim sample: SampleYou and SampleYouAs refuse an unknown client and bad arguments at the caller's line", function()
+  local _, Sim = env()
+  local function raises(needle, fn, ...)
+    local ok, err = pcall(fn, ...)
+    assertFalse(ok, needle)
+    assertTrue(tostring(err):find(needle, 1, true) ~= nil, tostring(err))
+  end
+  raises('SampleYou: unknown client "classic"', Sim.SampleYou, "classic")
+  raises('SampleYouAs: unknown client "both"', Sim.SampleYouAs, "both", "MAGE", 63)
+  raises("SampleYouAs: classFile must be a string or nil", Sim.SampleYouAs, "retail", 8, 63)
+  raises("SampleYouAs: spec must be a number or nil", Sim.SampleYouAs, "retail", "MAGE", "Fire")
+end)
+
+test("sim sample: the shell's minor is 9", function()
+  local _, Sim = env()
+  assertEqual(Sim.MINOR, 9)
+  assertEqual(Sim.MODULES.Sim, 9)
 end)

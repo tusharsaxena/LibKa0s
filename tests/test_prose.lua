@@ -241,6 +241,8 @@ for _, word in ipairs(ALLOWED) do ALLOWED_WORDS[word] = true end
 -- words around it so a generic use of the same spelling in the same file still reddens.
 local RATIFIED = {
   ["LibKa0s/Media.lua"] = { "minimise" },
+  -- The same key, passed by the stock minimize mark (WidgetsHeader minor 5, LibKa0s#137) to `artOf`.
+  ["LibKa0s/WidgetsHeader.lua"] = { "minimise" },
   ["LibKa0s/media/fonts/FONTS.md"] = { "ubuntu font licence" },
   ["LibKa0s/media/sounds/callout/female-bella/CREDITS.md"] = { "school of informatics, the centre" },
   ["testkit/client_globals_live.lua"] = { "ful" .. "fil", "lea" .. "rnt" },
@@ -420,6 +422,9 @@ local AUTHORED_LISTS = { ["tests/test_prose.lua"] = true }
 local AUTHORED_RATIFIED = {
   ["docs/api/Media/version-14.1-docs.md"] = { "minimise" },
   ["tools/artwork/icon_cleaner.py"] = { "minimise" },
+  -- The stock minimize mark's art key (WidgetsHeader minor 5): its live Widgets document and its suite.
+  ["docs/api/Widgets/version-32.4.7.19.3.8.8.8.5.2.3.1-docs.md"] = { "minimise" },
+  ["tests/test_header_minimize.lua"] = { "minimise" },
   ["CLAUDE.md"] = { "minimise", ".cancelled", "iscancelled" },
   ["tests/test_mock_ace.lua"] = { ".cancelled", "iscancelled" },
   ["docs/api/README.md"] = { "iscancelled" },

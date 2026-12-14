@@ -11,9 +11,9 @@
 | Files and minors | `Perf.lua` **18** · `PerfSampler.lua` **1** · `PerfCommands.lua` **1** · `PerfPanel.lua` **14** |
 | Version key | `<Perf>.<PerfSampler>.<PerfCommands>.<PerfPanel>`, in load order — the same four numbers `lib.MODULES` reports |
 | Shipped in | v1.131.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 17.1.1.14](./version-17.1.1.14-docs.md) (v1.129.0 – v1.130.1) — the same surface; an empty bucket table printed its header and nothing under it |
-| Superseded by | — |
+| Superseded by | [version 19.1.1.14](./version-19.1.1.14-docs.md) (v1.132.0) — `context.client` and, on WoW Forever, the full name and the ruleset realm |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Lifecycle-1.0` minor ≥ 1 (`NEEDS_LIFECYCLE = 1`) |
 | Record schema | 2 — see [`docs/record-schema.md`](../../record-schema.md) |
 | Confirm in-game | `LibStub("LibKa0s-Perf-1.0").MODULES` → `{ Perf = 18, PerfSampler = 1, PerfCommands = 1, PerfPanel = 14 }` |
@@ -539,3 +539,7 @@ The four files move as one. A consumer holding `Perf.lua` from one vendored copy
 `PerfSampler.lua`, `PerfCommands.lua` or `PerfPanel.lua` from another is not a supported state; each secondary file is
 paired on the probe's minor so a mismatch re-attaches rather than persisting silently, which is why
 `docs/releasing.md` mandates whole-folder re-vendoring.
+
+## Moving to version 19.1.1.14
+
+**Take it; nothing to change.** A capture's `context` carries `client` (`"retail"` or `"forever"`, additive within schema 2, so no ring is discarded), the report and the start ack lead their context lines with `client:    Retail (120107)` or `client:    WoW Forever (16001)`, and on Forever the record names the player `"Traxex Silentshot"` on the ruleset realm `"PvP"` and the `who:` line reads `Traxex Silentshot (PvP), level 48 …`. `ContextLines` takes an optional second argument, the interface to print. No member is removed, no floor rises (Compat is read when present). A suite pinning `Perf` 18, the context lines' count or the Forever `who:` line re-pins it. See [version 19.1.1.14](./version-19.1.1.14-docs.md).

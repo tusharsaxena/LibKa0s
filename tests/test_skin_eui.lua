@@ -384,6 +384,45 @@ test("skin eui: Ka0s-only option keys are stripped before EllesmereUI sees a cal
   assertEqual(Skin.painted[f].calls.Shell[1].primary, true, "the record keeps the caller's options")
 end)
 
+-- SkinEUI minor 5 (LK-EUI, PremadeGroupsFilterExtension#28): EllesmereUI's Checkbox reads
+-- `borderInset` (its border on an inset child that hugs the box) and `hover` (a white wash of that
+-- alpha), so both reach it; `hover = true`, the library's boolean, becomes EllesmereUI's own 0.18.
+test("skin eui: a Checkbox hands EllesmereUI borderInset and hover, and strips the rest", function()
+  local m, Skin, eui = E.env()
+  local S = E.owner(Skin, OWNER, "eui", "ka0s")
+  eui.login()
+  local f = E.window(m)
+  local cb = m.CreateFrame("CheckButton", nil, f)
+  S.Checkbox(cb, { borderInset = 4, hover = 0.25, stockCheck = true, role = "x" })
+  local args = eui.callsFor("Checkbox", cb)[1].args[1]
+  assertEqual(args.borderInset, 4, "borderInset reaches EllesmereUI")
+  assertEqual(args.hover, 0.25, "a numeric hover reaches EllesmereUI as given")
+  assertEqual(args.stockCheck, true, "stockCheck kept")
+  assertNil(args.role, "role stripped")
+  local cb2 = m.CreateFrame("CheckButton", nil, f)
+  S.Checkbox(cb2, { borderInset = 2, hover = true })
+  local args2 = eui.callsFor("Checkbox", cb2)[1].args[1]
+  assertEqual(args2.borderInset, 2, "borderInset kept")
+  assertEqual(args2.hover, 0.18, "hover = true is EllesmereUI's own alpha")
+  assertEqual(Skin.painted[cb2].calls.Checkbox[1].hover, true, "the record keeps the caller's options")
+end)
+
+test("skin eui: a Checkbox option of the wrong type never reaches EllesmereUI", function()
+  local m, Skin, eui = E.env()
+  local S = E.owner(Skin, OWNER, "eui", "ka0s")
+  eui.login()
+  local f = E.window(m)
+  local cb = m.CreateFrame("CheckButton", nil, f)
+  S.Checkbox(cb, { borderInset = "4", hover = false })
+  assertNil(eui.callsFor("Checkbox", cb)[1].args[1], "nothing EllesmereUI could misread is handed on")
+  local cb2 = m.CreateFrame("CheckButton", nil, f)
+  S.Checkbox(cb2, { hover = "yes", borderInset = 0 })
+  local args = eui.callsFor("Checkbox", cb2)[1].args[1]
+  assertEqual(args.borderInset, 0, "a zero inset is EllesmereUI's frame-edge border, kept")
+  assertNil(args.hover, "a string hover dropped")
+  assertNil(Skin.euiRefused[OWNER], "still painted by EllesmereUI")
+end)
+
 test("skin eui: an eui-owned AceGUI CheckBox makes zero calls to EllesmereUI", function()
   local m, Skin, eui = E.env()
   local S = E.owner(Skin, OWNER, "eui", "ka0s")

@@ -56,6 +56,7 @@ is not re-read or re-migrated by the addon after adopting the library.
   // Existence-checked field by field, so a headless harness (or a client missing one of these
   // globals) degrades to "?" rather than erroring.
   "context": {
+    "client": "retail",                   // "retail" | "forever", additive within schema 2 (Perf minor 19)
     "character": "Kaosdk", "realm": "Silvermoon", "level": 80,
     "class": "Death Knight", "spec": "Blood",
     "zone": "Nexus-Point Xenas", "subZone": "The Approach",
@@ -142,6 +143,20 @@ the encoder.
   empty when it is missing. It is snapshotted by `Start()`, so a record built before any run — which
   `report` and `dump` will happily do on a fresh instance — carries no `"context"` key at all, and
   the report simply prints no who/where/group lines. Every record from a real capture has it.
+- **`context.client`** is **additive within schema 2**, new at `Perf.lua` minor 19 (LibKa0s#136):
+  `"retail"` or `"forever"`, from `LibKa0s-Compat-1.0`'s `ClientKey()`. Perf takes no floor on Compat,
+  so a payload without it (or a Compat with no `ClientKey`) records `"retail"`. The report prints it
+  as the first context line, `client:    Retail (120107)` or `client:    WoW Forever (16001)`, with
+  the record's own `interface`. Records written before minor 19 carry no `client` and print no client
+  line; `interface` (16001 against 12xxxx) is then the only clue to the client.
+- **`context.character`** and **`context.realm`** on **WoW Forever** (from `Perf.lua` minor 19): with
+  regional names, the character is Compat's `CharacterKey()`, the first name and surname together
+  (`"Traxex Silentshot"`, the only unique form, forever-quirks-§4), and the realm its `RealmKey()`,
+  the ruleset (`"PvP"`, `"PvE"`, `"RP"`, `"RP-PvP"` or `"Hardcore"`), not the long realm label. The
+  report's `who:` line reads `Traxex Silentshot (PvP), level 48 Hunter Hunter`; Retail keeps
+  `Name-Realm`. A Forever record written before minor 19 carries the first name alone and
+  `"realm": ""` (its report read `Traxex-, level 48 …`), and a reader comparing captures across
+  versions must tolerate both forms.
 - **`fps.deltaMsPerFrame`** is `0` unless *both* arms were sampled — with one arm empty, subtracting
   would report the whole frame time as the host's cost, which is worse than reporting nothing.
 - **`interface`** is the **client's** interface version — `GetBuildInfo()`'s fourth return. `0` on a

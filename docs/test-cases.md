@@ -2572,7 +2572,7 @@ Total.
 - skin controls: an EditBox hint and a sort header's texts take the skin's face
 - skin controls: a slider's track is a thin bar centered in it
 
-### test_skin_eui.lua (30)
+### test_skin_eui.lua (32)
 
 - skin eui: SkinEUI attaches to the shell and makes no frame until an owner registers
 - skin eui: without SkinEUI the engine keeps eui a stored choice on the owner's Ka0s skin
@@ -2599,6 +2599,8 @@ Total.
 - skin eui: a facade lacking only the optional SetTabSelection is accepted
 - skin eui: a primitive that raises stops EllesmereUI painting the owner, once
 - skin eui: Ka0s-only option keys are stripped before EllesmereUI sees a call
+- skin eui: a Checkbox hands EllesmereUI borderInset and hover, and strips the rest
+- skin eui: a Checkbox option of the wrong type never reaches EllesmereUI
 - skin eui: an eui-owned AceGUI CheckBox makes zero calls to EllesmereUI
 - skin eui: another owner's frames and tokens never see EllesmereUI
 - skin eui: every token a Ka0s skin follows from a driven token follows it here too
@@ -3280,7 +3282,7 @@ Total.
 - header buttons: an adopted or host-made close carries the Close tooltip too
 - header buttons: a drag strip carries the settings mark unless it opts out
 - header buttons: a drag strip's marks each carry a tooltip, the library's words without the host's
-- header buttons: the debug console reads Copy, Clear, settings, close, every control with a tooltip
+- header buttons: the debug console reads Copy, Clear, minimize, settings, close, every control with a tooltip
 - header buttons: the console's tooltips are module strings a host's L overrides, rawget-keyed
 - header buttons: the console's onSettings overrides the registry; its copy window is a companion
 - header buttons: the copy window is a companion, close only, onSettings accepted unread
@@ -3306,7 +3308,42 @@ Total.
 - header state: a badge wins over a tint while badged, and the tint returns with the badge off
 - header state: without a skin owner, or with a token the skin cannot answer, a tint rests in icon.tint
 - header state: a word mark's label rests in the tint
-- header state: WidgetsHeader is at minor 4
+- header state: WidgetsHeader is at minor 5
+
+### test_header_minimize.lua (14)
+
+- header minimize: the mark sits inward of settings, keyed minimize, only when asked for
+- header minimize: two faces, the minimise art expanded and the expand art folded, each with its tip
+- header minimize: without the art the mark draws - and +, and the words follow spec.L and the spec
+- header minimize: the mark is painted as every owned mark and keeps its face over a skin switch
+- header minimize: shown = false builds the mark hidden and the strip closes the gap
+- header minimize: Fold collapses to the header, hides the body and grip, writes the state, and expands back
+- header minimize: Apply lays a persisted fold out, and a second Apply keeps the expanded height
+- header minimize: the grip's other author, gripShown, keeps it hidden on expand
+- header minimize: resize = false sets no height and leaves the geometry to onFold
+- header minimize: a window with secure children refuses in combat with one line; any other folds
+- header minimize: the mark toggles its fold and the fold keeps the mark's face
+- header minimize: raising host callbacks are reported, never raised, and a bad frame answers nil
+- header minimize: a secret height is never stored
+- header minimize: WidgetsHeader is at minor 5
+
+### test_widgets_framepick.lua (15)
+
+- frame pick: the file is minor 1, paired on the shell, with its members
+- frame pick: the walk reaches the nearest named ancestor and never the screen
+- frame pick: a forbidden frame ends the walk before any other call
+- frame pick: the owner's frames, a rejectPrefix list and reject() hand the pick to the parent
+- frame pick: a frame that is its own parent, or a chain past HOPS, ends the walk
+- frame pick: it arms only once both buttons are up, then a left-click takes the frame
+- frame pick: a left-click with no named frame under the cursor picks nothing
+- frame pick: right-click, Escape and combat cancel
+- frame pick: a pick hands the keyboard on, even when an Escape's deferred hand-back never ran
+- frame pick: it refuses to start in combat, through onRefuse or the client's error line
+- frame pick: one pick at a time; a second cancels the first, and Stop runs no callback
+- frame pick: a raising onPick reaches the error handler and the pick still ends
+- frame pick: owner-less paints Ka0s Default; an owner's pick paints its skin's tokens
+- frame pick: MouseFocus answers the topmost focus, or nil
+- frame pick: ResolveFrame answers a live, unforbidden frame by its global name
 
 ### test_export.lua (24)
 
@@ -3502,7 +3539,7 @@ Total.
 - dbg: the library's own close forwarder passes the name through to Core
 - dbg: no addonName is the minor-8 title bar, word for word
 - dbg: an addonName the art does not answer for falls back to words
-- dbg: a wider host close button pushes settings, Clear and Copy out of its way
+- dbg: a wider host close button pushes settings, minimize, Clear and Copy out of its way
 - dbg: a close button with no measurable width falls back to the library's own
 - dbg: with no close button at all the settings mark takes the corner
 - dbg: the copy window is built by Widgets.CopyWindow, not by this file
@@ -3678,6 +3715,21 @@ Total.
 - debuglog footer: the counter is drawn in text.muted, where it drew log.count
 - debuglog footer: an owned console's hairline follows its skin through S.Divider
 - debuglog footer: a Widgets without Footer builds a console with no status line, and it still logs
+
+### test_debuglog_fold.lua (12)
+
+- console fold: the console builds at 700 x 344 with its log, scrollbar, footer and grip shown
+- console fold: the copy window carries no minimize mark (D7)
+- console fold: the sim step panel carries no minimize mark (D9)
+- console fold: the minimize mark sits inward of settings, Copy | Clear | minimize | settings | close
+- console fold: a click folds the console to its title bar and hides the log, scrollbar, footer and grip
+- console fold: an expand gives back the height the fold left and shows everything again
+- console fold: a fold never writes the size it does not own (no SetSize, no saved size)
+- console fold: the folded state is the session's, kept across a hide and a show
+- console fold: a fold keeps the title bar where it is, pinning the window by its top-left
+- console fold: with no readable position the click still folds and anchors nothing
+- console fold: it folds in combat, since the console has no secure children
+- console fold: without Widgets' Fold the console is today's window, with no mark
 
 ### test_resize_windows.lua (23)
 
@@ -4533,6 +4585,14 @@ Total.
 - widgets: ClearScroll drains the sub-tab ledger before AceGUI pools the parent
 - widgets: a wrapped SUB strip's geometry is invariant under the selected sub tab
 - widgets: SubTabStrip refuses politely with no AceGUI, no parent and no tabs
+
+### test_options_tabs_muted.lua (5)
+
+- tabs muted: a muted tab is measured as a plain one, so the strip's geometry never moves
+- tabs muted: an unselected muted tab is gray and dim; a selected one keeps its font, dimmed
+- tabs muted: a pooled button forgets the muted state at its next dress
+- tabs muted: a secondary strip honors `muted` too
+- tabs muted: a skin still paints a muted label in the tab roles, and the dim survives a switch
 
 ### test_options_tabbed.lua (20)
 
@@ -5462,7 +5522,7 @@ Total.
 - compose: a bound row takes its pairWith partner, keyed by its field
 - compose: disabledIf on a bound row reads the record through the bind, not the settings store
 
-### test_options_compose_master.lua (19)
+### test_options_compose_master.lua (20)
 
 - compose master: the alpha row is labeled Master opacity, everything else unchanged
 - compose master: each row's note appends one sentence to exactly that row
@@ -5472,6 +5532,7 @@ Total.
 - compose master: the spec and its notes are never written, and two calls agree
 - compose master: resetPositionTooltip replaces the Reset position tooltip
 - compose master: lockIsPreview gives Lock frame the library's preview sentence
+- compose master: the preview sentence names the player's own content (minor 3, LibKa0s#135)
 - compose master: lockIsPreview with a testModePath is refused
 - compose master: frameless with lockIsPreview emits no Lock frame row and does not raise
 - compose master: frameless puts Minimap button beside Debug console
@@ -5933,6 +5994,21 @@ Total.
 - iso: an older copy loading second replaces neither half
 - iso: a higher panel minor over the same probe still wins
 
+### test_perf_client.lua (12)
+
+- perf client: this is Perf minor 19
+- perf client: Retail records client = retail and keeps Name-Realm
+- perf client: Forever records client = forever, the full name and the ruleset realm
+- perf client: Forever with no surname or ruleset yet degrades without a dangling separator
+- perf client: Forever without regional names keeps today's reads
+- perf client: without LibKa0s-Compat-1.0 the probe answers retail and today's reads
+- perf client: a Compat with none of the readers is the same as no Compat
+- perf client: a raising Compat reader never breaks the capture
+- perf client: the record carries context.client and the dump encodes it
+- perf client: the report prints the record's own interface, not the live client's
+- perf client: a record written before minor 19 reads as it always did
+- perf client: an unknown client key prints as itself, and no interface prints no number
+
 ### test_sim_seam.lua (32)
 
 - sim seam: the major registers with Core, and reports its file minor
@@ -5961,7 +6037,7 @@ Total.
 - sim seam: Live with no debug sink still re-raises
 - sim seam: Unwrapped() is empty straight after NewSeam
 - sim seam: Unwrapped() lists a late-added and a replaced member, sorted
-- sim cover: Sim.lua is at minor 8, and Cover is on the library beside NewSeam
+- sim cover: Sim.lua is at minor 9, and Cover is on the library beside NewSeam
 - sim cover: Cover wraps the table's non-pure functions in place and answers their keys
 - sim cover: Keys() lists the covered keys once, sorted, and SetProvider takes a cover-only key
 - sim cover: Unwrapped() reports a late or replaced member of a covered table
@@ -6306,7 +6382,7 @@ Total.
 - sim host: a stand-down mid-run stops first, suppresses cleanup delivery and hides the panel
 - sim host: a latch set without a stop is caught by Fire's self-stop backstop
 
-### test_sim_sample.lua (22)
+### test_sim_sample.lua (31)
 
 - sim sample: SAMPLE holds a retail and a forever set of five characters, and nothing else
 - sim sample: every name, surname and pet is fictional by the convention
@@ -6329,7 +6405,16 @@ Total.
 - sim sample: the same seed names the same people on both clients, in the same order
 - sim sample: SampleCrowd() reads the client through Compat at call time
 - sim sample: SampleCrowd refuses an unknown client, a bad size and a bad seed at the caller's line
-- sim sample: the shell's minor is 8
+- sim sample: SAMPLE_YOU holds one identity per client, and SAMPLE keeps its five
+- sim sample: the sample you follows the convention in each client's identity shape
+- sim sample: the sample you carries no class or spec: those stay the player's (owner ruling)
+- sim sample: the sample you is nobody else: not one of the five, the crowd, a surname or a pet
+- sim sample: SampleYou names its client, and answers a copy the caller owns
+- sim sample: SampleYou() reads the client through Compat at call time, Retail without it
+- sim sample: SampleYouAs keeps the real class and spec, in the client's spec field
+- sim sample: SampleYouAs with no spec, or no class, answers what it was given and no more
+- sim sample: SampleYou and SampleYouAs refuse an unknown client and bad arguments at the caller's line
+- sim sample: the shell's minor is 9
 
 ### test_sim_start_panel.lua (11)
 
@@ -6463,6 +6548,22 @@ Total.
 - flushNotes: the allow set suppresses a listed text and only that one
 - flushNotes: an empty container, a non-table and a trailing Label are clean
 - flushNotes: a holder shaped like a spacer is not one, and no predicate means every gap is missing
+
+### test_kit_real_name.lua (13)
+
+- real name: the kit publishes the check and its sentinel
+- real name: the player's readers answer the sentinel, other units the reader they replaced
+- real name: on WoW Forever the player's name comes with the sentinel surname
+- real name: a reader the mock does not have is not added
+- real name: the sentinel on a frame, a font string, a tooltip and in chat is reported, by where and part
+- real name: the surname is reported as the surname, not the name
+- real name: a fixture that draws the sample you is clean, one that draws the player is red
+- real name: a frame's own text method still runs, and in-place frames are put back
+- real name: a frame whose text method comes through its metatable still reaches it
+- real name: a frame built before install is not watched until handed to watch()
+- real name: a paint region's text is read, and chat can be left out
+- real name: an error inside the fixture restores the readers before it propagates
+- real name: guardRealName and assertNoRealName refuse a bad argument
 
 ### test_kit_bindings.lua (20)
 
@@ -6852,7 +6953,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 74
+- the kit is revision 75
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -7317,7 +7418,7 @@ Total.
 | test_skin_primary_disabled.lua | 19 |
 | test_skin_paint.lua | 46 |
 | test_skin_paint_controls.lua | 35 |
-| test_skin_eui.lua | 30 |
+| test_skin_eui.lua | 32 |
 | test_skin_ace.lua | 28 |
 | test_skin_ace_tree.lua | 14 |
 | test_widgets.lua | 58 |
@@ -7346,6 +7447,8 @@ Total.
 | test_skin_follow_shells.lua | 12 |
 | test_header_buttons.lua | 27 |
 | test_header_buttons_state.lua | 19 |
+| test_header_minimize.lua | 14 |
+| test_widgets_framepick.lua | 15 |
 | test_export.lua | 24 |
 | test_export_window.lua | 14 |
 | test_widgets_reorder.lua | 7 |
@@ -7362,6 +7465,7 @@ Total.
 | test_debuglog_plain.lua | 10 |
 | test_debuglog_report.lua | 31 |
 | test_debuglog_footer.lua | 7 |
+| test_debuglog_fold.lua | 12 |
 | test_resize_windows.lua | 23 |
 | test_tool_windows_layering.lua | 8 |
 | test_tool_windows_skin.lua | 20 |
@@ -7391,6 +7495,7 @@ Total.
 | test_options_idlist.lua | 24 |
 | test_options_idlist_layout.lua | 39 |
 | test_options_tabs.lua | 41 |
+| test_options_tabs_muted.lua | 5 |
 | test_options_tabbed.lua | 20 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
@@ -7434,7 +7539,7 @@ Total.
 | test_options_pullout_close.lua | 24 |
 | test_options_compose.lua | 39 |
 | test_options_compose_arm.lua | 12 |
-| test_options_compose_master.lua | 19 |
+| test_options_compose_master.lua | 20 |
 | test_options_compose_sim.lua | 19 |
 | test_options_compose_tooltips.lua | 13 |
 | test_options_compose_needs.lua | 11 |
@@ -7455,6 +7560,7 @@ Total.
 | test_perf_budget.lua | 11 |
 | test_perf_toplevel.lua | 7 |
 | test_perf_isolation.lua | 12 |
+| test_perf_client.lua | 12 |
 | test_sim_seam.lua | 32 |
 | test_sim_session.lua | 58 |
 | test_sim_timeline.lua | 41 |
@@ -7468,7 +7574,7 @@ Total.
 | test_sim_isolation.lua | 11 |
 | test_sim_stub.lua | 6 |
 | test_sim_host.lua | 7 |
-| test_sim_sample.lua | 22 |
+| test_sim_sample.lua | 31 |
 | test_sim_start_panel.lua | 11 |
 | test_sim_doc_contract.lua | 3 |
 | test_loader.lua | 6 |
@@ -7479,6 +7585,7 @@ Total.
 | test_kit_secrets.lua | 36 |
 | test_kit_latch.lua | 9 |
 | test_kit_flush_notes.lua | 5 |
+| test_kit_real_name.lua | 13 |
 | test_kit_bindings.lua | 20 |
 | test_glyph_guard.lua | 12 |
 | test_mock_base.lua | 33 |
@@ -7517,4 +7624,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6303** |
+| **Total** | **6386** |

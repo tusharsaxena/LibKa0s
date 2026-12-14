@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "addon": "LibKa0s",
+  "addonVersion": "1.131.1",
+  "run": "20261213-225640",
+  "startedAt": "2026-12-13T22:56:40+05:30",
+  "durationMs": 181822,
+  "label": null,
+  "release": "1.132.0",
+  "git": { "sha": "9371f3da61328323161c8da3360096de55d9fa64", "branch": "feat/2026-12-13-issue-batch", "dirty": false },
+  "host": { "lua": "Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio", "luacheck": "Luacheck: 1.2.0", "lizard": "1.24.0", "timingSource": "date +%s%3N" },
+  "suites": {
+    "lint": { "status": "pass", "durationMs": 28383, "warnings": 0, "errors": 0, "files": 499, "gating": true, "gates": { "commit": true, "release": true } },
+    "tests": { "status": "pass", "durationMs": 141708, "passed": 6373, "failed": 0, "skipped": 4, "total": 6377, "gating": true, "gates": { "commit": true, "release": true } },
+    "perf": { "status": "skip", "durationMs": 3, "skipReason": "no tests/perf.lua — this addon ships no offline scenarios", "scenarios": 0, "gating": false, "gates": { "commit": false, "release": true } },
+    "complexity": { "status": "pass", "durationMs": 8993, "warnings": 0, "maxCcn": 15, "nloc": 145552, "functions": 20631, "avgCcn": 2.2, "avgNloc": 6.9, "avgToken": 66.5, "warnFunRatio": 0.00, "warnNlocRatio": 0.00, "bandFiles": 13, "overCapFiles": 0, "blindFiles": 0, "crashedFiles": 0, "gating": false, "gates": { "commit": false, "release": true } }
+  },
+  "verdict": "green"
+}

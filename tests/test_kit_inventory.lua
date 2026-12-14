@@ -338,9 +338,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 74", function()
-  assertEqual(Kit.VERSION, 74, "v1.130.1 ships revision 74: the runner reads perf rows wider than five columns (KC-AT-1)")
-  assertEqual(T.KIT_VERSION, 74, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 75", function()
+  assertEqual(Kit.VERSION, 75, "v1.132.0 ships revision 75: the real-name check, Kit.guardRealName and Kit.assertNoRealName (LibKa0s#138)")
+  assertEqual(T.KIT_VERSION, 75, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────

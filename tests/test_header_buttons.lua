@@ -376,7 +376,7 @@ local function assertSettingsThenClose(hb, label)
   assertEqual(hb.order[n - 1], "settings", label .. ": settings beside it")
 end
 
-test("header buttons: the debug console reads Copy, Clear, settings, close, every control with a tooltip", function()
+test("header buttons: the debug console reads Copy, Clear, minimize, settings, close, every control with a tooltip", function()
   -- red under: DebugLogWindow minor 5's first cut, `tips = false` (research note R9 C2), superseded
   -- by smoke round 1's ruling 3: the toggle, the Diagnostics link and every mark carry one
   local owner, n = nextName("HBConsole"), 0
@@ -386,7 +386,8 @@ test("header buttons: the debug console reads Copy, Clear, settings, close, ever
   D:Show()
   local f = D._frameForTest
   assertSettingsThenClose(f.headerButtons, "console")
-  assertEqual(joined(f.headerButtons.order), "copy,clear,settings,close")
+  -- The minimize mark joins inward of settings at DebugLogWindow minor 6 (LibKa0s#139).
+  assertEqual(joined(f.headerButtons.order), "copy,clear,minimize,settings,close")
   assertTrue(f.settingsButton == f.headerButtons.settings)
   local said = TitleTips.check({ { "Debug toggle", f.debugToggleBtn }, { "Diagnostics", f.diagnosticsButton },
     { "Copy", f.copyButton }, { "Clear", f.clearButton }, { "settings", f.settingsButton },

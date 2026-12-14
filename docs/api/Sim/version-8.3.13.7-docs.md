@@ -11,9 +11,9 @@
 | Files and minors | `Sim.lua` **8** · `SimTimeline.lua` **3** · `SimPanel.lua` **13** · `SimPanelRender.lua` **7** |
 | Version key | `<Sim>.<SimTimeline>.<SimPanel>.<SimPanelRender>` = `8.3.13.7` |
 | Shipped in | v1.131.1 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 8.3.13.6](./version-8.3.13.6-docs.md) (v1.130.0) — the session pin's unpin left the close mark without its slot on the header strip, so after a session the idle panel drew settings over its close mark. |
-| Superseded by | — |
+| Superseded by | [version 9.3.13.7](./version-9.3.13.7-docs.md) (v1.132.0) — the sample "you": `SAMPLE_YOU`, `SampleYou` and `SampleYouAs` (LibKa0s#138) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (no Core member is called); `SimTimeline.lua` needs nothing beyond the shell; `SimPanel.lua` has an attach-file floor of `LibKa0s-Core-1.0` ≥ 9 and `LibKa0s-Widgets-1.0` present (*The panel*, below) |
 | Confirm in-game | `LibStub("LibKa0s-Sim-1.0").MODULES` → `{ Sim = 8, SimTimeline = 3, SimPanel = 13, SimPanelRender = 7 }` |
 
@@ -1333,3 +1333,11 @@ bodies only define functions; no frame, timer or event registration exists until
 host that never simulates pays parse time and nothing else. Whole-folder vendoring ships the major
 into all fourteen consumers of this payload; the three adopters wire it, and the other eleven pay
 parse time only.
+
+## Moving to version 9.3.13.7
+
+**Take it; nothing to change at the re-vendor.** `Sim.lua` 9 adds three lib-level members,
+`SAMPLE_YOU`, `SampleYou(client)` and `SampleYouAs(client, classFile, spec)`: the sample "you" a
+test or sim draws for the player, with the player's real class and spec. `SAMPLE` keeps its five
+people. A suite pinning `MODULES.Sim` 8 re-pins 9; a host that stubs the library table by name adds
+the three. Adoption (drawing the sample "you" where a fixture names the player) is described there.
