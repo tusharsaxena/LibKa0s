@@ -3282,7 +3282,7 @@ Total.
 - header buttons: an adopted or host-made close carries the Close tooltip too
 - header buttons: a drag strip carries the settings mark unless it opts out
 - header buttons: a drag strip's marks each carry a tooltip, the library's words without the host's
-- header buttons: the debug console reads Copy, Clear, settings, close, every control with a tooltip
+- header buttons: the debug console reads Copy, Clear, minimize, settings, close, every control with a tooltip
 - header buttons: the console's tooltips are module strings a host's L overrides, rawget-keyed
 - header buttons: the console's onSettings overrides the registry; its copy window is a companion
 - header buttons: the copy window is a companion, close only, onSettings accepted unread
@@ -3539,7 +3539,7 @@ Total.
 - dbg: the library's own close forwarder passes the name through to Core
 - dbg: no addonName is the minor-8 title bar, word for word
 - dbg: an addonName the art does not answer for falls back to words
-- dbg: a wider host close button pushes settings, Clear and Copy out of its way
+- dbg: a wider host close button pushes settings, minimize, Clear and Copy out of its way
 - dbg: a close button with no measurable width falls back to the library's own
 - dbg: with no close button at all the settings mark takes the corner
 - dbg: the copy window is built by Widgets.CopyWindow, not by this file
@@ -3715,6 +3715,21 @@ Total.
 - debuglog footer: the counter is drawn in text.muted, where it drew log.count
 - debuglog footer: an owned console's hairline follows its skin through S.Divider
 - debuglog footer: a Widgets without Footer builds a console with no status line, and it still logs
+
+### test_debuglog_fold.lua (12)
+
+- console fold: the console builds at 700 x 344 with its log, scrollbar, footer and grip shown
+- console fold: the copy window carries no minimize mark (D7)
+- console fold: the sim step panel carries no minimize mark (D9)
+- console fold: the minimize mark sits inward of settings, Copy | Clear | minimize | settings | close
+- console fold: a click folds the console to its title bar and hides the log, scrollbar, footer and grip
+- console fold: an expand gives back the height the fold left and shows everything again
+- console fold: a fold never writes the size it does not own (no SetSize, no saved size)
+- console fold: the folded state is the session's, kept across a hide and a show
+- console fold: a fold keeps the title bar where it is, pinning the window by its top-left
+- console fold: with no readable position the click still folds and anchors nothing
+- console fold: it folds in combat, since the console has no secure children
+- console fold: without Widgets' Fold the console is today's window, with no mark
 
 ### test_resize_windows.lua (23)
 
@@ -7450,6 +7465,7 @@ Total.
 | test_debuglog_plain.lua | 10 |
 | test_debuglog_report.lua | 31 |
 | test_debuglog_footer.lua | 7 |
+| test_debuglog_fold.lua | 12 |
 | test_resize_windows.lua | 23 |
 | test_tool_windows_layering.lua | 8 |
 | test_tool_windows_skin.lua | 20 |
@@ -7608,4 +7624,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6374** |
+| **Total** | **6386** |

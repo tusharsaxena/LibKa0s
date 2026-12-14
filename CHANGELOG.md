@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.133.0 — unreleased
+## v1.133.0 — 2026-12-14
 
 Opened 2026-12-14 on `feat/2026-12-13-issue-batch`: the library half of the M6 minimize rollout (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, ruling D9), released with WowAddonStandards v2.132.0 (`STD-31`, every titled window folds through the stock minimize mark).
 
