@@ -1,0 +1,298 @@
+-- tests/test_widgets_fade.lua — LibKa0s-Widgets-1.0's fader (WidgetsFade minor 1, LibKa0s#98, LK-FADE
+-- of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER, calls C1-C5).
+--
+-- The owner's request: every Ka0s window and HUD display fades in on show and out on hide, per addon
+-- (on, 0.2 s, 0.2 s by default; 0 is no fade). The rules pinned here: the real Hide only after the
+-- fade-out; a show during a fade-out reverses from the alpha it reached; a toggle reads the logical
+-- state; a resting alpha (a display opacity) is where a fade-in ends; a secure frame fades in only,
+-- hides at once and is left alone in combat; combat starting completes a fade-out; the kit runs it
+-- all instant unless a case asks for the live ramp.
+--
+-- Each case builds a fresh mock set with Core, the Widgets shell and WidgetsFade.lua loaded, so the
+-- fader's state (the mode, the registry, the driver) never crosses cases.
+
+local T = _G.LK_TEST
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+  T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
+local Loader = T.loader
+local buildMocks = dofile("tests/wow_mock.lua")
+
+--- A fresh client; `live` switches this mock set's fades to the live ramp. Answers m, W.
+local function env(live)
+  local m = buildMocks()
+  if live then m.LIBKA0S_FADE_MODE = "live" end
+  for _, f in ipairs({ "Core", "Widgets", "WidgetsFade" }) do Loader.load("LibKa0s/" .. f .. ".lua", nil, m) end
+  return m, m.LibStub("LibKa0s-Widgets-1.0")
+end
+
+--- A frame whose alpha is recorded: `GetAlpha` answers the last SetAlpha; born hidden.
+local function frame(m, alpha)
+  local f = m.CreateFrame("Frame", nil, m.UIParent)
+  rawset(f, "__alpha", alpha or 1)
+  rawset(f, "SetAlpha", function(self, a) rawset(self, "__alpha", a) end)
+  rawset(f, "GetAlpha", function(self) return rawget(self, "__alpha") end)
+  f:Hide()
+  return f
+end
+
+local function near(a, b, msg) assertTrue(math.abs(a - b) < 1e-6, (msg or "") .. " (expected " .. b .. ", got " .. tostring(a) .. ")") end
+
+test("fade: the library defaults are on, 0.2 s in and 0.2 s out, for an owner that registered none", function()
+  -- red under: a Widgets major without WidgetsFade.lua (no FadeConfig)
+  local _, W = env()
+  local on, fin, fout = W.FadeConfig("Nobody")
+  assertEqual(on, true)
+  near(fin, 0.2)
+  near(fout, 0.2)
+  assertEqual(W.FADE_DEFAULTS.fade, true)
+  near(W.FADE_DEFAULTS.fadeIn, 0.2)
+  near(W.FADE_DEFAULTS.fadeOut, 0.2)
+  assertEqual(W.FADE.MIN, 0)
+  assertEqual(W.FADE.MAX, 1)
+  near(W.FADE.STEP, 0.05)
+end)
+
+test("fade: an owner's settings are read live from its table or function, a bad field takes the default", function()
+  local _, W = env()
+  local prof = { window = { fade = false, fadeIn = 0.5, fadeOut = 0 } }
+  W.RegisterFade("Host", function() return prof.window end)
+  local on, fin, fout = W.FadeConfig("Host")
+  assertEqual(on, false)
+  near(fin, 0.5)
+  near(fout, 0)
+  prof.window = { fade = true, fadeIn = 3, fadeOut = "x" }   -- a profile switch: no re-registration
+  on, fin, fout = W.FadeConfig("Host")
+  assertEqual(on, true)
+  near(fin, 1, "clamped to FADE.MAX")
+  near(fout, 0.2, "not a number: the default")
+  W.RegisterFade("Tab", { fadeIn = -1 })
+  on, fin = W.FadeConfig("Tab")
+  assertEqual(on, true, "missing: the default")
+  near(fin, 0, "clamped to FADE.MIN")
+  W.RegisterFade("Tab", nil)
+  near(select(2, W.FadeConfig("Tab")), 0.2, "forgotten: the defaults")
+end)
+
+test("fade: a show fades in from 0 to the resting alpha over fade-in, then stops", function()
+  local m, W = env(true)
+  local f = frame(m)
+  assertTrue(W.FadeShow(f, "Host"))
+  assertTrue(f:IsShown(), "the real Show at once")
+  near(f:GetAlpha(), 0, "from 0")
+  assertEqual(W.FadeIsFading(f), "in")
+  W.FadeStep(0.1)
+  near(f:GetAlpha(), 0.5, "half way")
+  W.FadeStep(0.15)
+  near(f:GetAlpha(), 1, "at rest")
+  assertNil(W.FadeIsFading(f))
+  assertEqual(W.FadeActive(), 0)
+end)
+
+test("fade: a hide fades out and only then runs the real Hide, putting the resting alpha back", function()
+  local m, W = env(true)
+  local f = frame(m)
+  f:Show()
+  assertTrue(W.FadeHide(f, "Host"))
+  assertTrue(f:IsShown(), "still on screen while it fades")
+  assertFalse(W.FadeShown(f), "but logically hidden (C5)")
+  assertEqual(W.FadeIsFading(f), "out")
+  W.FadeStep(0.1)
+  near(f:GetAlpha(), 0.5)
+  W.FadeStep(0.11)
+  assertFalse(f:IsShown(), "the real Hide at the end")
+  near(f:GetAlpha(), 1, "a later plain Show is never invisible")
+end)
+
+test("fade: a show during a fade-out reverses from the alpha it reached, never from 0 and never hidden", function()
+  local m, W = env(true)
+  local f = frame(m)
+  f:Show()
+  W.FadeHide(f)
+  W.FadeStep(0.1)
+  near(f:GetAlpha(), 0.5)
+  W.FadeShow(f)
+  assertTrue(f:IsShown())
+  near(f:GetAlpha(), 0.5, "from where it was")
+  assertEqual(W.FadeIsFading(f), "in")
+  W.FadeStep(0.05)           -- half the range left: half the fade-in time
+  near(f:GetAlpha(), 0.75)
+  W.FadeStep(0.05)
+  near(f:GetAlpha(), 1)
+  assertTrue(f:IsShown(), "never hidden")
+  W.FadeHide(f)
+  W.FadeStep(0.05)
+  W.FadeShow(f)
+  W.FadeHide(f)              -- and a hide during that fade-in reverses the other way
+  assertEqual(W.FadeIsFading(f), "out")
+  near(f:GetAlpha(), 0.75)
+end)
+
+test("fade: a toggle reads the logical state, so a second press during a fade-out shows again (C5)", function()
+  local m, W = env(true)
+  local f = frame(m)
+  W.FadeToggle(f)
+  assertTrue(W.FadeShown(f))
+  W.FadeFinish()
+  W.FadeToggle(f)
+  assertEqual(W.FadeIsFading(f), "out")
+  W.FadeToggle(f)
+  assertEqual(W.FadeIsFading(f), "in", "reversed, not re-hidden")
+  assertTrue(W.FadeShown(f))
+  local fd = W.FaderOf(f)
+  assertTrue(fd ~= nil and fd:IsShown())
+  fd:Toggle()
+  assertFalse(fd:IsShown())
+end)
+
+test("fade: a resting alpha is where a fade-in ends and what a hidden frame keeps", function()
+  local m, W = env(true)
+  local f = frame(m)
+  local opacity = 0.6
+  W.Fader(f, { owner = "Host", alpha = function() return opacity end })
+  W.FadeShow(f)
+  W.FadeStep(1)
+  near(f:GetAlpha(), 0.6, "to the display's opacity, not 1")
+  W.FadeHide(f)
+  W.FadeStep(0.1)
+  near(f:GetAlpha(), 0.3, "out from it over the fade-out time")
+  W.FadeStep(1)
+  near(f:GetAlpha(), 0.6, "back on the hidden frame")
+  local g = frame(m, 0.4)
+  local fd = W.Fader(g)
+  near(fd:RestingAlpha(), 0.4, "the frame's own alpha when attached")
+  g:Show()
+  fd:SetRestingAlpha(0.8)
+  near(g:GetAlpha(), 0.8, "a shown, settled frame takes it at once")
+end)
+
+test("fade: 0 s or the setting off shows and hides at once", function()
+  local m, W = env(true)
+  W.RegisterFade("Zero", { fade = true, fadeIn = 0, fadeOut = 0 })
+  W.RegisterFade("Off", { fade = false, fadeIn = 0.5, fadeOut = 0.5 })
+  for _, owner in ipairs({ "Zero", "Off" }) do
+    local f = frame(m)
+    W.FadeShow(f, owner)
+    assertTrue(f:IsShown(), owner)
+    near(f:GetAlpha(), 1, owner)
+    assertNil(W.FadeIsFading(f), owner)
+    W.FadeHide(f, owner)
+    assertFalse(f:IsShown(), owner .. ": hidden in the call")
+  end
+end)
+
+test("fade: a secure frame fades in only, hides at once, and in combat is neither shown nor hidden", function()
+  local m, W = env(true)
+  local f = frame(m)
+  W.Fader(f, { secure = true })
+  W.FadeShow(f)
+  assertEqual(W.FadeIsFading(f), "in", "fades in")
+  W.FadeFinish()
+  W.FadeHide(f)
+  assertFalse(f:IsShown(), "its hide is immediate")
+  m.InCombatLockdown = function() return true end
+  assertFalse(W.FadeShow(f), "refused in combat")
+  assertFalse(f:IsShown(), "and the real Show never ran")
+  m.InCombatLockdown = function() return false end
+  W.FadeShow(f)
+  W.FadeFinish()
+  m.InCombatLockdown = function() return true end
+  assertFalse(W.FadeHide(f))
+  assertTrue(f:IsShown(), "the host's combat gating stands")
+  local p = frame(m)
+  rawset(p, "IsProtected", function() return true end)
+  m.InCombatLockdown = function() return false end
+  p:Show()
+  W.FadeHide(p)
+  assertFalse(p:IsShown(), "a protected frame is secure by default")
+end)
+
+test("fade: combat starting completes a fade-out at once, and a secure frame's fade-in", function()
+  local m, W = env(true)
+  local f, s = frame(m), frame(m)
+  f:Show()
+  W.FadeHide(f)
+  W.Fader(s, { secure = true })
+  W.FadeShow(s)
+  local d = W.__fadeDriver
+  assertTrue(d ~= nil, "the driver exists while fades run")
+  assertTrue(d:IsEventRegistered("PLAYER_REGEN_DISABLED"), "the combat watch is on while a fade runs")
+  d:__fire("OnEvent", "PLAYER_REGEN_DISABLED")
+  assertFalse(f:IsShown(), "the fade-out completed: hidden before the lockdown")
+  near(s:GetAlpha(), 1, "the secure fade-in completed")
+  assertEqual(W.FadeActive(), 0)
+  assertFalse(d:IsEventRegistered("PLAYER_REGEN_DISABLED"), "and no watch while idle")
+end)
+
+test("fade: one driver steps every fade by its OnUpdate's elapsed, armed only while a fade runs", function()
+  local m, W = env(true)
+  local a, b = frame(m), frame(m)
+  W.FadeShow(a)
+  W.FadeShow(b)
+  local d = W.__fadeDriver
+  assertTrue(d:GetScript("OnUpdate") ~= nil, "armed")
+  d:__fire("OnUpdate", 0.1)
+  near(a:GetAlpha(), 0.5)
+  near(b:GetAlpha(), 0.5)
+  d:__fire("OnUpdate", 0.2)
+  assertNil(d:GetScript("OnUpdate"), "no OnUpdate while idle")
+  assertNil(a:GetScript("OnUpdate"), "the host frame's scripts are never touched")
+end)
+
+test("fade: the kit runs fades instant by default, and FadeMode switches and restores", function()
+  local m, W = env()
+  assertEqual(W.FadeMode(), "instant", "the mock's LIBKA0S_FADE_MODE")
+  local f = frame(m)
+  f:Show()
+  W.FadeHide(f)
+  assertFalse(f:IsShown(), "hidden in the call")
+  assertEqual(W.FadeMode("live"), "live")
+  W.FadeShow(f)
+  assertEqual(W.FadeIsFading(f), "in")
+  assertEqual(W.FadeMode(nil), "instant", "an explicit nil restores the environment's")
+  m.LIBKA0S_FADE_MODE = nil
+  assertEqual(W.FadeMode(), "live", "the client's default")
+end)
+
+test("fade: a frame hidden by someone else mid-fade ends its fade, and FadeFinish completes the rest", function()
+  local m, W = env(true)
+  local f = frame(m)
+  W.FadeShow(f)
+  W.FadeStep(0.05)
+  f:Hide()                   -- Escape, or the host's own Hide
+  W.FadeStep(0.01)
+  assertNil(W.FadeIsFading(f))
+  near(f:GetAlpha(), 1, "the resting alpha back")
+  local g, h = frame(m), frame(m)
+  g:Show()
+  W.FadeHide(g)
+  W.FadeShow(h)
+  assertEqual(W.FadeActive(), 2)
+  assertEqual(W.FadeFinish(), 2)
+  assertFalse(g:IsShown())
+  assertTrue(h:IsShown())
+  near(h:GetAlpha(), 1)
+end)
+
+test("fade: a secret setting or opacity reads as the default, and no frame reads nil", function()
+  local m, W = env(true)
+  local restore = T.installSecretValue(m)
+  W.RegisterFade("S", { fade = true, fadeIn = T.secret(0.7), fadeOut = T.secret(0.7) })
+  local _, fin, fout = W.FadeConfig("S")
+  near(fin, 0.2)
+  near(fout, 0.2)
+  local f = frame(m)
+  W.Fader(f, { alpha = function() return T.secret(0.3) end })
+  W.FadeShow(f)
+  W.FadeStep(1)
+  near(f:GetAlpha(), 1, "a secret opacity: the fader's own resting alpha")
+  restore()
+  assertNil(W.FadeShow(nil))
+  assertNil(W.Fader({}))
+  assertFalse(W.FadeShown(nil))
+end)
+
+test("fade: WidgetsFade is at minor 1, paired on the shell", function()
+  local _, W = env()
+  assertEqual(W.MODULES.WidgetsFade, 1)
+  assertEqual(W.__fadeShellMinor, W.MINOR)
+end)

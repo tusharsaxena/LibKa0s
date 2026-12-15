@@ -10,9 +10,9 @@
 | Major | `LibKa0s-IconBrowser-1.0` |
 | Files and minors | `IconBrowserSources.lua` minor **1** · `IconBrowserWindow.lua` minor **3** · `IconBrowser.lua` minor **4** · `IconBrowserLease.lua` minor **1** (new) |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 1.3.3](./version-1.3.3-docs.md) (v1.123.0) — the surface less `req.fileIdOnly` and `spec.onPickerOpen` / `onPickerClose`, with its swatch's picker tracking hooked on the pooled frame, its unread receivers declared as an implicit `self`, and the stored pick and the lease inside `IconBrowser.lua` |
-| Superseded by | — |
+| Superseded by | [version 1.3.5.1](./version-1.3.5.1-docs.md) (v1.134.0) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 and `LibKa0s-Media-1.0` ≥ 5 (the shell's floors); the browser needs the host's LibKa0s Options instance (`spec.helpers`) and AceGUI-3.0 through it |
 | Optional at call time | `LibKa0s-Compat-1.0` (the macro lists' secret guard), `LibKa0s-Skin-1.0` (the owner's facade and the four owner tokens), `LibKa0s-Widgets-1.0` (`CopyWindow`, the Wowhead link window), `LibKa0s-Tooltip-1.0` (where a tooltip opens) |
 | Confirm in-game | `LibStub("LibKa0s-IconBrowser-1.0").MODULES` → `{ IconBrowserSources = 1, IconBrowserWindow = 3, IconBrowser = 4, IconBrowserLease = 1 }` |
@@ -344,3 +344,7 @@ these Ka0s Default values and the window unskinned.
   handlers (or hands `IB.Lease` its AceDB `db`).
 - **The settings row.** The chooser row that opens the browser is `LibKa0s-Options-1.0`'s
   `O.IconChooser` (OptionsIconChooser 1), which leases a browser through `Lease`.
+
+## Moving to version 1.3.5.1
+
+**Take it; nothing to change.** `IconBrowser.lua` 5 fades the browser in on `Open`; the close is unchanged. A suite on kit revision 76 sees every fade complete in its call, so no end-state assertion moves. A suite pinning `MODULES.IconBrowser` 4 re-pins 5. See [version 1.3.5.1](./version-1.3.5.1-docs.md).

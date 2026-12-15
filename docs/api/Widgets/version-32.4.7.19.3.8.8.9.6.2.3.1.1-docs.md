@@ -1,4 +1,4 @@
-# `LibKa0s-Widgets-1.0` — version 32.4.7.19.3.8.8.8.6.2.3.1
+# `LibKa0s-Widgets-1.0` — version 32.4.7.19.3.8.8.9.6.2.3.1.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Widgets surface points here rather than restating it. It describes the
@@ -8,15 +8,51 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Widgets-1.0` |
-| Files and minors | `Widgets.lua` **32** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **8** · `WidgetsHeader.lua` **6** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** |
+| Files and minors | `Widgets.lua` **32** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **9** · `WidgetsHeader.lua` **6** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** (new) |
 | Shipped in | v1.134.0 |
 | Status | **Current** |
-| Supersedes | [version 32.4.7.19.3.8.8.8.5.2.3.1](./version-32.4.7.19.3.8.8.8.5.2.3.1-docs.md) (v1.132.0) — a fold with no mode marker: a folded window in test mode or a simulation lost its docked strip with its body, and each host hand-built a mode word in its title bar (`LK-FOLD`) |
+| Supersedes | [version 32.4.7.19.3.8.8.8.5.2.3.1](./version-32.4.7.19.3.8.8.8.5.2.3.1-docs.md) (v1.132.0) — no fade: every window and display appeared and vanished at once (LibKa0s#98, `LK-FADE`); and a fold with no mode marker: a folded window in test mode or a simulation lost its docked strip with its body, and each host hand-built a mode word in its title bar (`LK-FOLD`) |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
-| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 32, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 8, WidgetsHeader = 6, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1 }` |
+| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 32, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 9, WidgetsHeader = 6, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1 }` |
 
-## What changed at this version: the fold's mode marker (`LK-FOLD`)
+## What changed at this version: the fade (`LK-FADE`, LibKa0s#98)
+
+Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/` (`LK-FADE`, LibKa0s#98, the lead's calls C1-C5). Windows and HUD displays fade in on show and out on hide. `WidgetsFade.lua` is new at minor **1**, a secondary file of this major paired on the shell's minor (load order: after `WidgetsFramePick.lua`), and `WidgetsCopyWindow.lua` moves 8 -> **9**: the copy window shows and hides through the fader. Every other file stays at its minor. This version also carries `WidgetsHeader.lua` 6 (the fold's mode marker, below): both landed in v1.134.0, so the key `32.4.7.19.3.8.8.8.6.2.3.1` was never released and this document replaces it.
+
+### The fade
+
+One fader per frame. Only alpha animates: no Show, Hide or geometry call is delayed except the fade-out's one real Hide, and nothing hooks a Blizzard frame.
+
+| Member | What it does |
+|---|---|
+| `W.FADE` | `{ MIN = 0, MAX = 1, STEP = 0.05 }`, the sliders' range and step (C1). Read-only. |
+| `W.FADE_DEFAULTS` | `{ fade = true, fadeIn = 0.2, fadeOut = 0.2 }` (C1). A host's `defaults/` copies these three keys under the path its rows write. |
+| `W.RegisterFade(owner, source)` | Registers the owner's (the host's folder name) config: `source` is a table or `fn() -> table` with `fade` (bool), `fadeIn`, `fadeOut` (seconds). Read at every show and hide, so a settings write or profile switch needs nothing else. `nil` forgets the owner. |
+| `W.FadeConfig(owner)` | Answers `on, fadeIn, fadeOut`. An owner with no registration, or a field missing, not a number or secret, takes the default. Durations clamp to 0..1; 0 is no fade. |
+| `W.FadeMode([mode])` | `"live"` or `"instant"` (every show and hide completes in its call). An explicit `nil` goes back to the environment's: the global `LIBKA0S_FADE_MODE`, which the test kit (revision 76) sets to `"instant"`, else `"live"`. With no argument it only reads. |
+| `W.Fader(frame, spec)` | Attaches (idempotent; a later call merges spec fields) and answers the fader. `spec.owner` (the config to read), `spec.secure` (bool or `fn(host)`; default `frame:IsProtected()`), `spec.alpha` (the resting alpha, a number or `fn(host)`), `spec.host` (passed to those functions). |
+| `fader:Show()`, `fader:Hide()`, `fader:SetShown(on)`, `fader:Toggle()` | Show sets alpha 0, calls the real Show and ramps to the resting alpha; Hide ramps to 0, then calls the real Hide and puts the resting alpha back on the hidden frame. A show during a fade-out reverses it from the alpha now (never re-hidden, never restarted at 0); a hide during a fade-in reverses the other way, at proportional speed. |
+| `fader:IsShown()` | The LOGICAL state: false from the moment a fade-out starts, though the frame's own `IsShown()` stays true until the real Hide. A toggle reads it, so a second press during a fade-out reverses it (C5). |
+| `fader:IsFading()`, `fader:Finish()`, `fader:Alpha()` | `"in"`, `"out"` or nil; complete the fade now; the alpha now. |
+| `fader:RestingAlpha()`, `fader:SetRestingAlpha(a)` | The alpha a fade-in ends at: `spec.alpha`, else the one set here, else the frame's own alpha when the fader attached (1 when that is not a plain number above 0). A display with an opacity setting states it, so the fade never fights it. |
+| `W.FaderOf(frame)` | The frame's fader, or nil. |
+| `W.FadeShow(frame, owner)`, `W.FadeHide(frame, owner)`, `W.FadeSetShown(frame, on, owner)`, `W.FadeToggle(frame, owner)` | The frame-level calls, attaching a fader for `owner` on first use. |
+| `W.FadeShown(frame)` | The logical state through the frame's fader; a frame with none answers its own `IsShown()`. |
+| `W.FadeIsFading(frame)` | `"in"`, `"out"` or nil. |
+| `W.FadeStep(seconds)`, `W.FadeFinish()`, `W.FadeActive()` | Test seams: advance every running fade by `seconds`; complete them all (answers how many); how many run. |
+
+**Secure frames (C3).** A secure or protected frame fades IN only: its hide is immediate, and in combat the fader calls neither Show nor Hide on it (the call answers false; the host's own combat gating stands). When combat starts (`PLAYER_REGEN_DISABLED`, registered through Core's `SafeRegisterEvent` only while a fade runs) every fade-out and every secure frame's fade completes at once.
+
+**The driver.** One library frame steps every fade from its `OnUpdate`'s `elapsed`, set only while a fade runs, so an idle client pays nothing. The host frame's scripts are never touched. A frame hidden by someone else during a fade-in stops its fade and gets its resting alpha back.
+
+**What the library routes (C4).** The debug console (DebugLog 25), the copy window (WidgetsCopyWindow 9), the export modal (ExportWindow 2), the perf panel (PerfPanel 15), the sim step panel (SimPanelRender 8) and the waypoint arrow (WaypointArrow 5) fade both ways; the icon browser (IconBrowser 5) and the skin picker (OptionsSkinPicker 14) fade in only, because their close is a teardown done in one pass (the icon browser's catcher, picker and address window; the skin picker's preview revert and its queue's next picker). Left out: `Toast` and `Callout` (each keeps its own animation), `TestStrip` and docked strips (they follow their host), menus, dropdowns, tooltips, popups and the context menu (transient companions of a window that fades), and the Options panel itself (Blizzard's Settings canvas owns its show). Each routed call resolves the fader at call time, so a Widgets copy without one behaves as before.
+
+**Headless.** The kit's mock runs every fade instant, so a consumer's suite asserting a routed hide's end state holds unchanged. A suite testing the ramp calls `W.FadeMode("live")`, advances with `W.FadeStep(s)` or completes with `W.FadeFinish()`, and restores with `W.FadeMode(nil)`.
+
+**Wiring a host's toggle.** `W.RegisterFade(addonName, function() return db.profile.general end)` once (any table holding `fade`, `fadeIn`, `fadeOut`), the three rows from `O.FadeRows{ base = "general" }` (LibKa0s-Options-1.0's OptionsAppearance 9) on the General > Window tab, and the host's own windows' show and hide through `W.FadeShow(frame, addonName)` / `W.FadeHide(frame, addonName)` (or a `W.Fader`) with `W.FadeShown` for any toggle.
+
+## What changed at this version, too: the fold's mode marker (`LK-FOLD`)
 
 Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/` (`LK-FOLD`, the lead's call C6). A folded window hides its body, and the docked test or sim strip (`TestStrip`, `dock = "title"`) hides with it, so preview-mode's *A minimized window keeps a marker* had each host hand-build a mode word in its title bar: Ka0s Bank Ledger's and Ka0s Loot History's `modeBadge` FontStrings, and Multi Meters', Character Ledger's, Combat Trail's, Item Search's and TradeCraft's title suffixes. The word moves into the fold, opt-in. `WidgetsHeader.lua` moves 5 -> **6**; every other file stays at its minor.
 
@@ -53,7 +89,7 @@ Gains `MODE_TEST = "TEST MODE"` and `MODE_SIM = "SIM"`, the words Multi Meters' 
 
 **Adopting it.** Delete the hand-built word (a `modeBadge` FontString, or the title-suffix branch) and pass `marker = { mode = <the host's mode read>, anchor = <the title string>, strips = { <test strip>, <sim strip> } }` to the window's `W.Fold`, with `word` for a flavor (Ka0s Bank Ledger's preview sample: `word = function(_, kind) return kind == "test" and L["SAMPLE"] or nil end`). Call `fold:RefreshMarker()` wherever the mode changes, after the host's strip update. A title string that spans its band (Multi Meters' `frame.title`, anchored LEFT and RIGHT) passes `place` or an anchor at the text's end.
 
-## What changed at this version: the frame picker (`LK-FP`, for AbsorbTracker#6 and PanelMaster#13)
+## What changed at version 32.4.7.19.3.8.8.8.5.2.3.1: the frame picker (`LK-FP`, for AbsorbTracker#6 and PanelMaster#13)
 
 Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/` (`LK-FP`, the owner's rulings on AbsorbTracker#6 and PanelMaster#13: both build on one library picker peeled out of Aura Master). Aura Master's `modules/FramePicker.lua` moves into the library with its behavior kept and its host ties cut (no profile write, no chat line, no host locale, no host skin token). New file **`WidgetsFramePick.lua` 1**, after `WidgetsDragPlace.lua`, paired on the shell (`__framePickMinor`, `__framePickShellMinor`); `MODULES.WidgetsFramePick`. Every other file but `WidgetsHeader.lua` (below) stays at its minor.
 
@@ -110,7 +146,7 @@ Everything after the name: where it is stored, the anchor points and offsets, th
 
 **Adopting it.** Aura Master: `FP.Start(pick, cancel)` becomes `W.FramePick({ owner = "AuraMaster", edge = "am.pick", onPick = pick, onCancel = cancel, L = { PICK = L["Left-click to attach, right-click to cancel"], POINT = L["Point at a named frame. Right-click to cancel."] } })`, `FP.NamedAncestor(f)` becomes `W.FramePickTarget(f, { owner = "AuraMaster" })`, `FP.Stop` and `FP.IsActive` become `FramePickStop` and `FramePickActive`, and `Compat.GetMouseFocus` may become `W.MouseFocus`; `FP.PickFor` keeps its own refusal line and container writes, passing `onRefuse` or refusing before it calls. AbsorbTracker#6 and PanelMaster#13: a typed name plus a "Pick a frame" button that calls `W.FramePick({ owner = <folder>, onPick = <store the name> })`, the anchor dropdowns over `ANCHOR_POINTS`, and `ResolveFrame` on `ADDON_LOADED` and `PLAYER_ENTERING_WORLD`.
 
-## What changed at this version: the stock minimize mark and the fold (`LK-137`, LibKa0s#137)
+## What changed at version 32.4.7.19.3.8.8.8.5.2.3.1: the stock minimize mark and the fold (`LK-137`, LibKa0s#137)
 
 Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/` (`LK-137`, the owner's ruling: the library mark, the fold helper, then Multi Meters' adoption; the standard rule and the per-addon HUD rollout are separate follow-ups). Multi Meters drew the collection's only minimize control by hand: `modules/HeaderControls.lua`'s two-state `minimize` control, `Window_Header.lua`'s `ApplyMinimized` and the grip handover with `Window_Frame.lua`'s `ApplyLock`. Both halves move here, opt-in. `WidgetsHeader.lua` moves 4 -> **5**; every other file but the new `WidgetsFramePick.lua` (above) stays at its minor.
 

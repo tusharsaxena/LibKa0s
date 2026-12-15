@@ -11,9 +11,9 @@
 | Files and minors | `Sim.lua` **9** · `SimTimeline.lua` **3** · `SimPanel.lua` **13** · `SimPanelRender.lua` **7** |
 | Version key | `<Sim>.<SimTimeline>.<SimPanel>.<SimPanelRender>` = `9.3.13.7` |
 | Shipped in | v1.132.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 8.3.13.7](./version-8.3.13.7-docs.md) (v1.131.1) — nothing stood for the player, so every test or sim mode drew the real character's name and realm beside the sample people (LibKa0s#138). |
-| Superseded by | — |
+| Superseded by | [version 9.3.13.8](./version-9.3.13.8-docs.md) (v1.134.0) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (no Core member is called); `SimTimeline.lua` needs nothing beyond the shell; `SimPanel.lua` has an attach-file floor of `LibKa0s-Core-1.0` ≥ 9 and `LibKa0s-Widgets-1.0` present (*The panel*, below) |
 | Confirm in-game | `LibStub("LibKa0s-Sim-1.0").MODULES` → `{ Sim = 9, SimTimeline = 3, SimPanel = 13, SimPanelRender = 7 }` |
 
@@ -1398,3 +1398,7 @@ bodies only define functions; no frame, timer or event registration exists until
 host that never simulates pays parse time and nothing else. Whole-folder vendoring ships the major
 into all fourteen consumers of this payload; the three adopters wire it, and the other eleven pay
 parse time only.
+
+## Moving to version 9.3.13.8
+
+**Take it; nothing to change.** `SimPanelRender.lua` 8 fades the step panel in and out; `IsPanelShown` is false from the moment a fade-out starts. A suite on kit revision 76 sees every fade complete in its call, so no end-state assertion moves. A suite pinning `MODULES.SimPanelRender` 7 re-pins 8. See [version 9.3.13.8](./version-9.3.13.8-docs.md).

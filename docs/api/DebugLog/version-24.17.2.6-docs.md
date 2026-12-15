@@ -10,9 +10,9 @@
 | Major | `LibKa0s-DebugLog-1.0` |
 | Files and minors | `DebugLog.lua` minor **24** · `DebugLogDiagnostics.lua` minor **17** · `DebugLogGates.lua` minor **2** · `DebugLogWindow.lua` minor **6** |
 | Shipped in | v1.133.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 24.17.2.5](./version-24.17.2.5-docs.md) (v1.129.0 to v1.132.0) — the same surface without the console's minimize mark and fold (`DebugLogWindow.lua` 5) |
-| Superseded by | — |
+| Superseded by | [version 25.17.2.6](./version-25.17.2.6-docs.md) (v1.134.0) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Widgets-1.0` minor ≥ 7 (`NEEDS_WIDGETS = 7`) |
 | Confirm in-game | `LibStub("LibKa0s-DebugLog-1.0").MODULES` → `{ DebugLog = 24, DebugLogDiagnostics = 17, DebugLogGates = 2, DebugLogWindow = 6 }` |
 
@@ -1201,3 +1201,7 @@ does not permit. Re-vendor the whole folder and the floor is unobservable.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws the debug console its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to version 25.17.2.6
+
+**Take it; nothing to change.** `DebugLog.lua` 25 routes the console's Show, Hide, IsShown and Toggle through the Widgets fader. A host's own code that read `D:IsShown()` right after `D:Hide()` now reads false at once (the frame is still on screen fading out). A suite on kit revision 76 sees every fade complete in its call, so no end-state assertion moves. A suite pinning `MODULES.DebugLog` 24 re-pins 25. See [version 25.17.2.6](./version-25.17.2.6-docs.md).

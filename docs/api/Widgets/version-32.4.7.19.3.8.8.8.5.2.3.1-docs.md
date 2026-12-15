@@ -12,7 +12,7 @@
 | Shipped in | v1.132.0 |
 | Status | Superseded |
 | Supersedes | [version 32.4.7.19.3.8.8.8.4.2.3](./version-32.4.7.19.3.8.8.8.4.2.3-docs.md) (v1.129.0) — no stock minimize mark and no fold: a window that wanted one (Multi Meters) drew both by hand (LibKa0s#137), and no frame picker: Aura Master carried its own (`modules/FramePicker.lua`) and AbsorbTracker#6 and PanelMaster#13 needed one (`LK-FP`) |
-| Superseded by | [version 32.4.7.19.3.8.8.8.6.2.3.1](./version-32.4.7.19.3.8.8.8.6.2.3.1-docs.md) (v1.134.0) — the fold's mode marker, `Fold`'s `spec.marker` with `RefreshMarker`, `Marker` and `MarkerShown` (`LK-FOLD`) |
+| Superseded by | [version 32.4.7.19.3.8.8.9.6.2.3.1.1](./version-32.4.7.19.3.8.8.9.6.2.3.1.1-docs.md) (v1.134.0) — the fade (`WidgetsFade.lua` 1, the copy window through it at `WidgetsCopyWindow.lua` 9) and the fold's mode marker, `Fold`'s `spec.marker` with `RefreshMarker`, `Marker` and `MarkerShown` (`LK-FOLD`) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 32, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 8, WidgetsHeader = 5, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1 }` |
 
@@ -2750,10 +2750,18 @@ visual fidelity as unverified.
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws `CopyWindow` its own way; every host left it at the skinning rollout for the skin owner path.
 
-## Moving to version 32.4.7.19.3.8.8.8.6.2.3.1
+## Moving to version 32.4.7.19.3.8.8.9.6.2.3.1.1
 
 **Take it; nothing to change at the re-vendor.** `WidgetsHeader.lua` 6 adds the fold's opt-in mode
 marker (`Fold`'s `spec.marker`, `fold:RefreshMarker`, `fold:Marker`, `fold:MarkerShown`, a `spec.owner`
 field) and two `HEADER_STRINGS` words, `MODE_TEST` and `MODE_SIM`. No fold carries a marker until its
 host passes one, so every window lays out as before. A suite pinning `MODULES.WidgetsHeader` 5
 re-pins 6.
+
+`WidgetsFade.lua` 1 is new and `WidgetsCopyWindow.lua` moves to 9: every library-built window and
+display now fades (on, 0.2 s in and out, until the host registers its own config with
+`W.RegisterFade`). Nothing is owed for the library's own windows. A host that wants the player's
+toggle registers its config, adds `O.FadeRows` to its General > Window tab and routes its own windows
+through `W.FadeShow` / `W.FadeHide`. A suite needs the kit at revision 76, whose mock runs fades
+instant; a suite pinning `MODULES.WidgetsCopyWindow` 8 re-pins 9. See
+[version 32.4.7.19.3.8.8.9.6.2.3.1.1](./version-32.4.7.19.3.8.8.9.6.2.3.1.1-docs.md).

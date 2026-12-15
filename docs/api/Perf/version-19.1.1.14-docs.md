@@ -11,9 +11,9 @@
 | Files and minors | `Perf.lua` **19** · `PerfSampler.lua` **1** · `PerfCommands.lua` **1** · `PerfPanel.lua` **14** |
 | Version key | `<Perf>.<PerfSampler>.<PerfCommands>.<PerfPanel>`, in load order — the same four numbers `lib.MODULES` reports |
 | Shipped in | v1.132.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 18.1.1.14](./version-18.1.1.14-docs.md) (v1.131.0 – v1.131.1) — the same surface; a record named no client, and on WoW Forever recorded the first name and an empty realm |
-| Superseded by | — |
+| Superseded by | [version 19.1.1.15](./version-19.1.1.15-docs.md) (v1.134.0) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Lifecycle-1.0` minor ≥ 1 (`NEEDS_LIFECYCLE = 1`). Reads `LibKa0s-Compat-1.0` when it is there (from **P19**), with no floor |
 | Record schema | 2 (`context.client` added within it at **P19**) — see [`docs/record-schema.md`](../../record-schema.md) |
 | Confirm in-game | `LibStub("LibKa0s-Perf-1.0").MODULES` → `{ Perf = 19, PerfSampler = 1, PerfCommands = 1, PerfPanel = 14 }` |
@@ -549,3 +549,7 @@ The four files move as one. A consumer holding `Perf.lua` from one vendored copy
 `PerfSampler.lua`, `PerfCommands.lua` or `PerfPanel.lua` from another is not a supported state; each secondary file is
 paired on the probe's minor so a mismatch re-attaches rather than persisting silently, which is why
 `docs/releasing.md` mandates whole-folder re-vendoring.
+
+## Moving to version 19.1.1.15
+
+**Take it; nothing to change.** `PerfPanel.lua` 15 fades the panel in and out; `IsPanelShown` is false from the moment a fade-out starts. A suite on kit revision 76 sees every fade complete in its call, so no end-state assertion moves. A suite pinning `MODULES.PerfPanel` 14 re-pins 15. See [version 19.1.1.15](./version-19.1.1.15-docs.md).

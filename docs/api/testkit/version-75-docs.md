@@ -10,9 +10,9 @@
 | Version | **75** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.132.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 74](version-74-docs.md) — no check could tell a test or sim fixture that drew the player's real character name from one that drew a sample, because the mock's own stand-in name ("Testchar") is one no assertion flags |
-| Superseded by | — |
+| Superseded by | [version 76](version-76-docs.md) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `75` |
 
@@ -98,3 +98,11 @@ The whole-folder copy of `tests/_kit/`, as at every revision. A suite that pins 
 re-pins it at 75. Nothing else is owed at the re-vendor. A host whose test or sim mode would name the
 player adopts the check with its `SampleYou` / `SampleYouAs` adoption (the Sim document's *The sample
 "you"*): one case per such fixture, wrapped in `T.assertNoRealName`. No `NEEDS_*` floor rises.
+
+## Moving to revision 76
+
+Copy the whole folder again. Revision 76 changes one file, `mock_base.lua`, which sets
+`M.LIBKA0S_FADE_MODE = "instant"`: LibKa0s-Widgets-1.0's fader (`WidgetsFade.lua`, v1.134.0) reads
+it, so every fade completes inside its show or hide call headless and a suite that asserts a routed
+hide's end state holds unchanged. A suite pinning `KIT_VERSION` at 75 re-pins it at 76; nothing else
+moves. See [version 76](version-76-docs.md).
