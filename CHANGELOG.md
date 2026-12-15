@@ -26,6 +26,12 @@ Versions in this block: `LibKa0s-Core-1.0` key **22.3** (Core minor 22); `LibKa0
 - Tests: `tests/test_core_resize_lock.lua` (new) fourteen cases: the grip's lock, its press refusal, `Sync`, `SyncResizeGrips` by owner and with a colon, the `OnShow` re-read, the no-`isLocked` baseline, and four fold cases; `tests/test_widgets_footer.lua` gains the footer case. The minor pins in `tests/test_header_minimize.lua`, `tests/test_header_buttons_state.lua`, `tests/test_header_fold_marker.lua`, `tests/test_widgets_draghandle_anchor.lua` and `tests/test_options_compose_master.lua` move, and `tests/fixture_compose_golden.lua` carries the new tooltip.
 - **What a consumer owes:** at the re-vendor, nothing in code; re-pin a suite pinning `Core` 21, `Widgets` 32, `WidgetsHeader` 6 or `OptionsComposeMaster` 3, or the old *Lock frame* sentence. A host stub of the Core library table that answers `Kit.assertSurfaceParity` adds `SyncResizeGrips`. **To adopt** (every roster host with a lockable resizable window): pass `isLocked` to `MakeResizable` (or in `W.Footer`'s `opts.resize`), call `grip:Sync()` or `Core.SyncResizeGrips(<addon folder>)` from the lock's reaction, and delete the host's own grip `SetShown` writers and any `gripShown` that only mirrored the lock.
 
+Release gate (`docs/automated-tests/20261216-015148/`): lint pass, 0/0 in 506 files;
+tests pass, 6447 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Current — `Widgets.lua` moved (33) for the Footer's grip inset only; `W.TestStrip` and its docking are unchanged, `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, and `tests/test_widgets_teststrip*.lua`, `tests/fixture_sim_panel.lua` and every `tests/test_sim_*.lua` pass unchanged. No host's scenarios or test-mode strips are affected.
+
 ## v1.134.0 — 2026-12-15
 
 Opened 2026-12-15 on `feat/2026-12-15-fade-fold-marker`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/` (the fold's mode marker, `LK-FOLD`, call C6; the window fade, `LK-FADE`, LibKa0s#98, calls C1-C5).
