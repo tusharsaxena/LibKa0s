@@ -31,6 +31,12 @@ Versions in this block: `LibKa0s-Widgets-1.0` key **32.4.7.19.3.8.8.9.6.2.3.1.1*
 - Tests: `tests/test_widgets_fade.lua` (new, seventeen cases, red against a stub file; two from the review, `LK-REV`: a show after someone else hid a fading-out frame shows it, and an `OnHide` that fades the frame in again keeps its alpha), `tests/test_options_fade_rows.lua` (new, six cases) and `tests/test_fade_windows.lua` (new, nine cases, eight red with the eight routed files at their v1.133.0 minors); the minor pins of the moved files re-pinned.
 - **What a consumer owes:** nothing at the re-vendor beyond the kit at revision 76 and re-pinning a suite that pins a moved minor: the library's own windows fade with the defaults. At adoption, each host registers its config (`W.RegisterFade(addonName, function() return db.profile.<base> end)`), adds `O.FadeRows{ base = "<base>" }` to its General > Window tab with the three defaults in `defaults/`, and routes its own windows and HUD displays through `W.FadeShow` / `W.FadeHide` (`W.FadeShown` for a toggle), stating a display's opacity as `spec.alpha`.
 
+Release gate (`docs/automated-tests/20261215-105244/`): lint pass, 0/0 in 505 files;
+tests pass, 6432 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Current — `SimPanelRender.lua` moved (minor 8: the step panel's Show and Hide go through the fader, `IsPanelShown` logical); `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` and `tests/test_widgets_teststrip.lua` re-read and green unchanged under the kit's instant fade, `tests/test_fade_windows.lua` covers the panel both ways. No scenario, step, verb or strip changed, so no host's scenarios or test-mode strips are affected.
+
 ## v1.133.0 — 2026-12-14
 
 Opened 2026-12-14 on `feat/2026-12-13-issue-batch`: the library half of the M6 minimize rollout (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, ruling D9), released with WowAddonStandards v2.132.0 (`STD-31`, every titled window folds through the stock minimize mark).
