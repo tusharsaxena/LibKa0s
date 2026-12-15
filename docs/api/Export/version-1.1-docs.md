@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Export-1.0` |
 | Files and minors | `Export.lua` minor **1** · `ExportWindow.lua` minor **1** |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | — (the first version of this major) |
-| Superseded by | — |
+| Superseded by | [version 1.2](./version-1.2-docs.md) (v1.134.0) |
 | Requires | LibStub only. No `NEEDS_*` floor. `Export.lua` calls no client API. `ExportWindow.lua` looks up `LibKa0s-Widgets-1.0` (`Dropdown`, `CopyWindow`, `CloseMenu`, `HeaderButtons`), `LibKa0s-Core-1.0` (`ApplySkin`, `MakeCloseButton`), `LibKa0s-Skin-1.0` (`IsOwner`, `For(owner)`: `Header`, `Button`) and `LibKa0s-Compat-1.0` (`CanAccess`) at call time; only `Widgets.Dropdown` and `Widgets.CopyWindow` are required, and only by `Open` |
 | Confirm in-game | `LibStub("LibKa0s-Export-1.0").MODULES` → `{ Export = 1, ExportWindow = 1 }` |
 
@@ -358,3 +358,7 @@ raw columns as numbers; Markdown pastes into Discord as a table, **verify that `
 and the clipboard as single pipes**; tsv's tabs survive the EditBox; an export in combat raises no
 error and no taint report (`/console taintLog 1`). If tabs do not survive, tsv leaves `FORMATS` in a
 later minor rather than being worked around.
+
+## Moving to version 1.2
+
+**Take it; nothing to change.** `ExportWindow.lua` 2 fades the modal in on `Open` and out on its close and `Hide`. A suite on kit revision 76 sees every fade complete in its call, so no end-state assertion moves. A suite pinning `MODULES.ExportWindow` 1 re-pins 2. See [version 1.2](./version-1.2-docs.md).

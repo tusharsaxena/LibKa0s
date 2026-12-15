@@ -142,6 +142,12 @@ files["LibKa0s/SkinEUI.lua"] = {
   read_globals = { "EllesmereUI", "EllesmereUIDB" },
 }
 
+-- The fade's headless switch (WidgetsFade.lua, LK-FADE): the test kit's mock sets it to "instant";
+-- the client never defines it, so the fade runs live there. Scoped to the one file that reads it.
+files["LibKa0s/WidgetsFade.lua"] = {
+  read_globals = { "LIBKA0S_FADE_MODE" },
+}
+
 -- LibKa0s-Verdict-1.0's client reads (VerdictReads.lua): the item, tooltip, inventory, container,
 -- collection and profession APIs it reads, and the two optional addons it calls (Pawn, CanIMogIt),
 -- each read bare at call time, guarded for absence and, for the addons, pcall'd. Scoped to the one

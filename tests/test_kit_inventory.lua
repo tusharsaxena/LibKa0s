@@ -338,9 +338,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 75", function()
-  assertEqual(Kit.VERSION, 75, "v1.132.0 ships revision 75: the real-name check, Kit.guardRealName and Kit.assertNoRealName (LibKa0s#138)")
-  assertEqual(T.KIT_VERSION, 75, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 76", function()
+  assertEqual(Kit.VERSION, 76, "v1.134.0 ships revision 76: the fade runs instant headless (M.LIBKA0S_FADE_MODE, LibKa0s#98)")
+  assertEqual(T.KIT_VERSION, 76, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────

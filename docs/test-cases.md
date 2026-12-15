@@ -1723,7 +1723,7 @@ Total.
 
 ### test_waypoint_arrow.lua (37)
 
-- arrow: the major loads at minor 4 and reports its two files
+- arrow: the major loads at minor 5 and reports its two files
 - arrow: without Core the major is absent (no NewLibrary)
 - arrow: New refuses a descriptor that does not say where the art sits
 - arrow: a method called on something that is not an instance raises
@@ -1832,7 +1832,7 @@ Total.
 
 ### test_waypoint_arrow_sample_strip.lua (9)
 
-- arrow strip: the major loads at minor 4
+- arrow strip: the major loads at minor 5
 - arrow strip: with sampleStrip unset, ShowSample builds no strip (existing hosts unchanged)
 - arrow strip: sampleStrip = true docks one hud test strip on the frame, with the default text
 - arrow strip: a string is the strip's text, and d.strings.SAMPLE_STRIP wins over the default
@@ -2035,7 +2035,7 @@ Total.
 
 ### test_icon_browser_lease.lua (23)
 
-- icon browser lease: IconBrowser.lua is at minor 4 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
+- icon browser lease: IconBrowser.lua is at minor 5 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
 - icon browser lease: the stored pick and the lease live in IconBrowserLease.lua, read at call time
 - icon browser lease: ValidFileId takes a positive whole number and nothing else
 - icon browser lease: Resolve answers a usable pick as it is, untinted
@@ -3308,7 +3308,7 @@ Total.
 - header state: a badge wins over a tint while badged, and the tint returns with the badge off
 - header state: without a skin owner, or with a token the skin cannot answer, a tint rests in icon.tint
 - header state: a word mark's label rests in the tint
-- header state: WidgetsHeader is at minor 5
+- header state: WidgetsHeader is at minor 6
 
 ### test_header_minimize.lua (14)
 
@@ -3325,7 +3325,53 @@ Total.
 - header minimize: the mark toggles its fold and the fold keeps the mark's face
 - header minimize: raising host callbacks are reported, never raised, and a bad frame answers nil
 - header minimize: a secret height is never stored
-- header minimize: WidgetsHeader is at minor 5
+- header minimize: WidgetsHeader is at minor 6
+
+### test_header_fold_marker.lua (11)
+
+- fold marker: folded in test mode the title bar says TEST MODE after the anchor, and expanded it hides
+- fold marker: no live mode, no word; a fold without spec.marker builds none
+- fold marker: SIM in cyan, TEST MODE in amber, without a skin owner (the strips' own colors)
+- fold marker: a registered owner's word takes its skin's strip color at full strength
+- fold marker: a host flavor word (SAMPLE) and spec.L override the defaults
+- fold marker: folded, the host's docked strips are kept hidden; expanded the fold never shows one
+- fold marker: RefreshMarker follows a mode change while folded, and a mode ending hides the word
+- fold marker: a mode or word that raises or is secret reads as no mode or the default word
+- fold marker: a host place(fs, host) replaces the default anchoring
+- fold marker: HEADER_STRINGS carries the two default words
+- fold marker: WidgetsHeader is at minor 6
+
+### test_widgets_fade.lua (17)
+
+- fade: the library defaults are on, 0.2 s in and 0.2 s out, for an owner that registered none
+- fade: an owner's settings are read live from its table or function, a bad field takes the default
+- fade: a show fades in from 0 to the resting alpha over fade-in, then stops
+- fade: a hide fades out and only then runs the real Hide, putting the resting alpha back
+- fade: a show during a fade-out reverses from the alpha it reached, never from 0 and never hidden
+- fade: a toggle reads the logical state, so a second press during a fade-out shows again (C5)
+- fade: a resting alpha is where a fade-in ends and what a hidden frame keeps
+- fade: 0 s or the setting off shows and hides at once
+- fade: a secure frame fades in only, hides at once, and in combat is neither shown nor hidden
+- fade: combat starting completes a fade-out at once, and a secure frame's fade-in
+- fade: one driver steps every fade by its OnUpdate's elapsed, armed only while a fade runs
+- fade: the kit runs fades instant by default, and FadeMode switches and restores
+- fade: a frame hidden by someone else mid-fade ends its fade, and FadeFinish completes the rest
+- fade: a secret setting or opacity reads as the default, and no frame reads nil
+- fade: a show after someone else hid a fading-out frame, before the next step, shows it (LK-REV)
+- fade: an OnHide that fades the frame in again is not undone by the fade-out's resting alpha (LK-REV)
+- fade: WidgetsFade is at minor 1, paired on the shell
+
+### test_fade_windows.lua (9)
+
+- fade windows: the debug console fades in on Show and out on Hide, and IsShown is logical
+- fade windows: the copy window fades in on Show and out on its handle's Hide
+- fade windows: the export modal fades in on Open and out on Hide
+- fade windows: the perf panel fades in and out, and IsPanelShown is logical
+- fade windows: the sim step panel fades in and out through its handle
+- fade windows: the waypoint arrow, a HUD display, fades in when it comes up and out when taken down
+- fade windows: the icon browser fades in on Open and its close stays immediate
+- fade windows: the skin picker fades in when it opens
+- fade windows: with the kit's instant mode a routed hide is done in the call
 
 ### test_widgets_framepick.lua (15)
 
@@ -4834,6 +4880,15 @@ Total.
 - appearance: a stored key LibSharedMedia lacks stays listed, and the skin's own names the worn face
 - appearance: the skins' heading does not repeat the tab's name (options-ui-§7)
 
+### test_options_fade_rows.lua (6)
+
+- fade rows: three rows on the host's base path, on the General page's Window tab
+- fade rows: the owner's words, defaults and slider range (C1, C2)
+- fade rows: page, group, subgroup, strings and onChange come from the spec
+- fade rows: with an owner the sliders are disabled while that owner's fade is off
+- fade rows: no base, no rows; an instance's FadeRows defaults the owner to its addonName
+- fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance is at minor 9
+
 ### test_options_appearance_overrides.lua (26)
 
 - appearance: the Font outline dropdown sits in the Font and texture section, All text first
@@ -4865,7 +4920,7 @@ Total.
 
 ### test_options_skin_picker.lua (43)
 
-- skin picker: OptionsSkinPicker is minor 13, paired on the shell, and attaches three members
+- skin picker: OptionsSkinPicker is minor 14, paired on the shell, and attaches three members
 - skin picker: a newer attach of the file adopts the queue already on the library table
 - skin picker: shows one small DIALOG, toplevel, clamped window naming the addon and the skin worn now
 - skin picker: the window's center sits 75% of the way up UIParent, re-anchored on every show
@@ -4958,7 +5013,7 @@ Total.
 
 ### test_options_skin_picker_preview.lua (23)
 
-- skin picker preview: OptionsSkinPicker is minor 13, with the eye's per-mode words
+- skin picker preview: OptionsSkinPicker is minor 14, with the eye's per-mode words
 - skin picker preview: a fresh show with the surface hidden and the mode off enters it, then raises
 - skin picker preview: a host with no isShown counts as hidden
 - skin picker preview: a shown surface, or a mode already on, is not entered and not undone
@@ -6953,7 +7008,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 75
+- the kit is revision 76
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -7448,6 +7503,9 @@ Total.
 | test_header_buttons.lua | 27 |
 | test_header_buttons_state.lua | 19 |
 | test_header_minimize.lua | 14 |
+| test_header_fold_marker.lua | 11 |
+| test_widgets_fade.lua | 17 |
+| test_fade_windows.lua | 9 |
 | test_widgets_framepick.lua | 15 |
 | test_export.lua | 24 |
 | test_export_window.lua | 14 |
@@ -7507,6 +7565,7 @@ Total.
 | test_options_keybinds.lua | 30 |
 | test_options_keybinds_sync.lua | 14 |
 | test_options_appearance.lua | 37 |
+| test_options_fade_rows.lua | 6 |
 | test_options_appearance_overrides.lua | 26 |
 | test_options_skin_picker.lua | 43 |
 | test_options_skin_picker_shared.lua | 10 |
@@ -7624,4 +7683,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6386** |
+| **Total** | **6429** |
