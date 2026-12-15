@@ -890,6 +890,25 @@ function lib.New(_, spec)
   return b
 end
 
+--- The stored glyph color a request carries, kept only for a glyph on a full-tab request.
+local function requestColor(idOnly, selected, req)
+  if not idOnly and lib.IsGlyph(selected) and req.color and lib.ValidColor(req.color) then
+    return req.color
+  end
+  return nil
+end
+
+--- Show the window through the fader (minor 5: in only; close() hides at once), plain Show without it.
+local function fadeOpen(self)
+  local Widgets = LibStub("LibKa0s-Widgets-1.0", true)
+  if Widgets and type(Widgets.FadeShow) == "function" then
+    Widgets.Fader(self.frame, { owner = self.owner })
+    Widgets.FadeShow(self.frame, self.owner)
+  else
+    self.frame:Show()
+  end
+end
+
 --- Open the browser over its opener. `req` = { icon, color (the stored ones), onChoose(icon,
 --- color|nil), owner (what Cancel(owner) closes it for), lift (the opener's special-frame names),
 --- valid() (false once the opener's member is gone), fileIdOnly (minor 4: this request alone is
@@ -909,20 +928,11 @@ function Browser:Open(req)
   local homeKey = Src.TabFor(req.icon, self.tabs) -- nil for a nil icon
   -- An icon no tab owns is not selected: no cell could show it selected.
   self.selected = homeKey and req.icon or nil
-  self.color = nil
-  if not idOnly and lib.IsGlyph(self.selected) and req.color and lib.ValidColor(req.color) then
-    self.color = req.color
-  end
+  self.color = requestColor(idOnly, self.selected, req)
   self.filter, self.glyphSet = "all", "all"
   lift(self, req.lift)
   self.catcher:Show()
-  local Widgets = LibStub("LibKa0s-Widgets-1.0", true)
-  if Widgets and type(Widgets.FadeShow) == "function" then
-    Widgets.Fader(self.frame, { owner = self.owner })
-    Widgets.FadeShow(self.frame, self.owner)   -- minor 5: in only; close() hides at once
-  else
-    self.frame:Show()
-  end
+  fadeOpen(self)
   self.ctx.panel:Show()
   showTab(self, homeKey or self.tabs[1].key, self.selected)
   return true

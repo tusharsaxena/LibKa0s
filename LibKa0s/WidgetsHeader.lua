@@ -777,6 +777,39 @@ local function anchorOf(fold, m)
   return type(a) == "table" and a or nil
 end
 
+--- The word's parent: `m.parent`, else the anchor's parent, else the frame.
+local function markerParent(fold, m, anchor)
+  local parent = m.parent
+  if type(parent) ~= "table" and anchor and type(anchor.GetParent) == "function" then parent = anchor:GetParent() end
+  if type(parent) ~= "table" or type(parent.CreateFontString) ~= "function" then parent = fold.frame end
+  return parent
+end
+
+--- The anchor's font, copied once, unless the host named a template.
+local function markerFont(fs, m, anchor)
+  if type(m.font) == "string" or not anchor or type(anchor.GetFont) ~= "function" then return end
+  local path, size, flags = anchor:GetFont()
+  if type(path) == "string" and type(size) == "number" then fs:SetFont(path, size, flags) end
+end
+
+--- A host `place(fs, host)`, else LEFT at the anchor's RIGHT + `gap` (default 8).
+local function markerPlace(fold, fs, m, anchor)
+  if type(m.place) == "function" then
+    call(m.place, fs, fold.host)
+  elseif anchor then
+    fs:SetPoint("LEFT", anchor, "RIGHT", type(m.gap) == "number" and m.gap or 8, 0)
+  end
+end
+
+--- A skin switch repaints the word in the new skin's strip color (the kind it last showed).
+local function markerSkin(fold, fs, m)
+  local owner = m.owner or fold.spec.owner
+  local Skin = lib.__skinOf and lib.__skinOf(owner)
+  if Skin and lib.__onSkin then
+    lib.__onSkin(Skin, owner, fs, function(t, o) if fold.__markerKind then paintWord(t, o, fold.__markerKind) end end)
+  end
+end
+
 --- The word's FontString, built once: on `m.parent`, else the anchor's parent, else the frame; in the
 --- anchor's font when it answers one, else `m.font` (a template, default GameFontNormal). A host
 --- `place(fs, host)` anchors it; else LEFT at the anchor's RIGHT + `gap` (default 8).
@@ -784,28 +817,14 @@ local function markerString(fold, m)
   local fs = fold.__marker
   if fs then return fs end
   local anchor = anchorOf(fold, m)
-  local parent = m.parent
-  if type(parent) ~= "table" and anchor and type(anchor.GetParent) == "function" then parent = anchor:GetParent() end
-  if type(parent) ~= "table" or type(parent.CreateFontString) ~= "function" then parent = fold.frame end
+  local parent = markerParent(fold, m, anchor)
   if type(parent.CreateFontString) ~= "function" then return nil end
   fs = parent:CreateFontString(nil, "OVERLAY", type(m.font) == "string" and m.font or "GameFontNormal")
-  if type(m.font) ~= "string" and anchor and type(anchor.GetFont) == "function" then
-    local path, size, flags = anchor:GetFont()
-    if type(path) == "string" and type(size) == "number" then fs:SetFont(path, size, flags) end
-  end
-  if type(m.place) == "function" then
-    call(m.place, fs, fold.host)
-  elseif anchor then
-    fs:SetPoint("LEFT", anchor, "RIGHT", type(m.gap) == "number" and m.gap or 8, 0)
-  end
+  markerFont(fs, m, anchor)
+  markerPlace(fold, fs, m, anchor)
   fs:Hide()
   fold.__marker = fs
-  -- A skin switch repaints the word in the new skin's strip color (the kind it last showed).
-  local owner = m.owner or fold.spec.owner
-  local Skin = lib.__skinOf and lib.__skinOf(owner)
-  if Skin and lib.__onSkin then
-    lib.__onSkin(Skin, owner, fs, function(t, o) if fold.__markerKind then paintWord(t, o, fold.__markerKind) end end)
-  end
+  markerSkin(fold, fs, m)
   return fs
 end
 

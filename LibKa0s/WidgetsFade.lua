@@ -318,27 +318,33 @@ function FADER:Show()
   return true
 end
 
+--- A Hide on a frame already hidden: a stray fade stops and the resting alpha goes back.
+local function settleHidden(self)
+  if self.dir then
+    stop(self)
+    setAlpha(self, restOf(self))
+  end
+  return true
+end
+
+--- Hide at once, then put the resting alpha back.
+local function hideNow(self, rest)
+  stop(self)
+  self.frame:Hide()
+  if not self.dir then setAlpha(self, rest) end   -- unless its OnHide started a fade (re-entrant)
+  return true
+end
+
 --- `fader:Hide()`: fade the frame out and then Hide it, or reverse a fade-in from its alpha now. A
 --- secure frame hides at once (in combat it is left alone: false). Answers true otherwise.
 function FADER:Hide()
-  if not shown(self) then
-    if self.dir then
-      stop(self)
-      setAlpha(self, restOf(self))
-    end
-    return true
-  end
+  if not shown(self) then return settleHidden(self) end
   if self.dir == "out" then return true end
   local secure = isSecure(self)
   if secure and inCombat() then return false end
   local on, _, fout = lib.FadeConfig(self.spec.owner)
   local rest = restOf(self)
-  if secure or instant() or not on or fout <= 0 then
-    stop(self)
-    self.frame:Hide()
-    if not self.dir then setAlpha(self, rest) end   -- unless its OnHide started a fade (re-entrant)
-    return true
-  end
+  if secure or instant() or not on or fout <= 0 then return hideNow(self, rest) end
   local from = self.dir == "in" and (self.alpha or 0) or rest
   self.alpha = from
   start(self, "out", 0, fout * (rest > 0 and from / rest or 0))
