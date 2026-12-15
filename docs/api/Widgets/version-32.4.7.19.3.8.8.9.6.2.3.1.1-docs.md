@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **32** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **9** · `WidgetsHeader.lua` **6** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** (new) |
 | Shipped in | v1.134.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 32.4.7.19.3.8.8.8.5.2.3.1](./version-32.4.7.19.3.8.8.8.5.2.3.1-docs.md) (v1.132.0) — no fade: every window and display appeared and vanished at once (LibKa0s#98, `LK-FADE`); and a fold with no mode marker: a folded window in test mode or a simulation lost its docked strip with its body, and each host hand-built a mode word in its title bar (`LK-FOLD`) |
-| Superseded by | — |
+| Superseded by | [version 33.4.7.19.3.8.8.9.7.2.3.1.1](./version-33.4.7.19.3.8.8.9.7.2.3.1.1-docs.md) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 32, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 9, WidgetsHeader = 6, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1 }` |
 
@@ -2822,3 +2822,7 @@ visual fidelity as unverified.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws `CopyWindow` its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to version 33.4.7.19.3.8.8.9.7.2.3.1.1
+
+**Take it; nothing to change at the re-vendor.** `WidgetsHeader.lua` 7: a `Fold` with no `gripShown` keeps a Core minor 22 grip built with `isLocked` hidden on expand while it is locked, and writes `grip.__folded` for that grip's `Sync`; any other grip behaves as here. `Widgets.lua` 33: a `Footer` built with `opts.resize` gives the grip's corner back while its grip is hidden. A suite pinning `Widgets` 32 or `WidgetsHeader` 6 re-pins. See [version 33.4.7.19.3.8.8.9.7.2.3.1.1](./version-33.4.7.19.3.8.8.9.7.2.3.1.1-docs.md).

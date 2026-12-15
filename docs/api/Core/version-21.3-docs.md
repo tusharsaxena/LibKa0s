@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Core-1.0` |
 | Files and minors | `Core.lua` minor **21** · `CorePixel.lua` minor **3** |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 20.2](./version-20.2-docs.md) (v1.123.0) — its unread receivers named `_`, a pixel watch that stops where the host says (`PixelStop`, `RefreshPixels`), and a frame size compared before it was asked whether it is secret |
-| Superseded by | — |
+| Superseded by | [version 22.3](./version-22.3-docs.md) |
 | Requires | nothing new: `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Core-1.0").MODULES` → `{ Core = 21, CorePixel = 3 }` |
 
@@ -736,3 +736,7 @@ removed or repurposed, so a host written against minor 1 keeps working unmodifie
 minor 3 is the only release in this major's history to have moved them. A host that read the table
 gets the new look for free; a host that copied the old values keeps the old look and no longer
 matches the collection.
+
+## Moving to version 22.3
+
+**Take it; nothing to change.** `Core.lua` 22 adds `MakeResizable`'s `opts.isLocked`, `grip:Sync()`, `grip:IsLocked()` and `SyncResizeGrips([owner])`, opt-in: a grip built without `isLocked` is this version's, shown at build and never hidden by the library. To follow the owner's ruling of 2026-12-16 (a locked window shows no resize handle), pass `isLocked`, sync from the lock's reaction, and drop the host's own grip `SetShown` writers. A suite pinning `Core` 21 re-pins it. See [version 22.3](./version-22.3-docs.md).

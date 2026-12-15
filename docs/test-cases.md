@@ -128,6 +128,23 @@ Total.
 - resize: a frame anchored to a cell comes back onto its anchor, with the new size
 - resize: a window anchored to the screen is left where the drag put it
 
+### test_core_resize_lock.lua (14)
+
+- resize lock: Core is at minor 22
+- resize lock: a grip built locked is hidden, and one built unlocked is shown
+- resize lock: a mouse-down while locked is refused, before canResize is asked
+- resize lock: unlocked, canResize still refuses (the two gates are AND-ed)
+- resize lock: visibility reads isLocked alone, never canResize
+- resize lock: grip:Sync() re-reads the lock either way
+- resize lock: SyncResizeGrips(owner) syncs that owner's grips; no owner syncs every one
+- resize lock: the sized frame's OnShow re-reads the lock
+- resize lock: without isLocked the grip is minor 21's: shown, pressable, and never synced
+- resize lock: a non-function isLocked is ignored
+- resize lock: expanding a locked window keeps its grip hidden with no gripShown
+- resize lock: folded, a Sync or an OnShow never shows the grip; expanded and unlocked it shows
+- resize lock: a host's gripShown still decides the expanded grip
+- resize lock: a host grip with no IsLocked of its own shows on expand, as at minor 6
+
 ### test_tooltip.lua (32)
 
 - tooltip: the major registers minor 2 and publishes TIP_GAP = 2
@@ -2922,7 +2939,7 @@ Total.
 
 ### test_widgets_draghandle_anchor.lua (59)
 
-- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 32
+- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 33
 - anchor: AnchorSide puts the anchor under a display growing up and on top of every other
 - anchor: a compound direction decides by its vertical part
 - anchor: an explicit side wins, and a getter growth is read
@@ -3139,7 +3156,7 @@ Total.
 - TestStrip dock: docking again replaces the dock, and hooks each frame once
 - TestStrip dock: the dock never shows or hides the strip
 
-### test_widgets_footer.lua (31)
+### test_widgets_footer.lua (32)
 
 - Footer: FOOTER publishes HEIGHT 24 and the slot's figures
 - Footer: a write to FOOTER.HEIGHT does not move the next footer
@@ -3172,6 +3189,7 @@ Total.
 - Footer: with pixelStopAt the hairline re-sizes on the footer's show after a scale change above the stop
 - Footer: an owned footer with pixelStopAt writes nothing above the stop through a paint and a skin switch
 - Footer: pixelStopAt under a Core without PixelStop draws the hairline and watches nothing
+- Footer: the grip's inset follows a locked grip (minor 33, Core minor 22's isLocked)
 
 ### test_widgets_bar.lua (24)
 
@@ -3308,7 +3326,7 @@ Total.
 - header state: a badge wins over a tint while badged, and the tint returns with the badge off
 - header state: without a skin owner, or with a token the skin cannot answer, a tint rests in icon.tint
 - header state: a word mark's label rests in the tint
-- header state: WidgetsHeader is at minor 6
+- header state: WidgetsHeader is at minor 7
 
 ### test_header_minimize.lua (14)
 
@@ -3325,7 +3343,7 @@ Total.
 - header minimize: the mark toggles its fold and the fold keeps the mark's face
 - header minimize: raising host callbacks are reported, never raised, and a bad frame answers nil
 - header minimize: a secret height is never stored
-- header minimize: WidgetsHeader is at minor 6
+- header minimize: WidgetsHeader is at minor 7
 
 ### test_header_fold_marker.lua (11)
 
@@ -3339,7 +3357,7 @@ Total.
 - fold marker: a mode or word that raises or is secret reads as no mode or the default word
 - fold marker: a host place(fs, host) replaces the default anchoring
 - fold marker: HEADER_STRINGS carries the two default words
-- fold marker: WidgetsHeader is at minor 6
+- fold marker: WidgetsHeader is at minor 7
 
 ### test_widgets_fade.lua (17)
 
@@ -7379,6 +7397,7 @@ Total.
 | test_core_pixel_size.lua | 4 |
 | test_core_pixel_watch.lua | 10 |
 | test_core_resize.lua | 26 |
+| test_core_resize_lock.lua | 14 |
 | test_tooltip.lua | 32 |
 | test_tooltip_place.lua | 20 |
 | test_tooltip_sites.lua | 24 |
@@ -7495,7 +7514,7 @@ Total.
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
-| test_widgets_footer.lua | 31 |
+| test_widgets_footer.lua | 32 |
 | test_widgets_bar.lua | 24 |
 | test_skin_follow_bars.lua | 15 |
 | test_skin_follow_callout.lua | 22 |
@@ -7683,4 +7702,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6429** |
+| **Total** | **6444** |
