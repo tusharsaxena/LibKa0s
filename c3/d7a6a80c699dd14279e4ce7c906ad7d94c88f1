@@ -1,0 +1,9 @@
+PASS_AFTER_FIX (independent review of LK-FOLD dad7f028 + LK-FADE 0605e005, fixes in c3d7a6a8)
+- FIXED LK-REV: FADER:Show on a fade-out whose frame someone else already hid (Escape/UISpecialFrames, a host Hide) before the driver's next step reversed a dead fade and never called Show; the frame stayed hidden.
+- FIXED LK-REV: the fade-out's real Hide was not re-entrant; an OnHide that fades the frame in again had the resting alpha snapped over its new fade (one-frame flash).
+- NOTE: a plain frame:Show() during a fade-out is invisible to the fader (IsShown never went false), so that fade still ends in a Hide; every show of a routed frame must go through the fader, and pooled frames are not routed (C8) or call fader:Finish() before release. Documented in the Widgets doc.
+- NOTE: a host that changes a display's opacity with SetAlpha without spec.alpha/SetRestingAlpha gets it overwritten by the stale resting alpha at the next fade; the brief's MUST already says so; rollout reviewers should check it.
+- NIT: the fold marker copies the anchor's font once at build; a skin switch that changes the title's font leaves the marker in the old face until a reload. The marker's skin-switch repaint has no test.
+- NIT: Escape (UISpecialFrames) hides library windows at once, without the fade-out (unchanged, acceptable).
+- OK: minors (DebugLog 25, ExportWindow 2, IconBrowser 5, OptionsAppearance 9, OptionsSkinPicker 14, PerfPanel 15, SimPanelRender 8, WaypointArrow 5, WidgetsCopyWindow 9, WidgetsHeader 6, WidgetsFade 1), majors.lua pairing, kit 76 with tests/_kit identical to testkit/, no Blizzard-frame hooks, secrets read through number()/secret(), combat completes fade-outs on PLAYER_REGEN_DISABLED, secure frames fade in only.
+- Gate: retail and forever 6428 passed / 0 failed / 4 skipped; luacheck 0/0 in 505 files; WidgetsFade 489 lines, WidgetsHeader 929.
