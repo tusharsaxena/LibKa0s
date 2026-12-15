@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.135.0 — unreleased
+## v1.135.0 — 2026-12-16
 
 Opened 2026-12-16 on `feat/2026-12-16-owner-feedback-r8b`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/` (`R8B-LK1`), the owner's ruling of 2026-12-16: *"Hide the resize drag handle when the window is locked. Check this for all other addons and windows. Make this an upstream standard."*
 
