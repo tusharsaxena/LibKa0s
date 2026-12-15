@@ -291,6 +291,37 @@ test("fade: a secret setting or opacity reads as the default, and no frame reads
   assertFalse(W.FadeShown(nil))
 end)
 
+test("fade: a show after someone else hid a fading-out frame, before the next step, shows it (LK-REV)", function()
+  local m, W = env(true)
+  local f = frame(m)
+  f:Show()
+  W.FadeHide(f)
+  W.FadeStep(0.1)
+  f:Hide()                   -- Escape (UISpecialFrames) in the same frame as the press below
+  assertTrue(W.FadeShow(f))
+  assertTrue(f:IsShown(), "shown, not left hidden by the dead fade-out")
+  assertEqual(W.FadeIsFading(f), "in")
+  W.FadeStep(1)
+  assertTrue(f:IsShown())
+  near(f:GetAlpha(), 1)
+end)
+
+test("fade: an OnHide that fades the frame in again is not undone by the fade-out's resting alpha (LK-REV)", function()
+  local m, W = env(true)
+  local f = frame(m)
+  f:Show()
+  local plainHide, again = f.Hide, true
+  rawset(f, "Hide", function(self)
+    plainHide(self)
+    if again then again = false; W.FadeShow(self) end   -- a host's OnHide reopening the window
+  end)
+  W.FadeHide(f)
+  W.FadeStep(1)
+  assertTrue(f:IsShown())
+  assertEqual(W.FadeIsFading(f), "in", "the new fade-in runs")
+  near(f:GetAlpha(), 0, "from 0, not snapped to the resting alpha")
+end)
+
 test("fade: WidgetsFade is at minor 1, paired on the shell", function()
   local _, W = env()
   assertEqual(W.MODULES.WidgetsFade, 1)

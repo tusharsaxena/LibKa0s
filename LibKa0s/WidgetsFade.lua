@@ -222,6 +222,8 @@ local function start(fd, dir, to, dur)
 end
 
 --- Complete `fd`'s fade now: in, the resting alpha; out, the real Hide and the resting alpha back.
+--- Re-entrant: when the Hide's own OnHide starts a new fade on the frame (a host reopening it), that
+--- fade keeps its alpha and the resting alpha is not put over it.
 local function complete(fd)
   local dir = fd.dir
   stop(fd)
@@ -230,7 +232,7 @@ local function complete(fd)
     local f = fd.frame
     if type(f.Hide) == "function" then f:Hide() end
   end
-  setAlpha(fd, rest)
+  if not fd.dir then setAlpha(fd, rest) end
 end
 
 local function shown(fd)
@@ -286,6 +288,12 @@ function FADER:Show()
   local on, fin = lib.FadeConfig(self.spec.owner)
   local rest = restOf(self)
   local quick = instant() or not on or fin <= 0
+  -- A fade-out whose frame someone else already hid (Escape, a pool's release) before the driver's
+  -- next step is over: drop it and show the frame afresh, never reverse a fade nobody can see.
+  if self.dir == "out" and not shown(self) then
+    stop(self)
+    setAlpha(self, rest)
+  end
   if self.dir == "out" then
     if quick then
       stop(self)
@@ -328,7 +336,7 @@ function FADER:Hide()
   if secure or instant() or not on or fout <= 0 then
     stop(self)
     self.frame:Hide()
-    setAlpha(self, rest)
+    if not self.dir then setAlpha(self, rest) end   -- unless its OnHide started a fade (re-entrant)
     return true
   end
   local from = self.dir == "in" and (self.alpha or 0) or rest

@@ -3341,7 +3341,7 @@ Total.
 - fold marker: HEADER_STRINGS carries the two default words
 - fold marker: WidgetsHeader is at minor 6
 
-### test_widgets_fade.lua (15)
+### test_widgets_fade.lua (17)
 
 - fade: the library defaults are on, 0.2 s in and 0.2 s out, for an owner that registered none
 - fade: an owner's settings are read live from its table or function, a bad field takes the default
@@ -3357,6 +3357,8 @@ Total.
 - fade: the kit runs fades instant by default, and FadeMode switches and restores
 - fade: a frame hidden by someone else mid-fade ends its fade, and FadeFinish completes the rest
 - fade: a secret setting or opacity reads as the default, and no frame reads nil
+- fade: a show after someone else hid a fading-out frame, before the next step, shows it (LK-REV)
+- fade: an OnHide that fades the frame in again is not undone by the fade-out's resting alpha (LK-REV)
 - fade: WidgetsFade is at minor 1, paired on the shell
 
 ### test_fade_windows.lua (9)
@@ -7502,7 +7504,7 @@ Total.
 | test_header_buttons_state.lua | 19 |
 | test_header_minimize.lua | 14 |
 | test_header_fold_marker.lua | 11 |
-| test_widgets_fade.lua | 15 |
+| test_widgets_fade.lua | 17 |
 | test_fade_windows.lua | 9 |
 | test_widgets_framepick.lua | 15 |
 | test_export.lua | 24 |
@@ -7681,4 +7683,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6427** |
+| **Total** | **6429** |
