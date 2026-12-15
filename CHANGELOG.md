@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.134.0 — unreleased
+## v1.134.0 — 2026-12-15
 
 Opened 2026-12-15 on `feat/2026-12-15-fade-fold-marker`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/` (the fold's mode marker, `LK-FOLD`, call C6; the window fade, `LK-FADE`, LibKa0s#98, calls C1-C5).
 
