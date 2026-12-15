@@ -3308,7 +3308,7 @@ Total.
 - header state: a badge wins over a tint while badged, and the tint returns with the badge off
 - header state: without a skin owner, or with a token the skin cannot answer, a tint rests in icon.tint
 - header state: a word mark's label rests in the tint
-- header state: WidgetsHeader is at minor 5
+- header state: WidgetsHeader is at minor 6
 
 ### test_header_minimize.lua (14)
 
@@ -3325,7 +3325,21 @@ Total.
 - header minimize: the mark toggles its fold and the fold keeps the mark's face
 - header minimize: raising host callbacks are reported, never raised, and a bad frame answers nil
 - header minimize: a secret height is never stored
-- header minimize: WidgetsHeader is at minor 5
+- header minimize: WidgetsHeader is at minor 6
+
+### test_header_fold_marker.lua (11)
+
+- fold marker: folded in test mode the title bar says TEST MODE after the anchor, and expanded it hides
+- fold marker: no live mode, no word; a fold without spec.marker builds none
+- fold marker: SIM in cyan, TEST MODE in amber, without a skin owner (the strips' own colors)
+- fold marker: a registered owner's word takes its skin's strip color at full strength
+- fold marker: a host flavor word (SAMPLE) and spec.L override the defaults
+- fold marker: folded, the host's docked strips are kept hidden; expanded the fold never shows one
+- fold marker: RefreshMarker follows a mode change while folded, and a mode ending hides the word
+- fold marker: a mode or word that raises or is secret reads as no mode or the default word
+- fold marker: a host place(fs, host) replaces the default anchoring
+- fold marker: HEADER_STRINGS carries the two default words
+- fold marker: WidgetsHeader is at minor 6
 
 ### test_widgets_framepick.lua (15)
 
@@ -7448,6 +7462,7 @@ Total.
 | test_header_buttons.lua | 27 |
 | test_header_buttons_state.lua | 19 |
 | test_header_minimize.lua | 14 |
+| test_header_fold_marker.lua | 11 |
 | test_widgets_framepick.lua | 15 |
 | test_export.lua | 24 |
 | test_export_window.lua | 14 |
@@ -7624,4 +7639,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6386** |
+| **Total** | **6397** |

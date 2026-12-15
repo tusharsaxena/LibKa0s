@@ -10,6 +10,18 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.134.0 — unreleased
+
+Opened 2026-12-15 on `feat/2026-12-15-fade-fold-marker`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/` (the fold's mode marker, `LK-FOLD`, call C6; the window fade, `LK-FADE`, LibKa0s#98, calls C1-C5).
+
+Versions in this block: `LibKa0s-Widgets-1.0` key **32.4.7.19.3.8.8.8.6.2.3.1** (WidgetsHeader minor 6); every file not named here at its v1.133.0 minor, and the test kit at revision **75**.
+
+### The fold's mode marker (LK-FOLD)
+
+- **WidgetsHeader minor 6** ([docs](docs/api/Widgets/version-32.4.7.19.3.8.8.8.6.2.3.1-docs.md)): `W.Fold`'s opt-in `spec.marker = { mode, anchor, word, strips, gap, place, parent, font, owner }`. While the window is folded and `mode(host)` answers `"test"` or `"sim"`, the fold shows `TEST MODE` or `SIM` (`HEADER_STRINGS.MODE_TEST` / `MODE_SIM`, `spec.L`), or the host's flavor word (`SAMPLE`, `PREVIEW`), after the host's anchor in the title bar, in the strip's own color (the owner's `strip.test` / `strip.sim` at full strength, else amber `1, 0.65, 0.15` and cyan `0.35, 0.8, 1`; a skin switch repaints it), and keeps `strips` hidden. Expanded the word hides and the fold never shows a strip: the host's own strip logic stays the one author of a shown strip. `fold:RefreshMarker()` re-reads the mode (every lay-out runs it after `onFold`); `fold:Marker()` answers the FontString and `fold:MarkerShown()` whether it shows. The mode and word are read under pcall and a secret reads as none. A fold without `spec.marker` is unchanged.
+- Tests: `tests/test_header_fold_marker.lua` (new) eleven cases, each red under WidgetsHeader 5; the minor pins in `tests/test_header_minimize.lua` and `tests/test_header_buttons_state.lua` move to 6.
+- **What a consumer owes:** nothing at the re-vendor beyond re-pinning a suite that pins `MODULES.WidgetsHeader` 5. At adoption (Ka0s Bank Ledger, Ka0s Loot History, Multi Meters, Character Ledger, Combat Trail, Item Search, TradeCraft and any roster host with a hand-built folded mode word), the word goes and the window's fold takes `spec.marker`.
+
 ## v1.133.0 — 2026-12-14
 
 Opened 2026-12-14 on `feat/2026-12-13-issue-batch`: the library half of the M6 minimize rollout (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, ruling D9), released with WowAddonStandards v2.132.0 (`STD-31`, every titled window folds through the stock minimize mark).
