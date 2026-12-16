@@ -514,3 +514,27 @@ rawTest("Footer: pixelStopAt under a Core without PixelStop draws the hairline a
   assertEqual(foot.line:GetHeight(), 1, "the hairline is one UI unit")
   for _, f in ipairs({ foot, win, PF, m.UIParent }) do assertTrue(not keyed(f), "no key anywhere") end
 end)
+
+test("Footer: the grip's inset follows a locked grip (minor 33, Core minor 22's isLocked)", function()
+  -- red under: Widgets minor 32, whose footer keeps the grip's corner while its grip is hidden
+  recording(function()
+    local locked = true
+    local win = mocks.CreateFrame("Frame", nil, mocks.UIParent)
+    local foot = W.Footer(win, { marks = { { icon = MARK } },
+      resize = { minWidth = 200, isLocked = function() return locked end } })
+    assertTrue(not foot.grip:IsShown(), "built locked: the grip hides")
+    assertPoint(foot.marks[1], 1, "RIGHT", foot, "RIGHT", -8, 0, "and its corner is given back")
+    locked = false
+    foot.grip:Sync()
+    foot.grip:__fire("OnShow")
+    assertPoint(foot.marks[1], 1, "RIGHT", foot, "RIGHT", -22, 0, "unlocked: the grip's show re-lays it")
+    locked = true
+    foot.grip:Sync()
+    foot.grip:__fire("OnHide")
+    assertPoint(foot.marks[1], 1, "RIGHT", foot, "RIGHT", -8, 0, "locked again: the hide re-lays it")
+    locked = false
+    foot.grip:Sync()
+    foot:__fire("OnShow")
+    assertPoint(foot.marks[1], 1, "RIGHT", foot, "RIGHT", -22, 0, "a hidden window's show reads the grip")
+  end)
+end)

@@ -174,7 +174,7 @@ test("compose master: lockIsPreview gives Lock frame the library's preview sente
   assertEqual(rowAt(O.MasterControls(spec), "locked").tooltip,
     LOCK_PREVIEW_TIP .. " It ends when combat starts.")
   assertEqual(rowAt(O.MasterControls{ page = "general", addonName = "X" }, "locked").tooltip,
-    "Stop the frame being dragged.")
+    "Stop the frame being dragged or resized.", "minor 4: a locked window's grip hides too")
 end)
 
 test("compose master: the preview sentence names the player's own content (minor 3, LibKa0s#135)", function()
@@ -183,7 +183,7 @@ test("compose master: the preview sentence names the player's own content (minor
   local tip = rowAt(O.MasterControls{ page = "general", addonName = "X", lockIsPreview = true },
     "locked").tooltip
   assertTrue(tip:find("placeholder content, or your own content", 1, true) ~= nil)
-  assertEqual(T.options.MODULES.OptionsComposeMaster, 3)
+  assertEqual(T.options.MODULES.OptionsComposeMaster, 4)
 end)
 
 test("compose master: lockIsPreview with a testModePath is refused", function()
