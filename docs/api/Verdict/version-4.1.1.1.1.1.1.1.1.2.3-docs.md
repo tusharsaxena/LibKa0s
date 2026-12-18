@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Verdict-1.0` |
 | Files and minors | `Verdict.lua` minor **4** · `VerdictConstants.lua` minor **1** · `VerdictClassData.lua` minor **1** · `VerdictTierTokens.lua` minor **1** · `VerdictEvaluate.lua` minor **1** · `VerdictReads.lua` minor **1** · `VerdictCollect.lua` minor **1** · `VerdictFacts.lua` minor **1** · `VerdictScore.lua` minor **1** · `VerdictGear.lua` minor **2** · `VerdictSettings.lua` minor **3** (the ten secondaries paired on `Verdict.lua`'s minor) |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 3.1.1.1.1.1.1.1.1.2.2](./version-3.1.1.1.1.1.1.1.1.2.2-docs.md) (v1.120.0) — the same surface, with its unread receivers declared as an implicit `self` and each editor tab's note 6 px above its grid |
-| Superseded by | — |
+| Superseded by | [version 4.1.1.1.1.1.1.1.2.3.3](./version-4.1.1.1.1.1.1.1.2.3.3-docs.md) (v1.136.0) — a score Pawn will never give settles at once, and the score retry is bounded per tick (NS-FIX-7) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `LibKa0s-Compat-1.0`, `LibKa0s-Item-1.0` and `LibKa0s-Role-1.0` read at call time by the reads, each optional |
 | Confirm in-game | `LibStub("LibKa0s-Verdict-1.0").MODULES` → `{ Verdict = 4, VerdictConstants = 1, VerdictClassData = 1, VerdictTierTokens = 1, VerdictEvaluate = 1, VerdictReads = 1, VerdictCollect = 1, VerdictFacts = 1, VerdictScore = 1, VerdictGear = 2, VerdictSettings = 3 }` |
 
@@ -218,3 +218,7 @@ The events, by client (`EventsFor(client)` answers the same set): `PLAYER_EQUIPM
 Retail; `TRAIT_CONFIG_UPDATED`, `CHARACTER_POINTS_CHANGED` and `PLAYER_LEVEL_UP` on WoW Forever.
 
 The member manifest is [`members-3.1.1.1.1.1.1.1.1.2.2.json`](./members-3.1.1.1.1.1.1.1.1.2.2.json).
+
+## Moving to version 4.1.1.1.1.1.1.1.2.3.3
+
+**Take it; nothing to change.** No member is removed and no return shape moves. A judgment whose drop or worn item Pawn reads no stat on, and the client shows no stat on, now settles at once with no score (item level decides) instead of waiting on a score that never came; the score retry judges at most `Gear.SCORE_PER_TICK` links a tick and does not queue a given-up link again until your gear moves. A suite pinning `VerdictGear` 2 or `VerdictScore` 1 re-pins them; a suite that counted retry passes of many pending links in one tick counts ticks instead. See [version 4.1.1.1.1.1.1.1.2.3.3](./version-4.1.1.1.1.1.1.1.2.3.3-docs.md).

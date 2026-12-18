@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-12-18 on `feat/2026-12-18-npc-search`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-18-NPC_SEARCH/` (NPC Search, ItemSearch#10), item `NS-LK-01`. This block is written ahead of the release (`docs/releasing.md` step 4); `NS-LK-REL` dates it and adds the release gate and the re-look.
 
-Versions in this block: `LibKa0s-ForeverDB-1.0` key **7.1** (ForeverDB minor 7, and the new ForeverDBCreatures minor 1, a second number); every file not named here at its v1.135.0 minor, and the test kit at revision **77**. One payload file is added (`ForeverDBCreatures.lua`, loaded by `LibKa0s.xml` directly after `ForeverDB.lua`), no major is new, and no `NEEDS_*` floor rises.
+Versions in this block: `LibKa0s-ForeverDB-1.0` key **7.1** (ForeverDB minor 7, and the new ForeverDBCreatures minor 1, a second number); `LibKa0s-Verdict-1.0` key **4.1.1.1.1.1.1.1.2.3.3** (VerdictScore minor 2, VerdictGear minor 3, from NS-FIX-7); every file not named here at its v1.135.0 minor, and the test kit at revision **77**. One payload file is added (`ForeverDBCreatures.lua`, loaded by `LibKa0s.xml` directly after `ForeverDB.lua`), no major is new, and no `NEEDS_*` floor rises.
 
 ### The creature lookups (NS-LK-01, ItemSearch#10)
 
@@ -47,11 +47,20 @@ The owner hovered a quest item whose quest was in the log (the turn-in still nee
 - `LibKa0s/ForeverDB.lua` is 1217 lines, past its band row's 1200-line trigger, and minor 7 now adds a public member, the trigger's other half. The cell in `docs/automated-tests/RESULTS.md` is re-ruled (the file is not peeled): see there.
 - **What a consumer owes:** nothing in code at the re-vendor; a host stub of the ForeverDB library table that answers `Kit.assertSurfaceParity` adds `QuestsSourcingItem`. **To adopt** (Ka0s Item Search): read `QuestsSourcingItem` beside `QuestsForItem` wherever an item's quests are asked, so a carried quest item names its quest.
 
+### A Pawn score that never comes, and a bounded score retry (NS-FIX-7, the owner's WoW Forever log of 2026-12-19)
+
+After every Item Search window over a creature, the owner's `[TIMING]` log showed four or five frames of 130-200 ms a second apart, then `score retry: gave up on [Lifestone] / [Uther's Strength] / [Quicksilver Ring] / [Marble Necklace] / [Jasper Link] / [Obsidian Band] / [Mark of the Chosen] / [Six Demon Bag] / ... after 5 tries`, 13-16 gear links each time (and `[Carrot on a Stick]` at login). Pawn's `PawnGetItemData` answers nil for an item whose tooltip it reads no stats on (a random-suffix item's base link, which is how a loot table names it, or a trinket or ring with only a use or equip effect) and caches nothing for it, so the answer never changes; the Pawn adapter read that nil as "not ready", the retry judged every pending link in one frame each second, and every window paint queued the links again. Both files had shipped (VerdictScore minor 1 and VerdictGear minor 2 since v1.120.0), so both minors move.
+
+- **VerdictScore minor 2** ([docs](docs/api/Verdict/version-4.1.1.1.1.1.1.1.2.3.3-docs.md)): `PawnScorer()`'s scorer answers no score (nil), never `"pending"`, for an item the client has read with no stat (its facts' `stats` empty) that Pawn has no data on, the drop or the worn item it is compared with, and says so once per link on the debug line (`SCORE`). The judgment settles: item level decides, with `noScore` in WoW Forever's `scoreFirst` mode. An item whose facts show stats still waits, so Retail's late tooltip read keeps its retry.
+- **VerdictGear minor 3**: a retry round judges at most `Gear.SCORE_PER_TICK` (4) links a tick and stops once `Gear.SCORE_BUDGET_MS` (4) of `debugprofilestop` time is spent, one link always; the rest of the round runs next tick and the next round `SCORE_RETRY` later, so each link keeps its `SCORE_TRIES` tries. A link Pawn still has no data on is not judged again (the try is spent), a link given up on is not queued again by `Judge` until the gear snapshot moves, and each round ends with one `SCORE` debug line (`round of N, J judged, S settled, P still pending`). `onChange("score", link)` still fires once for a link that settles.
+- Tests: `tests/test_verdict_score_retry.lua` (new, ten cases, invented items): the no-stat drop and worn item settling at once on both clients, a drop with stats still waiting, the per-tick count and time budget, settled links told once, no re-judging of a link Pawn has not read, and no re-queue of a given-up link until the gear moves. `tests/test_verdict_gear.lua` pins both minors.
+- **What a consumer owes:** nothing in code at the re-vendor; a suite pinning `VerdictGear` 2 or `VerdictScore` 1 re-pins them, and one that counted a retry pass of many links in a single tick counts ticks. Ka0s Item Search and Ka0s Drop Watcher take it with the next re-vendor.
+
 Release gate (`docs/automated-tests/20261218-232151/`, re-run for NS-FIX-5; the earlier records, `20261218-105958` and `20261218-173016` (NS-FIX-2), stay frozen): lint pass, 0/0 in 510 files;
 tests pass, 6508 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
 SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four; the index builds' offline figures are in the `ANALYSIS.md` of `20261218-173016` (NS-FIX-2) and `20261218-232151` (NS-FIX-5).
 
-Preview and simulation re-look: Not applicable — the release moved only `ForeverDB.lua` (7) and added `ForeverDBCreatures.lua` (1); `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua` (`W.TestStrip`) did not move, no commit since v1.135.0 touched them or their suites, and no host's scenarios or test-mode strips are affected.
+Preview and simulation re-look: Not applicable — the release moved only `ForeverDB.lua` (7), `VerdictScore.lua` (2) and `VerdictGear.lua` (3) and added `ForeverDBCreatures.lua` (1); `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua` (`W.TestStrip`) did not move, no commit since v1.135.0 touched them or their suites, and no host's scenarios or test-mode strips are affected.
 
 ## v1.135.0 — 2026-12-16
 

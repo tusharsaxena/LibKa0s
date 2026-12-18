@@ -1061,6 +1061,19 @@ Total.
 - verdict score: Pawn absent, or loaded but not initialized, never errors and never waits
 - verdict score: a stand-down drops the score retry; no onChange until the stand-up
 
+### test_verdict_score_retry.lua (10)
+
+- verdict score retry: a drop Pawn reads nothing on and the client shows no stat for settles at once (retail)
+- verdict score retry: a worn item Pawn reads nothing on, with no stat, settles the drop at once (retail)
+- verdict score retry: a drop Pawn reads nothing on and the client shows no stat for settles at once (forever)
+- verdict score retry: a worn item Pawn reads nothing on, with no stat, settles the drop at once (forever)
+- verdict score retry: a drop with stats Pawn has not read yet still waits (Retail's late tooltip)
+- verdict score retry: a pass judges at most SCORE_PER_TICK links and resumes next tick
+- verdict score retry: a pass stops once its time budget is spent, one link at least
+- verdict score retry: links that settle are told once each; the rest keep their tries
+- verdict score retry: a link Pawn still has no data on is not judged again
+- verdict score retry: a link given up on is not queued again until your gear moves
+
 ### test_verdict_gear.lua (25)
 
 - verdict gear: each worn slot is a copy of its facts at the current level; an empty slot is false
@@ -1081,7 +1094,7 @@ Total.
 - verdict gear: Retail rebuilds on your spec change alone; Forever on talents and levels
 - verdict gear: the first lazy read announces nothing; an item still loading is unknown, then rebuilt
 - verdict gear: stand-down drops pending refresh, and nothing fires until the stand-up
-- verdict gear: VerdictGear is at minor 2 and the shell at minor 4 (the lazy stand-up, then the read seam)
+- verdict gear: VerdictGear is at minor 3 and VerdictScore at 2 (the bounded score retry), the shell at 4
 - verdict gear: StandUp{ lazy = true } keeps the handlers and reads and announces nothing
 - verdict gear: after a lazy stand-up the first Judge reads your gear, quietly, once
 - verdict gear: after a lazy stand-up each first gear ask (Snapshot, Candidate, Signature) reads quietly
@@ -7504,6 +7517,7 @@ Total.
 | test_verdict_collect.lua | 13 |
 | test_verdict_facts.lua | 21 |
 | test_verdict_score.lua | 19 |
+| test_verdict_score_retry.lua | 10 |
 | test_verdict_gear.lua | 25 |
 | test_verdict_instances.lua | 20 |
 | test_verdict_settings.lua | 25 |
@@ -7775,4 +7789,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6505** |
+| **Total** | **6515** |
