@@ -730,7 +730,7 @@ Total.
 - foreverdb: a client read that raises costs the report only the ForeverDB line
 - foreverdb: Status reads no Version for an addon the client does not know
 
-### test_foreverdb_lookups.lua (24)
+### test_foreverdb_lookups.lua (29)
 
 - foreverdb lookups: minor 2 and later register the five Item Search members
 - foreverdb lookups: missing, loadfails, reshaped and Retail answer {} or nil
@@ -744,7 +744,12 @@ Total.
 - foreverdb lookups: the name index is built once and follows a swapped item table
 - foreverdb lookups: QuestsForItem maps qx and quest, by quest id
 - foreverdb lookups: QuestsForItem skips bad entries and keeps a quest with no quest row
+- foreverdb lookups: QuestsForItem reads prequest field 4 when field 3 is absent
 - foreverdb lookups: QuestsForItem answers fresh rows and builds its index once
+- foreverdb lookups: QuestsSourcingItem maps qx position 18 as QuestsForItem maps position 10
+- foreverdb lookups: an item both objective and source of a quest is in both members
+- foreverdb lookups: QuestsSourcingItem orders by quest id and keeps a quest with no quest row
+- foreverdb lookups: QuestsSourcingItem degrades as QuestsForItem does, and shares its index
 - foreverdb lookups: RewardFrom answers rew's quests, in order, once each
 - foreverdb lookups: StartsQuest answers start's quest
 - foreverdb lookups: SkinnedFrom names and sorts the creatures, chances on 0..1
@@ -7483,7 +7488,7 @@ Total.
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
 | test_foreverdb.lua | 35 |
-| test_foreverdb_lookups.lua | 24 |
+| test_foreverdb_lookups.lua | 29 |
 | test_foreverdb_spots.lua | 21 |
 | test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_creatures_step.lua | 13 |
@@ -7770,4 +7775,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6500** |
+| **Total** | **6505** |

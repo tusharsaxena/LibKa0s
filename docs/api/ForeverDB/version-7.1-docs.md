@@ -28,14 +28,19 @@ quests it gives, ends or is killed for, what it sells and trains, what it is ski
 kill is worth. ForeverDB keys its source tables by item, so each of those is a scan of a whole table;
 the library owns every row position, so the scans and their indexes live here rather than in a host.
 
-- **`ForeverDB.lua` 7** adds **no public member**. It publishes `lib.__fdbKit`, the private readers
+- **`ForeverDB.lua` 7** adds **one public member**, `QuestsSourcingItem` (`NS-FIX-5`, see *Quests
+  whose source item it is*). It publishes `lib.__fdbKit`, the private readers
   the new file reads ForeverDB through (the guarded table and row reads, the Full-first row read, the
   flat pair reader, the chance order, the search matcher, the `qx` positions by name), so every rule
   under *The rules every member obeys* holds in both files and the positions of the shell's tables
   stay named in one place. Its item -> quests index may now be peeked without building it (for a
   caller in combat), and `__reset()` also forgets the new file's indexes. Its kit also carries
   `availableNow`, `Available()`'s answer when asking would load nothing (`"unloaded"` while ForeverDB
-  is not loaded), which the stepped build reads. No answer moves.
+  is not loaded), which the stepped build reads. The item -> quests index now also indexes `qx`
+  position 18, the quest's source item, in the same pass. One answer moves, toward what version 2
+  already promised: `preQuests` reads `qx` position 4 when position 3 is absent (it used to stop at
+  the missing position 3 and answer none; 120 quests at ForeverDB v2026.12.14.248), in
+  `QuestsForItem`, `QuestsOf` and `QuestInfo` alike.
 - **`ForeverDBCreatures.lua` 1** (new) adds fifteen members: `DropsOf`, `SkinsInto`, `VendorItems`,
   `QuestsOf`, `SearchNPCs` and `SearchQuests` over **reverse indexes** (see *The creature indexes*);
   `Services`, `Rare`, `Money`, `ItemPrice`, `Trains` and `QuestInfo`, which read one row; and
@@ -97,6 +102,7 @@ numbers below are counts and percentages only, never a row.
 | `TrainerSpells(npcID)` | function | 1 | A new `{ [spellName] = { cost = copper, level = n } }`, or nil. |
 | `SearchItems(query, limit)` | function | 2 | A new array of at most `limit` (default 50) new `{ id, name, quality, icon, requiredLevel }`, `{}` when nothing matches. See *Searching by name*. |
 | `QuestsForItem(itemID)` | function | 2 | A new array, by quest id, of new `{ id, title, level, minLevel, races, classes, preQuests }`: the quests with the item among their objectives. `{}` when none. See *Quests for an item*. |
+| `QuestsSourcingItem(itemID)` | function | 7 | `QuestsForItem`'s rows, for the quests whose **source item** (`qx` position 18) is the item: the item the quest hands the player at its accept and is carried to the turn-in. `{}` when none. See *Quests whose source item it is*. |
 | `RewardFrom(itemID)` | function | 2 | A new array of new `{ id, title, level }`: the quests that reward the item, in `rew`'s order, once each. `{}` when none. |
 | `StartsQuest(itemID)` | function | 2 | A new `{ id, title, level }`: the quest the item starts, or nil. |
 | `SkinnedFrom(itemID)` | function | 2 | A new array of new `{ id, name, chance }`: the creatures the item is skinned from, most likely first as `ItemSources` sorts. `{}` when none. |
@@ -170,7 +176,8 @@ is private, for tests, and a host never calls it.
 | `TrainerSpells` | `trn[npc] = { [spellName] = { cost, level, ... } }` → named fields `{ cost = cost, level = level }` |
 | `Meta` | `meta = { build, hash, counts, ... }` and the TOC `Version` |
 | `SearchItems` | `item[id]` positions 1 (name), 2 (quality), 3 (required level) and 8 (icon) → `name`, `quality`, `requiredLevel`, `icon` |
-| `QuestsForItem` | `qx[quest] = { raceMask, classMask, preQuestsA, preQuestsB, ..., [10] = { itemId, ... }, ... }` → `races`, `classes`, `preQuests` (positions 3 and 4 merged), indexed by position 10; `quest[id]` → `title`, `level`, `minLevel` |
+| `QuestsForItem` | `qx[quest] = { raceMask, classMask, preQuestsA, preQuestsB, ..., [10] = { itemId, ... }, ..., [18] = sourceItemId, ... }` → `races`, `classes`, `preQuests` (positions 3 and 4 merged, each read on its own), indexed by position 10; `quest[id]` → `title`, `level`, `minLevel` |
+| `QuestsSourcingItem` | `qx` as `QuestsForItem`, indexed by position 18 (the source item: one id; a list of ids is read too) instead of position 10 |
 | `RewardFrom` | `rew[item] = { questId, ... }`; `quest[id]` → `title`, `level` |
 | `StartsQuest` | `start[item] = questId`; `quest[id]` → `title`, `level` |
 | `SkinnedFrom` | `skin[item] = { npcId, chancePer10000, ... }` (flat pairs, scaled as `ItemSources`' are; ForeverDB_Full's row where Full is loaded and has one, from version 5); `npc[id]` position 1 → `name` |
@@ -378,6 +385,29 @@ ordered by quest id. Each row:
 The item → quests index is built once a session at the first call, from `qx`, and kept with the `qx`
 table it was built from. A host filters by the player's race and class itself (`bit.band` on the
 masks): the library answers the facts, not a verdict.
+
+## Quests whose source item it is
+
+`QuestsSourcingItem(itemID)` (from version 7, `NS-FIX-5`) answers every quest whose **source item**
+(`qx` position 18) is the item, ordered by quest id, in exactly `QuestsForItem`'s rows. The source
+item is what the quest gives the player when it is accepted (or the item that offered it) and what
+the turn-in takes back: a letter to deliver, a sword to return, documents to carry. It is no
+objective, so `QuestsForItem` never lists it, and before this member a quest item of that kind (class
+12) answered no quest at all, though ForeverDB names the quest. At ForeverDB v2026.12.14.248, 1359
+`qx` rows carry a source item (1112 distinct items; 158 of them source more than one quest), and
+only 4 of those rows list the same item among their objectives. Position 18 is one id; a list of ids
+is read too, ids only, and anything else is no entry.
+
+**Why it is a separate member.** `QuestsForItem` means "the quests that need this item", and its
+hosts read it so: Ka0s TradeCraft and `QuestsOf`'s `"drop"` relation (a creature drops an item a
+quest needs) both take an answer as an objective. Folding the source items into it would make every
+dropped letter look like a quest objective there. A host that wants both asks both; an item can be in
+both answers for the same quest.
+
+Both members read **one index**, built in one pass over `qx` (`byItem` from position 10, `bySource`
+from position 18), so `PrepareIndexes()` and the stepped build (*The stepped build*) cover it with no
+new job. Measured offline over the real ForeverDB v2026.12.14.248 (Lua 5.1, a scratch script in no
+repo): the build went from about 3.4–4.1 ms and 417 KB kept to about 4.4–5.4 ms and 588 KB.
 
 ## The creature indexes
 
@@ -660,6 +690,11 @@ loaded mid-build; the lookups once a host steps (unavailable before a build, the
 rebuild steps, no rebuild of a swapped table); `PrepareIndexes` after stepping; the never-load
 guarantee; and the packed entries at their extremes.
 `tests/test_foreverdb_npc_rows.lua` covers the one-row members, Full's rows among them.
+`QuestsSourcingItem`'s cases are in `tests/test_foreverdb_lookups.lua`, over the kit's fixture with
+invented `qx` position 18 entries added by the suite itself (the kit's rows are unchanged): the
+mapping, a list in position 18, an item both objective and source of one quest answered by both
+members, a quest with no `quest` row, bad entries, every degraded answer, fresh rows and the shared
+index; and `preQuests` reading position 4 alone.
 
 ## Degradation
 
@@ -667,7 +702,7 @@ A host resolves the major with `LibStub("LibKa0s-ForeverDB-1.0", true)` and need
 is absent (a partial payload). The stand-in answers the all-absent values: `Available()` →
 `false, "missing"`; `IsLoaded()` → `false`; `Status()` → `{ present = false, loaded = false }`;
 `VendorPrice()` and `VendorPriceAt()` → `nil, nil`; `SearchItems()`, `QuestsForItem()`, `RewardFrom()`
-and `SkinnedFrom()` → `{}`; `FullStatus()` → `"missing"`; `LoadFull()` → `false, "missing"`; from 7.1
+and `SkinnedFrom()` → `{}`, and from 7 `QuestsSourcingItem()` → `{}`; `FullStatus()` → `"missing"`; `LoadFull()` → `false, "missing"`; from 7.1
 `DropsOf()`, `SkinsInto()` and `VendorItems()` → `{}, nil`, `QuestsOf()`, `SearchNPCs()` and
 `SearchQuests()` → `{}`, `PrepareIndexes()` and `PrepareIndexesStep()` → `false, "missing"` and `IndexStatus()` → `{}`; every
 other member (`StartsQuest`, `Object`, `Spots`, `WorldToMap`, `FullCost`, `Services`, `Rare`, `Money`,
@@ -682,6 +717,7 @@ a table:
 |---|---|---|---|
 | `SearchItems` | `{}` | n/a (a non-string or short query is `{}`) | a row that is not a table, or has no string name, or a non-numeric key, is not indexed |
 | `QuestsForItem` | `{}` | `{}` | a non-numeric quest or item id, a position 10 that is not a list, a non-numeric prequest is skipped |
+| `QuestsSourcingItem` | `{}` | `{}` | as `QuestsForItem`, over position 18: an entry that is not an id (or a list entry that is not one) is skipped |
 | `RewardFrom` | `{}` | `{}` | a non-numeric quest id is skipped; a repeat is answered once |
 | `StartsQuest` | nil | nil | a `start` value that is not an id is nil |
 | `SkinnedFrom` | `{}` | `{}` | a pair with a bad creature id is skipped; a chance outside 0..10000 is nil |

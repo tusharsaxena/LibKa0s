@@ -233,6 +233,16 @@ test("foreverdb lookups: QuestsForItem skips bad entries and keeps a quest with 
   end)
 end)
 
+test("foreverdb lookups: QuestsForItem reads prequest field 4 when field 3 is absent", function()
+  local D = FDB.fixture()
+  D.qx[990255] = { 0, 0, nil, { I.errand, I.hunt }, nil, nil, nil, nil, nil, { I.hide } }
+  with({ data = D }, function()
+    local got = fdbLib.QuestsForItem(I.hide)
+    assertEqual(ids(got), list(I.errand, 990255))
+    assertEqual(list(unpack(got[2].preQuests)), list(I.errand, I.hunt), "field 4 alone (NS-FIX-5)")
+  end)
+end)
+
 test("foreverdb lookups: QuestsForItem answers fresh rows and builds its index once", function()
   with({}, function(fake)
     local got = fdbLib.QuestsForItem(I.leather)
@@ -242,6 +252,81 @@ test("foreverdb lookups: QuestsForItem answers fresh rows and builds its index o
     assertEqual(#fdbLib.QuestsForItem(I.leather), 2, "the session's index")
     fdbLib.__reset()
     assertEqual(#fdbLib.QuestsForItem(I.leather), 3, "__reset forgets it")
+  end)
+end)
+
+-- -- QuestsSourcingItem (minor 7, NS-FIX-5): qx position 18, the item the quest provides ---------
+
+--- The kit's fixture with invented source items (`qx` position 18): the letter is the errand's
+--- source, the fang is the fangs' source AND objective, and the hunt's position 18 is a list.
+local function sourcingFixture()
+  local D = FDB.fixture()
+  D.qx[I.errand][18] = I.letter
+  D.qx[I.fangs][18] = I.fang
+  D.qx[I.hunt][18] = { I.pebble, "x", I.pebble, -3 }
+  return D
+end
+
+test("foreverdb lookups: QuestsSourcingItem maps qx position 18 as QuestsForItem maps position 10", function()
+  with({ data = sourcingFixture() }, function()
+    local got = fdbLib.QuestsSourcingItem(I.letter)
+    assertEqual(ids(got), list(I.errand))
+    local e = got[1]
+    assertEqual(e.title, "Fixture Errand"); assertEqual(e.level, 12); assertEqual(e.minLevel, 8)
+    assertEqual(e.races, 5); assertNil(e.classes, "a nil mask is any")
+    assertEqual(#e.preQuests, 0, "no prequests is an empty array")
+    local h = fdbLib.QuestsSourcingItem(I.pebble)
+    assertEqual(ids(h), list(I.hunt), "a list in position 18: ids only, once each")
+    assertNil(h[1].races, "a 0 mask is any"); assertEqual(h[1].classes, 9)
+    assertEqual(list(unpack(h[1].preQuests)), list(I.errand, I.summons), "fields 3 and 4 merged")
+    assertEqual(#fdbLib.QuestsForItem(I.letter), 0, "a source item is no objective")
+    assertEqual(#fdbLib.QuestsForItem(I.pebble), 0)
+    assertEqual(#fdbLib.QuestsSourcingItem(I.leather), 0, "an objective is no source item")
+  end)
+end)
+
+test("foreverdb lookups: an item both objective and source of a quest is in both members", function()
+  with({ data = sourcingFixture() }, function()
+    assertEqual(ids(fdbLib.QuestsForItem(I.fang)), list(I.fangs))
+    local got = fdbLib.QuestsSourcingItem(I.fang)
+    assertEqual(ids(got), list(I.fangs))
+    assertEqual(got[1].title, "Fixture Fangs"); assertEqual(got[1].races, 3)
+  end)
+end)
+
+test("foreverdb lookups: QuestsSourcingItem orders by quest id and keeps a quest with no quest row", function()
+  local D = sourcingFixture()
+  D.qx[990270] = { 0, 0, nil, { I.errand }, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, I.letter }
+  D.qx[990271] = "not a row"
+  D.qx[990272] = { 0, 0, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, "not an id" }
+  D.qx.bad = { 0, 0, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, I.letter }
+  with({ data = D }, function()
+    local got = fdbLib.QuestsSourcingItem(I.letter)
+    assertEqual(ids(got), list(I.errand, 990270), "a non-numeric quest key is skipped")
+    local q = got[2]
+    assertNil(q.title); assertNil(q.level); assertNil(q.minLevel)
+    assertEqual(list(unpack(q.preQuests)), list(I.errand))
+  end)
+end)
+
+test("foreverdb lookups: QuestsSourcingItem degrades as QuestsForItem does, and shares its index", function()
+  for _, opts in ipairs({ { preset = "missing" }, { preset = "reshaped" }, { preset = "present", client = "retail" } }) do
+    with(opts, function() assertEqual(#fdbLib.QuestsSourcingItem(I.letter), 0, opts.preset) end)
+  end
+  local D = sourcingFixture()
+  D.qx = nil
+  with({ data = D }, function() assertEqual(#fdbLib.QuestsSourcingItem(I.letter), 0, "no qx table") end)
+  with({ data = sourcingFixture() }, function(fake)
+    for _, bad in ipairs({ "990108", -1, 0, {}, true }) do assertEqual(#fdbLib.QuestsSourcingItem(bad), 0) end
+    assertEqual(#fdbLib.QuestsSourcingItem(nil), 0)
+    local got = fdbLib.QuestsSourcingItem(I.letter)
+    got[1].preQuests[1] = 1; got[1] = nil
+    assertEqual(#fdbLib.QuestsSourcingItem(I.letter), 1, "an edit reaches nothing")
+    fake.data.qx[990280] = { 0, 0, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, I.letter }
+    assertEqual(#fdbLib.QuestsSourcingItem(I.letter), 1, "the session's index")
+    assertTrue(fdbLib.__fdbKit.questIndexFor(true) ~= nil, "one index: QuestsForItem's build covers it")
+    fdbLib.__reset()
+    assertEqual(#fdbLib.QuestsSourcingItem(I.letter), 2, "__reset forgets it")
   end)
 end)
 

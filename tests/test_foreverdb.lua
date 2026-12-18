@@ -72,8 +72,9 @@ end
 
 -- -- registration and shape -------------------------------------------------------------------
 
--- Minor 7 adds no member to the shell; the creature lookups' members (DropsOf through VendorItems
--- below) are ForeverDBCreatures.lua's, minor 1, and tests/test_foreverdb_creatures.lua covers them.
+-- Minor 7 adds one member to the shell, QuestsSourcingItem (NS-FIX-5, tests/test_foreverdb_lookups.lua);
+-- the creature lookups' members (DropsOf through VendorItems below) are ForeverDBCreatures.lua's,
+-- minor 1, and tests/test_foreverdb_creatures.lua covers them.
 test("foreverdb: registers minor 7 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
   assertEqual(fdbLib.MINOR, 7)
@@ -87,7 +88,7 @@ test("foreverdb: registers minor 7 with exactly its public members", function()
     .. "FullStatus:function,IndexStatus:function,IsLoaded:function,Item:function,ItemPrice:function,"
     .. "ItemSources:function,LoadFull:function,Meta:function,Money:function,NPC:function,"
     .. "Object:function,PrepareIndexes:function,PrepareIndexesStep:function,Quest:function,QuestInfo:function,QuestsForItem:function,"
-    .. "QuestsOf:function,Rare:function,RewardFrom:function,SearchItems:function,SearchNPCs:function,"
+    .. "QuestsOf:function,QuestsSourcingItem:function,Rare:function,RewardFrom:function,SearchItems:function,SearchNPCs:function,"
     .. "SearchQuests:function,Services:function,SkinnedFrom:function,SkinsInto:function,Spots:function,"
     .. "StartsQuest:function,Status:function,TrainerSpells:function,Trains:function,"
     .. "VendorItems:function,VendorPrice:function,VendorPriceAt:function,WorldToMap:function")

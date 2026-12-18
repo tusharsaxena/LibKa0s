@@ -27,6 +27,7 @@
     { "name": "QuestInfo", "kind": "function" },
     { "name": "QuestsForItem", "kind": "function" },
     { "name": "QuestsOf", "kind": "function" },
+    { "name": "QuestsSourcingItem", "kind": "function" },
     { "name": "Rare", "kind": "function" },
     { "name": "RewardFrom", "kind": "function" },
     { "name": "SearchItems", "kind": "function" },
