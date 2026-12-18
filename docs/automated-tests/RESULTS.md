@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261218-105958`](20261218-105958/) | `290b2484` | clean | 1.135.0 → 1.136.0 | 0/0 | 509 | 6485/4/6489 | skip | 148422 | 21045 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261216-015148`](20261216-015148/) | `07386942` | clean | 1.134.0 → 1.135.0 | 0/0 | 506 | 6443/4/6447 | skip | 147186 | 20874 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261215-105244`](20261215-105244/) | `c80e28ef` | clean | 1.133.0 → 1.134.0 | 0/0 | 505 | 6428/4/6432 | skip | 146977 | 20839 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261214-102353`](20261214-102353/) | `39231f1e` | clean | 1.132.0 → 1.133.0 | 0/0 | 500 | 6385/4/6389 | skip | 145744 | 20666 | 6.9 | 2.2 | 15 | 0 | **green** |
@@ -264,18 +265,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**6447 cases** — 6443 passed, 0 failed, 4 skipped. The generated inventory
-[`20261216-015148/test-cases.md`](20261216-015148/test-cases.md) is the authority on which cases existed at this run;
+**6489 cases** — 6485 passed, 0 failed, 4 skipped. The generated inventory
+[`20261218-105958/test-cases.md`](20261218-105958/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **6432 → 6447** since the previous run.
+Moved **6447 → 6489** since the previous run.
 
 **4 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 506 files** (`luacheck .`).
+**0 warnings / 0 errors over 509 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 1 path(s) from it — `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -292,7 +293,7 @@ never asked.
 
 ## Complexity watch list
 
-Current as of [`20261216-015148`](20261216-015148/) — **this run's measurement, not its diff.** Max CCN **15** across 20874
+Current as of [`20261218-105958`](20261218-105958/) — **this run's measurement, not its diff.** Max CCN **15** across 21045
 functions, **0** of them warned on; 14 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -314,7 +315,7 @@ None.
 |---|---|---|---|
 | 1000–1500 (on notice) | `LibKa0s/Callout.lua` | 1149 | **Tracked as `FX-LK-SIZE`, the `automated-tests-§4` register row of `CLAUDE.md` § *Documented deviations* (re-ruled 2026-12-08); that row names the file and defers its seam and trigger to this cell.** Accepted 2026-11-21 with the peel (`FU-LK-CALLOUT`): 1416 -> 1113 at minor 6, when both named seams peeled (the write route and the setting verbs to `LibKa0s/CalloutRoute.lua`, the sound to `LibKa0s/CalloutSound.lua`); that acceptance outlived three release runs and joined the row on 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`). Seam left: the animations section (`ANIM_STEPS` through `stopAnims`), to a secondary paired on the Callout shell. **Re-check trigger: 1250 lines, or the next Callout minor that adds a function.** |
 | 1000–1500 (on notice) | `LibKa0s/Core.lua` | 1047 | **Accepted 2026-12-16 (`R8B-LK1` of Ka0sAddonsCommonTasks `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`): the secret-safe seam, the window chrome and the resize grip, a peel is a release.** New to the band at minor 22: 999 -> 1047 with the grip's lock (`lockGrip`, `syncGrip`, `gripLocked`, `SyncResizeGrips`) and its doc lines. Seam: the resize grip section (`GRIP_SIZE` through `lib.MakeResizable`, about 330 lines), to a secondary paired on the Core shell as `CorePixel.lua` is. **Re-check trigger: 1100 lines, or the next Core minor that adds a function to the grip section, which peels it.** |
-| 1000–1500 (on notice) | `LibKa0s/ForeverDB.lua` | 1133 | **Accepted 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): data tables and their readers, not tangle; a peel is a release and buys nothing a reader needs today.** New to the band at minor 4 (`ISR3-LK-01`): 687 -> 1050 with the world-to-map section and the ForeverDB_Full section, 1120 at minor 5 (v1.127.0), which fired the old trigger's minor half. Seam: the world-to-map section (`UMAA_BOUNDS` through `worldSpots`), to a secondary paired on the ForeverDB shell. **Re-check trigger: 1200 lines, or the next ForeverDB minor that adds a public member.** |
+| 1000–1500 (on notice) | `LibKa0s/ForeverDB.lua` | 1170 | **Accepted 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): data tables and their readers, not tangle; a peel is a release and buys nothing a reader needs today.** New to the band at minor 4 (`ISR3-LK-01`): 687 -> 1050 with the world-to-map section and the ForeverDB_Full section, 1120 at minor 5 (v1.127.0), which fired the old trigger's minor half. 1133 -> 1170 at minor 7 (v1.136.0, `NS-LK-01` of Ka0sAddonsCommonTasks `docs/2026-12-18-NPC_SEARCH/`): the creature lookups went to a new secondary, `LibKa0s/ForeverDBCreatures.lua` (773 lines), rather than into this file, and the shell grew only by `lib.__fdbKit`, the private readers that secondary reads through, and the `__reset` and index-peek lines; no public member, so neither half of the trigger has fired (re-read 2026-12-18). Seam: the world-to-map section (`UMAA_BOUNDS` through `worldSpots`), to a secondary paired on the ForeverDB shell. **Re-check trigger: 1200 lines, or the next ForeverDB minor that adds a public member.** |
 | 1000–1500 (on notice) | `LibKa0s/IconBrowser.lua` | 1126 | **Accepted 2026-12-08 (`LK-128` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, issue #128).** 1205 -> 1052 at the #128 peel, when the stored pick and the lease (`IB.FALLBACK_ICON`, `IB.Resolve`, `IB.Lease`) peeled unchanged to `LibKa0s/IconBrowserLease.lua`, a seam that shares no file local with the browser (the census's older seam, the build half, reads about ten of them); then 1052 -> 1104 with `LIB-ORB-17` and `LIB-QCS-15` (the per-request `fileIdOnly` and the pool-safe swatch picker). Both landed in minor 4 (v1.129.0). Seam left: the build half (`buildToolbar` through `buildHint`), to a secondary paired on the IconBrowser shell and handed its locals as `lib.__browserKit`. Its minor half fired 2026-12-15 at minor 5 (`LK-FADE` and `LK-REL` of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`: the window opens through the fader, and v1.134.0's release gate split `Browser:Open` from CCN 17 under 15 into two file locals, `requestColor` and `fadeOpen`, 1104 -> 1126) and is **re-ruled 2026-12-15**: both locals are pieces of `Open` that read no build state, so neither belongs on the build-half seam, and a peel is a release of its own. Seam unchanged. **Re-check trigger: 1150 lines, or the next IconBrowser minor (minor 6 onward) that adds a function.** |
 | 1000–1500 (on notice) | `LibKa0s/Options.lua` | 1297 | **Tracked as the `automated-tests-§4` register row of 2026-10-07 (`LK-17d`), `CLAUDE.md` § *Documented deviations*; that row names the file and defers its seam and trigger to this cell.** Peeled 2026-09-26 (`LK-ATS-04`) to `LibKa0s/OptionsRegistry.lua`, then accepted at 1261 and re-ruled at v1.65.0; that acceptance outlived its shelf life and is not renewed. Seam: the reset walk (`runBulk`, `O.RestoreDefaults` and `O.RestoreAllDefaults`). Its member half fired 2026-12-09 at minor 41 (`LG-07` of Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`: `O.RefuseInCombat`, 1285 -> 1297) and is **re-ruled 2026-12-09**: the member is an alias of the existing `O.__combatRefused`, one assignment and its doc comment, with no logic to move, and a peel is a release of its own. Seam unchanged. **Re-check trigger: the next member added to `Options.lua` that is not an alias of one already there, or 1400 lines.** |
 | 1000–1500 (on notice) | `LibKa0s/OptionsIdList.lua` | 1339 | **Tracked as the `automated-tests-§4` register row of 2026-10-07 (`LK-17d`), `CLAUDE.md` § *Documented deviations*; that row names the file and defers its seam and trigger to this cell.** Moved unchanged out of `LibKa0s/OptionsWidgets.lua` by the id peel: `O.IdList` and its entry-line layout, one piece of machinery, so no seam inside it; at the trigger a seam is named before the append. **Re-check trigger: 1350 lines.** |

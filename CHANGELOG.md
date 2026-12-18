@@ -24,6 +24,12 @@ Versions in this block: `LibKa0s-ForeverDB-1.0` key **7.1** (ForeverDB minor 7, 
 - Tests: `tests/test_foreverdb_creatures.lua` (new) and `tests/test_foreverdb_npc_rows.lua` (new) cover every member: absent ForeverDB, absent and reshaped tables, bad ids, the combat refusal, the Full swap, ordering, fresh tables and the id-only search. `tests/test_foreverdb.lua` re-pins minor 7 and the member list, `tests/test_mock_foreverdb.lua` gains the revision 77 case and `tests/test_kit_inventory.lua` pins revision 77.
 - **What a consumer owes:** at the re-vendor, nothing in code; re-pin a suite pinning `ForeverDB` 6 or `KIT_VERSION` 76, and a host stub of the ForeverDB library table that answers `Kit.assertSurfaceParity` adds the fourteen members. A harness that loads library files by name and reaches for the creature lookups adds `ForeverDBCreatures.lua` after `ForeverDB.lua`. **To adopt** (Ka0s Item Search's NPC Search, `NS-IS-*` of the same bundle): call the creature lookups, optionally with `PrepareIndexes()` at an out-of-combat moment the host chooses, so no first lookup pays for an index build.
 
+Release gate (`docs/automated-tests/20261218-105958/`): lint pass, 0/0 in 509 files;
+tests pass, 6489 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+
+Preview and simulation re-look: Not applicable — the release moved only `ForeverDB.lua` (7) and added `ForeverDBCreatures.lua` (1); `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua` (`W.TestStrip`) did not move, no commit since v1.135.0 touched them or their suites, and no host's scenarios or test-mode strips are affected.
+
 ## v1.135.0 — 2026-12-16
 
 Opened 2026-12-16 on `feat/2026-12-16-owner-feedback-r8b`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/` (`R8B-LK1`), the owner's ruling of 2026-12-16: *"Hide the resize drag handle when the window is locked. Check this for all other addons and windows. Make this an upstream standard."*
