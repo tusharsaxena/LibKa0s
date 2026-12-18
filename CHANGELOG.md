@@ -36,9 +36,9 @@ The owner's in-game smoke found the Item Search window freezing the client for 5
 - Tests: `tests/test_foreverdb_creatures_step.lua` (new, thirteen cases): the stepped build over many calls with the synchronous answers, base and Full; the clock budget; the combat refusal keeping progress; Full loaded mid-build; the lookups once a host steps; `PrepareIndexes` after stepping; the never-load guarantee; the packed entries at their extremes. `tests/test_foreverdb.lua` and `tests/test_foreverdb_creatures.lua` pin the new member.
 - **What a consumer owes:** to avoid frame spikes, **step the builds**: call `PrepareIndexesStep(budgetMs)` once a frame from the frame after the first lookup loaded ForeverDB until it answers `true`, and again after `LoadFull()`; treat `{}, nil` as "cannot say now" until it does. Ka0s Item Search re-vendors v1.136.0 and adopts it (its own item).
 
-Release gate (`docs/automated-tests/20261218-105958/`): lint pass, 0/0 in 509 files;
-tests pass, 6489 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
-SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+Release gate (`docs/automated-tests/20261218-173016/`, re-run for NS-FIX-2; the first record, `20261218-105958`, stays frozen): lint pass, 0/0 in 510 files;
+tests pass, 6503 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four; the index builds' offline figures are in the bundle's `ANALYSIS.md`.
 
 Preview and simulation re-look: Not applicable — the release moved only `ForeverDB.lua` (7) and added `ForeverDBCreatures.lua` (1); `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua` (`W.TestStrip`) did not move, no commit since v1.135.0 touched them or their suites, and no host's scenarios or test-mode strips are affected.
 
