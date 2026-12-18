@@ -10,9 +10,9 @@
 | Version | **76** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.134.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 75](version-75-docs.md) — a headless suite had no way to run a LibKa0s fade: the fader's real `Hide` waits for a fade-out the mock's frames never step, so every routed hide would read shown |
-| Superseded by | — |
+| Superseded by | [version 77](version-77-docs.md) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `76` |
 
@@ -47,3 +47,12 @@ pins revision 76.
 The whole-folder copy of `tests/_kit/`, as at every revision. A suite that pins `KIT_VERSION` at 75
 re-pins it at 76. Nothing else is owed: a host's own suites see routed shows and hides complete at
 once, as they did before the host routed them. No `NEEDS_*` floor rises.
+
+## Moving to revision 77
+
+Copy the whole folder again. Revision 77 changes one file, `mock_foreverdb.lua`, whose fixture gains
+the rows LibKa0s-ForeverDB-1.0's creature lookups read (v1.136.0): three creatures, four items, two
+quests, `qx` positions 8 and 9, and ten more tables, with Full rows that differ from the base's. No
+earlier row changes and no earlier item gains a source, so every answer a host suite pinned is
+unchanged. A suite pinning `KIT_VERSION` at 76 re-pins it at 77; nothing else moves. See
+[version 77](version-77-docs.md).

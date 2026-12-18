@@ -10,6 +10,20 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.136.0 — unreleased
+
+Opened 2026-12-18 on `feat/2026-12-18-npc-search`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-18-NPC_SEARCH/` (NPC Search, ItemSearch#10), item `NS-LK-01`. This block is written ahead of the release (`docs/releasing.md` step 4); `NS-LK-REL` dates it and adds the release gate and the re-look.
+
+Versions in this block: `LibKa0s-ForeverDB-1.0` key **7.1** (ForeverDB minor 7, and the new ForeverDBCreatures minor 1, a second number); every file not named here at its v1.135.0 minor, and the test kit at revision **77**. One payload file is added (`ForeverDBCreatures.lua`, loaded by `LibKa0s.xml` directly after `ForeverDB.lua`), no major is new, and no `NEEDS_*` floor rises.
+
+### The creature lookups (NS-LK-01, ItemSearch#10)
+
+- **ForeverDBCreatures minor 1** ([docs](docs/api/ForeverDB/version-7.1-docs.md)), a new secondary file on the ForeverDB major, paired on the shell's minor (`__creaturesMinor`, `__creaturesShellMinor`): `DropsOf`, `SkinsInto` and `VendorItems` (`rows, origin`), `QuestsOf` (one row per quest and relation: gives, ends, kill from `qx` position 8, drop from `qx` position 10 over the creature's drops), `SearchNPCs` and `SearchQuests` (SearchItems' rules; a digit query's id row answers even before the index), `Services` (`nsvc`), `Rare` (`rarenpc`), `Money` (`gold`), `ItemPrice` (`iprice`), `Trains` (`trainer`, with `recipe` and Full's `spell` names, falling back to `trn`), `QuestInfo` (`Quest` with `qx` objectives, `qflag`, `qgone` and `qrw` rewards), `PrepareIndexes` and `IndexStatus`. Six reverse indexes (drops, skins, vendors, quests, creature names, quest titles), each built once on first use, keyed to the identity of every table it reads so a swapped database or a ForeverDB_Full load rebuilds it, and never built in a combat lockdown (the call answers as unavailable and builds nothing); each build's time, heap and rows are in `IndexStatus()`. Every row read prefers ForeverDB_Full's while it is loaded and has one.
+- **ForeverDB minor 7**: no public member. It publishes `lib.__fdbKit`, the private readers the new file reads ForeverDB through (the guarded table and row reads, `fullTbl`, the flat pair reader `eachPair`, the `qx` positions by name), lets its item -> quests index be peeked without a build, and its `__reset()` also forgets the new file's indexes (`lib.__resetCreatures`). No answer moves. The file is 1170 lines, under the 1200-line re-check its band row names, and the minor adds no public member, so the row's trigger has not fired.
+- **Kit revision 77** ([docs](docs/api/testkit/version-77-docs.md)): `mock_foreverdb.lua`'s fixture gains invented rows for every table the creature lookups read; every earlier answer is unchanged.
+- Tests: `tests/test_foreverdb_creatures.lua` (new) and `tests/test_foreverdb_npc_rows.lua` (new) cover every member: absent ForeverDB, absent and reshaped tables, bad ids, the combat refusal, the Full swap, ordering, fresh tables and the id-only search. `tests/test_foreverdb.lua` re-pins minor 7 and the member list, `tests/test_mock_foreverdb.lua` gains the revision 77 case and `tests/test_kit_inventory.lua` pins revision 77.
+- **What a consumer owes:** at the re-vendor, nothing in code; re-pin a suite pinning `ForeverDB` 6 or `KIT_VERSION` 76, and a host stub of the ForeverDB library table that answers `Kit.assertSurfaceParity` adds the fourteen members.
+
 ## v1.135.0 — 2026-12-16
 
 Opened 2026-12-16 on `feat/2026-12-16-owner-feedback-r8b`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/` (`R8B-LK1`), the owner's ruling of 2026-12-16: *"Hide the resize drag handle when the window is locked. Check this for all other addons and windows. Make this an upstream standard."*

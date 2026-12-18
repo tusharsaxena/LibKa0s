@@ -183,3 +183,31 @@ test("foreverdb mock: Full's source rows outnumber the base's for the ore, every
     end
   end
 end)
+
+test("foreverdb mock: the creature lookups' tables are invented and in ForeverDB's shape (revision 77)", function()
+  local a, f = FDB.fixture(), FDB.fullFixture()
+  local function invented(n) return type(n) == "number" and n >= 990000 and n <= 990999 end
+  for _, name in ipairs({ "nsvc", "gold", "rarenpc", "trainer", "vlim", "qflag", "qgone", "qrw", "iprice", "recipe" }) do
+    assertEqual(type(a[name]), "table", name .. " is in the base")
+    for key in pairs(a[name]) do assertTrue(invented(key), name .. ": invented key") end
+  end
+  for _, name in ipairs({ "spell", "iprice", "gold", "nsvc", "vlim" }) do
+    for key in pairs(f[name]) do assertTrue(invented(key), "Full " .. name .. ": invented key") end
+  end
+  assertTrue(a.spell == nil and f.spell[I.brew].n ~= nil, "spell names are Full's alone, as in ForeverDB")
+  assertEqual(a.nsvc[I.vendor], "vrq", "nsvc rows are letters")
+  assertEqual(#a.gold[I.gnoll], 4, "gold rows carry four positions")
+  assertEqual(a.rarenpc[I.stalker].r, 2, "rarenpc rows are keyed")
+  assertEqual(a.trainer[I.artisan].t, 2); assertEqual(#a.trainer[I.artisan].s[I.brew], 4)
+  assertEqual(a.recipe[I.brew].m, I.tonic)
+  assertEqual(a.qx[I.hunt][8][2], I.stalker, "qx position 8 holds creature objectives")
+  assertEqual(a.qx[I.hunt][9][1], I.crate, "qx position 9 holds object objectives")
+  assertEqual(a.vlim[I.vendor][I.blade][2], 3600, "vlim entries are { count, restock seconds }")
+  assertTrue(f.nsvc[I.vendor] ~= a.nsvc[I.vendor] and f.iprice[I.pelt][1] ~= a.iprice[I.pelt][1],
+    "Full's rows differ from the base's")
+  for _, word in ipairs({ "blade", "fixture", "cop" }) do
+    for _, itemID in ipairs({ I.fang, I.pelt, I.tonic, I.pattern }) do
+      assertTrue(not a.item[itemID][1]:lower():find(word, 1, true), "a new item name holds " .. word)
+    end
+  end
+end)

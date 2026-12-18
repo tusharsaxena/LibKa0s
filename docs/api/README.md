@@ -68,7 +68,7 @@ the file you need:
 | `LibKa0s-Schema-1.0` | `<Schema>` | `LibStub("LibKa0s-Schema-1.0").MODULES` |
 | `LibKa0s-Pool-1.0` | `<Pool>` | `LibStub("LibKa0s-Pool-1.0").MODULES` |
 | `LibKa0s-Item-1.0` | `<Item>` | `LibStub("LibKa0s-Item-1.0").MODULES` |
-| `LibKa0s-ForeverDB-1.0` | `<ForeverDB>` | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` |
+| `LibKa0s-ForeverDB-1.0` | `<ForeverDB>.<ForeverDBCreatures>` (one number through 6) | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` |
 | `LibKa0s-Verdict-1.0` | `<Verdict>.<VerdictConstants>.<VerdictClassData>.<VerdictTierTokens>.<VerdictEvaluate>.<VerdictReads>.<VerdictCollect>.<VerdictFacts>.<VerdictScore>.<VerdictGear>.<VerdictSettings>` | `LibStub("LibKa0s-Verdict-1.0").MODULES` |
 | `LibKa0s-Glow-1.0` | `<Glow>` | `LibStub("LibKa0s-Glow-1.0").MODULES` |
 | `LibKa0s-Toast-1.0` | `<Toast>` | `LibStub("LibKa0s-Toast-1.0").MODULES` |
@@ -227,7 +227,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [6](./ForeverDB/version-6-docs.md) | **`ForeverDB.lua` 6** (`Available()` refuses the base load in combat with `"combat"`, never kept; no member moves; LKA-21) | v1.129.0 | **Current** |
+| [7.1](./ForeverDB/version-7.1-docs.md) | **`ForeverDB.lua` 7** (the private seam `__fdbKit`; no member moves) · **`ForeverDBCreatures.lua` 1** (new: the creature lookups `DropsOf`, `QuestsOf`, `SearchNPCs`, `SearchQuests`, `VendorItems`, `Services`, `Rare`, `Money`, `ItemPrice`, `Trains`, `SkinsInto`, `QuestInfo`, `PrepareIndexes`, `IndexStatus`; NPC Search, ItemSearch#10, `NS-LK-01`) | v1.136.0 | **Current** |
+| [6](./ForeverDB/version-6-docs.md) | **`ForeverDB.lua` 6** (`Available()` refuses the base load in combat with `"combat"`, never kept; no member moves; LKA-21) | v1.129.0 – v1.135.0 | Superseded |
 | [5](./ForeverDB/version-5-docs.md) | **`ForeverDB.lua` 5** (Full-aware source lookups: `ItemSources`, `SkinnedFrom`, `VendorPrice` and `VendorPriceAt` read ForeverDB_Full's uncapped rows while it is loaded; `ItemSources` gains `origin` and `vendorInfo` with `vendx`'s stock; `Status().sources`; Ka0s TradeCraft M0a) | v1.127.0 – v1.128.0 | Superseded |
 | [4](./ForeverDB/version-4-docs.md) | **`ForeverDB.lua` 4** (spots from ForeverDB_Full's `spz` and the base `spw` world coordinates through `WorldToMap`, with an origin; `VendorPriceAt` and `vendx` prices; `FullStatus`, `LoadFull`, `FullCost`; `ISR3-LK-01`) | v1.117.0 – v1.126.0 | Superseded |
 | [3](./ForeverDB/version-3-docs.md) | **`ForeverDB.lua` 3** (objects with names: `Object`; Drop Watcher the one consumer; `ISF-LK-01`) | v1.116.0 | Superseded |
@@ -717,7 +718,8 @@ are never adopted separately. It is indexed here because the question it answers
 
 | Version | Files | First released in | Status |
 |---|---|---|---|
-| [76](./testkit/version-76-docs.md) | same files; **`mock_base.lua`**: `M.LIBKA0S_FADE_MODE = "instant"`, the switch LibKa0s-Widgets-1.0's fader reads, so every fade completes inside its show or hide call headless; a suite tests the ramp with `W.FadeMode("live")`, `W.FadeStep` and `W.FadeFinish` (LK-FADE, LibKa0s#98) | v1.134.0 | **Current** |
+| [77](./testkit/version-77-docs.md) | same files; **`mock_foreverdb.lua`**: the fixture gains the rows LibKa0s-ForeverDB-1.0's creature lookups read (a rare stalker, a class mentor, a profession artisan, four items, two quests, `qx` positions 8 and 9, and the tables `nsvc`, `gold`, `iprice`, `rarenpc`, `trainer`, `recipe`, `qflag`, `qgone`, `qrw` and `vlim`), with Full `spell`, `iprice`, `gold`, `nsvc` and `vlim` rows; every earlier answer unchanged (NPC Search, ItemSearch#10, `NS-LK-01`) | v1.136.0 | **Current** |
+| [76](./testkit/version-76-docs.md) | same files; **`mock_base.lua`**: `M.LIBKA0S_FADE_MODE = "instant"`, the switch LibKa0s-Widgets-1.0's fader reads, so every fade completes inside its show or hide call headless; a suite tests the ramp with `W.FadeMode("live")`, `W.FadeStep` and `W.FadeFinish` (LK-FADE, LibKa0s#98) | v1.134.0 – v1.135.0 | Superseded |
 | [75](./testkit/version-75-docs.md) | one file added, **`real_name.lua`**: `Kit.guardRealName(M [, opts])` and `Kit.assertNoRealName(M, fn [, opts])`, a sentinel identity behind the player's name readers and a recorder of every text a fixture renders, red when the sentinel reaches one; `Kit.REAL_NAME`; **`framework.lua`** loads it and `Kit.expose` publishes the three (LibKa0s#138) | v1.132.0 | Superseded |
 | [74](./testkit/version-74-docs.md) | same files; **`run-automated-tests.sh`**: the perf suite counts and tables a scenario row wider than five columns when every field after the iteration count is a number, under the header's own names; a five-column table renders as before (KC-AT-1) | v1.130.1 | Superseded |
 | [73](./testkit/version-73-docs.md) | same files; **`secrets.lua`**: `Kit.installSecretValue([env])` also installs on the mock table the loader reads first, and `Kit.installSecretType(env)` (new) answers a wrapper's underlying type inside that env, never on `_G`; **`framework.lua`**: `Kit.expose` carries `SECRET_ERROR`, `secret`, `isSecret`, `reveal` and both installers, never overwriting a runner's own (G-22); **`prose_lists.lua`**: `SKIPPED_DIRS` adds `docs/seed-research/`, `docs/test-sim/` and `docs/settings-rework/`, the frozen stores documentation-§3 names (G-23) | v1.130.0 | Superseded |
