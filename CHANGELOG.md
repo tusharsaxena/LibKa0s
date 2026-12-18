@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.136.0 — unreleased
+## v1.136.0 — 2026-12-18
 
 Opened 2026-12-18 on `feat/2026-12-18-npc-search`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-18-NPC_SEARCH/` (NPC Search, ItemSearch#10), item `NS-LK-01`. This block is written ahead of the release (`docs/releasing.md` step 4); `NS-LK-REL` dates it and adds the release gate and the re-look.
 
@@ -22,7 +22,7 @@ Versions in this block: `LibKa0s-ForeverDB-1.0` key **7.1** (ForeverDB minor 7, 
 - **ForeverDB minor 7**: no public member. It publishes `lib.__fdbKit`, the private readers the new file reads ForeverDB through (the guarded table and row reads, `fullTbl`, the flat pair reader `eachPair`, the `qx` positions by name), lets its item -> quests index be peeked without a build, and its `__reset()` also forgets the new file's indexes (`lib.__resetCreatures`). No answer moves. The file is 1170 lines, under the 1200-line re-check its band row names, and the minor adds no public member, so the row's trigger has not fired.
 - **Kit revision 77** ([docs](docs/api/testkit/version-77-docs.md)): `mock_foreverdb.lua`'s fixture gains invented rows for every table the creature lookups read; every earlier answer is unchanged.
 - Tests: `tests/test_foreverdb_creatures.lua` (new) and `tests/test_foreverdb_npc_rows.lua` (new) cover every member: absent ForeverDB, absent and reshaped tables, bad ids, the combat refusal, the Full swap, ordering, fresh tables and the id-only search. `tests/test_foreverdb.lua` re-pins minor 7 and the member list, `tests/test_mock_foreverdb.lua` gains the revision 77 case and `tests/test_kit_inventory.lua` pins revision 77.
-- **What a consumer owes:** at the re-vendor, nothing in code; re-pin a suite pinning `ForeverDB` 6 or `KIT_VERSION` 76, and a host stub of the ForeverDB library table that answers `Kit.assertSurfaceParity` adds the fourteen members.
+- **What a consumer owes:** at the re-vendor, nothing in code; re-pin a suite pinning `ForeverDB` 6 or `KIT_VERSION` 76, and a host stub of the ForeverDB library table that answers `Kit.assertSurfaceParity` adds the fourteen members. A harness that loads library files by name and reaches for the creature lookups adds `ForeverDBCreatures.lua` after `ForeverDB.lua`. **To adopt** (Ka0s Item Search's NPC Search, `NS-IS-*` of the same bundle): call the creature lookups, optionally with `PrepareIndexes()` at an out-of-combat moment the host chooses, so no first lookup pays for an index build.
 
 ## v1.135.0 — 2026-12-16
 

@@ -694,7 +694,7 @@ Total.
 
 ### test_foreverdb.lua (35)
 
-- foreverdb: registers minor 6 with exactly its public members
+- foreverdb: registers minor 7 with exactly its public members
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
 - foreverdb: loading the library loads nothing; the first lookup is the load
@@ -780,6 +780,53 @@ Total.
 - foreverdb spots: LoadFull's refusals and failures
 - foreverdb spots: LoadFull with Full already loaded by another addon loads nothing
 - foreverdb spots: Status carries the Full state and cost, and never loads
+
+### test_foreverdb_creatures.lua (27)
+
+- foreverdb creatures: minor 1 pairs on the shell's minor and registers its members
+- foreverdb creatures: a shell without the seam gets no creature members
+- foreverdb creatures: the file reads no ForeverDB global and never loads an addon
+- foreverdb creatures: missing, loadfails, reshaped and Retail answer empty
+- foreverdb creatures: absent or reshaped tables answer empty, and build nothing
+- foreverdb creatures: a bad id is no answer, and nothing raises
+- foreverdb creatures: DropsOf maps the reversed drop table, most likely first
+- foreverdb creatures: SkinsInto maps the reversed skin table
+- foreverdb creatures: answers are fresh tables
+- foreverdb creatures: an index is kept with its table and rebuilt when the table is swapped
+- foreverdb creatures: no index is built in combat; the call answers empty and the next builds
+- foreverdb creatures: after PrepareIndexes every member answers in combat
+- foreverdb creatures: a lookup in combat before the first load loads nothing
+- foreverdb creatures: IndexStatus names every index, its cost and its origin
+- foreverdb creatures: without debugprofilestop a build keeps its KB and rows alone
+- foreverdb creatures: loading ForeverDB_Full rebuilds the source indexes from Full's rows
+- foreverdb creatures: Full loaded by another addon is read too
+- foreverdb creatures: VendorItems reads vend, prices, stacks and limits
+- foreverdb creatures: VendorItems falls back to iprice and adds the vendor's own price rows
+- foreverdb creatures: Full's vlim row replaces the base's
+- foreverdb creatures: QuestsOf gives, ends, kill and drop, by quest then relation
+- foreverdb creatures: QuestsOf reads qx's creature objectives and its drop relation
+- foreverdb creatures: a quest with no quest row is still answered, its title nil
+- foreverdb creatures: SearchNPCs orders prefix, then length, then id, and honors the limit
+- foreverdb creatures: a query of digits matches that id first, even before the index
+- foreverdb creatures: SearchQuests searches quest titles
+- foreverdb creatures: a search too short to answer loads nothing
+
+### test_foreverdb_npc_rows.lua (14)
+
+- foreverdb npc rows: missing, loadfails, reshaped and Retail answer nil
+- foreverdb npc rows: absent or reshaped tables answer nil
+- foreverdb npc rows: a bad id is no answer, and nothing raises
+- foreverdb npc rows: answers are fresh tables
+- foreverdb npc rows: Services reads nsvc's letters
+- foreverdb npc rows: Services reads Full's row once Full is loaded
+- foreverdb npc rows: Rare reads rarenpc's row
+- foreverdb npc rows: Money reads gold's row, Full's once loaded
+- foreverdb npc rows: ItemPrice reads iprice's row, Full's once loaded
+- foreverdb npc rows: Trains reads a class trainer's row
+- foreverdb npc rows: Trains reads a profession trainer with its recipes
+- foreverdb npc rows: Trains falls back to trn when trainer has no row
+- foreverdb npc rows: QuestInfo reads the quest, its qx objectives and its qrw rewards
+- foreverdb npc rows: QuestInfo names creature and object objectives and skips bad entries
 
 ### test_recipes.lua (11)
 
@@ -6921,7 +6968,7 @@ Total.
 - screen mock: a tooltip records owner, points and anchor type in one ordered log
 - screen mock: rectOf reads a point relative to a frame the screen built, at the tooltip's scale
 
-### test_mock_foreverdb.lua (8)
+### test_mock_foreverdb.lua (9)
 
 - foreverdb mock: present hands the database over at the load, and counts it
 - foreverdb mock: missing, loadfails and reshaped answer as the client does
@@ -6931,6 +6978,7 @@ Total.
 - foreverdb mock: the fixture is fresh per call, invented, and in ForeverDB's shape
 - foreverdb mock: the ForeverDB_Full fake answers per preset and is counted apart (revision 65)
 - foreverdb mock: Full's source rows outnumber the base's for the ore, every id invented (revision 69)
+- foreverdb mock: the creature lookups' tables are invented and in ForeverDB's shape (revision 77)
 
 ### test_surface_parity.lua (7)
 
@@ -7026,7 +7074,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 76
+- the kit is revision 77
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -7420,6 +7468,8 @@ Total.
 | test_foreverdb.lua | 35 |
 | test_foreverdb_lookups.lua | 24 |
 | test_foreverdb_spots.lua | 21 |
+| test_foreverdb_creatures.lua | 27 |
+| test_foreverdb_npc_rows.lua | 14 |
 | test_recipes.lua | 11 |
 | test_verdict.lua | 8 |
 | test_verdict_classdata.lua | 18 |
@@ -7677,7 +7727,7 @@ Total.
 | test_mock_layers.lua | 7 |
 | test_mock_paint.lua | 16 |
 | test_mock_screen.lua | 4 |
-| test_mock_foreverdb.lua | 8 |
+| test_mock_foreverdb.lua | 9 |
 | test_surface_parity.lua | 7 |
 | test_versioning.lua | 14 |
 | test_api_page_integrity.lua | 2 |
@@ -7702,4 +7752,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6444** |
+| **Total** | **6486** |
