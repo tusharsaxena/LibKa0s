@@ -47,9 +47,9 @@ The owner hovered a quest item whose quest was in the log (the turn-in still nee
 - `LibKa0s/ForeverDB.lua` is 1217 lines, past its band row's 1200-line trigger, and minor 7 now adds a public member, the trigger's other half. The cell in `docs/automated-tests/RESULTS.md` is re-ruled (the file is not peeled): see there.
 - **What a consumer owes:** nothing in code at the re-vendor; a host stub of the ForeverDB library table that answers `Kit.assertSurfaceParity` adds `QuestsSourcingItem`. **To adopt** (Ka0s Item Search): read `QuestsSourcingItem` beside `QuestsForItem` wherever an item's quests are asked, so a carried quest item names its quest.
 
-Release gate (`docs/automated-tests/20261218-173016/`, re-run for NS-FIX-2; the first record, `20261218-105958`, stays frozen): lint pass, 0/0 in 510 files;
-tests pass, 6503 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
-SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four; the index builds' offline figures are in the bundle's `ANALYSIS.md`.
+Release gate (`docs/automated-tests/20261218-232151/`, re-run for NS-FIX-5; the earlier records, `20261218-105958` and `20261218-173016` (NS-FIX-2), stay frozen): lint pass, 0/0 in 510 files;
+tests pass, 6508 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four; the index builds' offline figures are in the `ANALYSIS.md` of `20261218-173016` (NS-FIX-2) and `20261218-232151` (NS-FIX-5).
 
 Preview and simulation re-look: Not applicable — the release moved only `ForeverDB.lua` (7) and added `ForeverDBCreatures.lua` (1); `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua` (`W.TestStrip`) did not move, no commit since v1.135.0 touched them or their suites, and no host's scenarios or test-mode strips are affected.
 
