@@ -422,6 +422,40 @@ local function stale()
   return out
 end
 
+--- A step's budget: `budgetMs` of debugprofilestop time, or without the clock that many times
+--- ENTRIES_PER_MS entries (at least one).
+local function newSlice(budgetMs)
+  local clock = debugprofilestop
+  clock = type(clock) == "function" and clock or nil
+  local quota = math.max(1, floor(budgetMs * ENTRIES_PER_MS))
+  return {
+    clock = clock, deadline = clock and clock() + budgetMs, n = 0, quota = quota,
+    at = clock and CHECK_EVERY or quota,   -- the entry count at which tick next looks
+  }
+end
+
+--- One step's work under `slice`: drop the jobs no index needs any more, advance the stale indexes
+--- in order (always at least one), then, in a step of its own, the shell's item -> quests index.
+--- True when nothing is left.
+local function runStep()
+  local todo, wanted = stale(), {}
+  for _, t in ipairs(todo) do wanted[t[1]] = true end
+  for name in pairs(jobs) do
+    if not wanted[name] then jobs[name] = nil end
+  end
+  local started = false
+  for _, t in ipairs(todo) do
+    if started and spent() then return false end
+    started = true
+    if not advance(t[1], jobFor(t[1], t[2])) then return false end
+  end
+  if questsStale() then
+    if started then return false end   -- a step of its own: it is one sort-bound build of some 3 ms
+    kit.questIndexFor()
+  end
+  return true
+end
+
 --- Advance the index builds by one step of at most about `budgetMs` (default 4): `done, reason`
 --- (exactly two values).
 ---
@@ -440,31 +474,11 @@ function lib.PrepareIndexesStep(budgetMs)
   local ok, reason = kit.availableNow()
   if not ok then return false, reason end
   if kit.inCombat() then return false, "combat" end
-  budgetMs = num(budgetMs) or 4
-  local clock = debugprofilestop
-  clock = type(clock) == "function" and clock or nil
-  local quota = math.max(1, floor(budgetMs * ENTRIES_PER_MS))
-  slice = {
-    clock = clock, deadline = clock and clock() + budgetMs, n = 0, quota = quota,
-    at = clock and CHECK_EVERY or quota,   -- the entry count at which tick next looks
-  }
-  local todo, wanted = stale(), {}
-  for _, t in ipairs(todo) do wanted[t[1]] = true end
-  for name in pairs(jobs) do
-    if not wanted[name] then jobs[name] = nil end
-  end
-  local started = false
-  for _, t in ipairs(todo) do
-    if started and spent() then slice = nil; return false, "pending" end
-    started = true
-    if not advance(t[1], jobFor(t[1], t[2])) then slice = nil; return false, "pending" end
-  end
-  if questsStale() then
-    if started and spent() then slice = nil; return false, "pending" end
-    kit.questIndexFor()
-  end
+  slice = newSlice(num(budgetMs) or 4)
+  local done = runStep()
   slice = nil
-  return true, nil
+  if done then return true, nil end
+  return false, "pending"
 end
 
 --- What each index build cost: a new `{ [name] = { built, current, pending, ms, kb, rows, origin,

@@ -501,9 +501,10 @@ folder read-only, from a scratch script in no repo, Lua 5.1, `os.clock` as the c
 | `questTitles` | 6,224 | 4 ms | 0.6 MB | (base tables) | | |
 
 Built in one go, all six took some 104 ms over the base and 635 ms for the Full rebuild (119 ms and
-783 ms before the packing). Stepped at 4 ms a call: the base's 30 calls took 124 ms in all, the
-Full rebuild's 178 calls 715 ms in all, and the largest single call was 5.6 ms (a sort, or the
-shell's item -> quests index finishing a step). The retained heap of the Full indexes fell from
+783 ms before the packing). Stepped at 4 ms a call (three runs): the base's 26 to 31 calls took
+106 to 123 ms in all, the Full rebuild's 161 to 173 calls 645 to 695 ms in all, and the largest
+single call was 4.6 ms. At 2 ms a call: 53 and 341 calls, the largest 3.3 ms, which is the shell's
+item -> quests index (some 3 ms, one sort-bound build) in the step of its own it always gets. The retained heap of the Full indexes fell from
 98 MB to 33 MB. The answers of fourteen creatures, base and Full, were identical byte for byte
 before and after, in one go and stepped.
 
