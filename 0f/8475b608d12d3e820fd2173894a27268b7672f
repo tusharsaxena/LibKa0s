@@ -1,0 +1,4 @@
+NS-REV independent review (2026-12-18, ItemSearch#10 NPC Search, branch feat/2026-12-18-npc-search vs master): 2 findings.
+- important, ForeverDBCreatures VendorItems reads vendx.s as stack: REFUTED against the installed ForeverDB data and collector (s = purchase stack; only vlim limits). Code unchanged; the 7.1 docs field mapping corrected and a test pins it (0f8475b6). The real defect is ItemSources vendorInfo (minor 5) reading s as stock: filed as an issue.
+- minor, no offline perf scenario for the creature index builds: the build cost is measured by Item Search's npcIndexBuild perf scenario (NS-IS-06); recorded in the run's 99_REPORT.md, follow-up filed as an issue.
+Gate after fixes: 6486 passed / 0 failed / 4 skipped; luacheck 0/0 in 509 files.
