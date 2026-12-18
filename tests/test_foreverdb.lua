@@ -86,7 +86,7 @@ test("foreverdb: registers minor 7 with exactly its public members", function()
   assertEqual(table.concat(names, ","), "Available:function,DropsOf:function,FullCost:function,"
     .. "FullStatus:function,IndexStatus:function,IsLoaded:function,Item:function,ItemPrice:function,"
     .. "ItemSources:function,LoadFull:function,Meta:function,Money:function,NPC:function,"
-    .. "Object:function,PrepareIndexes:function,Quest:function,QuestInfo:function,QuestsForItem:function,"
+    .. "Object:function,PrepareIndexes:function,PrepareIndexesStep:function,Quest:function,QuestInfo:function,QuestsForItem:function,"
     .. "QuestsOf:function,Rare:function,RewardFrom:function,SearchItems:function,SearchNPCs:function,"
     .. "SearchQuests:function,Services:function,SkinnedFrom:function,SkinsInto:function,Spots:function,"
     .. "StartsQuest:function,Status:function,TrainerSpells:function,Trains:function,"

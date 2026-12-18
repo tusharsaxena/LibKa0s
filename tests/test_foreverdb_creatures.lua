@@ -82,7 +82,7 @@ test("foreverdb creatures: minor 1 pairs on the shell's minor and registers its 
   assertEqual(fdbLib.__creaturesMinor, 1)
   assertEqual(fdbLib.__creaturesShellMinor, fdbLib.MINOR, "built against the live shell")
   for _, name in ipairs({ "DropsOf", "QuestsOf", "SearchNPCs", "SearchQuests", "VendorItems", "Services",
-    "Rare", "Money", "ItemPrice", "Trains", "SkinsInto", "QuestInfo", "PrepareIndexes", "IndexStatus" }) do
+    "Rare", "Money", "ItemPrice", "Trains", "SkinsInto", "QuestInfo", "PrepareIndexes", "PrepareIndexesStep", "IndexStatus" }) do
     assertEqual(type(fdbLib[name]), "function", name)
   end
 end)

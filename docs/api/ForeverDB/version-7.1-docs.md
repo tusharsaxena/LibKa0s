@@ -33,12 +33,14 @@ the library owns every row position, so the scans and their indexes live here ra
   flat pair reader, the chance order, the search matcher, the `qx` positions by name), so every rule
   under *The rules every member obeys* holds in both files and the positions of the shell's tables
   stay named in one place. Its item -> quests index may now be peeked without building it (for a
-  caller in combat), and `__reset()` also forgets the new file's indexes. No answer moves.
-- **`ForeverDBCreatures.lua` 1** (new) adds fourteen members: `DropsOf`, `SkinsInto`, `VendorItems`,
+  caller in combat), and `__reset()` also forgets the new file's indexes. Its kit also carries
+  `availableNow`, `Available()`'s answer when asking would load nothing (`"unloaded"` while ForeverDB
+  is not loaded), which the stepped build reads. No answer moves.
+- **`ForeverDBCreatures.lua` 1** (new) adds fifteen members: `DropsOf`, `SkinsInto`, `VendorItems`,
   `QuestsOf`, `SearchNPCs` and `SearchQuests` over **reverse indexes** (see *The creature indexes*);
   `Services`, `Rare`, `Money`, `ItemPrice`, `Trains` and `QuestInfo`, which read one row; and
-  `PrepareIndexes` and `IndexStatus`, which build the indexes at a moment the host chooses and
-  report what each build cost. It reads eleven tables no earlier version read: `nsvc`, `gold`,
+  `PrepareIndexes`, `PrepareIndexesStep` and `IndexStatus`, which build the indexes at a moment the
+  host chooses (in one go, or a few milliseconds a frame) and report what each build cost. It reads eleven tables no earlier version read: `nsvc`, `gold`,
   `iprice`, `rarenpc`, `trainer`, `recipe`, `qflag`, `qgone`, `qrw`, `vlim` and ForeverDB_Full's
   `spell`, and `qx` positions 8 and 9.
 - **The pairing.** The new file stands down when the shell is older than 7 (no `__fdbKit`), and
@@ -111,7 +113,8 @@ numbers below are counts and percentages only, never a row.
 | `Trains(npcID)` | function | 7.1 | A new `{ kind, class, need, origin, spells }`, or nil. See *What a trainer teaches*. |
 | `QuestInfo(questID)` | function | 7.1 | `Quest(id)`'s answer with `races`, `classes`, `preQuests`, `flags`, `objectives` and `rewards`; nil when `Quest` answers nil. See *One quest in full*. |
 | `PrepareIndexes()` | function | 7.1 | `ok, reason` (exactly two values): builds every creature index now; `false, "combat"` in a combat lockdown, `false, <Available()'s reason>` when ForeverDB cannot be read. |
-| `IndexStatus()` | function | 7.1 | A new `{ [name] = { built, ms, kb, rows, origin } }` for the six indexes. Never loads or builds. |
+| `PrepareIndexesStep(budgetMs)` | function | 7.1 | `done, reason` (exactly two values): advances the index builds by about `budgetMs` (default 4) of work; `true, nil` once all are built for the tables read now, else `false, "pending"`, `"combat"`, `"unloaded"` or `<Available()'s reason>`. Never loads ForeverDB. The first call opts the host in: no lookup builds from then on. See *The stepped build*. |
+| `IndexStatus()` | function | 7.1 | `indexes, overall`: a new `{ [name] = { built, current, pending, ms, kb, rows, origin, steps } }` for the six indexes, and a new `{ pending, stepping }`. Never loads or builds. |
 
 `MAJOR`, `MINOR` and `MODULES` are the usual bookkeeping and are not listed in the member manifest.
 From version 7.1, `__fdbKit` (the shell's private readers), `__creaturesMinor`,
@@ -392,7 +395,8 @@ masks): the library answers the facts, not a verdict.
 
 - **Built once, kept with its tables.** An index is kept with the identity of every table it was built
   from, Full's included. A database the client swapped in builds it afresh, and so does a
-  ForeverDB_Full load (or an unload): the next call reads Full's rows. A row added to a table the
+  ForeverDB_Full load (or an unload): the next call reads Full's rows. Once a host steps the builds
+  (*The stepped build*), only `PrepareIndexesStep` and `PrepareIndexes` build, never a lookup. A row added to a table the
   index was built from is not seen; ForeverDB is static data.
 - **Never built in combat.** A call that needs an index not built for the current tables answers as
   though ForeverDB were unavailable while `InCombatLockdown()` answers true: `{}` and an origin of
@@ -405,11 +409,16 @@ masks): the library answers the facts, not a verdict.
   tables is there is left unbuilt and is not a failure. A host calls it where the player asked for the
   feature, or the frame after its first lookup loaded ForeverDB, never inside a tooltip's post call.
 - **Measured.** `IndexStatus()` answers a fresh `{ drops, skins, vendors, quests, npcNames,
-  questTitles }`, each `{ built, ms, kb, rows, origin }`: whether it is built now, and of its last
-  build the time (`debugprofilestop`, nil without it), the Lua heap it added (`collectgarbage`, KB,
-  never below 0), the entries it holds and `"full"` when it read a Full table (the three source
-  indexes), else `"base"`. All nil before a build. It never loads or builds, so a host's diagnostics
-  print it freely.
+  questTitles }`, each `{ built, current, pending, ms, kb, rows, origin, steps }`: whether it is
+  built now, whether that build read the tables read now (`current`), whether a stepped rebuild of
+  it is in progress (`pending`), and of its last build the time (`debugprofilestop`, nil without
+  it; for a stepped build the sum of its steps), the Lua heap it added (`collectgarbage`, KB, never
+  below 0), the entries it holds, `"full"` when it read a Full table (the three source indexes),
+  else `"base"`, and the steps it took (1 for a build in one go). All nil before a build. A second
+  value, a new `{ pending, stepping }`, says whether any index (or the shell's item -> quests index)
+  is not yet built for the tables read now, and whether a host has opted in to stepping; a host
+  that reads only the first value sees exactly the six entries. `current` and `pending` read false
+  while ForeverDB is not loaded. It never loads or builds, so a host's diagnostics print it freely.
 - **Origin.** `DropsOf`, `SkinsInto` and `VendorItems` answer a second value: `"full"` when any of the
   creature's rows came from a Full row, `"base"` otherwise (an unknown creature included), and nil
   when no answer could be given (ForeverDB unavailable, a bad id, the index's tables all absent, or a
@@ -430,7 +439,73 @@ the build, garbage included):
 
 Some 170 ms and 23 MB in all, once a session, which is why a host builds them with
 `PrepareIndexes()` at a moment it chooses. Once built, a `DropsOf` and a `QuestsOf` call for a
-creature with 70 drops and 42 quest rows took 0.4 ms together.
+creature with 70 drops and 42 quest rows took 0.4 ms together. (The table above was measured before
+the packed entries; see *The stepped build* for the figures that replace its `drops` row and for
+ForeverDB_Full.)
+
+## The stepped build
+
+The figures above are the base addon's. Once ForeverDB_Full is loaded the source indexes rebuild over
+its uncapped rows, and `drops` alone is some 1.7 million creature-item pairs: built in one go, that
+rebuild froze the client for most of a second in the frame after the load (NS-FIX-2 of
+Ka0sAddonsCommonTasks `docs/2026-12-18-NPC_SEARCH/`, the owner's smoke of 2026-12-18). So the builds
+can be spread across frames:
+
+- **`PrepareIndexesStep(budgetMs)`** advances every index that is not built for the tables read now,
+  in the order `drops`, `skins`, `vendors`, `quests`, `npcNames`, `questTitles`, then the shell's item
+  -> quests index (some 3 ms, built in one go as its own step), spending about `budgetMs` (default
+  4) of `debugprofilestop` time per call. Each index build is a coroutine that yields between entries
+  of its loops (never inside a `table.sort`, so a step can overrun by one sort: the name indexes'
+  sort of some 15,000 ids is the largest), and picks up where it stopped on the next call. A host
+  calls it once a frame (a ticker, or an `OnUpdate` it removes once the call answers `true`).
+- **Answers.** `true, nil` once every index is built for the tables read now; `false, "pending"`
+  while work remains; `false, "combat"` in a combat lockdown (nothing advances, and the progress is
+  kept for the next call out of combat); `false, "unloaded"` while ForeverDB is not loaded, and
+  `false, <Available()'s reason>` (`"client"`, `"missing"`, the kept load reason) when it cannot be
+  read. Exactly two values.
+- **It never loads ForeverDB.** Unlike every lookup, it reads no table until ForeverDB is loaded
+  (by the host's own first lookup, or by another addon), so a host can step from login without
+  paying the 12 MB load. Without `debugprofilestop`, a budget of `budgetMs` is `budgetMs * 200`
+  entries (at least one), so a headless suite is deterministic.
+- **The tables move under it.** A build whose tables change before it finishes (ForeverDB_Full
+  loaded mid-build, a database swapped in) is dropped and starts again on the new tables. A built
+  index is replaced only when its rebuild finishes.
+- **Opting in.** The first `PrepareIndexesStep` call opts the host in, for the session: from then on
+  no lookup (`DropsOf`, `SkinsInto`, `VendorItems`, `QuestsOf`, `SearchNPCs`, `SearchQuests`) ever
+  builds or rebuilds an index. A lookup answers from the index last built, even one built for older
+  tables (the base's, while Full's rebuild steps: its rows' origin says `"base"`), and answers as
+  unavailable (`{}, nil`, or `{}`) before any index is built, the same as the combat refusal.
+  `QuestsOf` peeks at the shell's item -> quests index rather than building it. A host that never
+  steps keeps the build on first use, and `PrepareIndexes()` still builds in one go when called,
+  ending any stepped build it overtakes.
+
+**The packed entries.** `drops` and `skins` keep one number per creature-item pair, `item * 32768 +
+rate * 2 + fromFull`, the rate per 10,000 (0 for unknown) and `fromFull` 1 for a Full row. Every
+whole item id below 2^37 and every whole rate packs exactly under 2^53; ForeverDB's largest item id
+is under 300,000 and every rate it carries is a whole number from 0 to 10,000. Anything else (a
+fractional id or rate) is kept as a small table, so every answer is exactly the flat triples'
+(order, a nil chance for unknown, origin).
+
+**Measured offline** at ForeverDB v2026.12.14.248 with ForeverDB_Full of the same build (the client
+folder read-only, from a scratch script in no repo, Lua 5.1, `os.clock` as the clock; heap is
+`collectgarbage("count")` over the build, garbage included; NS-FIX-2):
+
+| Index | Base: entries | Base: time | Base: heap | Full: entries | Full: time | Full: heap |
+|---|---|---|---|---|---|---|
+| `drops`, flat triples (before) | 184,772 | 71 ms | 14.0 MB | 1,670,797 | 774 ms | 111.8 MB |
+| `drops`, packed | 184,772 | 62 ms | 4.8 MB | 1,670,797 | 625 ms | 37.8 MB |
+| `skins`, packed | 1,621 | 1 ms | 0.1 MB | 1,621 | 1 ms | 0.1 MB |
+| `vendors` | 14,105 | 6 ms | 2.4 MB | 18,512 | 10 ms | 2.9 MB |
+| `quests` | 13,115 | 19 ms | 4.2 MB | (base tables) | | |
+| `npcNames` | 15,020 | 10 ms | 1.3 MB | (base tables) | | |
+| `questTitles` | 6,224 | 4 ms | 0.6 MB | (base tables) | | |
+
+Built in one go, all six took some 104 ms over the base and 635 ms for the Full rebuild (119 ms and
+783 ms before the packing). Stepped at 4 ms a call: the base's 30 calls took 124 ms in all, the
+Full rebuild's 178 calls 715 ms in all, and the largest single call was 5.6 ms (a sort, or the
+shell's item -> quests index finishing a step). The retained heap of the Full indexes fell from
+98 MB to 33 MB. The answers of fourteen creatures, base and Full, were identical byte for byte
+before and after, in one go and stepped.
 
 ## Drops, skins and stock
 
@@ -578,6 +653,11 @@ positions 8 and 9, and `nsvc`, `gold`, `iprice`, `rarenpc`, `trainer`, `recipe`,
 degraded answer, bad ids, fresh tables, the index kept with its table and rebuilt when it is swapped,
 the combat refusal and an index built before combat answering in it, the digit search in combat,
 `PrepareIndexes`, `IndexStatus` with and without `debugprofilestop`, and the Full swap.
+`tests/test_foreverdb_creatures_step.lua` covers `PrepareIndexesStep`: a build over many calls with
+the synchronous answers, base and Full; the clock budget; the combat refusal keeping progress; Full
+loaded mid-build; the lookups once a host steps (unavailable before a build, the old index while a
+rebuild steps, no rebuild of a swapped table); `PrepareIndexes` after stepping; the never-load
+guarantee; and the packed entries at their extremes.
 `tests/test_foreverdb_npc_rows.lua` covers the one-row members, Full's rows among them.
 
 ## Degradation
@@ -588,7 +668,7 @@ is absent (a partial payload). The stand-in answers the all-absent values: `Avai
 `VendorPrice()` and `VendorPriceAt()` → `nil, nil`; `SearchItems()`, `QuestsForItem()`, `RewardFrom()`
 and `SkinnedFrom()` → `{}`; `FullStatus()` → `"missing"`; `LoadFull()` → `false, "missing"`; from 7.1
 `DropsOf()`, `SkinsInto()` and `VendorItems()` → `{}, nil`, `QuestsOf()`, `SearchNPCs()` and
-`SearchQuests()` → `{}`, `PrepareIndexes()` → `false, "missing"` and `IndexStatus()` → `{}`; every
+`SearchQuests()` → `{}`, `PrepareIndexes()` and `PrepareIndexesStep()` → `false, "missing"` and `IndexStatus()` → `{}`; every
 other member (`StartsQuest`, `Object`, `Spots`, `WorldToMap`, `FullCost`, `Services`, `Rare`, `Money`,
 `ItemPrice`, `Trains` and `QuestInfo` among them) → nil. A payload whose shell is 7 or later but which
 lacks `ForeverDBCreatures.lua` has none of the 7.1 members: resolve each with a type check.
@@ -637,11 +717,15 @@ a table:
    loads, and record `FullCost()` in the host's diagnostics and perf notes. From version 5 the same
    load widens `ItemSources`, `SkinnedFrom` and `VendorPrice`: clear what the host cached from them
    too, and print `Status().sources` in the host's diagnostics.
-8. For the creature lookups (7.1), call `PrepareIndexes()` once out of combat after the first lookup
-   loaded ForeverDB (the next frame, say) and again after `LoadFull()`, so no hover builds an index;
-   treat `{}, nil` as "cannot say now" and ask again later; print `IndexStatus()` in the host's
-   diagnostics and record its build costs in the host's perf notes. Clear whatever the host cached
-   from the creature lookups when ForeverDB_Full loads.
+8. For the creature lookups (7.1), **step the builds**: call `PrepareIndexesStep(budgetMs)` once a
+   frame (4 ms, say) from the frame after the host's first lookup loaded ForeverDB until it answers
+   `true`, and start stepping again after `LoadFull()`, so no frame pays for a whole build. Once a
+   host steps no lookup builds, so treat `{}, nil` as "cannot say now" and ask again when the step
+   answers `true` (`IndexStatus()`'s second value says whether anything is pending). A host may
+   instead call `PrepareIndexes()` once out of combat at the same moments; over ForeverDB_Full that
+   is a frame of most of a second. Print `IndexStatus()` in the host's diagnostics and record its
+   build costs in the host's perf notes. Clear whatever the host cached from the creature lookups
+   when ForeverDB_Full loads, and again when the rebuild finishes.
 
 ## What is not here
 
@@ -668,6 +752,6 @@ a table:
   `sources` are in `Status()`, and the index costs in `IndexStatus()`, for a host's own diagnostics to
   print.
 - **Any copy of the data.** This major reads the live global and copies only the fields it answers.
-- **Events.** ForeverDB is static data; nothing here watches anything. A host that loads
-  ForeverDB_Full calls `PrepareIndexes()` again itself; the library does not notice the load until
-  the next call.
+- **Events and timers.** ForeverDB is static data; nothing here watches anything, and nothing here
+  schedules a frame. A host that loads ForeverDB_Full steps (or calls `PrepareIndexes()`) again
+  itself; the library does not notice the load until the next call.

@@ -22,6 +22,7 @@
     { "name": "NPC", "kind": "function" },
     { "name": "Object", "kind": "function" },
     { "name": "PrepareIndexes", "kind": "function" },
+    { "name": "PrepareIndexesStep", "kind": "function" },
     { "name": "Quest", "kind": "function" },
     { "name": "QuestInfo", "kind": "function" },
     { "name": "QuestsForItem", "kind": "function" },

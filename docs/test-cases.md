@@ -812,6 +812,22 @@ Total.
 - foreverdb creatures: SearchQuests searches quest titles
 - foreverdb creatures: a search too short to answer loads nothing
 
+### test_foreverdb_creatures_step.lua (13)
+
+- foreverdb step: PrepareIndexesStep is a member, and a step of one entry finishes over many calls
+- foreverdb step: the stepped answers are exactly the synchronous ones, base and Full
+- foreverdb step: with a clock, a step stops once its budget is spent and the costs are measured
+- foreverdb step: a combat lockdown advances nothing and keeps the progress
+- foreverdb step: loading Full mid-build restarts that build on Full's tables
+- foreverdb step: once a host steps, a lookup before any build answers unavailable and builds nothing
+- foreverdb step: while Full's rebuild steps, the lookups answer from the base's index
+- foreverdb step: once a host steps, a swapped table is not rebuilt by a lookup
+- foreverdb step: PrepareIndexes still builds in one go after a host stepped
+- foreverdb step: a host that never steps keeps the build-on-first-use behavior
+- foreverdb step: PrepareIndexesStep never loads ForeverDB
+- foreverdb step: an unloaded ForeverDB answers before a combat lockdown, and combat before work
+- foreverdb step: a packed entry gives back the item, the rate and its origin exactly
+
 ### test_foreverdb_npc_rows.lua (14)
 
 - foreverdb npc rows: missing, loadfails, reshaped and Retail answer nil
@@ -7470,6 +7486,7 @@ Total.
 | test_foreverdb_lookups.lua | 24 |
 | test_foreverdb_spots.lua | 21 |
 | test_foreverdb_creatures.lua | 28 |
+| test_foreverdb_creatures_step.lua | 13 |
 | test_foreverdb_npc_rows.lua | 14 |
 | test_recipes.lua | 11 |
 | test_verdict.lua | 8 |
@@ -7753,4 +7770,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6487** |
+| **Total** | **6500** |

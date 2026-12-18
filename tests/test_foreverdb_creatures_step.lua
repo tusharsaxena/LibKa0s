@@ -1,0 +1,325 @@
+-- tests/test_foreverdb_creatures_step.lua -- LibKa0s-ForeverDB-1.0's stepped index build
+-- (ForeverDBCreatures.lua minor 1, NS-FIX-2 of Ka0sAddonsCommonTasks docs/2026-12-18-NPC_SEARCH/):
+-- PrepareIndexesStep advances every creature index a budget at a time and never loads ForeverDB;
+-- once a host has stepped, no lookup builds; IndexStatus says what is current and what is pending;
+-- and the drops and skins indexes keep one packed number per entry with every answer unchanged.
+--
+-- The conventions of tests/test_foreverdb_creatures.lua: the kit's fake (tests/_kit/mock_foreverdb.lua)
+-- with the client it means, the adapter's session state reset before and after. Every row is
+-- INVENTED (ForeverDB is GPL-3.0 and this repo is MIT); the extreme ids below are invented too.
+
+local T = _G.LK_TEST
+local fdbLib, mocks = T.foreverdb, T.mocks
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+  T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
+
+local FDB = dofile("tests/_kit/mock_foreverdb.lua")
+local I   = FDB.IDS
+
+--- `fn(fake)` with the fake installed and no clock, so a step's budget is a count of entries and
+--- every case is deterministic; everything put back after.
+local function with(opts, fn)
+  opts = opts or {}
+  if opts.client == nil then opts.client = "forever" end
+  local fake = FDB.install(mocks, opts)
+  local clock = mocks.debugprofilestop
+  if not opts.clock then mocks.debugprofilestop = nil end
+  fdbLib.__reset()
+  local ok, err = pcall(fn, fake)
+  mocks.debugprofilestop = clock
+  fake.restore()
+  fdbLib.__reset()
+  if not ok then error(err, 0) end
+end
+
+local function inCombat(fn)
+  local saved = mocks.InCombatLockdown
+  mocks.InCombatLockdown = function() return true end
+  local ok, err = pcall(fn)
+  mocks.InCombatLockdown = saved
+  if not ok then error(err, 0) end
+end
+
+--- Step with `budget` until done: the number of calls it took. Raises on any reason but pending.
+local function stepAll(budget, cap)
+  for calls = 1, cap or 10000 do
+    local done, reason = fdbLib.PrepareIndexesStep(budget)
+    if done then
+      assertNil(reason, "done answers no reason")
+      return calls
+    end
+    assertEqual(reason, "pending", "only pending while work remains")
+  end
+  error("the stepped build never finished")
+end
+
+local CREATURES = { I.gnoll, I.kobold, I.vendor, I.trainer, I.wanderer, I.stalker, I.mentor, I.artisan }
+
+--- Every index-backed answer, as one string: rows in order with their chance, name and origin.
+local function answers()
+  local out = {}
+  for _, npc in ipairs(CREATURES) do
+    for _, name in ipairs({ "DropsOf", "SkinsInto", "VendorItems" }) do
+      local rows, origin = fdbLib[name](npc)
+      local parts = { name, npc, tostring(origin) }
+      for _, r in ipairs(rows) do
+        parts[#parts + 1] = table.concat({ r.id, tostring(r.chance), tostring(r.name), tostring(r.price) }, ":")
+      end
+      out[#out + 1] = table.concat(parts, " ")
+    end
+    for _, r in ipairs(fdbLib.QuestsOf(npc)) do
+      local items = {}
+      for _, it in ipairs(r.items) do items[#items + 1] = it.id .. "@" .. tostring(it.chance) end
+      out[#out + 1] = table.concat({ "Q", npc, r.id, r.relation, table.concat(items, ",") }, " ")
+    end
+  end
+  for _, q in ipairs({ "fixture", "stalker", "fangs", "errand" }) do
+    local n, t = {}, {}
+    for _, r in ipairs(fdbLib.SearchNPCs(q)) do n[#n + 1] = r.id end
+    for _, r in ipairs(fdbLib.SearchQuests(q)) do t[#t + 1] = r.id end
+    out[#out + 1] = q .. " " .. table.concat(n, ",") .. " / " .. table.concat(t, ",")
+  end
+  return table.concat(out, "\n")
+end
+
+--- The DropsOf and SkinsInto lines of an answers() string: the two answers read off a pair index
+--- alone (VendorItems and QuestsOf also read rows at answer time, which Full changes).
+local function pairLines(text)
+  local out = {}
+  for line in text:gmatch("[^\n]+") do
+    if line:find("^DropsOf") or line:find("^SkinsInto") then out[#out + 1] = line end
+  end
+  return table.concat(out, "\n")
+end
+
+-- -- the stepped build ---------------------------------------------------------------------------
+
+test("foreverdb step: PrepareIndexesStep is a member, and a step of one entry finishes over many calls", function()
+  assertEqual(type(fdbLib.PrepareIndexesStep), "function")
+  with({ loaded = true }, function()
+    local calls = stepAll(0)
+    assertTrue(calls > #CREATURES, "a budget of 0 is one entry a call: " .. calls .. " calls")
+    local s, overall = fdbLib.IndexStatus()
+    for name, e in pairs(s) do
+      assertTrue(e.built, name); assertTrue(e.current, name); assertFalse(e.pending, name)
+      assertTrue(e.steps > 1 or e.rows <= 1, name .. " was built over several steps")
+    end
+    assertFalse(overall.pending); assertTrue(overall.stepping)
+    assertEqual(select("#", fdbLib.PrepareIndexesStep(0)), 2, "exactly two values")
+    assertTrue((fdbLib.PrepareIndexesStep(0)), "done stays done")
+  end)
+end)
+
+test("foreverdb step: the stepped answers are exactly the synchronous ones, base and Full", function()
+  local sync, syncFull, stepped, steppedFull
+  with({ full = "present" }, function()
+    fdbLib.PrepareIndexes(); sync = answers()
+    fdbLib.LoadFull(); fdbLib.PrepareIndexes(); syncFull = answers()
+  end)
+  with({ full = "present", loaded = true }, function()
+    stepAll(0); stepped = answers()
+    fdbLib.LoadFull(); stepAll(0); steppedFull = answers()
+    assertEqual(fdbLib.IndexStatus().drops.origin, "full")
+  end)
+  assertEqual(stepped, sync, "over the base")
+  assertEqual(steppedFull, syncFull, "over Full")
+  assertTrue(sync ~= syncFull, "the fixture's Full changes an answer")
+end)
+
+test("foreverdb step: with a clock, a step stops once its budget is spent and the costs are measured", function()
+  with({ loaded = true, clock = true }, function()
+    local now = 0
+    mocks.debugprofilestop = function() now = now + 10; return now end
+    local calls = stepAll(1)
+    assertTrue(calls > 1, "a clock past the budget ends the step: " .. calls .. " calls")
+    local d = fdbLib.IndexStatus().drops
+    assertTrue(type(d.ms) == "number" and d.ms > 0, "measured with debugprofilestop")
+    assertTrue(d.kb >= 0); assertEqual(d.rows, 6); assertEqual(d.origin, "base")
+  end)
+  with({ loaded = true, clock = true }, function()
+    assertEqual(stepAll(1000), 1, "a frozen clock never spends the budget: one call builds all")
+  end)
+end)
+
+test("foreverdb step: a combat lockdown advances nothing and keeps the progress", function()
+  local straight
+  with({ loaded = true }, function()
+    stepAll(0)
+    straight = fdbLib.IndexStatus().drops.steps
+  end)
+  with({ loaded = true }, function()
+    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
+    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
+    assertTrue(fdbLib.IndexStatus().drops.pending, "drops is mid-build")
+    inCombat(function()
+      for _ = 1, 3 do
+        local done, reason = fdbLib.PrepareIndexesStep(0)
+        assertFalse(done); assertEqual(reason, "combat")
+      end
+      assertTrue(fdbLib.IndexStatus().drops.pending, "the build is kept in combat")
+      assertFalse(fdbLib.IndexStatus().drops.built)
+    end)
+    stepAll(0)
+    assertEqual(fdbLib.IndexStatus().drops.steps, straight, "resumed where it stopped, not restarted")
+  end)
+end)
+
+test("foreverdb step: loading Full mid-build restarts that build on Full's tables", function()
+  with({ full = "present", loaded = true }, function()
+    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
+    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
+    assertTrue(fdbLib.IndexStatus().drops.pending)
+    assertTrue(fdbLib.LoadFull())
+    stepAll(0)
+    local s = fdbLib.IndexStatus()
+    assertEqual(s.drops.origin, "full"); assertEqual(s.skins.origin, "full"); assertEqual(s.vendors.origin, "full")
+    local rows, origin = fdbLib.DropsOf(I.wanderer)
+    assertEqual(#rows, 1); assertEqual(rows[1].id, I.ore); assertEqual(origin, "full")
+  end)
+end)
+
+-- -- the lookups once a host steps ---------------------------------------------------------------
+
+test("foreverdb step: once a host steps, a lookup before any build answers unavailable and builds nothing", function()
+  with({ loaded = true }, function()
+    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
+    local rows, origin = fdbLib.DropsOf(I.gnoll)
+    assertNil(next(rows)); assertNil(origin, "cannot say now")
+    assertNil(next((fdbLib.VendorItems(I.vendor)))); assertNil(next(fdbLib.QuestsOf(I.gnoll)))
+    assertNil(next(fdbLib.SearchNPCs("fixture"))); assertNil(next(fdbLib.SearchQuests("fixture")))
+    assertEqual(fdbLib.SearchNPCs(tostring(I.stalker))[1].id, I.stalker, "the id row still answers")
+    for name, e in pairs(fdbLib.IndexStatus()) do assertFalse(e.built, name .. " built by a lookup") end
+    stepAll(0)
+    assertEqual(#(fdbLib.DropsOf(I.gnoll)), 3, "answers once the steps built it")
+  end)
+end)
+
+test("foreverdb step: while Full's rebuild steps, the lookups answer from the base's index", function()
+  with({ full = "present", loaded = true }, function()
+    stepAll(0)
+    local before = answers()
+    assertTrue(fdbLib.LoadFull())
+    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
+    local s, overall = fdbLib.IndexStatus()
+    assertTrue(s.drops.built); assertFalse(s.drops.current); assertTrue(s.drops.pending)
+    assertTrue(s.quests.current, "quests reads no Full table"); assertTrue(overall.pending)
+    local rows, origin = fdbLib.DropsOf(I.kobold)
+    assertEqual(#rows, 1); assertEqual(rows[1].id, I.blade); assertEqual(origin, "base", "the base's index")
+    assertNil(next((fdbLib.DropsOf(I.wanderer))), "Full's row is not seen yet")
+    assertEqual(pairLines(answers()), pairLines(before), "every drop and skin answer is the base index's")
+    assertTrue(fdbLib.IndexStatus().drops.pending, "no lookup finished or replaced the build")
+    stepAll(0)
+    rows, origin = fdbLib.DropsOf(I.kobold)
+    assertEqual(rows[1].id, I.ore); assertEqual(rows[2].id, I.blade); assertEqual(origin, "full")
+    s, overall = fdbLib.IndexStatus()
+    assertTrue(s.drops.current); assertFalse(s.drops.pending); assertFalse(overall.pending)
+  end)
+end)
+
+test("foreverdb step: once a host steps, a swapped table is not rebuilt by a lookup", function()
+  with({ loaded = true }, function(fake)
+    stepAll(0)
+    local swapped = {}
+    for k, v in pairs(fake.data.drop) do swapped[k] = v end
+    swapped[I.pebble] = { I.kobold, 5000 }
+    fake.data.drop = swapped
+    assertEqual(#(fdbLib.DropsOf(I.kobold)), 1, "the index built before the swap answers")
+    assertFalse(fdbLib.IndexStatus().drops.current)
+    stepAll(0)
+    assertEqual(fdbLib.DropsOf(I.kobold)[1].id, I.pebble, "the steps rebuild it")
+  end)
+end)
+
+test("foreverdb step: PrepareIndexes still builds in one go after a host stepped", function()
+  with({ loaded = true }, function()
+    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
+    assertTrue(fdbLib.IndexStatus().drops.pending)
+    assertTrue((fdbLib.PrepareIndexes()))
+    local s, overall = fdbLib.IndexStatus()
+    for name, e in pairs(s) do
+      assertTrue(e.current, name); assertFalse(e.pending, name); assertEqual(e.steps, 1, name)
+    end
+    assertFalse(overall.pending)
+    assertTrue((fdbLib.PrepareIndexesStep(0)), "nothing left to step")
+  end)
+end)
+
+test("foreverdb step: a host that never steps keeps the build-on-first-use behavior", function()
+  with({ loaded = true }, function()
+    assertEqual(#(fdbLib.DropsOf(I.gnoll)), 3)
+    local s, overall = fdbLib.IndexStatus()
+    assertTrue(s.drops.built); assertTrue(s.drops.current); assertEqual(s.drops.steps, 1)
+    assertFalse(s.vendors.built); assertTrue(overall.pending); assertFalse(overall.stepping)
+  end)
+end)
+
+-- -- the never-load guarantee --------------------------------------------------------------------
+
+test("foreverdb step: PrepareIndexesStep never loads ForeverDB", function()
+  with({}, function(fake)
+    local done, reason = fdbLib.PrepareIndexesStep(1000)
+    assertFalse(done); assertEqual(reason, "unloaded"); assertEqual(fake.loads, 0)
+    local s, overall = fdbLib.IndexStatus()
+    assertFalse(s.drops.current); assertFalse(overall.pending, "nothing can be pending unloaded")
+    assertEqual(fake.loads, 0, "IndexStatus loads nothing")
+    fake.loadNow()
+    assertEqual(stepAll(1000), 1, "another addon loaded it: the steps run")
+    assertEqual(fake.loads, 0)
+  end)
+  for _, opts in ipairs({ { preset = "missing" }, { preset = "present", client = "retail" } }) do
+    with(opts, function(fake)
+      local done, reason = fdbLib.PrepareIndexesStep(1000)
+      assertFalse(done); assertEqual(reason, opts.client == "retail" and "client" or "missing")
+      assertEqual(fake.loads, 0)
+    end)
+  end
+  with({ preset = "reshaped" }, function(fake)
+    fdbLib.Available()
+    assertEqual(fake.loads, 1)
+    assertEqual(select(2, fdbLib.PrepareIndexesStep(1000)), "reshaped", "Available()'s kept reason")
+  end)
+end)
+
+test("foreverdb step: an unloaded ForeverDB answers before a combat lockdown, and combat before work", function()
+  with({}, function()
+    inCombat(function() assertEqual(select(2, fdbLib.PrepareIndexesStep(1000)), "unloaded") end)
+  end)
+  with({ loaded = true }, function()
+    inCombat(function() assertEqual(select(2, fdbLib.PrepareIndexesStep(1000)), "combat") end)
+    for name, e in pairs(fdbLib.IndexStatus()) do assertFalse(e.pending, name .. " started in combat") end
+  end)
+end)
+
+-- -- the packed entries --------------------------------------------------------------------------
+
+local BIG    = 2 ^ 37 - 1   -- the largest item id packed as a number
+local HUGE   = 2 ^ 37       -- the first kept as a table
+local ODD    = 990150.5     -- a fractional id, kept as a table
+
+test("foreverdb step: a packed entry gives back the item, the rate and its origin exactly", function()
+  local D = FDB.fixture()
+  D.drop[BIG]  = { I.mentor, 10000 }
+  D.drop[HUGE] = { I.mentor, 1 }
+  D.drop[ODD]  = { I.mentor, 2.5 }
+  D.drop[990151] = { I.mentor, 0, I.artisan, 10001, I.artisan, -3 }
+  D.drop[990152] = { I.artisan, 9999 }
+  local F = { drop = { [990152] = { I.mentor, 7 } } }
+  for _, mode in ipairs({ "sync", "step" }) do
+    with({ data = D, full = "present", fullData = F, loaded = true }, function()
+      assertTrue(fdbLib.LoadFull())
+      if mode == "step" then stepAll(0) else fdbLib.PrepareIndexes() end
+      local rows, origin = fdbLib.DropsOf(I.mentor)
+      local got = {}
+      for _, r in ipairs(rows) do got[#got + 1] = string.format("%.17g", r.id) .. "@" .. tostring(r.chance) end
+      assertEqual(table.concat(got, " "), table.concat({
+        string.format("%.17g", BIG) .. "@1", "990152@0.0007", string.format("%.17g", ODD) .. "@0.00025",
+        string.format("%.17g", HUGE) .. "@0.0001", "990151@nil",
+      }, " "), mode .. ": every value exact, ordered by chance")
+      assertEqual(origin, "full", mode .. ": the Full row's origin")
+      rows, origin = fdbLib.DropsOf(I.artisan)
+      assertEqual(#rows, 2, mode .. ": the base's 990152 row is replaced by Full's")
+      assertNil(rows[1].chance); assertNil(rows[2].chance, mode .. ": 10001 and -3 are unknown rates")
+      assertEqual(origin, "base", mode .. ": base rows only")
+    end)
+  end
+end)
