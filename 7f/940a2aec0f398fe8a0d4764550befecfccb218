@@ -1,0 +1,1 @@
+NS-FIX-2 review (wf_e6384502-698, independent read-only agent, 2026-12-18): no LibKa0s findings. Lead re-ran: lua tests/run.lua 6499/0/4, luacheck 0/0 in 510 files; local tag v1.136.0 at 7f940a2a (not on origin); ItemSearch's vendored payload equals it (callout pruned).
