@@ -1,0 +1,1 @@
+NS-REV3 (2026-12-19): independent review of NS-FIX-7 (Pawn no-data settles at once; retry bounded 4 links / 4 ms per tick): no finding. Lead re-ran: 6514/0/4, luacheck 0/0 (511 files); tag v1.136.0 local at 3fe65d11.
