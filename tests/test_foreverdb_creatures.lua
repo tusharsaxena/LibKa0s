@@ -372,6 +372,20 @@ test("foreverdb creatures: Full's vlim row replaces the base's", function()
   end)
 end)
 
+-- ForeverDB's `vendx[npc][item].s` is the purchase stack, not a stock limit: the shipped data has
+-- `s = 200` on arrows and `s = 5` on water, and the collector records `{ price, stack, limit }` from
+-- GetMerchantItemInfo. Only `vlim` limits an item, so a `vendx` row with no `vlim` row is unlimited.
+test("foreverdb creatures: a vendx row with no vlim row is a stack, never a limit", function()
+  with({ full = "present", fullLoaded = true }, function()
+    local rows = fdbLib.VendorItems(I.trainer)
+    local ore
+    for _, r in ipairs(rows) do if r.id == I.ore then ore = r end end
+    assertTrue(ore ~= nil, "Full's vend names the trainer for the ore")
+    assertEqual(ore.price, 45); assertEqual(ore.priceOrigin, "vendx"); assertEqual(ore.stack, 3)
+    assertFalse(ore.limited, "vendx's s is no stock"); assertNil(ore.stock); assertNil(ore.restock)
+  end)
+end)
+
 -- -- QuestsOf -------------------------------------------------------------------------------------
 
 test("foreverdb creatures: QuestsOf gives, ends, kill and drop, by quest then relation", function()

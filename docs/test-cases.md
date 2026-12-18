@@ -781,7 +781,7 @@ Total.
 - foreverdb spots: LoadFull with Full already loaded by another addon loads nothing
 - foreverdb spots: Status carries the Full state and cost, and never loads
 
-### test_foreverdb_creatures.lua (27)
+### test_foreverdb_creatures.lua (28)
 
 - foreverdb creatures: minor 1 pairs on the shell's minor and registers its members
 - foreverdb creatures: a shell without the seam gets no creature members
@@ -803,6 +803,7 @@ Total.
 - foreverdb creatures: VendorItems reads vend, prices, stacks and limits
 - foreverdb creatures: VendorItems falls back to iprice and adds the vendor's own price rows
 - foreverdb creatures: Full's vlim row replaces the base's
+- foreverdb creatures: a vendx row with no vlim row is a stack, never a limit
 - foreverdb creatures: QuestsOf gives, ends, kill and drop, by quest then relation
 - foreverdb creatures: QuestsOf reads qx's creature objectives and its drop relation
 - foreverdb creatures: a quest with no quest row is still answered, its title nil
@@ -7468,7 +7469,7 @@ Total.
 | test_foreverdb.lua | 35 |
 | test_foreverdb_lookups.lua | 24 |
 | test_foreverdb_spots.lua | 21 |
-| test_foreverdb_creatures.lua | 27 |
+| test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_npc_rows.lua | 14 |
 | test_recipes.lua | 11 |
 | test_verdict.lua | 8 |
@@ -7752,4 +7753,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6486** |
+| **Total** | **6487** |

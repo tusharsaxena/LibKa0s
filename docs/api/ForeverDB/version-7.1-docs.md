@@ -160,7 +160,7 @@ is private, for tests, and a host never calls it.
 | `Quest` | `quest[id] = { title, level, minLevel }`; `qg[id]` and `qe[id] = { "c<id>", "o<id>", ... }` → `givers`, `enders` (`c` a creature, `kind = "npc"`; `o` an object, `kind = "object"`; any other entry skipped) |
 | `ItemSources` | `drop[id]`, `odrop[id]`, `idrop[id] = { sourceId, chancePer10000, ... }`; `vend[id] = { npcId, ... }`; `world[id]`. `chance` is the per-10000 figure over 10000, and nil (the rate unknown) unless it is above 0 and at most 10000. From version 5 the four source rows are ForeverDB_Full's where Full is loaded and has one (`world` is the base's); `vendorInfo`'s `stock` is `vendx[npc][item].s` and its `price` `VendorPriceAt`'s |
 | `VendorPrice` | `vend[item]` × `VendorPriceAt(npc, item)` for each vendor |
-| `VendorPriceAt` | `vendx[npc] = { [item] = { p = price, s = stock, r = { requirement, ... } } }` → `p` (`s` is read by `ItemSources`' `vendorInfo` from version 5; `r` is not read); each entry ForeverDB_Full's where Full is loaded and has one, from version 5; else `vp[npc][item] = { price, seen }` → `price`. A price that is not a number, or is negative, is no answer from that table |
+| `VendorPriceAt` | `vendx[npc] = { [item] = { p = price, s = stack, r = { requirement, ... }, u = usable } }` → `p` (`s` is the purchase stack, how many one purchase gives: ForeverDB ships `s = 200` on arrows and `s = 5` on water. `ItemSources`' `vendorInfo` reads it as a stock limit from version 5, a misreading; see *Item sources*. `r` and `u` are not read); each entry ForeverDB_Full's where Full is loaded and has one, from version 5; else `vp[npc][item] = { price, stack }` → `price`. A price that is not a number, or is negative, is no answer from that table |
 | `Spots` | ForeverDB_Full's `spz[key]` (when loaded), else `spm[key]`, both `{ [uiMap] = { x, y, x, y, ... } }` on 0..1000 with `key` `"c<id>"` or `"o<id>"` → each pair becomes a named point `{ x = x / 1000, y = y / 1000 }`, a pair with either value outside 0..1000 skipped; else `spw[key] = { { continent, worldX, worldY, worldX, worldY, ... }, ... }` (a list of runs), each point through `WorldToMap` |
 | `WorldToMap` | `umaa[assignment] = { uiMap, continent, areaID, uiMinX, uiMinY, uiMaxX, uiMaxY, minX, minY, minZ, maxX, maxY, maxZ }` (positions 10 and 13, the Z bounds, are not read); `zbord[areaID] = { c = continent, m = { { x, y, x, y, ... }, ... } }` on the zone's 0..1000 map scale |
 | `FullStatus`, `LoadFull` | `C_AddOns.DoesAddOnExist`, `GetAddOnInfo`, `IsAddOnLoaded` and `LoadAddOn` for `"ForeverDB_Full"`; the `ForeverDBFull` global |
@@ -317,6 +317,10 @@ this library made (a reshaped one included), and nil before one or when another 
   `{ id = npcID, limited = bool, stock = n | nil, price = copper | nil }`. `stock` is the vendor's
   `vendx[npc][item].s` when that is a number of 1 or more (anything else, a 0 among them, is no
   limit), `limited` is whether there is a `stock`, and `price` is `VendorPriceAt(npc, item)`'s price.
+  **Known limitation:** ForeverDB's `vendx` `s` is the purchase stack, not a stock limit (the
+  limit is `vlim`'s count, which `VendorItems` reads), so `vendorInfo` reports an item sold in stacks
+  as limited to its stack size (arrows as `stock = 200`). The answer is unchanged in version 7.1;
+  `VendorItems` is the reading to trust for `stack` and `stock`.
 - `worldMinLevel`: the minimum level of a world drop, or nil.
 - `origin` (version 5): `"full"` when any of `drop`, `odrop`, `idrop` or `vend` was read from
   ForeverDB_Full's row, else `"base"`. Full not loaded is always `"base"`, and so is Full loaded
