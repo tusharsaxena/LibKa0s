@@ -56,9 +56,9 @@ After every Item Search window over a creature, the owner's `[TIMING]` log showe
 - Tests: `tests/test_verdict_score_retry.lua` (new, ten cases, invented items): the no-stat drop and worn item settling at once on both clients, a drop with stats still waiting, the per-tick count and time budget, settled links told once, no re-judging of a link Pawn has not read, and no re-queue of a given-up link until the gear moves. `tests/test_verdict_gear.lua` pins both minors.
 - **What a consumer owes:** nothing in code at the re-vendor; a suite pinning `VerdictGear` 2 or `VerdictScore` 1 re-pins them, and one that counted a retry pass of many links in a single tick counts ticks. Ka0s Item Search and Ka0s Drop Watcher take it with the next re-vendor.
 
-Release gate (`docs/automated-tests/20261218-232151/`, re-run for NS-FIX-5; the earlier records, `20261218-105958` and `20261218-173016` (NS-FIX-2), stay frozen): lint pass, 0/0 in 510 files;
-tests pass, 6508 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
-SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four; the index builds' offline figures are in the `ANALYSIS.md` of `20261218-173016` (NS-FIX-2) and `20261218-232151` (NS-FIX-5).
+Release gate (`docs/automated-tests/20261219-005258/`, re-run for NS-FIX-7; the earlier records, `20261218-105958`, `20261218-173016` (NS-FIX-2) and `20261218-232151` (NS-FIX-5), stay frozen): lint pass, 0/0 in 511 files;
+tests pass, 6518 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four; the index builds' offline figures are in the `ANALYSIS.md` of `20261218-173016` (NS-FIX-2) and `20261218-232151` (NS-FIX-5), and what the bounded score retry costs a tick in `20261219-005258` (NS-FIX-7).
 
 Preview and simulation re-look: Not applicable — the release moved only `ForeverDB.lua` (7), `VerdictScore.lua` (2) and `VerdictGear.lua` (3) and added `ForeverDBCreatures.lua` (1); `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua` (`W.TestStrip`) did not move, no commit since v1.135.0 touched them or their suites, and no host's scenarios or test-mode strips are affected.
 
