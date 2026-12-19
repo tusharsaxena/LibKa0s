@@ -77,8 +77,8 @@ Versions in this block: `LibKa0s-ForeverDB-1.0` key **8.2.1** (ForeverDB minor 8
 - **LibKa0s#152's acceptance is not met by the library alone.** Its target is the offline cost per gear item down by at least half; Pawn calls per judged item fell 4.0 -> 2.6 with a talent tree and 11.0 -> 7.6 without (35% and 31%). What is left is the drop's own Pawn reads (`evaluate.scorer.drop`: its item data and, with no tree, a value on every class scale), which a kept scorer cannot save on a drop judged once. The in-game check against some 8 ms a badge is the owner's smoke; #152 is not closed on this change.
 - **What a consumer owes:** at the re-vendor, re-pin a suite pinning `ForeverDBCreatures` 1 or a frozen clock's stepped build at two calls; nothing to adopt.
 
-Release gate (`docs/automated-tests/20261219-222452/`): lint pass, 0/0 in 531 files;
-tests pass, 6634 tests, 0 failed; perf pass, 10 scenarios; complexity pass,
+Release gate (`docs/automated-tests/20261219-232740/`, re-run for PL-LK-R; the first record, `20261219-222452`, stays frozen): lint pass, 0/0 in 531 files;
+tests pass, 6638 tests, 0 failed; perf pass, 10 scenarios; complexity pass,
 0 over CCN 15.
 
 Preview and simulation re-look: Current — `Widgets.lua` moved 33 -> 34 only because `W.SearchBox` peeled to `WidgetsSearchBox.lua` (`ebb73e1d`, PL-LK-148); no line of `W.TestStrip`, its flavors or its docking changed, `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` and `tests/test_widgets_teststrip*.lua` are unchanged and green, and no host's scenarios or test-mode strips are affected.
