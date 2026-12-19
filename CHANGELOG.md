@@ -69,6 +69,12 @@ Versions in this block: `LibKa0s-ForeverDB-1.0` key **8.1.1** (ForeverDB minor 8
 - Tests: `tests/test_verdict_judge_cache.lua` (new, eleven cases); `tests/test_verdict_gear.lua` re-pins VerdictGear 4 and VerdictScore 3.
 - **What a consumer owes:** at the re-vendor, re-pin a suite pinning VerdictGear 3 or VerdictScore 2. A suite that changes a stand-in Pawn's value for an item already judged, on the same snapshot, now reads the kept value: rebuild the snapshot (`RefreshGear`) between. Nothing to adopt; Item Search's `badges in view` line and Drop Watcher's group-loot judge get the saving as they are, and a host perf capture shows the split.
 
+Release gate (`docs/automated-tests/20261219-222452/`): lint pass, 0/0 in 531 files;
+tests pass, 6634 tests, 0 failed; perf pass, 10 scenarios; complexity pass,
+0 over CCN 15.
+
+Preview and simulation re-look: Current — `Widgets.lua` moved 33 -> 34 only because `W.SearchBox` peeled to `WidgetsSearchBox.lua` (`ebb73e1d`, PL-LK-148); no line of `W.TestStrip`, its flavors or its docking changed, `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` and `tests/test_widgets_teststrip*.lua` are unchanged and green, and no host's scenarios or test-mode strips are affected.
+
 ## v1.136.0 — 2026-12-18
 
 Opened 2026-12-18 on `feat/2026-12-18-npc-search`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-18-NPC_SEARCH/` (NPC Search, ItemSearch#10), item `NS-LK-01`. This block is written ahead of the release (`docs/releasing.md` step 4); `NS-LK-REL` dates it and adds the release gate and the re-look.
