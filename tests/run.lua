@@ -103,6 +103,10 @@ _G.LK_TEST.skinSwitchFacts = Kit.skinSwitch   -- tests/test_kit_skin_switch.lua 
 -- missing-globals gate leaves it out and reads the payload under LibKa0s/.
 Kit.clientGlobals = { skip = { "testkit/", "tools/" } }
 
+-- The same tooling stays out of the ForeverDB load gate: the kit's ForeverDB fake defines a LoadAddOn,
+-- and nothing under testkit/ or tools/ ships.
+Kit.foreverdbLoads = { skip = { "testkit/", "tools/" } }
+
 Kit.run{
   dir = "tests/",
   suites = {
@@ -122,7 +126,7 @@ Kit.run{
     "test_mock_base", "test_mock_ace", "test_mock_record", "test_mock_events", "test_mock_resize", "test_mock_client", "test_mock_lines", "test_mock_bindings", "test_mock_layers", "test_mock_paint", "test_mock_screen", "test_mock_foreverdb",
     "test_surface_parity",
     "test_versioning", "test_api_page_integrity", "test_kitsync", "test_prose", "test_lintconfig",
-    "test_register", "test_kit_inventory", "test_kit_eol", "test_kit_prose", "test_kit_runner", "test_kit_vendor_sync", "test_kit_skin_values", "test_kit_skin_switch", "test_kit_client_globals", "test_kit_toc_paths",
+    "test_register", "test_kit_inventory", "test_kit_eol", "test_kit_prose", "test_kit_runner", "test_kit_vendor_sync", "test_kit_skin_values", "test_kit_skin_switch", "test_kit_client_globals", "test_kit_toc_paths", "test_kit_perf_budget", "test_kit_foreverdb_loads",
     -- Shipped in the kit, so every consumer inherits the gate instead of re-typing it; the
     -- inventory assertion goes red in any repo that vendors it and leaves it undeclared.
     -- Declared by the PAIR (basename, directory) from kit revision 25: a bare name here wires
@@ -145,5 +149,8 @@ Kit.run{
     -- and its self-test runs; this repo has no root TOC, so its live case is a skip carrying that
     -- reason, and tests/test_kit_toc_paths.lua drives the check over fixtures.
     { name = "test_toc_paths", dir = "tests/_kit/" },
+    -- The ForeverDB load gate (kit revision 78, LibKa0s#150): the live run reads this repo's payload, and
+    -- LibKa0s/ForeverDB.lua's two loads, the gate itself, are its one row in tests/foreverdb_loads_allow.lua.
+    { name = "test_foreverdb_loads", dir = "tests/_kit/" },
   },
 }

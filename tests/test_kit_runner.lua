@@ -279,6 +279,45 @@ test("runner perf: a wide row with a word past the iteration count is not a scen
   assertTrue(section:find("`total`", 1, true) == nil, "the prose row stays out of the table:\n" .. section)
 end)
 
+test("runner perf: budget lines are counted, tabled and summed into the Perf cell", function()
+  -- red under: kit revision 77, whose runner read no `budget:` line, so a host's frame-budget checks
+  -- reached no record (LibKa0s#149, kit revision 78)
+  local out, code, read = perfRun{
+    "Fixture offline perf", "",
+    "scenario            iters      ms/iter     api/iter   bytes/iter",
+    "alpha                 100      0.01000          1.0         12.5",
+    "",
+    "budget: mainOpen open ok ms=12.000/100 bytes=4096/5000 api=3/4",
+    "budget: tabGear transition OVER ms=40.000/32 bytes=100 rows=25/=25 over=ms",
+    "budget: 2 checks, 1 over (factor 2)" }
+  assertEqual(code, 0, out)
+  assertTrue(out:find("1 scenarios, budgets 1/2 within", 1, true) ~= nil, "the console sums them: " .. out)
+  assertTrue((read.manifest or ""):find('"budgets": { "checked": 2, "over": 1 }', 1, true) ~= nil,
+    "manifest: " .. tostring(read.manifest))
+  local results = read["docs/automated-tests/RESULTS.md"] or ""
+  assertTrue(results:find("| pass (budgets 1/2) |", 1, true) ~= nil, "the row's Perf cell: " .. results:sub(1, 1500))
+  local section = perfSection(results)
+  assertTrue(section:find("**Frame budgets: 1 of 2 checks within budget**", 1, true) ~= nil, section)
+  local want = "| Check | Kind | Result | Figures |\n|---|---|---|---|\n"
+    .. "| `mainOpen` | open | ok | `ms=12.000/100 bytes=4096/5000 api=3/4` |\n"
+    .. "| `tabGear` | transition | **OVER** | `ms=40.000/32 bytes=100 rows=25/=25 over=ms` |\n"
+  assertTrue(section:find(want, 1, true) ~= nil, "one row a check, the closing summary left out:\n" .. section)
+  assertTrue(section:find("`alpha`", 1, true) ~= nil, "the scenario table is still there")
+end)
+
+test("runner perf: a host that prints no budget line records the bare status, as before", function()
+  local out, code, read = perfRun{
+    "scenario            iters      ms/iter     api/iter   bytes/iter",
+    "alpha                 100      0.01000          1.0         12.5", "" }
+  assertEqual(code, 0, out)
+  assertTrue(out:find("budgets", 1, true) == nil, "no budget words on the console: " .. out)
+  assertTrue((read.manifest or ""):find('"budgets": { "checked": 0, "over": 0 }', 1, true) ~= nil,
+    "manifest: " .. tostring(read.manifest))
+  local results = read["docs/automated-tests/RESULTS.md"] or ""
+  assertTrue(results:find("| pass | ", 1, true) ~= nil, "the bare Perf cell: " .. results:sub(1, 1500))
+  assertTrue(perfSection(results):find("Frame budgets", 1, true) == nil, "no budget paragraph")
+end)
+
 test("runner complexity: empty watch-list tables print their header rows, then 'None.'", function()
   -- red under: revision 25's fn_table/band_table early `printf 'None.'` exits (no header), and
   -- revisions 26 to 29's header with nothing under it (ATS-20)

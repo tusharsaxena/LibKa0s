@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Payload | `testkit/`, the files [version 76](version-76-docs.md) lists |
+| Payload | `testkit/`, the files [version 76](version-76-docs.md) lists, plus `perf_budget.lua`, `foreverdb_loads.lua` and `test_foreverdb_loads.lua` |
 | Version | **78** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.137.0 |
@@ -16,9 +16,13 @@
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `78` |
 
-Everything revision 77 describes is unchanged here except what follows. One file changes,
-`mock_foreverdb.lua`, and `Kit.VERSION` is 78. No member is added to the kit table or to the fake's
-handle, and no fixture row changes.
+Everything revision 77 describes is unchanged here except what follows. `Kit.VERSION` is 78.
+`mock_foreverdb.lua`'s comments change (LibKa0s#146); three files are added and two change for the
+frame budgets and the ForeverDB load gate (LibKa0s#149, #150; `PL-LK-KIT`, the same unreleased
+revision, so no second bump): `perf_budget.lua` and `foreverdb_loads.lua` with
+`test_foreverdb_loads.lua` are new, `inventory.lua` gains one gate-rule row, and
+`run-automated-tests.sh` reads the budget lines. No member is added to the kit table or to the
+fake's handle, and no fixture row changes.
 
 ## What changed
 
@@ -37,7 +41,61 @@ restock = 3600` (its `vlim` row) and `stack = 5` (its `vendx` `s`); for the trai
 
 `tests/test_foreverdb_lookups.lua` reads it, and `tests/test_kit_inventory.lua` pins revision 78.
 
+### Frame-budget helpers for `tests/perf.lua` (`perf_budget.lua`, new, LibKa0s#149)
+
+A helper a host's `tests/perf.lua` loads with `dofile("tests/_kit/perf_budget.lua")`; no suite loads
+it. It checks a window's first open, a repaint, a transition and stepped work against the owner's
+budgets of 2026-12-19 (`performance-§13`).
+
+| Member | What it is |
+|---|---|
+| `PB.BUDGETS` | `{ open = 50, transition = 16, repaint = 16, frame = 16, step = 5 }`, ms. The same figures LibKa0s-DebugLog-1.0 publishes as `FRAME_BUDGETS` |
+| `PB.FACTOR` | `2`, the machine factor wall clock is judged with (Item Search's "twice the step budget"). `KA0S_PERF_FACTOR=<n>` or `PB.new{ factor }` widens it; it must be at least 1 |
+| `PB.MAX_STEPS` | `100000`, the default `maxSteps` of a stepped check |
+| `PB.countCalls(mocks)` | Wraps every string-keyed function the mock set publishes (not `__`-prefixed, not `LibStub`) and every function member of a `C_*` table so each call counts; answers `{ count, reset, restore }`. Frame methods are not counted, as in every addon's `api/iter` |
+| `PB.new(opts)` | A budget run. `opts.factor`, `opts.counters` (name -> running total, sampled around each iteration), and the test seams `clock` (ms), `heap` (KB), `gc`, `print`, `getenv` |
+| `PB.line(rec)` | The one line a check prints |
+| `B:check(kind, name, fn, spec)` | Runs `fn` `spec.iters` times (default 1), `spec.setup` untimed before each, a full collection and the collector stopped around each. Records the LARGEST ms, bytes (gross) and counter deltas; `rows` is the `rows` counter's delta, else a number `fn` answers. Judges ms against `spec.budget` (default the kind's) x factor, and each figure against `spec.ceilings` (at most) and `spec.exact` (equal). A ceiling on a figure not measured, an unknown kind or a raising `fn` raises |
+| `B:open`, `B:transition`, `B:repaint`, `B:frame` | `B:check` with that kind |
+| `B:stepped(name, step, spec)` | `spec.start` untimed, then `step(budgetMs)` until it answers true. The largest step against the step budget x factor; `steps`, the whole run's `bytes` and the counters' deltas are its figures; `rec.totalMs` the sum. Past `spec.maxSteps` it raises |
+| `B:results()`, `B:overCount()` | The records so far (`name, kind, ok, ms, limit, budget, factor, figures, ceilings, exact, over`), for the host's JSON; how many went over |
+| `B:finish(noExit)` | Prints `budget: <n> checks, <n> over (factor <f>)`; on a breach names each on stderr and exits 1, or answers the count with `noExit` |
+
+Each check prints `budget: <name> <kind> <ok|OVER> ms=<largest>/<limit> <figure>=<n>[/<ceiling>|/=<exact>] ...`
+and, when over, `over=<figures>`.
+
+### The ForeverDB load gate (`test_foreverdb_loads.lua`, `foreverdb_loads.lua`, new, LibKa0s#150)
+
+A kit suite (`performance-§14`; `Kit.__kitGateRule.test_foreverdb_loads`): no tracked `.lua` outside
+`libs/` and `tests/` calls a function whose name ends `LoadAddOn` (or a local alias of one, or passes
+one to `pcall`) on ForeverDB, ForeverDB_Full, ForeverDB_Locales or any `ForeverDB_<Part>`, by
+literal, or by a computed name in a file that names ForeverDB in a string literal. Comments,
+definitions, mentions and other addons are not findings. Three cases: the live scan, the allowlist's
+rows (a path and a reason each, and none stale), and a planted load the scanner must flag.
+
+`foreverdb_loads.lua`: `FL.SKIP`, `FL.isLarge(name)`, `FL.scanFile(path, src)`, `FL.scan(files)`,
+`FL.format(hit)`, `FL.judge(found, allow)` (unexcused, malformed, stale), `FL.collect(root, skip)`
+and `FL.allowlist(path)`. Facts: `Kit.foreverdbLoads = { root, allow, skip }`; the allowlist is
+`tests/foreverdb_loads_allow.lua`, `{ { path, reason } }`, a path being a file or a folder ending `/`.
+
+### The runner records the budget checks (`run-automated-tests.sh`)
+
+Every `budget: <name> <kind> <ok|OVER>` line of `tests/perf.lua`'s output is counted. The console's
+perf line adds `budgets K/M within`; `manifest.json`'s `suites.perf` gains `budgets = { checked,
+over }` (0 and 0 when none); the `RESULTS.md` row's Perf cell reads `pass (budgets K/M)`, a field in
+the existing cell so no file on disk is widened; the Perf section adds *Frame budgets: K of M checks
+within budget* and a table, one row a check. A host that prints no budget line records what it
+recorded at revision 77.
+
+`tests/test_kit_perf_budget.lua`, `tests/test_kit_foreverdb_loads.lua` (new) and two cases in
+`tests/test_kit_runner.lua` drive these here; `tests/test_kit_inventory.lua` pins the gate rule.
+
 ## What a consumer owes
 
 The whole-folder copy of `tests/_kit/`, as at every revision. A suite that pins `KIT_VERSION` at 77
-re-pins it at 78. Nothing else is owed: no row, member or `NEEDS_*` floor moves.
+re-pins it at 78. The kit suite inventory now finds `test_foreverdb_loads.lua` in `tests/_kit/`, so
+every consumer's `tests/run.lua` adds `{ name = "test_foreverdb_loads", dir = "tests/_kit/" }` (or a
+`## Documented deviations` row declining it under `performance-§14`), and an addon that does load
+ForeverDB itself moves the load to LibKa0s-ForeverDB-1.0 or records it in
+`tests/foreverdb_loads_allow.lua`. `perf_budget.lua` is opt-in: an addon's `tests/perf.lua` adopts it
+in the rollout (a scenario per window). No member or `NEEDS_*` floor moves.

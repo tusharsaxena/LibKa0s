@@ -229,6 +229,7 @@ test("the rule each kit gate serves is written down", function()
   assertEqual(Kit.__kitGateRule.test_layout_cap, "layout-§1")
   assertEqual(Kit.__kitGateRule.test_lizard_sighted, "automated-tests-§3")
   assertEqual(Kit.__kitGateRule.test_toc_paths, "toc-file-§5")
+  assertEqual(Kit.__kitGateRule.test_foreverdb_loads, "performance-§14")
 end)
 
 -- documentation-§6 spells a citation `<section-file>-§<N>`, and a kit string is printed into a

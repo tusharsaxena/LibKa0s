@@ -7298,7 +7298,7 @@ Total.
 - prose scan-back: a restated kit folder in skipDirs that .pkgmeta ignores passes the refusal
 - prose lists: PUBLISHED_BRITISH == #BRITISH == 92 and PUBLISHED_ALLOWED == #ALLOWED == 33
 
-### test_kit_runner.lua (24)
+### test_kit_runner.lua (26)
 
 - runner perf: a performance-§12 register row records skip reason (2), in the manifest and RESULTS.md
 - runner perf: a library's root CLAUDE.md register is read when there is no docs/ARCHITECTURE.md
@@ -7310,6 +7310,8 @@ Total.
 - runner perf: five-column scenario rows are counted and tabled exactly as before
 - runner perf: a sixth numeric column is counted, and tabled under its own header
 - runner perf: a wide row with a word past the iteration count is not a scenario
+- runner perf: budget lines are counted, tabled and summed into the Perf cell
+- runner perf: a host that prints no budget line records the bare status, as before
 - runner complexity: empty watch-list tables print their header rows, then 'None.'
 - runner complexity: a table with rows does not also say 'None.'
 - runner complexity: the band table leaves out what Kit.layoutCap.exempt names, and says so
@@ -7503,6 +7505,31 @@ Total.
 - toc paths: the disk probe and the reader see this checkout
 - toc paths: this repository is tracked and has no root TOC, so the live gate is a skip here
 
+### test_kit_perf_budget.lua (12)
+
+- perf budget: the budgets are the owner's, and the default factor is 2
+- perf budget: an open within budget times the factor is ok, and prints one line
+- perf budget: past the budget times the factor is OVER, and the line says which figure
+- perf budget: ms is the largest iteration, never the mean
+- perf budget: a host's budget overrides the kind's
+- perf budget: bytes are gross with the collector stopped, judged strictly against a ceiling
+- perf budget: countCalls counts the client's functions and C_ members, and restores them
+- perf budget: rows come from a rows counter, else from the scenario's answer, and exact is exact
+- perf budget: a ceiling on a figure the check did not measure raises
+- perf budget: stepped work judges its largest step and counts its steps
+- perf budget: stepped work that never finishes raises, and finish counts the breaches
+- perf budget: finish exits 1 on a breach and 0 without one
+
+### test_kit_foreverdb_loads.lua (7)
+
+- foreverdb loads: the large addons are ForeverDB and every ForeverDB_<Part>
+- foreverdb loads: every spelling of a load with a literal name is found
+- foreverdb loads: a computed name counts only in a file that names ForeverDB
+- foreverdb loads: comments, other addons, definitions and mentions are not loads
+- foreverdb loads: a finding prints its file, line, call and reason
+- foreverdb loads: the allowlist excuses by path and reports bad and stale rows
+- foreverdb loads: this repo's only loads are the gate's own, recorded in the allowlist
+
 ### test_eol.lua (2)
 
 - eol: every tracked file carries the terminator .gitattributes declares for it
@@ -7583,6 +7610,12 @@ Total.
 
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
 
 ## Totals
 
@@ -7895,12 +7928,14 @@ Total.
 | test_kit_inventory.lua | 42 |
 | test_kit_eol.lua | 26 |
 | test_kit_prose.lua | 20 |
-| test_kit_runner.lua | 24 |
+| test_kit_runner.lua | 26 |
 | test_kit_vendor_sync.lua | 45 |
 | test_kit_skin_values.lua | 39 |
 | test_kit_skin_switch.lua | 54 |
 | test_kit_client_globals.lua | 16 |
 | test_kit_toc_paths.lua | 9 |
+| test_kit_perf_budget.lua | 12 |
+| test_kit_foreverdb_loads.lua | 7 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
@@ -7908,5 +7943,6 @@ Total.
 | test_skin_switch.lua | 19 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6607** |
+| **Total** | **6631** |
