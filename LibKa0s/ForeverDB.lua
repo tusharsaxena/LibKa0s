@@ -978,20 +978,77 @@ local function searchLimit(limit)
   return SEARCH_LIMIT
 end
 
---- The index positions whose name holds `needle` (plain find), prefix matches first, then
---- shorter names, then id (the index is in id order, so the position breaks the tie).
-local function matches(index, needle)
-  local hits, prefix = {}, {}
-  for i = 1, #index.ids do
-    local at = index.names[i]:find(needle, 1, true)
-    if at then hits[#hits + 1] = i; prefix[i] = at == 1 end
+--- Every index position whose name holds `needle`, as `pre, rest` (prefix hits, the others), in no
+--- set order. When `needle` holds the index's last needle (typing on), only the last needle's hits
+--- can match, so only they are scanned (PL-LK-X5); otherwise every name is. The answer is kept on
+--- the index as its last query, so a swapped database, which builds a new index, starts afresh.
+local function scan(index, needle)
+  local names, pre, rest = index.names, {}, {}
+  local last = index.lastQuery
+  last = last and needle:find(last.needle, 1, true) and last or nil
+  local lists = last and { last.pre, last.rest } or { false }
+  for _, list in ipairs(lists) do
+    for n = 1, list and #list or #names do
+      local i = list and list[n] or n
+      local at = names[i]:find(needle, 1, true)
+      if at == 1 then pre[#pre + 1] = i elseif at then rest[#rest + 1] = i end
+    end
   end
-  table.sort(hits, function(a, b)
-    if prefix[a] ~= prefix[b] then return prefix[a] end
-    if index.lens[a] ~= index.lens[b] then return index.lens[a] < index.lens[b] end
-    return a < b
-  end)
-  return hits
+  index.lastQuery = { needle = needle, pre = pre, rest = rest }
+  return pre, rest
+end
+
+--- Push `v` onto the max-heap `heap` bounded at `k` entries: kept while there is room, else in place
+--- of the largest when smaller.
+local function keepSmallest(heap, k, v)
+  local n = #heap
+  if n < k then
+    n = n + 1
+    heap[n] = v
+    while n > 1 do
+      local p = (n - n % 2) / 2
+      if heap[p] >= heap[n] then return end
+      heap[p], heap[n] = heap[n], heap[p]
+      n = p
+    end
+  elseif v < heap[1] then
+    heap[1] = v
+    local i = 1
+    while true do
+      local l, big = i * 2, i
+      if l <= n and heap[l] > heap[big] then big = l end
+      if l + 1 <= n and heap[l + 1] > heap[big] then big = l + 1 end
+      if big == i then return end
+      heap[i], heap[big] = heap[big], heap[i]
+      i = big
+    end
+  end
+end
+
+--- Append to `out` the `k` best positions of `list` (every one when `k` is nil or covers the list):
+--- shorter names first, then position. Each position is ranked by one number, length * width +
+--- position, so the order is a number compare; only the `k` kept are sorted.
+local function rankInto(index, list, k, out)
+  local lens, width = index.lens, #index.ids + 1
+  local keys = {}
+  if not k or k >= #list then
+    for n = 1, #list do keys[n] = lens[list[n]] * width + list[n] end
+  else
+    for n = 1, #list do keepSmallest(keys, k, lens[list[n]] * width + list[n]) end
+  end
+  table.sort(keys)
+  for n = 1, #keys do out[#out + 1] = keys[n] % width end
+end
+
+--- The index positions whose name holds `needle` (plain find), prefix matches first, then
+--- shorter names, then id (the index is in id order, so the position breaks the tie). With `k`, the
+--- first `k` of them only (PL-LK-X5: a bounded top-K, never a sort of every hit); without, all.
+local function matches(index, needle, k)
+  local pre, rest = scan(index, needle)
+  local out = {}
+  rankInto(index, pre, k, out)
+  if not k or #out < k then rankInto(index, rest, k and k - #out, out) end
+  return out
 end
 
 --- Items whose name contains `query`: a new array of at most `limit` (default 50) new rows
@@ -1001,7 +1058,9 @@ end
 --- Case-insensitive and plain (no patterns); `query` is trimmed, and under two characters answers
 --- `{}`. Prefix matches come first, then shorter names, then id. A `query` of digits alone also
 --- matches the item with that id, first. The first call builds a lower-cased name index over
---- `item`, kept for the session; later calls only scan it.
+--- `item`, kept for the session; later calls only scan it, and only the `limit` best hits are
+--- ordered. A query that holds the last one scans only the last one's hits (PL-LK-X5). A `limit`
+--- of `math.huge` answers every match.
 ---
 --- @param query string
 --- @param limit number|nil
@@ -1017,7 +1076,7 @@ function lib.SearchItems(query, limit)
   local exact = query:find("^%d+$") and id(tonumber(query)) or nil
   local first = exact and searchRow(exact)
   if first then out[1] = first end
-  for _, i in ipairs(matches(index, query:lower())) do
+  for _, i in ipairs(matches(index, query:lower(), exact and limit + 1 or limit)) do
     if #out >= limit then break end
     local itemID = index.ids[i]
     if itemID ~= exact then out[#out + 1] = searchRow(itemID) end

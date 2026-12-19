@@ -603,6 +603,83 @@ do
     end, ceilings = { bytes = SKIN_CEILINGS.previewRepaint } })
 end
 
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-ForeverDB-1.0's name searches (PL-LK-X5, X-5 of the perf bundle's 01_AUDIT.md)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines (repaints, 16 ms): one search call, the way Item Search's
+-- search box calls it once its debounce runs out, answering the default 50 rows.
+--   fdbSearch.npcsFirst    SearchNPCs("cr") over the LARGE fixture's 20,000 creatures, every one a
+--                          hit ("Invented Creature nnnnn"): a fresh query, every name scanned.
+--   fdbSearch.npcsTyping   SearchNPCs("cre") straight after "cr": a query holding the last one, so
+--                          only the last one's hits are scanned.
+--   fdbSearch.itemsFirst   SearchItems("ro") over SEARCH_ITEMS invented item names (syllables picked
+--                          by arithmetic; never a ForeverDB row), a fresh query.
+--   fdbSearch.itemsTyping  SearchItems("ron") straight after "ro".
+-- `finds` counts string.find calls in the search: the names scanned, plus two (the digits check and
+-- the does-it-hold-the-last-query check). Exact, since what is scanned is the point. `rows` is exact
+-- at the default 50.
+-- Measured at PL-LK-X5 (2026-12-20, one machine, Lua 5.1, three runs; bytes the same in all three).
+-- Before is ForeverDB minor 8 as it stood: every name scanned and every hit sorted.
+--                 before ms    before bytes  before finds   after ms   after bytes  after finds
+--   npcsFirst     23.7-26.3     1,069,208       20,001      6.6-7.8      547,248      20,002
+--   npcsTyping    19.5-20.2     1,069,208       20,001      3.5-3.7      547,248      20,002
+--   itemsFirst    32.3-35.9     1,396,808       40,001      4.9-5.1      678,176      40,002
+--   itemsTyping   20.7-22.9       938,072       40,001      3.6-3.9      285,024      23,279
+-- (npcsTyping scans as many names as npcsFirst only because every creature holds "cr".) The byte
+-- ceilings are the after figures plus some 10%.
+
+local SEARCH_ITEMS = 40000
+local SEARCH_SYL = { "ka", "ro", "el", "mi", "ta", "ve", "on", "ru" }
+local FDB_SEARCH_CEILINGS = { npcsFirst = 602000, npcsTyping = 602000, itemsFirst = 746000, itemsTyping = 314000 }
+
+--- An invented item name for `n` (tests/test_foreverdb_search_topk.lua's generator).
+local function searchItemName(n)
+  local parts, k = {}, n
+  for _ = 1, 2 + n % 4 do
+    parts[#parts + 1] = SEARCH_SYL[k % #SEARCH_SYL + 1]
+    k = math.floor(k / #SEARCH_SYL) + n % 5
+  end
+  local word = table.concat(parts)
+  word = word:sub(1, 1):upper() .. word:sub(2)
+  if n % 3 == 0 then word = word .. " " .. SEARCH_SYL[n % 7 + 1] .. "ron" end
+  return word
+end
+
+do
+  local items, saved = {}, data.item
+  for n = 0, SEARCH_ITEMS - 1 do items[9800000 + n] = { searchItemName(n), n % 5, n % 60, 1, 0, 0, 0, 9990000 } end
+  data.item = items
+  local find, finds = string.find, 0
+  local function counting(...) finds = finds + 1; return find(...) end
+  local counters = { finds = function() return finds end }
+  local function run(fn, q)
+    return function()
+      string.find = counting   -- luacheck: ignore 122
+      local ok, out = pcall(fn, q)
+      string.find = find   -- luacheck: ignore 122
+      if not ok then error(out, 0) end
+      return #out
+    end
+  end
+  local function after(fn, q) return function() fn("zz"); if q then fn(q) end end end
+  local hitsCr, hitsRo = 0, 0
+  for _, r in pairs(data.npc) do if r[1]:lower():find("cr", 1, true) then hitsCr = hitsCr + 1 end end
+  for _, r in pairs(items) do if r[1]:lower():find("ro", 1, true) then hitsRo = hitsRo + 1 end end
+  lib.SearchItems("zz")   -- the item name index built outside the checks
+  IBB:repaint("fdbSearch.npcsFirst", run(lib.SearchNPCs, "cr"), { iters = 3, setup = after(lib.SearchNPCs),
+    counters = counters, exact = { rows = 50, finds = Large.FULL.npcs + 2 }, ceilings = { bytes = FDB_SEARCH_CEILINGS.npcsFirst } })
+  IBB:repaint("fdbSearch.npcsTyping", run(lib.SearchNPCs, "cre"), { iters = 3, setup = after(lib.SearchNPCs, "cr"),
+    counters = counters, exact = { rows = 50, finds = hitsCr + 2 }, ceilings = { bytes = FDB_SEARCH_CEILINGS.npcsTyping } })
+  IBB:repaint("fdbSearch.itemsFirst", run(lib.SearchItems, "ro"), { iters = 3, setup = after(lib.SearchItems),
+    counters = counters, exact = { rows = 50, finds = SEARCH_ITEMS + 2 },
+    ceilings = { bytes = FDB_SEARCH_CEILINGS.itemsFirst } })
+  IBB:repaint("fdbSearch.itemsTyping", run(lib.SearchItems, "ron"), { iters = 3,
+    setup = after(lib.SearchItems, "ro"), counters = counters, exact = { rows = 50, finds = hitsRo + 2 },
+    ceilings = { bytes = FDB_SEARCH_CEILINGS.itemsTyping } })
+  data.item = saved
+end
+
 -- The ceilings, in bytes a build, gross with the collector stopped (see the header). Each is the
 -- figure measured when it was set plus some 2%. Set by LibKa0s#147 (PL-LK-147, 2026-12-19), Lua 5.1,
 -- over five runs: the one-go figures were the same to the byte in all five; the stepped build's moved

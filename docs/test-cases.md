@@ -860,6 +860,14 @@ Total.
 - foreverdb step: an unloaded ForeverDB answers before a combat lockdown, and combat before work
 - foreverdb step: a packed entry gives back the item, the rate and its origin exactly
 
+### test_foreverdb_search_topk.lua (5)
+
+- foreverdb search: SearchItems answers the reference's top rows at every limit, typing on and back
+- foreverdb search: SearchNPCs answers the reference's top rows, typing on and back
+- foreverdb search: math.huge as the limit answers every match, in order
+- foreverdb search: a query holding the last one scans only the last one's hits
+- foreverdb search: a swapped database forgets the last query's hits
+
 ### test_foreverdb_npc_rows.lua (14)
 
 - foreverdb npc rows: missing, loadfails, reshaped and Retail answer nil
@@ -7705,6 +7713,7 @@ Total.
 | test_foreverdb_spots.lua | 21 |
 | test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_creatures_step.lua | 13 |
+| test_foreverdb_search_topk.lua | 5 |
 | test_foreverdb_npc_rows.lua | 14 |
 | test_foreverdb_load.lua | 24 |
 | test_fdb_large_fixture.lua | 7 |
@@ -8001,4 +8010,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6675** |
+| **Total** | **6680** |

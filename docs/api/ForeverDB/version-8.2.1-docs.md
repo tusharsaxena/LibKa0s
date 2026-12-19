@@ -479,11 +479,20 @@ object to draw. What a host does with the answers is its own:
 - **Order:** names that **start** with the query first, then shorter names, then lower ids. A `query` of
   digits alone also matches the item with **that id**, which comes first and is never listed twice.
 - **`limit`** is a number of at least 1 (floored); anything else is the default, 50. The id match counts
-  toward it.
+  toward it. `math.huge` answers every match, in the same order.
 - **The index.** The first call builds, once a session, a lower-cased copy of every item name with a
   numeric id (32,279 rows at ForeverDB v2026.11.24.46), kept by the library with the `item` table it
   was built from; later calls only scan it. The rows answered are read off `item` at answer time,
   in the database's own spelling.
+- **The cost of a call** (from minor 8, PL-LK-X5). Only the `limit` best matches are ordered: the
+  scan keeps them in a bounded heap and sorts those alone, never every hit (a two-letter query can
+  hit most of the names). And the index keeps its last query's hits: a query that **holds** the last
+  one (typing on: `"ro"`, then `"ron"`) scans only those hits, since no other name can hold it; any
+  other query (a backspace, a new word) scans every name again. The kept hits are a list of index
+  positions, replaced by each call and dropped with the index when the `item` table changes.
+  Offline, over 40,000 invented names: a fresh two-letter query 4.9-5.1 ms and 678 KB (32-36 ms and
+  1.4 MB before), the next key 3.6-3.9 ms and 285 KB, scanning 23,279 names rather than 40,000.
+  Answers are unchanged.
 
 ## Quests for an item
 
@@ -737,9 +746,11 @@ when neither names the creature.
 
 `SearchNPCs(query, limit)` and `SearchQuests(query, limit)` follow `SearchItems`' rules (plain,
 case-insensitive, trimmed, two characters or more, prefix matches then shorter names then id, a
-default limit of 50) over `npc` names and `quest` titles. A query of digits alone matches that id
-first, and that row is answered **even before the name index is built** (in combat, say); the
-matches by name need the index.
+default limit of 50, `math.huge` for every match) over `npc` names and `quest` titles, through the
+same bounded top-K and the same reuse of the last query's hits, kept on each name index (from
+minor 8, PL-LK-X5; over 20,000 creatures every one a hit, a fresh query 6.6-7.8 ms rather than
+24-26 ms). A query of digits alone matches that id first, and that row is answered **even before the
+name index is built** (in combat, say); the matches by name need the index.
 
 ## The rules every member obeys
 
