@@ -7,6 +7,7 @@
 	<Script file="Compat.lua"/>
 	<Script file="Role.lua"/>
 	<Script file="Lifecycle.lua"/>
+	<Script file="Stepper.lua"/>
 	<Script file="Bus.lua"/>
 	<Script file="Schema.lua"/>
 	<Script file="Pool.lua"/>
@@ -71,12 +72,14 @@
 	<Script file="WidgetsFramePick.lua"/>
 	<Script file="WidgetsFade.lua"/>
 	<Script file="WidgetsSearchBox.lua"/>
+	<Script file="WidgetsLoading.lua"/>
 	<Script file="Export.lua"/>
 	<Script file="ExportWindow.lua"/>
 	<Script file="DebugLog.lua"/>
 	<Script file="DebugLogDiagnostics.lua"/>
 	<Script file="DebugLogGates.lua"/>
 	<Script file="DebugLogWindow.lua"/>
+	<Script file="DebugLogTiming.lua"/>
 	<Script file="Slash.lua"/>
 	<Script file="SlashParse.lua"/>
 	<Script file="Launcher.lua"/>

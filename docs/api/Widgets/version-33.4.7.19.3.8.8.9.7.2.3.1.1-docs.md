@@ -12,7 +12,7 @@
 | Shipped in | v1.135.0 |
 | Status | Superseded |
 | Supersedes | [version 32.4.7.19.3.8.8.9.6.2.3.1.1](./version-32.4.7.19.3.8.8.9.6.2.3.1.1-docs.md) (v1.134.0) — a fold that showed a locked window's grip again on every expand unless the host passed `gripShown`, and a footer that kept the grip's corner while the grip was hidden |
-| Superseded by | [version 34.4.7.19.3.8.8.9.7.2.3.1.1.1](./version-34.4.7.19.3.8.8.9.7.2.3.1.1.1-docs.md) — the search box moves to `WidgetsSearchBox.lua` and gains its clear mark (LibKa0s#148) |
+| Superseded by | [version 34.4.7.19.3.8.8.9.7.2.3.1.1.1.1](./version-34.4.7.19.3.8.8.9.7.2.3.1.1.1.1-docs.md) — the search box moves to `WidgetsSearchBox.lua` and gains its clear mark (LibKa0s#148), and the loading state `LoadingState` arrives (LibKa0s#149) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); a locked grip needs Core minor 22 (`isLocked`), resolved through the grip itself; the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 33, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 9, WidgetsHeader = 7, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1 }` |
 

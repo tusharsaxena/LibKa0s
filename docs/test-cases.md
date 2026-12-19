@@ -501,6 +501,28 @@ Total.
 - lc debug: a sink that raises does not strand the latch half down
 - lc debug: PrintHolds' chat line is unchanged by the sink
 
+### test_stepper.lua (19)
+
+- stepper: Stepper is at minor 1, with the owner's 5 ms budget
+- stepper: New refuses a descriptor with no name or no step
+- stepper: Start never steps in the caller's frame, then one step a frame until done
+- stepper: a second Start while armed keeps the one run
+- stepper: the descriptor's budget reaches the step
+- stepper: Stats counts steps, ms, the largest step and the steps over twice the budget
+- stepper: the debug sink gets one line for a step over budget and one when the run ends
+- stepper: with no debugprofilestop it still steps and counts, the ms fields nil
+- stepper: a new Start after a finished run counts afresh, and runs adds up
+- stepper: a step that raises arms nothing, and Start arms it again
+- stepper: a step landing in a skipped frame takes no step and goes on the next frame
+- stepper: a hold keeps every stepper off until its release, and the release's frame is skipped
+- stepper: FrameFree answers false under a hold or in a skipped frame
+- stepper: in combat it takes no step and waits for PLAYER_REGEN_ENABLED, then goes on
+- stepper: combat = run steps in combat
+- stepper: Cancel leaves nothing armed and a later Start goes on
+- stepper: Cancel ends a combat wait, so combat's end arms nothing
+- stepper: a latch that is down stops a step and refuses Start
+- stepper: with no C_Timer.NewTimer, Start arms nothing and answers false
+
 ### test_bus.lua (30)
 
 - bus: the major is registered and reports its file minor
@@ -3216,6 +3238,16 @@ Total.
 - SearchBox clear: an owned box draws the close art in icon.tint, icon.hot under the pointer, and follows the skin
 - SearchBox clear: an unregistered owner draws what no owner draws
 
+### test_widgets_loading.lua (7)
+
+- LoadingState: WidgetsLoading is at minor 1, paired on the shell
+- LoadingState: built hidden over its parent, its line saying Loading...
+- LoadingState: Show with the default words, the host's words, SetText and Hide
+- LoadingState: anchor TOP puts a list's line under the top edge
+- LoadingState: an owner-less line is the gray, ASCII words
+- LoadingState: it sits above its parent, a few levels up
+- LoadingState: an owned line wears the owner's text.muted and follows the skin
+
 ### test_widgets_teststrip.lua (21)
 
 - TestStrip: born hidden, unanchored and 18 tall, with its regions
@@ -3903,6 +3935,20 @@ Total.
 - console fold: with no readable position the click still folds and anchors nothing
 - console fold: it folds in combat, since the console has no secure children
 - console fold: without Widgets' Fold the console is today's window, with no mark
+
+### test_debuglog_timing.lua (11)
+
+- timing: the file registers under the major, paired on the live shell, with the owner's budgets
+- timing: one line with the parts, the heap and (first) on the label's first open
+- timing: an open or a transition over its budget says so
+- timing: a second Done writes nothing and answers nil
+- timing: logging off writes no line but the counts are kept
+- timing: with no debugprofilestop the line says no clock and only the count is kept
+- timing: Timings keeps first, last, largest and the count per label, sorted by label
+- timing: TimingSection writes one report line per label, or says there were none
+- timing: the watch runs only while wanted and logging is on, following SetEnabled
+- timing: a long frame names the host's last work and a collector run
+- timing: a Done is noted as the host's last work
 
 ### test_resize_windows.lua (23)
 
@@ -7521,6 +7567,7 @@ Total.
 | test_role.lua | 29 |
 | test_lifecycle.lua | 22 |
 | test_lifecycle_debug.lua | 14 |
+| test_stepper.lua | 19 |
 | test_bus.lua | 30 |
 | test_schema.lua | 34 |
 | test_schema_write.lua | 41 |
@@ -7628,6 +7675,7 @@ Total.
 | test_widgets_autocomplete.lua | 37 |
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_searchbox_clear.lua | 11 |
+| test_widgets_loading.lua | 7 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_footer.lua | 32 |
@@ -7659,6 +7707,7 @@ Total.
 | test_debuglog_report.lua | 31 |
 | test_debuglog_footer.lua | 7 |
 | test_debuglog_fold.lua | 12 |
+| test_debuglog_timing.lua | 11 |
 | test_resize_windows.lua | 23 |
 | test_tool_windows_layering.lua | 8 |
 | test_tool_windows_skin.lua | 20 |
@@ -7818,4 +7867,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6536** |
+| **Total** | **6573** |

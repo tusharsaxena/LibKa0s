@@ -831,6 +831,7 @@ step 3).
 | `LibKa0s-Compat-1.0` | v1.55.0 | [`api/Compat/`](api/Compat/) | a client API differs by version or client, a value may be secret, or a character or bag key is needed | a spell or spec ladder, an `IsForever` test, a character or realm key, a container-group walk | both; the client helpers answer per client |
 | `LibKa0s-Role-1.0` | v1.95.0 | [`api/Role/`](api/Role/) | the addon needs the player's specialization and the role it plays | a spec-to-role map, a talent-group count | both: the spec API on Retail, the talent groups on Forever |
 | `LibKa0s-Lifecycle-1.0` | v1.40.0 | [`api/Lifecycle/`](api/Lifecycle/) | the addon stands down (disabled, a perf hold) and must come back cleanly | a stand-down latch or hold set | both |
+| `LibKa0s-Stepper-1.0` | v1.137.0 | [`api/Stepper/`](api/Stepper/) | a build (an index, a sorted list, a SavedVariables walk) can run past 5 ms in one frame | a `C_Timer` step chain, its combat pause and stand-down cancel, a "never in a load's frame" check | both |
 | `LibKa0s-Bus-1.0` | v1.55.0 | [`api/Bus/`](api/Bus/) | stand-down must take every event and message down and put back what is wanted | a hand-kept list of AceEvent registrations | both |
 | `LibKa0s-Schema-1.0` | v1.55.0 | [`api/Schema/`](api/Schema/) | settings live in a dotted-path schema with one write seam | dotted-path read and write, a path index, a batch write | both |
 | `LibKa0s-Pool-1.0` | v1.15.0 | [`api/Pool/`](api/Pool/) | frames or rows are reused across redraws | a free and active widget pool | both |
@@ -970,6 +971,15 @@ and `win:Open(view)` shows the Data set and Format dropdowns and one `Export to 
 ending in `Widgets.CopyWindow`. It refuses with `false, "widgets"` without the Widgets major. Delete
 the host's own quoter, serializer and export modal. Declare `close` for the window.
 
+**`LibKa0s-Stepper-1.0` (v1.137.0).** A host's long build, one budgeted step a frame (5 ms, the
+owner's budget). `Stepper:New{ name, step = function(budgetMs) ... return done end, lifecycle,
+onDone, debug }` answers a stepper; `st:Start()` arms it for a later frame, never the caller's, and
+`st:Cancel()` goes in the host's `standDown`. It waits out combat on one shared frame, and takes no
+step under `Stepper.Hold(key)` or in a frame `Stepper.SkipFrame()` marked (a large load's).
+`st:Stats()` and the `debug` lines give steps, ms and the largest step. Make the build resumable
+first; show a Widgets `LoadingState` meanwhile and hide it in `onDone`'s repaint. Delete a host
+stepper (Ka0s Item Search's `modules/NPCSearch.lua` chain) for it.
+
 ### Members since v1.78.0 in majors you already wired
 
 A host that took a major before v1.79.0 has new members it can wire without a new major. Each row
@@ -999,6 +1009,8 @@ index above.
 | Core | `Core.PixelSize(frame[, n])`: read the public name, not `__PixelSize` | v1.123.0 | a host one-pixel computation |
 | Core | `Core.PixelStop(root)` and `RefreshPixels()`: the pixel watch stops at a frame the host owns | v1.129.0 | a host-built edge beside a Blizzard frame |
 | Widgets | `W.SearchBox`'s clear mark (`box.clear`, `WidgetsSearchBox` 1): an "x" inside the right edge while the box holds text, a click clears it through the box's own `OnTextChanged` and gives it the keys; none with `panel = true`; `clear = false` opts out | v1.137.0 | a host clear button or "x" beside or inside its search box (the owner's ruling: the mark replaces it) |
+| Widgets | `W.LoadingState(parent, { owner, text, anchor })` with `ls:Show(text)` / `ls:Hide()`: a pane's or a list's "Loading..." line over the parent while the host waits on a load or a stepped build, hidden by the repaint that has the data | v1.137.0 | a host "Loading..." or "Reading ..." note, or an empty view while a load runs |
+| DebugLog | `D:OpenTimer(label, "open" \| "transition")` with `t:Mark(part)` and `t:Done()`, `D:WatchLongFrames(true)`, and `{ "timing", D.TimingSection }` among the diagnostics sections: one TIMING line per open or transition with its parts, heap and budget, the long frames with the host's last work, and the per-label counts in the report | v1.137.0 | a host timing module (Ka0s Item Search's `core/DebugTiming.lua`) or hand-written `debugprofilestop` brackets around a window open |
 | Core | `MakeResizable(frame, { isLocked = fn })` (or in `W.Footer`'s `opts.resize`), with `grip:Sync()` or `Core.SyncResizeGrips(owner)` from the lock's reaction: a locked window hides its resize grip and refuses a press; `W.Fold` keeps it hidden on expand and `W.Footer` closes its corner | v1.135.0 | host `SetShown` writers on the grip, a `gripShown` that mirrors the lock, a `canResize` used as the only lock |
 | Core | A host `skin` table with `skinBands` in `ApplySkin` | v1.108.0 | a host repaint of a window's bands |
 | Options | `O.IconChooser`, its lease and its stored pick | v1.123.0 | a host icon row and its browser wiring |

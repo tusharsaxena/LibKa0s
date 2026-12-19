@@ -1,6 +1,6 @@
 {
   "major": "LibKa0s-Widgets-1.0",
-  "versionKey": "34.4.7.19.3.8.8.9.7.2.3.1.1.1",
+  "versionKey": "34.4.7.19.3.8.8.9.7.2.3.1.1.1.1",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Widgets", "minor": 34 },
@@ -16,7 +16,8 @@
     { "file": "WidgetsDragPlace", "minor": 3 },
     { "file": "WidgetsFramePick", "minor": 1 },
     { "file": "WidgetsFade", "minor": 1 },
-    { "file": "WidgetsSearchBox", "minor": 1 }
+    { "file": "WidgetsSearchBox", "minor": 1 },
+    { "file": "WidgetsLoading", "minor": 1 }
   ],
   "members": [
     { "name": "ANCHOR_POINTS", "kind": "table" },
@@ -74,7 +75,10 @@
     { "name": "HeaderButtons", "kind": "function" },
     { "name": "IconText", "kind": "function" },
     { "name": "LINE_CHART", "kind": "table" },
+    { "name": "LOADING_STATE", "kind": "table" },
+    { "name": "LOADING_STRINGS", "kind": "table" },
     { "name": "LineChart", "kind": "function" },
+    { "name": "LoadingState", "kind": "function" },
     { "name": "MouseFocus", "kind": "function" },
     { "name": "OwnerWarnings", "kind": "function" },
     { "name": "ROW_BOX", "kind": "table" },

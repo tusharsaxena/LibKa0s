@@ -47,7 +47,10 @@
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 if not lib then return end
 
-local DIAG_MINOR = 17
+local DIAG_MINOR = 18
+-- Minor 18 (PL-LK-149 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS, LibKa0s#149): the
+-- identity header names LibKa0s-Stepper-1.0 among the running majors, directly after Lifecycle. No
+-- member change.
 -- Minor 16 (Ka0s TradeCraft's plan, Task 0b): the identity header names LibKa0s-Recipes-1.0 among the
 -- running majors, directly after ForeverDB. No member change.
 -- Minor 15 (LibKa0s#124, LK-124B of Ka0sAddonsCommonTasks docs/2026-11-30-LIBKA0S_ISSUES_112_125): the
@@ -99,7 +102,7 @@ local FLOOR    = 3     -- the smallest cap that still fits the begin marker, tru
 -- that file ships is missing here. Minor 17 adds Export (v1.129.0); minor 16 added Recipes (v1.127.0); minor 15 added TooltipBlock (v1.123.0); minor 14 added Feed (v1.121.0); minor 13 added Verdict (v1.119.0); minor 12 added ForeverDB (v1.114.0); minor 11 added Tooltip (v1.105.0); minor 10 added WaypointArrow (v1.99.0); minor 9 adds Callout (v1.96.0); minor 8 added Role (v1.95.0); minor 7 added IconBrowser (v1.86.0),
 -- minor 6 Charts (v1.84.0), minor 5 Toast (v1.79.0), minor 4 Skin, minor 3 Glow and Sim.
 local MAJORS = {
-  "Core", "Tooltip", "TooltipBlock", "Env", "Compat", "Role", "Lifecycle", "Bus", "Schema", "Pool", "Item", "ForeverDB", "Recipes", "Verdict", "Glow", "Toast", "Feed", "Callout",
+  "Core", "Tooltip", "TooltipBlock", "Env", "Compat", "Role", "Lifecycle", "Stepper", "Bus", "Schema", "Pool", "Item", "ForeverDB", "Recipes", "Verdict", "Glow", "Toast", "Feed", "Callout",
   "WaypointArrow",
   "Charts", "Media", "Skin", "Widgets", "Export", "DebugLog", "Slash", "Launcher", "Options", "IconBrowser", "Perf", "Sim",
 }

@@ -46,7 +46,10 @@ if not widgets or (widgets.MINOR or 0) < NEEDS_WIDGETS then return end
 -- console's Show, Hide and Toggle go through LibKa0s-Widgets-1.0's fader for the descriptor's
 -- `addonName` (resolved at call time, guarded: without it, the plain Show and Hide), and IsShown
 -- reads the logical state, so a press during a fade-out reverses it.
-local MAJOR, MINOR = "LibKa0s-DebugLog-1.0", 25
+-- Minor 26 (PL-LK-149 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS, LibKa0s#149): New
+-- installs DebugLogTiming.lua's members (OpenTimer, TimingNote, WatchLongFrames, Timings,
+-- TimingSection) when that file loaded, and SetEnabled moves its long-frame watch with the flag.
+local MAJOR, MINOR = "LibKa0s-DebugLog-1.0", 26
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -322,6 +325,7 @@ function lib.New(_, d)
   -- minor 12 — it is Widgets' now, and only that one function touches it.
   local D = {}
   local frame, rearm, flushAtEnable   -- DebugLogGates.lua's gate reset and queue flush, or nil
+  local followTiming                  -- DebugLogTiming.lua's long-frame watch follower (minor 26), or nil
 
   D.buffer = {}
   -- Minor 23: the colored message of each buffered line that carried an escape, at the same index,
@@ -718,6 +722,7 @@ function lib.New(_, d)
       if line ~= nil then D:Add("Init", safeToString(line)) end
     end
     if on and flushAtEnable then flushAtEnable() end   -- the at-enable queue, after the bracket
+    if followTiming then followTiming(on) end           -- the long-frame watch runs only while on
   end
 
   -- ── the checkbox data contract ───────────────────────────────────────────────────────────
@@ -752,6 +757,7 @@ function lib.New(_, d)
     lib.__installDiagnostics(D, { d = d, emit = emit, safeToString = safeToString, append = append,
       repaint = function() D:UpdateScrollBar(); D:UpdateStatus() end })
   end
+  if type(lib.__installTiming) == "function" then followTiming = lib.__installTiming(D) end
 
   return D
 end

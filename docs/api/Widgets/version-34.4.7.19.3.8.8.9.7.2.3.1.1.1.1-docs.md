@@ -1,4 +1,4 @@
-# `LibKa0s-Widgets-1.0` — version 34.4.7.19.3.8.8.9.7.2.3.1.1.1
+# `LibKa0s-Widgets-1.0` — version 34.4.7.19.3.8.8.9.7.2.3.1.1.1.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Widgets surface points here rather than restating it. It describes the
@@ -8,13 +8,13 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Widgets-1.0` |
-| Files and minors | `Widgets.lua` **34** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **9** · `WidgetsHeader.lua` **7** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **1** |
+| Files and minors | `Widgets.lua` **34** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **9** · `WidgetsHeader.lua` **7** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **1** · `WidgetsLoading.lua` **1** |
 | Shipped in | v1.137.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 33.4.7.19.3.8.8.9.7.2.3.1.1](./version-33.4.7.19.3.8.8.9.7.2.3.1.1-docs.md) (v1.135.0) — a search box with no way to clear its text but the keyboard |
+| Supersedes | [version 33.4.7.19.3.8.8.9.7.2.3.1.1](./version-33.4.7.19.3.8.8.9.7.2.3.1.1-docs.md) (v1.135.0) — a search box with no way to clear its text but the keyboard, and no loading state |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); a locked grip needs Core minor 22 (`isLocked`), resolved through the grip itself; the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
-| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 34, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 9, WidgetsHeader = 7, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 1 }` |
+| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 34, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 9, WidgetsHeader = 7, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 1, WidgetsLoading = 1 }` |
 
 ## What changed at this version: the search box's clear mark (`PL-LK-148`, LibKa0s#148)
 
@@ -36,6 +36,32 @@ Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (`PL-LK-148`), the o
 `tests/test_widgets_searchbox_clear.lua` (new) carries the mark's cases (red under Widgets 33, which built no `box.clear`). The suites that load the Widgets files by name (`tests/test_widgets_skin.lua`, `tests/test_widgets_skin_scope.lua`, `tests/test_widgets_pixel_edges.lua`, `tests/test_skin_paint_controls.lua`, `tests/test_skin_follow_shells.lua`) load `WidgetsSearchBox.lua` too, and `tests/test_widgets_draghandle_anchor.lua` re-pins `Widgets` 34.
 
 **What a consumer owes at its re-vendor:** a suite that loads `Widgets.lua` by name and builds a search box loads `WidgetsSearchBox.lua` after it (a suite that loads `LibKa0s.xml` needs nothing); re-pin a suite that pins `Widgets` 33. Every window search box gains the mark with no host change. **To adopt** (the owner's ruling): delete a clear button or "x" the host drew beside or inside its box, since the mark replaces it; a host that must keep its own passes `clear = false`. A settings page's box (`panel = true`) draws none.
+
+## What changed at this version, too: the loading state (`PL-LK-149`, LibKa0s#149)
+
+Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (`PL-LK-149`): a view that waits on a load or a stepped build (`LibKa0s-Stepper-1.0`) shows what it knows at once and repaints when the rest arrives, and meanwhile says so, rather than showing an empty view. A new paired file, `WidgetsLoading.lua`, arrives at minor **1** (`lib.__loadingMinor`, `lib.__loadingShellMinor`; load order: after `WidgetsSearchBox.lua`), so the version key gains a fifteenth number. `Widgets.lua` stays at **34**: v1.137.0 is unreleased, and the shell itself did not change for it.
+
+### `LoadingState(parent, opts)` (Since `WidgetsLoading` 1)
+
+Builds the loading state over `parent`, **hidden**, and answers a table:
+
+| Member | What it does |
+|---|---|
+| `ls:Show(text)` | Shows it, with `text` for this wait, or the default words |
+| `ls:Hide()` | Hides it. The repaint that has the data calls this: the library never guesses when a load ended |
+| `ls:IsShown()` | Whether it shows |
+| `ls:SetText(text)` | Changes the words (a count, a stage); nil or "" puts the default words back |
+| `ls.frame`, `ls.label` | The covering `Frame` and its one `FontString` |
+
+`opts`: `owner` (a registered skin owner), `text` (the default words, else `LOADING_STRINGS.LOADING`), `anchor` (`"CENTER"`, the default, for a pane; `"TOP"` for a list whose first rows may already show) and `y` (with `"TOP"`, px under the top edge, `LOADING_STATE.TOP_Y` by default).
+
+- **Its frame** covers the parent (`SetAllPoints`), `LOADING_STATE.LEVELS` (5) levels above the parent's frame level where the parent answers one, and takes no mouse.
+- **Its line** is centered in the frame, or `y` px under its top edge. An owned state paints it through the owner's facade, `Text(label, "muted")`: the owner's `text.muted` and body font, replayed on every skin switch. Owner-less, it is `GameFontDisableSmall` in gray (0.6, 0.6, 0.62). The words are ASCII.
+- An owner-less state inside a window an owner paints is reported through `OwnerWarnings`, as every constructor's is (`kind` `"LoadingState"`).
+
+**New members:** `LoadingState`, `LOADING_STRINGS` (`{ LOADING = "Loading..." }`, read with `rawget`) and `LOADING_STATE` (`{ TOP_Y = 8, LEVELS = 5 }`, read-only layout figures).
+
+`tests/test_widgets_loading.lua` (new) carries its cases. **What a consumer owes:** nothing at the re-vendor. **To adopt** (the owner's rulings for LibKa0s#149): a pane or a list that waits on a load or a stepped build shows a `LoadingState` meanwhile and hides it in the repaint that has the data; a host's own "Loading..." or "Reading ..." note is deleted for it.
 
 ## What changed at version 33.4.7.19.3.8.8.9.7.2.3.1.1: a locked window hides its resize grip (`R8B-LK1`)
 
