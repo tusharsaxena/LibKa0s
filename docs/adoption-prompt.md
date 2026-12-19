@@ -998,6 +998,7 @@ index above.
 | Options | `O.FadeRows{ base = "<path>" }`: the three General > Window rows for the fade (`fade`, `fadeIn`, `fadeOut`), with `lib.FadeDefaults()` for `defaults/` | v1.134.0 | host-built fade rows, or no fade setting at all |
 | Core | `Core.PixelSize(frame[, n])`: read the public name, not `__PixelSize` | v1.123.0 | a host one-pixel computation |
 | Core | `Core.PixelStop(root)` and `RefreshPixels()`: the pixel watch stops at a frame the host owns | v1.129.0 | a host-built edge beside a Blizzard frame |
+| Widgets | `W.SearchBox`'s clear mark (`box.clear`, `WidgetsSearchBox` 1): an "x" inside the right edge while the box holds text, a click clears it through the box's own `OnTextChanged` and gives it the keys; none with `panel = true`; `clear = false` opts out | v1.137.0 | a host clear button or "x" beside or inside its search box (the owner's ruling: the mark replaces it) |
 | Core | `MakeResizable(frame, { isLocked = fn })` (or in `W.Footer`'s `opts.resize`), with `grip:Sync()` or `Core.SyncResizeGrips(owner)` from the lock's reaction: a locked window hides its resize grip and refuses a press; `W.Fold` keeps it hidden on expand and `W.Footer` closes its corner | v1.135.0 | host `SetShown` writers on the grip, a `gripShown` that mirrors the lock, a `canResize` used as the only lock |
 | Core | A host `skin` table with `skinBands` in `ApplySkin` | v1.108.0 | a host repaint of a window's bands |
 | Options | `O.IconChooser`, its lease and its stored pick | v1.123.0 | a host icon row and its browser wiring |

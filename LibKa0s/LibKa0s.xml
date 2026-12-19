@@ -70,6 +70,7 @@
 	<Script file="WidgetsDragPlace.lua"/>
 	<Script file="WidgetsFramePick.lua"/>
 	<Script file="WidgetsFade.lua"/>
+	<Script file="WidgetsSearchBox.lua"/>
 	<Script file="Export.lua"/>
 	<Script file="ExportWindow.lua"/>
 	<Script file="DebugLog.lua"/>

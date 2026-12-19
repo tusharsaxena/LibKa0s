@@ -3034,7 +3034,7 @@ Total.
 
 ### test_widgets_draghandle_anchor.lua (59)
 
-- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 33
+- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 34
 - anchor: AnchorSide puts the anchor under a display growing up and on top of every other
 - anchor: a compound direction decides by its vertical part
 - anchor: an explicit side wins, and a getter growth is read
@@ -3201,6 +3201,20 @@ Total.
 - SearchBox: host hooks on OnTextChanged and OnEditFocusGained survive and run
 - SearchBox: W.Autocomplete composes on it, and the hint still toggles
 - SearchBox: the host rewrites the hint through box.hint:SetText
+
+### test_widgets_searchbox_clear.lua (11)
+
+- SearchBox clear: built hidden, shown while the box holds text, hidden again when empty
+- SearchBox clear: sits inside the right edge, and the text inset grows only while it shows
+- SearchBox clear: a host's SetText shows and hides it too
+- SearchBox clear: a click empties the box, runs onChange once with "", and gives it the keys
+- SearchBox clear: where SetText fires OnTextChanged (the client), onChange still runs once
+- SearchBox clear: a host hook on OnTextChanged hears the clear
+- SearchBox clear: its tooltip says Clear, and opts.clearTip says something else
+- SearchBox clear: absent on a settings box (panel = true) and with clear = false
+- SearchBox clear: an owner-less box draws an ASCII x in the magnifier's gray
+- SearchBox clear: an owned box draws the close art in icon.tint, icon.hot under the pointer, and follows the skin
+- SearchBox clear: an unregistered owner draws what no owner draws
 
 ### test_widgets_teststrip.lua (21)
 
@@ -7613,6 +7627,7 @@ Total.
 | test_widgets_linechart.lua | 22 |
 | test_widgets_autocomplete.lua | 37 |
 | test_widgets_searchbox.lua | 16 |
+| test_widgets_searchbox_clear.lua | 11 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_footer.lua | 32 |
@@ -7803,4 +7818,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6525** |
+| **Total** | **6536** |

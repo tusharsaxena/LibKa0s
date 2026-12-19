@@ -525,3 +525,11 @@ their members only.
   `ISS-LK128`'s, above.
 - `LKA-5`: the cells that deferred to `CLAUDE.md`'s band census or its "tenth row" now carry their own
   seam and trigger; `LibKa0s/OptionsTabs.lua`'s seam reads the tab paint, as `CLAUDE.md` had it.
+
+## 2026-12-19: the v1.137.0 search box peel (PL-LK-148)
+
+`LibKa0s/Widgets.lua` 999 -> 893 at minor 34, its standing trigger (1000 lines) reached by the first line of
+LibKa0s#148's clear mark: the search box (`searchText` through `lib.SearchBox`, with `SEARCH_ICON_TINT`) to
+`LibKa0s/WidgetsSearchBox.lua` at minor 1, on the seam `CLAUDE.md` named, paired on the Widgets shell and
+reading `lib.__dropdownKit`; the clear mark was written in the new file. The next seam is the mode strip
+(`STRIP_FILL` through `lib.TestStrip`). Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`.

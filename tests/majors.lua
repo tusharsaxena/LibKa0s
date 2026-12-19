@@ -184,7 +184,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Widgets-1.0",
-    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade" },
+    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade", "WidgetsSearchBox" },
     primary = "Widgets",
     paired = {
       { file = "WidgetsDropdown",   minorField = "__dropdownMinor", probeField = "__dropdownShellMinor" },
@@ -199,6 +199,7 @@ local MAJORS = {
       { file = "WidgetsDragPlace", minorField = "__placeMinor", probeField = "__placeShellMinor" },
       { file = "WidgetsFramePick", minorField = "__framePickMinor", probeField = "__framePickShellMinor" },
       { file = "WidgetsFade", minorField = "__fadeMinor", probeField = "__fadeShellMinor" },
+      { file = "WidgetsSearchBox", minorField = "__searchMinor", probeField = "__searchShellMinor" },
     },
   },
   {
