@@ -135,7 +135,9 @@ if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary
 -- Minor 19 (LIB-TC-35 of Ka0sAddonsCommonTasks docs/2026-12-08-COLLECTION_SWEEP, Ka0s TradeCraft's
 -- review F-008): `Escape(token, text, owner)` and the facade's `S.Escape(token, text)`, a color
 -- token's inline escape around `text`, which TradeCraft built for itself as NS.SkinEscape.
-local MAJOR, MINOR = "LibKa0s-Skin-1.0", 19
+-- Minor 20 (PL-LK-X3, Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS X-3): Repaint paints shown
+-- frames; a hidden one paints on its next OnShow (`__pending`), or at `PaintPending(owner[, frame])`.
+local MAJOR, MINOR = "LibKa0s-Skin-1.0", 20
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -176,6 +178,9 @@ lib.skins    = lib.skins or {}
 lib.__order    = lib.__order or {}
 lib.owners   = lib.owners or {}
 lib.painted  = lib.painted or setmetatable({}, WEAK_KEYS)
+-- Minor 20: the frames a repaint passed over while hidden, and those carrying the OnShow hook.
+lib.__pending = lib.__pending or setmetatable({}, WEAK_KEYS)
+lib.__showHooked = lib.__showHooked or setmetatable({}, WEAK_KEYS)
 lib.byOwner  = lib.byOwner or {}
 lib.facades  = lib.facades or {}
 lib.prim     = lib.prim or {}
@@ -1031,6 +1036,7 @@ function lib:Track(owner, frame, prim, ...)
   if rec and rec.owner ~= owner then
     local old = self.byOwner[rec.owner]
     if old then old[frame] = nil end
+    self.__pending[frame] = nil
     rec = nil
   end
   if not rec then
@@ -1051,6 +1057,7 @@ function lib:Untrack(frame)
   local set = self.byOwner[rec.owner]
   if set then set[frame] = nil end
   self.painted[frame] = nil
+  self.__pending[frame] = nil
 end
 
 --- The primitive a call of `name` for `owner` runs: SkinEUI.lua's route while EllesmereUI paints the
@@ -1077,25 +1084,73 @@ end
 
 local function bySeq(a, b) return (a.seq or 0) < (b.seq or 0) end
 
---- Re-run every primitive recorded for `owner`'s frames with the owner's current skin, each frame
---- once, frames in the order they were first painted for the owner (a frame that moved to it counts
---- from the move) and each frame's primitives in their first-paint order. `lib.__repainting` is
---- true while it runs, so a primitive can tell a repaint from a first paint. Answers the number
---- of primitive calls made.
+--- The OnShow hook a waiting frame carries, installed once; a newer minor's `__paintOnShow` runs.
+local function onShowHook(frame) local fn = lib.__paintOnShow; if fn then fn(frame) end end
+
+--- True when `frame` is not visible now and carries (or takes) the OnShow hook. A target that is no
+--- Frame (a texture, a font string, a plain table) or whose hook raises paints at once.
+local function waits(frame)
+  local isType = frame.IsObjectType
+  local okType, isFrame = pcall(type(isType) == "function" and isType or error, frame, "Frame")
+  if not (okType and isFrame) then return false end
+  local vis, hook = frame.IsVisible, frame.HookScript
+  if type(vis) ~= "function" or type(hook) ~= "function" then return false end
+  local ok, shown = pcall(vis, frame)
+  if not ok or shown then return false end
+  if not lib.__showHooked[frame] then
+    if not pcall(hook, frame, "OnShow", onShowHook) then return false end
+    lib.__showHooked[frame] = true
+  end
+  return true
+end
+
+--- Replay `list` (each `{ frame, rec, seq }`) in first-paint order, as a repaint. Answers the calls.
+local function replayAll(list)
+  table.sort(list, bySeq)
+  local calls, was = 0, lib.__repainting
+  lib.__repainting = true
+  for _, e in ipairs(list) do calls = calls + replay(e.rec.owner, e.frame, e.rec) end
+  lib.__repainting = was
+  return calls
+end
+
+function lib.__paintOnShow(frame)   -- a waiting frame came into view
+  local rec = lib.__pending[frame] and lib.painted[frame]
+  lib.__pending[frame] = nil
+  if rec then replayAll({ { frame = frame, rec = rec, seq = rec.seq } }) end
+end
+
+--- Re-run the primitives recorded for `owner`'s frames in its current skin, each frame once, in
+--- first-paint order (a frame moved to it counts from the move), its primitives in theirs, with
+--- `lib.__repainting` up. Minor 20: only frames shown now; one not visible is marked pending and
+--- paints on its next OnShow (`waits`) or at `PaintPending`. Answers the primitive calls made now.
 function lib:Repaint(owner)
   local set = self.byOwner[owner]
   if not set then return 0 end
-  local recs = {}
+  local recs, pending = {}, self.__pending
   for frame in pairs(set) do
     local rec = self.painted[frame]
-    if rec and rec.owner == owner then recs[#recs + 1] = { frame = frame, rec = rec, seq = rec.seq } end
+    if rec and rec.owner == owner then
+      local wait = waits(frame) or nil
+      pending[frame] = wait
+      if not wait then recs[#recs + 1] = { frame = frame, rec = rec, seq = rec.seq } end
+    end
   end
-  table.sort(recs, bySeq)
-  local calls, was = 0, self.__repainting
-  self.__repainting = true
-  for _, e in ipairs(recs) do calls = calls + replay(owner, e.frame, e.rec) end
-  self.__repainting = was
-  return calls
+  return replayAll(recs)
+end
+
+--- Paint now what a repaint left pending for `owner`: `frame` alone, else all of its pending frames,
+--- for a host that reads a hidden frame's look (a measured width) before it shows. Answers the calls.
+function lib:PaintPending(owner, frame)
+  local recs, pending = {}, self.__pending
+  for f in pairs(frame ~= nil and { [frame] = true } or pending) do
+    local rec = pending[f] and self.painted[f]
+    if rec and rec.owner == owner then
+      pending[f] = nil
+      recs[#recs + 1] = { frame = f, rec = rec, seq = rec.seq }
+    end
+  end
+  return replayAll(recs)
 end
 
 -- ── the facade ───────────────────────────────────────────────────────────────────────────────

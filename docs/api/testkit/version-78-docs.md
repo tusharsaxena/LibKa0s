@@ -21,7 +21,8 @@ Everything revision 77 describes is unchanged here except what follows. `Kit.VER
 frame budgets and the ForeverDB load gate (LibKa0s#149, #150; `PL-LK-KIT`, the same unreleased
 revision, so no second bump): `perf_budget.lua` and `foreverdb_loads.lua` with
 `test_foreverdb_loads.lua` are new, `inventory.lua` gains one gate-rule row, and
-`run-automated-tests.sh` reads the budget lines. No member is added to the kit table or to the
+`run-automated-tests.sh` reads the budget lines. `skin_switch.lua` paints what a switch left pending
+(`PL-LK-X3`, the same revision). No member is added to the kit table or to the
 fake's handle, and no fixture row changes.
 
 ## What changed
@@ -90,6 +91,18 @@ recorded at revision 77.
 `tests/test_kit_perf_budget.lua`, `tests/test_kit_foreverdb_loads.lua` (new) and two cases in
 `tests/test_kit_runner.lua` drive these here; `tests/test_kit_inventory.lua` pins the gate rule.
 
+### The skin-switch check shows a hidden surface (`skin_switch.lua`, PL-LK-X3)
+
+LibKa0s-Skin-1.0 minor 20 ([its document](../Skin/version-20.1.28.11.20.19.2.1.21.1.5.10-docs.md))
+repaints only the frames shown now; a hidden one paints on its next `OnShow`, which the mock's `Show`
+never fires. A declared surface that sits hidden (a scroll bar with nothing to scroll, a closed menu,
+a note shown only on demand) drew nothing on the gate's switch and read as not following the skin. Each
+flip now calls `Skin:PaintPending(owner)`, where the loaded Skin has it, before the host's own paint,
+and the restore at the end does too, so the check asks whether a surface follows the skin, as the
+client shows it when it next appears, and leaves nothing pending for the cases after it. With an older
+Skin the gate runs as before. Found by running every consumer's suite on this library: Drop Watcher's
+column head band, the Skin Tester's scroll bar and What Group's teleport note.
+
 ## What a consumer owes
 
 The whole-folder copy of `tests/_kit/`, as at every revision. A suite that pins `KIT_VERSION` at 77
@@ -98,4 +111,5 @@ every consumer's `tests/run.lua` adds `{ name = "test_foreverdb_loads", dir = "t
 `## Documented deviations` row declining it under `performance-§14`), and an addon that does load
 ForeverDB itself moves the load to LibKa0s-ForeverDB-1.0 or records it in
 `tests/foreverdb_loads_allow.lua`. `perf_budget.lua` is opt-in: an addon's `tests/perf.lua` adopts it
-in the rollout (a scenario per window). No member or `NEEDS_*` floor moves.
+in the rollout (a scenario per window). No member or `NEEDS_*` floor moves. A suite of the addon's own that reads a hidden frame's paint right after a skin
+change fires its `OnShow` first or calls `Skin:PaintPending(owner)` (Skin minor 20).

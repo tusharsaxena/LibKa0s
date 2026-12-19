@@ -15,6 +15,8 @@
 -- PL-LK-X2): its first open, the Game icons tab, and a burst of keys in its search box, as `budget:`
 -- lines through the kit's perf_budget.lua (described where they run, below). And LibKa0s-Options-1.0's
 -- tab switch over a large invented page, built and re-shown (PL-LK-X1, X-1), as `budget:` lines too.
+-- And LibKa0s-Skin-1.0's repaint over a large recorded set, shown and hidden, and the Feed preview
+-- row's repaint (PL-LK-X3, X-3), as `budget:` lines.
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -34,8 +36,9 @@
 --   * STEP: a stepped build whose largest step ran past twice the 5 ms step budget (the owner's frame
 --     budget of 2026-12-19; the factor is Item Search's, `npcIndexStep`). Wall clock varies by
 --     machine, so the factor is the slack; the ms is printed for orientation.
---   * BUDGET: an IconBrowser or Options `budget:` check over its ms (at the kit's factor), its bytes,
---     its exact search count or its exact widget count (perf_budget.lua's lines, below the table).
+--   * BUDGET: an IconBrowser, Options, Skin or Feed `budget:` check over its ms (at the kit's factor),
+--     its bytes, or its exact search, widget or primitive count (perf_budget.lua's lines, below the
+--     table).
 -- Raise a ceiling only with its reason in a comment beside it, never bare.
 
 local Loader     = dofile("tests/_kit/loader.lua")
@@ -501,6 +504,103 @@ do
   IBB:transition("options.tabReshow", function() ob.click(ctx, "Bar") end, {
     iters = 5, setup = function() ctx = ob.page(true); ob.click(ctx, "Bar"); ob.click(ctx, "Size") end,
     counters = widgets, exact = { widgets = 0 }, ceilings = { bytes = OPT_CEILINGS.tabReshow } })
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Skin-1.0's repaint (PL-LK-X3, X-3 of the perf bundle's 01_AUDIT.md)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines, over the SkinTester showroom's shape (some 340 recorded
+-- targets in twelve sections): SKIN_SECTIONS invented sections, each a Shell window with 20 Buttons,
+-- 6 EditBoxes and 4 Text strings, all painted for one owner, then one skin change (SetChoice). The
+-- real primitives run on the kit's paint recorder (tests/fixture_skin_paint.lua). `prims` counts the
+-- primitive calls the timed work made, exactly.
+--   skin.repaintAll      every section shown: every target repaints (372 calls), which is what
+--                        minor 19 did on every change, shown or not (the before figure).
+--   skin.repaintShown    one section shown, eleven hidden (other tabs, closed windows): the shown
+--                        section's 31 targets and the hidden ones' Text strings (a region cannot
+--                        wait for an OnShow, so it paints at once), 75 calls. The rest wait.
+--   skin.showPending     after that change, a hidden section comes into view: its 27 frames paint
+--                        on their OnShow (a transition).
+--   feed.previewRepaint  a Feed.PreviewRow painted again with its look unchanged, what a host's
+--                        OnLooksChanged does on a skin change: no new snapshot (FeedPreview minor 4).
+-- Measured at PL-LK-X3 (2026-12-20, one machine; the bytes and calls the same over three runs), and
+-- on an export of the commit before it (Skin minor 19, FeedPreview minor 3) for the before figures:
+--   minor 19, one section shown of twelve: 372 calls, 2,144,556 bytes, 19-20 ms (all of them)
+--   skin.repaintAll    372 calls   2,160,148 bytes   19-21 ms  (the visibility check on the mock's
+--                                                                method stubs: +15.6 KB)
+--   skin.repaintShown   75 calls     452,172 bytes   4.7-6 ms
+--   skin.showPending    27 calls     176,260 bytes   1.8-1.9 ms
+--   feed.previewRepaint  FeedPreview minor 3: 11,088 bytes; minor 4: 5,776 bytes
+-- The byte ceilings are those figures plus some 10%; the call counts are exact.
+
+local SKIN_SECTIONS = 12
+local SKIN_CEILINGS = { repaintAll = 2380000, repaintShown = 498000, showPending = 194000,
+  previewRepaint = 6400 }
+local SkinBench = dofile("tests/fixture_skin_paint.lua")
+
+--- A fresh owner with SKIN_SECTIONS painted sections, the first `shown` of them shown, and a
+--- counter of primitive calls.
+local function skinBench(shown)
+  local m, Skin = SkinBench.env()
+  local S = SkinBench.owner(Skin, "PerfSkin")
+  local secs = {}
+  for n = 1, SKIN_SECTIONS do
+    local win = m.CreateFrame("Frame", nil, m.UIParent, "BackdropTemplate")
+    S.Shell(win)
+    local list = { win }
+    for _ = 1, 20 do
+      local b = m.CreateFrame("Button", nil, win, "BackdropTemplate")
+      b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+      S.Button(b)
+      list[#list + 1] = b
+    end
+    for _ = 1, 6 do
+      local eb = m.CreateFrame("EditBox", nil, win, "BackdropTemplate")
+      S.EditBox(eb)
+      list[#list + 1] = eb
+    end
+    for _ = 1, 4 do S.Text(win:CreateFontString(nil, "OVERLAY"), "body") end
+    if n > shown then for _, f in ipairs(list) do f:Hide() end end
+    secs[n] = list
+  end
+  local calls = 0
+  for _, name in ipairs({ "Shell", "Button", "EditBox", "Text" }) do
+    local real = Skin.prim[name]
+    Skin.prim[name] = function(...) calls = calls + 1; return real(...) end
+  end
+  return { Skin = Skin, secs = secs, calls = function() return calls end }
+end
+
+do
+  local sb
+  local prims = { prims = function() return sb and sb.calls() or 0 end }
+  local function change() sb.Skin:SetChoice("PerfSkin", "ka0s", "obsidian") end
+  IBB:repaint("skin.repaintAll", change, { iters = 3, setup = function() sb = skinBench(SKIN_SECTIONS) end,
+    counters = prims, exact = { prims = 372 }, ceilings = { bytes = SKIN_CEILINGS.repaintAll } })
+  IBB:repaint("skin.repaintShown", change, { iters = 3, setup = function() sb = skinBench(1) end,
+    counters = prims, exact = { prims = 75 }, ceilings = { bytes = SKIN_CEILINGS.repaintShown } })
+  IBB:transition("skin.showPending", function()
+    for _, f in ipairs(sb.secs[2]) do f:Show(); f:__fire("OnShow") end
+  end, { iters = 3, setup = function() sb = skinBench(1); change() end,
+    counters = prims, exact = { prims = 27 }, ceilings = { bytes = SKIN_CEILINGS.showPending } })
+  if not sb.Skin.painted[sb.secs[2][2]] or sb.Skin.__pending[sb.secs[2][2]] then
+    fail("a hidden section's button did not paint on its show")
+  end
+end
+
+do
+  local FeedBench = dofile("tests/fixture_feed.lua")
+  local spec = { icon = 134400, title = "Linen Cloth", count = "x4", prefix = "+",
+    lines = { { left = "Tailoring", right = "12s" }, {}, { left = "zone" } }, sub = "sold" }
+  local h
+  IBB:repaint("feed.previewRepaint", function() h:Paint(spec, 0.5) end, { iters = 3,
+    setup = function()
+      local m, Feed = FeedBench.env({ skinned = true })
+      h = Feed.PreviewRow(m.CreateFrame("Frame", nil, m.UIParent), { owner = "PerfFeed",
+        layout = { width = 260 }, style = { fontSize = 12, bgColor = { 0.1, 0.1, 0.1, 0.8 } } })
+      h:Paint(spec, 0.5)
+    end, ceilings = { bytes = SKIN_CEILINGS.previewRepaint } })
 end
 
 -- The ceilings, in bytes a build, gross with the collector stopped (see the header). Each is the

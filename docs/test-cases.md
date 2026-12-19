@@ -1630,7 +1630,7 @@ Total.
 - feed close: a slide exit closes once with its reason, when the exit ends (FeedModel 5)
 - feed close: exit none closes with "fade" at the hold's end, and a capped drop with "drop" at once
 
-### test_feed_preview.lua (13)
+### test_feed_preview.lua (15)
 
 - feed preview: PreviewRow answers a handle whose frame sits under the parent, hidden until painted
 - feed preview: PreviewRow raises without a parent frame, and a descriptor is optional
@@ -1645,6 +1645,8 @@ Total.
 - feed preview: a filled part whose width cannot be measured takes its slot
 - feed preview: Release hides the row, retires the handle, and the parent's next preview reuses it
 - feed preview: a preview row never touches a feed's machinery
+- feed preview: a repaint with the look unchanged takes no new snapshot, and a change takes one
+- feed preview: a getter is read at every paint, and only a new answer re-snapshots
 
 ### test_secret_first.lua (2)
 
@@ -2378,6 +2380,17 @@ Total.
 - skin remap: a button's hooks reuse its remapped view until the tokens move
 - skin remap: the record keeps the caller's remap, so a repaint replays it
 - skin remap: under eui a remapped call is the library's, from EllesmereUI's colors
+
+### test_skin_repaint_shown.lua (8)
+
+- skin repaint shown: a shown frame repaints at once, a hidden one waits for its OnShow
+- skin repaint shown: Repaint counts only the calls it made now
+- skin repaint shown: one OnShow hook a frame, however many changes it misses
+- skin repaint shown: an OnShow with nothing pending paints nothing
+- skin repaint shown: the paint on show runs as a repaint, and a forgotten frame paints nothing
+- skin repaint shown: a target that cannot be hooked or answers no IsVisible paints at once
+- skin repaint shown: PaintPending paints the owner's pending frames, or one, at once
+- skin repaint shown: a pending frame another owner paints is no longer the first owner's
 
 ### test_skin_icon_border.lua (21)
 
@@ -7456,7 +7469,7 @@ Total.
 - skin values suite: a causeless row fails
 - skin values suite: no git fails
 
-### test_kit_skin_switch.lua (54)
+### test_kit_skin_switch.lua (55)
 
 - skin switch: the probe gives every token a value of its kind
 - skin switch: every probe color is its own, and none is Ka0s Default's
@@ -7471,6 +7484,7 @@ Total.
 - skin switch: a surface that redraws its literal fails, naming the setter
 - skin switch: a surface that draws nothing on a switch fails
 - skin switch: a surface built before the switch repaints with no host call
+- skin switch: a hidden surface is read as it paints when it shows, and nothing is left pending
 - skin switch: a region made on the first repaint is compared on the later two
 - skin switch: only one surface's own draws count
 - skin switch: a table argument is compared by contents
@@ -7723,7 +7737,7 @@ Total.
 | test_feed_motion.lua | 17 |
 | test_feed_input.lua | 23 |
 | test_feed_close.lua | 11 |
-| test_feed_preview.lua | 13 |
+| test_feed_preview.lua | 15 |
 | test_secret_first.lua | 2 |
 | test_secret_readers.lua | 4 |
 | test_callout.lua | 52 |
@@ -7755,6 +7769,7 @@ Total.
 | test_skin_owner_tokens.lua | 17 |
 | test_skin_escape.lua | 6 |
 | test_skin_remap.lua | 12 |
+| test_skin_repaint_shown.lua | 8 |
 | test_skin_icon_border.lua | 21 |
 | test_skin_stock_default.lua | 9 |
 | test_skin_defs.lua | 44 |
@@ -7972,7 +7987,7 @@ Total.
 | test_kit_runner.lua | 26 |
 | test_kit_vendor_sync.lua | 45 |
 | test_kit_skin_values.lua | 39 |
-| test_kit_skin_switch.lua | 54 |
+| test_kit_skin_switch.lua | 55 |
 | test_kit_client_globals.lua | 16 |
 | test_kit_toc_paths.lua | 9 |
 | test_kit_perf_budget.lua | 12 |
@@ -7986,4 +8001,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6664** |
+| **Total** | **6675** |
