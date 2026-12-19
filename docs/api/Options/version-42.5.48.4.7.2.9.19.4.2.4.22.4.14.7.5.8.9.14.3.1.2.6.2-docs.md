@@ -1,4 +1,4 @@
-# `LibKa0s-Options-1.0` — version 42.5.48.4.7.2.9.19.4.2.4.22.4.13.7.5.8.9.14.3.1.2.5.2
+# `LibKa0s-Options-1.0` — version 42.5.48.4.7.2.9.19.4.2.4.22.4.14.7.5.8.9.14.3.1.2.6.2
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Options surface points here rather than restating it. It describes the
@@ -8,14 +8,14 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Options-1.0` |
-| Files and minors | `Options.lua` **42** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **48** · `OptionsFlow.lua` **4** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **19** · `OptionsTabbed.lua` **4** · `OptionsHeader.lua` **2** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **22** · `OptionsComposeMaster.lua` **4** · `OptionsScroll.lua` **13** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **9** · `OptionsSkinPicker.lua` **14** · `OptionsSkinPickerQueue.lua` **3** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **5** · `OptionsIconChooser.lua` **2** |
-| Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>` = `42.5.48.4.7.2.9.19.4.2.4.22.4.13.7.5.8.9.14.3.1.2.5.2` |
+| Files and minors | `Options.lua` **42** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **48** · `OptionsFlow.lua` **4** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **19** · `OptionsTabbed.lua` **4** · `OptionsHeader.lua` **2** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **22** · `OptionsComposeMaster.lua` **4** · `OptionsScroll.lua` **14** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **9** · `OptionsSkinPicker.lua` **14** · `OptionsSkinPickerQueue.lua` **3** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **6** · `OptionsIconChooser.lua` **2** |
+| Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>` = `42.5.48.4.7.2.9.19.4.2.4.22.4.14.7.5.8.9.14.3.1.2.6.2` |
 | Shipped in | v1.137.0 (unreleased) |
 | Status | **Current** |
 | Supersedes | [version 41.5.48.4.7.2.9.19.3.2.4.22.4.13.7.5.8.9.14.3.1.2.5.2](./version-41.5.48.4.7.2.9.19.3.2.4.22.4.13.7.5.8.9.14.3.1.2.5.2-docs.md) (v1.135.0) — every tab click released the tab and built the next from nothing |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `OptionsWidgets.lua` additionally requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 14.14.3.3. `OptionsRegistry.lua`, `OptionsIds.lua`, `OptionsIdList.lua` and `OptionsCombat.lua` declare no floor of their own, and neither do `OptionsDrawer.lua`, `OptionsKeybinds.lua` and `OptionsAppearance.lua` (which reads `LibKa0s-Skin-1.0` at call time, not as a floor). `O.IdList` uses `LibKa0s-Item-1.0`'s `LoadItem` when it is present, looked up at call time; it is not a floor, and without it an uncached item stays unnamed. `O.IdInput`'s pre-warm and name lookup use it too, and fall back to `C_Item.RequestLoadItemDataByID` with `C_Timer.After` without it; `OptionsNav.lua` requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 25.31.5.7.4.1. |
-| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 42, OptionsRegistry = 5, OptionsWidgets = 48, OptionsFlow = 4, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 19, OptionsTabbed = 4, OptionsHeader = 2, OptionsCombat = 4, OptionsCompose = 22, OptionsComposeMaster = 4, OptionsScroll = 13, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 9, OptionsSkinPicker = 14, OptionsSkinPickerQueue = 3, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 5, OptionsIconChooser = 2 }` |
+| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 42, OptionsRegistry = 5, OptionsWidgets = 48, OptionsFlow = 4, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 19, OptionsTabbed = 4, OptionsHeader = 2, OptionsCombat = 4, OptionsCompose = 22, OptionsComposeMaster = 4, OptionsScroll = 14, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 9, OptionsSkinPicker = 14, OptionsSkinPickerQueue = 3, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 6, OptionsIconChooser = 2 }` |
 
 ## What changed at this version: kept tabs (`PL-LK-X1`)
 
@@ -33,6 +33,59 @@ Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (`PL-LK-X1`, the aud
 Cases: `tests/test_options_tabbed_keep.lua` (new, twelve): a re-shown tab is the same widgets with values re-read and the scroll at the top; refreshers do not pile up and a scalar refresh reaches it; a plain `ClearScroll`, a structural refresh and `ForgetTabs` release the kept bodies; off by default and with `keep = false`; a host tab's own `keep`; hooks drawn once and re-shown; another disabled state, unit or width builds anew; a host `rerender` and `ViewSwitch` keep; a body that drew a secondary strip is not kept; the minors.
 
 **What a consumer owes at its re-vendor:** nothing in code. A suite that pins `Options` 41 or `OptionsTabbed` 3, or a degraded stub checked for parity with the live surface (`Kit.assertSurfaceParity`), adds `ViewSwitch` and `ForgetTabs`. **To adopt** (the audit's X-1, the M4 rollout): pass `keep = true` on a tabbed page whose tabs redraw faithfully (or `keep` on the host tabs that do), run a host's own rail or section switch through `O.ViewSwitch`, call `O.ForgetTabs` where a tab's content changes without a structural refresh, and move a suite helper that reads "the widgets a tab click created" to reading the scroll.
+
+## Also at this version: the font preload runs in idle time (`PL-LK-X7`)
+
+Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (`PL-LK-X7`, the audit's X-7): the font
+preload of **O17** ran on a settings panel's show, in the frame the page was drawn in, and a font
+picker's acquire ran it again; loading every LibSharedMedia face there cost that frame an estimated
+20-150 ms in the client (PanelMaster's rank 1). The owner's ruling of 2026-12-19 puts such work in
+the idle slot, once a session across hosts. `OptionsScroll.lua` 13 -> **14** and `OptionsMedia.lua`
+5 -> **6**; `Options.lua` stays at 42 (unreleased); no member is added or removed, and one
+descriptor field is, `fontPreload`.
+
+- **No settings frame loads every face.** A panel's show no longer walks the faces in its frame: it
+  starts the stepped preload (below), the fallback, for every host at the re-vendor.
+- **The idle slot, opt-in: `fontPreload = "idle"`.** `lib:New` with a `getLSM` and that field queues
+  the preload on
+  [`LibKa0s-Stepper-1.0`'s idle queue](../Stepper/version-1-docs.md#the-idle-queue) (`WhenIdle`,
+  key `LibKa0s-Options.fonts`, once a session for every host and every vendored copy): a few seconds
+  after `PLAYER_ENTERING_WORLD` (`Stepper.IDLE_DELAY`, 5), out of combat and never in a skipped
+  frame, the job starts a stepper that loads the faces about `Stepper.BUDGET_MS` (5) a frame, at
+  least one a step (four a step where there is no `debugprofilestop`). Nothing loads in `lib:New`.
+  One host opting in serves every host. **Why opt-in:** the idle timer and the preload frame are the
+  library's, and a host suite that fires `PLAYER_ENTERING_WORLD` and then counts what is armed or
+  on screen sees them (MultiMeters' *Disabled 4*/*5* cases, OutfitterReborn's inventory and zone
+  engine cases, measured on scratch copies of every consumer): a host turns it on with its suite.
+- **The fallback, a show before the idle moment (or with no host opted in).** The show starts the stepped preload at once
+  (`Stepper.RunIdle` spends the queued job, so there is one pass) and loads no face in its own
+  frame. A show while the pass runs starts nothing new. Once a pass has finished, a show runs the
+  one-go walk as before, which loads only a face that arrived since (a show in combat still loads
+  nothing). A pass that found no LSM (a `getLSM` answering nil or raising) or no `CreateFrame` is not
+  the pass: the next show starts another.
+- **A font picker (`OptionsMedia.lua` 6).** Acquired while the stepped preload runs, it walks no
+  face; the face its closed row wears is loaded on its own (`lib.__LoadFace`) and the row dresses
+  again next frame. Its pull-out's open loads every face, as it always did. With the pass done, an
+  acquire is minor 5's.
+- **Degrades.** A copy without `LibKa0s-Stepper-1.0`, or a client with no `C_Timer.NewTimer`, keeps
+  O17's show-time load. A copy without `OptionsScroll.lua` has no preload, as before.
+- **Measured** (`tests/perf.lua`, 60 invented faces at 0.5 ms a `SetFont`, one machine): the
+  one-go walk a show ran at `OptionsScroll` 13, 30.1 ms in that frame; a first show now 0 faces and
+  0.04-0.13 ms (`options.fontShow`, exactly 0 faces), and the stepped pass 6 steps, the largest
+  5.06-5.09 ms (`options.fontPreload`, exactly 60 faces).
+
+Cases: `tests/test_options_fontpreload.lua` re-written for the idle slot and the stepped fallback
+(twenty cases: the idle queue, a step's budget with and without a clock, combat, a show before,
+during and after the pass, and O17's cases through it); `tests/test_options_media.lua` gains one (an
+acquire during the pass loads only its own face); `tests/test_options.lua`'s partial-copy case clears
+the new internals too.
+
+**What a consumer owes at its re-vendor:** nothing in code. A suite that shows a settings page and
+reads the faces loaded in the same frame runs the timers first (the pass is a frame later); a suite
+pinning `OptionsScroll` 13 or `OptionsMedia` 5 re-pins. **To adopt** (the M4 rollout): add
+`fontPreload = "idle"` to the descriptor, and let a suite that fires `PLAYER_ENTERING_WORLD` and
+counts armed timers or shown frames expect the library's idle timer (5 s) and, once it ran, the
+preload frame.
 
 ## What changed at version 41.5.48.4.7.2.9.19.3.2.4.22.4.13.7.5.8.9.14.3.1.2.5.2: *Lock frame* names resizing (`R8B-LK1`)
 
@@ -859,7 +912,9 @@ decisions D-08 and D-09). `OptionsMedia.lua` minor **1** joins the major as its 
   The rule that an `LSM30_*` pull-out stays stock stands. The closed row keeps its preview through a
   repaint, at the size and flags the painter chose.
 - **Faces load first.** A font picker runs `lib.__PreloadFonts` on acquiring and on opening, and
-  dresses its rows again on the next frame when that loaded anything.
+  dresses its rows again on the next frame when that loaded anything. (From `OptionsMedia.lua` 6 an
+  acquire during the stepped preload loads only its closed row's face; see *Also at this version:
+  the font preload runs in idle time*.)
 
 The member manifest lists no new member: the types are AceGUI's registry, and `__MediaWidgetType`
 is internal. A degradation stub owes nothing.
@@ -2703,7 +2758,8 @@ Everything a host supplies to `lib:New(descriptor)`.
 | `bulkBegin` | function(act, scope) | no | **O16** | Called once before `RestoreDefaults` (act `"reset"`, scope the `pageKey`) or `RestoreAllDefaults` (act `"reset"`, scope `"all"`) writes its first row. Mute the host seam's per-row `[Set]` line here — `debug-logging-§10`. See [The two fields](#the-two-fields). |
 | `bulkEnd` | function(act, scope, count, err, info) | no | **O16** | Called once when the act ends, **always** when the bracket was begun — even if a row, `resetProfile`, `afterRestoreAll` or `bulkBegin` raised. `count` is the rows whose `applyDefault` returned, including rows already at their default, so it is **not** §10's N; `err` is the raised value or `nil` (a raise of `nil`/`false` also arrives as `nil`), and is re-raised unchanged after this returns; `info` is `{ profileReset = <boolean> }`, `true` only when `RestoreAllDefaults` called `resetProfile` and it returned. Unmute here. Then, only when the outermost bracket closes: if any level reported `info.profileReset`, the host **MUST NOT** emit a bulk line (its profile-event handler logs the reset once); otherwise it emits `[Set] reset <scope>: N rows`, with N its own tally of writes that changed a stored value. A host that mutes in `bulkBegin` MUST supply this field. See [What the host logs](#what-the-host-logs--the-contract). A host supplying neither field runs minor 15's walk exactly. |
 | `scheduleTimer` | function(fn, delay) | no | O1 | Backs the 50 ms color-drag throttle and the slider's live commit. A descriptor field rather than an AceTimer embed, because embedding would be this library's second dependency-budget breach. Without it a drag commits every frame. **Its return value is unused** (W31): the library keeps its own armed flag, so a `C_Timer.After` wrapper that answers nil is throttled like one that answers a handle. Through W30 a nil return defeated the throttle. |
-| `getLSM` | function | no | O1 | Returns LibSharedMedia-3.0, for `LSMValues` and, **since O17**, for the font preload a panel's show runs ([`lib.__PreloadFonts`](#lib__preloadfontslsm--number)). Absent, a host gets no preload. |
+| `getLSM` | function | no | O1 | Returns LibSharedMedia-3.0, for `LSMValues` and, **since O17**, for the font preload ([`lib.__PreloadFonts`](#lib__preloadfontslsm--number)); **since S14** a panel's show starts it stepped rather than loading in its frame. Absent, a host gets no preload. |
+| `fontPreload` | string | no | O42 | `"idle"`: queue the font preload on `LibKa0s-Stepper-1.0`'s idle queue, a few seconds after login, once a session for every host (S14, `PL-LK-X7`). Anything else, or absent: the first show starts it. |
 | `validate` | function | no | O1 | Runs once, before the page builders. A host's schema-shape check. |
 | `onAceGUI` | function(AceGUI) | no | O1 | Handed the resolved AceGUI so the host can stash it (library-stack-§4) for its own page files. |
 | `buildMain` | function(ctx) | no | O1 | Draws the main page's body, on its first OnShow. |
@@ -2771,7 +2827,8 @@ local w = Opt and Opt.CreateMediaPicker and Opt.CreateMediaPicker("font", { lazy
 registered later. Returns how many faces this call loaded. **Defined in `OptionsScroll.lua` from
 O24/S4** (in `Options.lua` from O17 to O23), unchanged; nil in a partial copy missing that file,
 which both callers treat as no preload. The header of the preload block in `OptionsScroll.lua`
-says why it runs on a panel's show.
+says when it runs: **since S14** in idle time, stepped (below); this one-go walk is what a show runs
+once the stepped pass has finished, and what the late-registration callback runs.
 
 | | |
 |---|---|
@@ -2784,7 +2841,22 @@ says why it runs on a panel's show.
 | After an upgrade | Both callers look the member up on `lib` at call time, so the newest copy's code runs against the state the older copy left. |
 
 **`lib.__fontPreload` is readable but is not a supported write.** The suite resets it between cases.
-A host that clears it loads every face a second time, into a second frame, for nothing.
+A host that clears it loads every face a second time, into a second frame, for nothing. **Since S14**
+it also carries `getLSM` (the first host's, replaced by the host whose page last started the pass),
+`stepper` (the pass's `LibKa0s-Stepper-1.0` stepper) and `ready` (a pass finished).
+
+**The stepped pass and its idle slot (S14, `PL-LK-X7`).** Internal, `__`-prefixed, defined in
+`OptionsScroll.lua` and looked up on `lib` at call time by every caller, so a host calls none of them:
+
+| Name | What it does |
+|---|---|
+| `lib.__PreloadFontsStep(LSM, budgetMs)` → number, boolean | The walk with a budget: loads untried faces until `budgetMs` of `debugprofilestop` is spent (four faces where there is no clock), at least one a call; answers how many it loaded and whether none is left. `nil` for `budgetMs` is the one-go walk, which `lib.__PreloadFonts` is now. The call that leaves none subscribes to late faces. |
+| `lib.__fontPreloadStep(budgetMs)` → boolean | The pass's step: the state's `getLSM`, under pcall, then the walk with the budget. A pass with no LSM ends at once and is not ready. |
+| `lib.__StartFontPreload()` → boolean | Starts the pass (its first step a frame later); true while it is under way, false when it is ready or cannot step. |
+| `lib.__QueueFontPreload(getLSM)` → boolean | `lib:New`'s half, for a descriptor with `fontPreload = "idle"`: keeps the first `getLSM` and queues the start on `Stepper.WhenIdle("LibKa0s-Options.fonts", ...)`. |
+| `lib.__KickFontPreload(getLSM)` → boolean | A show's half: before the pass is ready, spends the queued job (`Stepper.RunIdle`), starts the pass and answers true, so the show loads nothing itself; false once ready or where nothing can step, and the show walks in one go. |
+| `lib.__FontPreloadPending()` → boolean | The pass is armed or waiting for combat's end. `OptionsMedia.lua` 6 asks it. |
+| `lib.__LoadFace(path)` → boolean | Loads one face now (a picker's closed row during the pass); false for a path already tried or no `CreateFrame`. |
 
 ### The combat lock's library-level names (O22, T2)
 

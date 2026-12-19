@@ -244,12 +244,14 @@ typing (PL-LK-X2), a settings tab click built and re-shown over a large page (PL
 skin change over a large recorded set, shown and hidden, with the Feed preview row's repaint
 (PL-LK-X3), and the ForeverDB name searches, a fresh query and typing on, over 20,000 creatures and
 40,000 invented items (PL-LK-X5), and the virtual list over 10,000 invented rows, opened, scrolled and
-resized (PL-LK-X6; all the kit's `budget:` lines), and exits 1 on a row, byte-ceiling,
-step-budget, worn-item-call, widget-count, primitive-count, names-scanned, row/bind/frame-count or
+resized (PL-LK-X6), and the settings panel's font preload, a first show and the stepped pass over
+invented faces (PL-LK-X7; all the kit's `budget:` lines), and exits 1 on a row, byte-ceiling,
+step-budget, worn-item-call, widget-count, primitive-count, names-scanned, row/bind/frame/face-count or
 frame-budget breach. A
 change to `LibKa0s/ForeverDBCreatures.lua`, the shell's readers and name search, `VerdictScore.lua`, `VerdictGear.lua`, the
 `IconBrowser*.lua` files, `WidgetsSearchBox.lua`, `OptionsTabbed.lua`, the flow engine
-(`OptionsFlow.lua`), `Skin.lua`'s repaint, `FeedPreview.lua` or `WidgetsVirtualList.lua` runs it before its commit, and a
+(`OptionsFlow.lua`), `Skin.lua`'s repaint, `FeedPreview.lua`, `WidgetsVirtualList.lua`, the font preload
+(`OptionsScroll.lua`) or `Stepper.lua`'s idle queue runs it before its commit, and a
 ceiling moves only with its reason beside it in that file.
 
 That `luacheck` figure is **scoped by `.luacheckrc`'s `exclude_files`**, not repo-wide: everything

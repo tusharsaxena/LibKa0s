@@ -523,6 +523,21 @@ Total.
 - stepper: a latch that is down stops a step and refuses Start
 - stepper: with no C_Timer.NewTimer, Start arms nothing and answers false
 
+### test_stepper_idle.lua (12)
+
+- stepper idle: the idle delay is a few seconds, the members are there
+- stepper idle: a job runs IDLE_DELAY after PLAYER_ENTERING_WORLD, never before, once
+- stepper idle: a key queued twice is one job; the first fn is the one kept
+- stepper idle: one job a frame, in the order queued
+- stepper idle: a job queued after the idle moment runs on the next free frame
+- stepper idle: a later loading screen arms nothing again
+- stepper idle: only PLAYER_ENTERING_WORLD anchors the moment, IsLoggedIn arms nothing
+- stepper idle: in combat it waits for PLAYER_REGEN_ENABLED, then runs on a later frame
+- stepper idle: a skipped frame or a hold puts the job off a frame
+- stepper idle: RunIdle runs a queued job now and the idle moment skips it
+- stepper idle: a job that raises reaches the error handler and costs no other job
+- stepper idle: WhenIdle refuses an empty key or a missing fn
+
 ### test_bus.lua (30)
 
 - bus: the major is registered and reports its file minor
@@ -4544,19 +4559,28 @@ Total.
 - options: a resetProfile that raises leaves info.profileReset false and hands bulkEnd the error
 - options: with NO bracket the walk is exactly minor 15's — same calls, same order, and an error escapes with its own stack
 
-### test_options_fontpreload.lua (11)
+### test_options_fontpreload.lua (20)
 
-- fontpreload: the first panel OnShow loads each LSM font path exactly once
+- fontpreload: a host that does not opt in queues nothing; its first show starts the pass
+- fontpreload: lib:New queues the preload on the idle queue and loads nothing
+- fontpreload: the idle moment loads every face, stepped, with no panel shown
+- fontpreload: a step spends about the stepper's budget, at least one face
+- fontpreload: a step with no clock tries four faces
+- fontpreload: in combat the stepped preload waits for combat's end
+- fontpreload: a show before the idle moment loads nothing in its frame, then each path once
+- fontpreload: a show while the idle pass runs starts nothing new and loads nothing
+- fontpreload: once the pass is done a show walks in one go and loads only what is new
 - fontpreload: the strings live on one shown, full-alpha frame parented to UIParent
 - fontpreload: a second show, and a second host's panel, load nothing new
 - fontpreload: a font registered after the preload is loaded when it registers
-- fontpreload: no registration callback before the first show
 - fontpreload: no LibSharedMedia is no error and creates nothing
 - fontpreload: no CreateFrame is no error, and the next show can still load
 - fontpreload: a SetFont that raises costs that face and nothing else
-- fontpreload: a show locked for combat loads nothing; the next show does
-- fontpreload: a page with no renderer loads on its show too
-- fontpreload: the main page loads on its first show, with a buildMain and without
+- fontpreload: a show locked for combat starts nothing; the next show does
+- fontpreload: a page with no renderer starts the preload on its show too
+- fontpreload: the main page starts it on its first show, with a buildMain and without
+- fontpreload: with no stepper the show loads in one go, as minor 13 did
+- fontpreload: __LoadFace loads one face once, and the pass then skips it
 
 ### test_options_widgets.lua (55)
 
@@ -5651,7 +5675,7 @@ Total.
 - switched all: with both any and all on one node, both must hold
 - switched all: OptionsSwitch minor 2 carries the AND form
 
-### test_options_media.lua (42)
+### test_options_media.lua (43)
 
 - media: lib.__MediaWidgetType maps a kind, its LSM30_* and its own type name to one type
 - media: no stock Dropdown registered, so no picker, and the caller draws a plain Dropdown
@@ -5672,6 +5696,7 @@ Total.
 - media: CreateMediaPicker takes the host's AceGUI handle when given one
 - media: faces are preloaded before the rows draw, and a load dresses them again next frame
 - media: a picker drawn in the tick that preloaded its face dresses again next frame
+- media: acquired while the stepped preload runs, a font picker loads only its own face
 - media: a swatch picker on an acquire asks for no next frame
 - media: a picker released before that next frame does nothing
 - media: release puts the face, the previews and the rows back, into this type's own pool
@@ -7720,6 +7745,7 @@ Total.
 | test_lifecycle.lua | 22 |
 | test_lifecycle_debug.lua | 14 |
 | test_stepper.lua | 19 |
+| test_stepper_idle.lua | 12 |
 | test_bus.lua | 30 |
 | test_schema.lua | 34 |
 | test_schema_write.lua | 41 |
@@ -7884,7 +7910,7 @@ Total.
 | test_options.lua | 57 |
 | test_options_render.lua | 27 |
 | test_options_bulk.lua | 11 |
-| test_options_fontpreload.lua | 11 |
+| test_options_fontpreload.lua | 20 |
 | test_options_widgets.lua | 55 |
 | test_options_choicegrid.lua | 22 |
 | test_options_flow.lua | 54 |
@@ -7933,7 +7959,7 @@ Total.
 | test_header_band.lua | 11 |
 | test_options_header_layout.lua | 10 |
 | test_options_switched.lua | 25 |
-| test_options_media.lua | 42 |
+| test_options_media.lua | 43 |
 | test_options_icon_chooser.lua | 22 |
 | test_options_combat.lua | 33 |
 | test_options_combat_debug.lua | 16 |
@@ -8029,4 +8055,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6695** |
+| **Total** | **6717** |

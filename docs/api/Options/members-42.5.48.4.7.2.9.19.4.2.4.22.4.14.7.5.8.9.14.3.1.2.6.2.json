@@ -1,6 +1,6 @@
 {
   "major": "LibKa0s-Options-1.0",
-  "versionKey": "42.5.48.4.7.2.9.19.4.2.4.22.4.13.7.5.8.9.14.3.1.2.5.2",
+  "versionKey": "42.5.48.4.7.2.9.19.4.2.4.22.4.14.7.5.8.9.14.3.1.2.6.2",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Options", "minor": 42 },
@@ -16,7 +16,7 @@
     { "file": "OptionsCombat", "minor": 4 },
     { "file": "OptionsCompose", "minor": 22 },
     { "file": "OptionsComposeMaster", "minor": 4 },
-    { "file": "OptionsScroll", "minor": 13 },
+    { "file": "OptionsScroll", "minor": 14 },
     { "file": "OptionsNav", "minor": 7 },
     { "file": "OptionsDrawer", "minor": 5 },
     { "file": "OptionsKeybinds", "minor": 8 },
@@ -25,7 +25,7 @@
     { "file": "OptionsSkinPickerQueue", "minor": 3 },
     { "file": "OptionsSkinPickerRows", "minor": 1 },
     { "file": "OptionsSwitch", "minor": 2 },
-    { "file": "OptionsMedia", "minor": 5 },
+    { "file": "OptionsMedia", "minor": 6 },
     { "file": "OptionsIconChooser", "minor": 2 }
   ],
   "members": [

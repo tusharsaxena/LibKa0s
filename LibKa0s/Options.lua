@@ -57,6 +57,9 @@ if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary
 -- Minor 42 (PL-LK-X1, X-1 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS): O.ClearScroll
 -- asks the tabbed page (OptionsTabbed minor 4) first, which takes the body a tab click leaves off the
 -- scroll and keeps it, or lets every kept body go when the clear is not a tab click. One line, no member.
+-- Still minor 42 (PL-LK-X7, X-7 of the same bundle): a panel's show starts the font preload stepped
+-- (OptionsScroll minor 14) instead of loading every face in its frame, and a descriptor's
+-- `fontPreload = "idle"` queues it on the idle queue after login. No member.
 local MAJOR, MINOR = "LibKa0s-Options-1.0", 42
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
@@ -421,8 +424,13 @@ end
 ---                              keeps its own armed flag (OptionsWidgets minor 31), so a
 ---                              C_Timer.After wrapper that answers nil is throttled like any other.
 ---   getLSM()                   optional. Returns LibSharedMedia-3.0, for LSMValues and, since
----                              minor 17, for the font preload every panel show runs (see
----                              lib.__PreloadFonts).
+---                              minor 17, for the font preload (see lib.__PreloadFonts): since
+---                              minor 42 a panel's show starts it stepped, a few faces a frame,
+---                              rather than loading every face in the show's frame.
+---   fontPreload                optional (minor 42). "idle": queue the font preload on
+---                              LibKa0s-Stepper-1.0's idle queue, a few seconds after login, once a
+---                              session for every host, so it is done before a page is opened.
+---                              Anything else: the first show starts it.
 ---   validate()                 optional. Runs once, before the page builders.
 ---   onAceGUI(AceGUI)           optional. Handed the resolved AceGUI so the host can stash it
 ---                              (library-stack-§4) for its own page files.
@@ -492,19 +500,36 @@ function lib.New(_, d)
 
   -- ── the font preload's trigger (minor 17) ────────────────────────────────────────────────
 
-  --- The body of preloadFonts, kept apart so a show allocates no closure.
+  --- The body of preloadFonts, kept apart so a show allocates no closure. Before the idle pass
+  --- finished, the show starts the stepped preload and loads nothing itself (lib.__KickFontPreload,
+  --- PL-LK-X7); after it, or where nothing can step, the one-go walk, which loads only what is new.
   local function runPreload()
+    if type(d.getLSM) ~= "function" then return end
+    local kick = lib.__KickFontPreload
+    if type(kick) == "function" and kick(d.getLSM) then return end
     local preload = lib.__PreloadFonts
-    if type(preload) ~= "function" or type(d.getLSM) ~= "function" then return end
+    if type(preload) ~= "function" then return end
     preload(d.getLSM())
   end
 
-  --- Load every LSM face on a panel's show (lib.__PreloadFonts, in OptionsScroll.lua since
-  --- minor 24; absent in a partial copy, which is no preload). pcall'd whole:
+  --- Have every LSM face loaded by a panel's show (OptionsScroll.lua; absent in a partial copy,
+  --- which is no preload). pcall'd whole:
   --- a raising getLSM, a missing CreateFrame or a face the client refuses must never cost the page,
   --- and none of them is the page's fault, so nothing is reported either.
   local function preloadFonts()
     pcall(runPreload)
+  end
+
+  -- The idle slot (PL-LK-X7): a host with a getLSM and `fontPreload = "idle"` queues the preload on
+  -- LibKa0s-Stepper-1.0's idle queue, a few seconds after login and once a session for every host,
+  -- so the faces are loaded before any settings page is opened. Nothing loads here. Opt-in, because
+  -- the idle timer and the preload frame are the library's and a host suite that fires
+  -- PLAYER_ENTERING_WORLD and counts armed timers or shown frames sees them (MultiMeters',
+  -- OutfitterReborn's): a host adopts it with its suite. Without it the first show starts the
+  -- stepped preload, which is what keeps every settings frame free of it either way.
+  if d.fontPreload == "idle" and type(d.getLSM) == "function"
+    and type(lib.__QueueFontPreload) == "function" then
+    pcall(lib.__QueueFontPreload, d.getLSM)
   end
 
   -- ── the combat lock's instance half (minor 22) ───────────────────────────────────────────

@@ -44,6 +44,10 @@ in a skipped frame or under a hold, never in combat unless asked, never while th
 | `Holds()` | function | The held keys, sorted, in a fresh table |
 | `BUDGET_MS` | number | 5: one step's budget in ms, the owner's ruling |
 | `OVER_FACTOR` | number | 2: a step over `OVER_FACTOR` x its budget is counted and logged as over |
+| `WhenIdle(key, fn)` | function | The idle queue (below): queue `fn` to run once this session at the idle moment. Answers true when this call queued it |
+| `RunIdle(key)` | function | Run `key`'s queued job now, in the caller's frame, and take it off the queue. Answers true when it ran |
+| `IdleState(key)` | function | `"queued"`, `"done"` (ran this session) or nil |
+| `IDLE_DELAY` | number | 5: seconds after `PLAYER_ENTERING_WORLD` before the first idle job |
 
 The holds and the skipped frame are shared by every stepper in the client and by every vendored copy
 of this major (the newest minor's table is the one copy LibStub keeps). LibKa0s#150's ForeverDB load
@@ -88,6 +92,38 @@ The lines, through `debug` when given:
 - `<name>: <n> steps, <ms> ms of steps in all, largest step <ms> ms` when a run finishes;
 - `<name>: <n> steps (no clock)` when it finishes where `debugprofilestop` is missing: the stepper still steps and counts, and the ms fields are nil.
 
+## The idle queue
+
+Added at this version, before its release (`PL-LK-X7`, the perf audit's X-7: the settings panel's
+font preload ran in a tab's first frame). Some work no frame the player caused should pay for: it
+is wanted soon after login, not at a moment the player chose. The owner's ruling of 2026-12-19
+puts it in the idle slot, once a session across hosts. `WhenIdle(key, fn)` queues it:
+
+- **When.** `IDLE_DELAY` (5) seconds after `PLAYER_ENTERING_WORLD`, the same few seconds as
+  `LibKa0s-ForeverDB-1.0`'s idle load. One job a frame, in the order queued; the job's own frame is
+  a timer's, never the caller's. A job queued after the idle moment runs on the next free frame. The
+  moment is anchored on `PLAYER_ENTERING_WORLD` alone (a host's `lib:New` runs at `ADDON_LOADED` or
+  `PLAYER_LOGIN`, both before it); `IsLoggedIn` is not read, so a harness answering it true arms no
+  timer at load. A copy whose first job comes after the world was entered (a load-on-demand addon)
+  waits for the next loading screen, which the host's `RunIdle` fallback covers; a later loading
+  screen arms nothing again once the moment came.
+- **Never in combat, a skipped frame or under a hold.** In combat the queue waits for
+  `PLAYER_REGEN_ENABLED` and runs on a later frame; under a hold or in a frame `SkipFrame` marked, it
+  tries the next frame.
+- **Once a session, across hosts.** A key is spent once it ran: a second `WhenIdle` for it, from any
+  host or vendored copy, is a no-op (the first `fn` is kept). The state is on the library table
+  (`Stepper.__idle`), the event frame (`Stepper.__idleFrame`, made on the first job, so a client with
+  no job pays for no frame) is one for every copy, and both it and each timer resolve the live copy
+  at call time.
+- **A job that is long** starts a stepper from its `fn`; the queue decides only when it begins.
+- **The fallback.** `RunIdle(key)` runs a queued job now, for a host that needs the work before the
+  idle moment came (the settings panel's first show does this for the font preload); the idle moment
+  then skips it.
+- **A job that raises** reaches `geterrorhandler()` and costs no other job.
+
+`WhenIdle` raises on an empty key or a missing `fn`. `Stepper.__resetIdle()` forgets every job for
+tests; a host never calls it.
+
 ## The stand-down
 
 The host's `standDown` calls `st:Cancel()`, so a stood-down host has nothing left to wake: no
@@ -100,7 +136,10 @@ stand-up the host calls `Start` again, and the next step goes on from its own pr
 The kit's `C_Timer.NewTimer` queues the handle and honors `Cancel`; `__fireTimers()` is one frame
 when `__now` (the `GetTime()` answer) is moved before it. `InCombatLockdown` and `debugprofilestop`
 are settable. The shared combat frame is `Stepper.__combatFrame`; firing its `OnEvent` with
-`PLAYER_REGEN_ENABLED` is combat's end. `tests/test_stepper.lua` is the worked example.
+`PLAYER_REGEN_ENABLED` is combat's end. `tests/test_stepper.lua` is the worked example. For the idle
+queue, fire `PLAYER_ENTERING_WORLD` (and `PLAYER_REGEN_ENABLED`) through `Stepper.__idleFrame`'s
+`OnEvent`, then run frames; `tests/test_stepper_idle.lua` is its example, and
+`tests/test_options_fontpreload.lua` a consumer's.
 
 ## Adopting it
 

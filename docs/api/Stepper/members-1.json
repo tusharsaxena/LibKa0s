@@ -10,9 +10,13 @@
     { "name": "FrameFree", "kind": "function" },
     { "name": "Hold", "kind": "function" },
     { "name": "Holds", "kind": "function" },
+    { "name": "IDLE_DELAY", "kind": "number" },
+    { "name": "IdleState", "kind": "function" },
     { "name": "New", "kind": "function" },
     { "name": "OVER_FACTOR", "kind": "number" },
     { "name": "Release", "kind": "function" },
-    { "name": "SkipFrame", "kind": "function" }
+    { "name": "RunIdle", "kind": "function" },
+    { "name": "SkipFrame", "kind": "function" },
+    { "name": "WhenIdle", "kind": "function" }
   ]
 }

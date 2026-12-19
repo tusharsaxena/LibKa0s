@@ -17,7 +17,8 @@
 -- tab switch over a large invented page, built and re-shown (PL-LK-X1, X-1), as `budget:` lines too.
 -- And LibKa0s-Skin-1.0's repaint over a large recorded set, shown and hidden, and the Feed preview
 -- row's repaint (PL-LK-X3, X-3), as `budget:` lines. And LibKa0s-Widgets-1.0's virtual list over
--- 10,000 invented rows, opened, scrolled and resized (PL-LK-X6, X-6), as `budget:` lines.
+-- 10,000 invented rows, opened, scrolled and resized (PL-LK-X6, X-6), as `budget:` lines. And
+-- LibKa0s-Options-1.0's font preload, a first show and the stepped pass (PL-LK-X7, X-7), the same.
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -38,7 +39,7 @@
 --     budget of 2026-12-19; the factor is Item Search's, `npcIndexStep`). Wall clock varies by
 --     machine, so the factor is the slack; the ms is printed for orientation.
 --   * BUDGET: an IconBrowser, Options, Skin, Feed or virtual list `budget:` check over its ms (at the
---     kit's factor), its bytes, or its exact search, widget, primitive, row, bind or frame count
+--     kit's factor), its bytes, or its exact search, widget, primitive, row, bind, frame or face count
 --     (perf_budget.lua's lines, below the table).
 -- Raise a ceiling only with its reason in a comment beside it, never bare.
 
@@ -738,6 +739,78 @@ do
   end, { iters = 5, setup = function() newParent(); build() end, counters = counters,
     exact = { rows = VL_POOL, binds = VL_POOL * 2, frames = VL_POOL }, ceilings = { bytes = VL_CEILINGS.resize } })
   mocks.CreateFrame = create
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Options-1.0's font preload (PL-LK-X7, X-7 of the perf bundle's 01_AUDIT.md)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines, over FONT_COUNT invented LibSharedMedia faces (no path is a
+-- real file), each SetFont burning FONT_MS of wall clock for the cost of the client's first
+-- reference to a font file (PanelMaster's audit put the whole walk at 20-150 ms in the client):
+--   options.fontShow     a settings page's first show before the idle moment (a `transition`): the
+--                        show starts the stepped preload and loads no face in its frame. `faces` counts
+--                        SetFont calls, exactly 0.
+--   options.fontPreload  the stepped preload run to the end (a `step`, 5 ms): every face once.
+-- Measured at PL-LK-X7 (2026-12-20, one machine; bytes the same over four runs), for the before
+-- figure the one-go walk the show ran until OptionsScroll minor 13 (lib.__PreloadFonts over the same
+-- faces in one frame, scratch, not kept as a scenario):
+--   minor 13's show       60 faces in its frame   30.1 ms
+--   options.fontShow       0 faces                0.04-0.13 ms      4,152 bytes
+--   options.fontPreload   60 faces, 6 steps       largest step 5.06-5.09 ms   32,480 bytes
+-- The byte ceilings are those figures plus some 10%; the face counts are exact, the steps a ceiling
+-- (where a step ends follows the clock).
+
+local FONT_COUNT, FONT_MS = 60, 0.5
+local FONT_CEILINGS = { fontShow = 4600, fontPreload = 36000, steps = 9 }
+
+do
+  local Opt = mocks.LibStub("LibKa0s-Options-1.0")
+  local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0")
+  local faces = 0
+  local fonts = {}
+  for i = 1, FONT_COUNT do fonts["Invented " .. i] = "Interface\\AddOns\\Invented\\face" .. i .. ".ttf" end
+  local LSM = { HashTable = function() return fonts end }
+  local function burnFace()
+    local t = os.clock() + FONT_MS / 1000
+    while os.clock() < t do end   -- luacheck: ignore 542
+  end
+  -- The preload's frame: a string whose SetFont costs FONT_MS and is counted.
+  local fontFrame = { CreateFontString = function()
+    local fs = {}
+    function fs.SetPoint() end
+    function fs.SetFont() faces = faces + 1; burnFace() end
+    function fs.SetText() end
+    return fs
+  end }
+  local function fresh()
+    local st = Opt.__fontPreload and Opt.__fontPreload.stepper
+    if st then st:Cancel() end
+    Stepper.__resetIdle()
+    Opt.__fontPreload = { paths = {}, frame = fontFrame, subscribed = true }
+  end
+  local O = Opt:New({ parentTitle = "Fonts", mainPanelName = "PerfFontsMain", print = function() end,
+    get = function() end, set = function() end, applyDefault = function() end,
+    findRow = function() return nil end, allRows = function() return {} end,
+    rowsForPage = function() return {} end, getLSM = function() return LSM end })
+  local seq, ctx = 0, nil
+  local function page()
+    fresh()
+    Opt.__QueueFontPreload(function() return LSM end)
+    seq = seq + 1
+    ctx = O.CreatePanel("PerfFontsPage" .. seq, "Fonts " .. seq, {})
+    O.SetRenderer(ctx, function() end)
+    ctx.panel:Show()
+  end
+  local counters = { faces = function() return faces end }
+  IBB:transition("options.fontShow", function() ctx.panel:__fire("OnShow") end, {
+    iters = 3, setup = page, counters = counters, exact = { faces = 0 },
+    ceilings = { bytes = FONT_CEILINGS.fontShow } })
+  IBB:stepped("options.fontPreload", function(budget) return Opt.__fontPreloadStep(budget) end, {
+    start = page, counters = counters, exact = { faces = FONT_COUNT },
+    ceilings = { bytes = FONT_CEILINGS.fontPreload, steps = FONT_CEILINGS.steps } })
+  fresh()
+  mocks.__fireTimers()
 end
 
 -- The ceilings, in bytes a build, gross with the collector stopped (see the header). Each is the

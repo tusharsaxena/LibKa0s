@@ -303,3 +303,151 @@ function lib.New(_, descriptor)
   st.name, st.budget = d.name, budget
   return st
 end
+
+-- ── the idle queue (PL-LK-X7) ────────────────────────────────────────────────────────────────
+--
+-- Work no frame the player caused should pay for: run once a session, IDLE_DELAY seconds after
+-- PLAYER_ENTERING_WORLD (the owner's "a few seconds", the same as LibKa0s-ForeverDB-1.0's idle
+-- load), out of combat, never in a skipped frame or under a hold, one job a frame. The first user
+-- is Options' font preload (OptionsScroll.lua), which used to run in a settings tab's first frame.
+-- A job that is itself long starts a stepper from its fn; the queue only decides when it begins.
+--
+-- The queue is shared by every vendored copy, like the holds: its state lives on `lib`, the event
+-- frame is made once, and both the frame's handler and each timer resolve the live copy at call
+-- time, so a newer minor's code runs. A key is spent once it ran: a second WhenIdle for it, from
+-- any host, is a no-op, which is how "once a session across hosts" is kept.
+
+--- Seconds after PLAYER_ENTERING_WORLD before the first job runs.
+lib.IDLE_DELAY = 5
+
+local function idleState()
+  lib.__idle = lib.__idle or { jobs = {}, order = {}, done = {}, world = false, idled = false }
+  return lib.__idle
+end
+idleState()
+
+local function idleArm()
+  local s = idleState()
+  if s.timer or s.waiting or not s.world or #s.order == 0 then return end
+  local T = C_Timer
+  if type(T) ~= "table" or type(T.NewTimer) ~= "function" then return end
+  s.timer = T.NewTimer(s.idled and 0 or lib.IDLE_DELAY, function()
+    local live = LibStub(MAJOR, true)
+    if live and type(live.__onIdleTimer) == "function" then live.__onIdleTimer() end
+  end)
+end
+
+local function idleRun(key, fn)
+  idleState().done[key] = true
+  local ok, err = pcall(fn)
+  if ok then return end
+  local handler = type(geterrorhandler) == "function" and geterrorhandler() or nil
+  if type(handler) == "function" then handler(err) end
+end
+
+--- The idle timer's frame: one job, unless combat, a hold or a skipped frame puts it off.
+function lib.__onIdleTimer()
+  local s = idleState()
+  s.timer, s.idled = nil, true
+  if #s.order == 0 then return end
+  if inCombat() then
+    s.waiting = true
+    if s.frame then s.frame:RegisterEvent("PLAYER_REGEN_ENABLED") end
+    return
+  end
+  if not lib.FrameFree() then return idleArm() end
+  local key = table.remove(s.order, 1)
+  local fn = s.jobs[key]
+  s.jobs[key] = nil
+  idleRun(key, fn)
+  idleArm()
+end
+
+function lib.__onIdleEvent(event)
+  local s = idleState()
+  local f = s.frame
+  if event == "PLAYER_ENTERING_WORLD" then
+    s.world = true
+    if f then f:UnregisterEvent("PLAYER_ENTERING_WORLD") end
+  elseif event == "PLAYER_REGEN_ENABLED" then
+    s.waiting = nil
+    if f then f:UnregisterEvent("PLAYER_REGEN_ENABLED") end
+  end
+  idleArm()
+end
+
+--- The one event frame, made on the first job: until then a client pays for no frame.
+local function idleFrame(s)
+  if s.frame or type(CreateFrame) ~= "function" then return end
+  local f = CreateFrame("Frame")
+  f:RegisterEvent("PLAYER_ENTERING_WORLD")
+  f:SetScript("OnEvent", function(_, event)
+    local live = LibStub(MAJOR, true)
+    if live and type(live.__onIdleEvent) == "function" then live.__onIdleEvent(event) end
+  end)
+  s.frame = f
+  lib.__idleFrame = f
+end
+
+--- Queue `fn` to run once this session at the idle moment. A key already queued or spent is a
+--- no-op (the first fn is kept). Answers true when this call queued it. A job queued after the idle
+--- moment runs on the next free frame. Never inside the caller. The moment is anchored on
+--- PLAYER_ENTERING_WORLD alone: a host's lib:New runs at ADDON_LOADED or PLAYER_LOGIN, both before
+--- it, and a copy whose first job comes later (a load-on-demand addon) waits for the next loading
+--- screen, which the host's own fallback (RunIdle) covers. IsLoggedIn is deliberately not read: a
+--- harness that answers it true at load would arm a timer in every lib:New.
+--- @param key string
+--- @param fn function
+--- @return boolean
+function lib.WhenIdle(key, fn)
+  if type(key) ~= "string" or key == "" then error(MAJOR .. ".WhenIdle requires a non-empty string key", 2) end
+  if type(fn) ~= "function" then error(MAJOR .. ".WhenIdle requires a function", 2) end
+  local s = idleState()
+  if s.jobs[key] or s.done[key] then return false end
+  s.jobs[key] = fn
+  s.order[#s.order + 1] = key
+  idleFrame(s)
+  idleArm()
+  return true
+end
+
+--- Run `key`'s queued job now, in the caller's frame, and take it off the queue (a host's
+--- fallback when the work is wanted before the idle moment came). Answers true when it ran; a key
+--- not queued (unknown, or spent) is false.
+--- @param key string
+--- @return boolean
+function lib.RunIdle(key)
+  local s = idleState()
+  local fn = s.jobs[key]
+  if not fn then return false end
+  s.jobs[key] = nil
+  for i, k in ipairs(s.order) do
+    if k == key then table.remove(s.order, i); break end
+  end
+  idleRun(key, fn)
+  return true
+end
+
+--- "queued", "done" (ran this session) or nil (never queued).
+--- @param key string
+--- @return string|nil
+function lib.IdleState(key)
+  local s = idleState()
+  if s.jobs[key] then return "queued" end
+  if s.done[key] then return "done" end
+  return nil
+end
+
+--- Forget every job and cancel the pending timer; the frame hears PLAYER_ENTERING_WORLD again. For
+--- tests; a host never calls it.
+function lib.__resetIdle()
+  local s = idleState()
+  if s.timer then s.timer:Cancel() end
+  local f = s.frame
+  lib.__idle = nil
+  idleState().frame = f
+  if f then
+    f:UnregisterEvent("PLAYER_REGEN_ENABLED")
+    f:RegisterEvent("PLAYER_ENTERING_WORLD")
+  end
+end
