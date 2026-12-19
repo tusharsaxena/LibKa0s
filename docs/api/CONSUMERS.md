@@ -267,6 +267,15 @@ Most of the 165 fall into four groups. The rows below give each export's own rea
 
 ## What moved since v1.66.0
 
+**v1.137.0, not in the census (2026-12-19), `vendorInfo`'s limit from `vlim`.** `ForeverDB.lua` minor 8 adds no member and
+changes what `ItemSources`' and `ItemVendors`' `vendorInfo` mean: `limited`, `stock` and the new `restock` come from `vlim`
+alone, and the purchase stack is the new `stack` (LibKa0s#146, [the document](ForeverDB/version-8.1-docs.md)). No row
+moves here. That is a contract change under unchanged signatures for Ka0s TradeCraft, whose `modules/Classify.lua`
+`unlimitedVendor` reads `limited`: a vendor that sells an item in stacks no longer counts as limited, so its re-vendor
+re-checks the source categories (`PL-TC-146` of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`). Ka0s Item
+Search reads `ItemVendors` for its vendors and its stock cells from `VendorItems`, which is unchanged, so nothing it shows
+moves.
+
 **v1.127.0, not in the census (2026-12-04), a new major for the recipe table.** LibKa0s-Recipes-1.0 is new
 (`Build`, `Get`, `ByReagent`, `ByMade`, `GatherNode`, `Count`; Task 0b of the Ka0s TradeCraft plan;
 [the document](Recipes/version-1.1.1-docs.md)). No host calls it at the tag: Ka0s TradeCraft adopts it from its

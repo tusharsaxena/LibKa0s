@@ -73,13 +73,14 @@ end
 -- -- registration and shape -------------------------------------------------------------------
 
 -- Minor 7 adds two members to the shell, QuestsSourcingItem (NS-FIX-5) and ItemVendors (NS-FIX-11), both
--- in tests/test_foreverdb_lookups.lua;
+-- in tests/test_foreverdb_lookups.lua; minor 8 (LibKa0s#146) adds none, it reads vendorInfo's limit
+-- from vlim (tests/test_foreverdb_lookups.lua too);
 -- the creature lookups' members (DropsOf through VendorItems below) are ForeverDBCreatures.lua's,
 -- minor 1, and tests/test_foreverdb_creatures.lua covers them.
-test("foreverdb: registers minor 7 with exactly its public members", function()
+test("foreverdb: registers minor 8 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
-  assertEqual(fdbLib.MINOR, 7)
-  assertEqual(fdbLib.MODULES.ForeverDB, 7)
+  assertEqual(fdbLib.MINOR, 8)
+  assertEqual(fdbLib.MODULES.ForeverDB, 8)
   assertEqual(fdbLib.MODULES.ForeverDBCreatures, 1)
   local names = {}
   for _, member in ipairs(T.publicMembers(fdbLib)) do
@@ -552,7 +553,7 @@ test("foreverdb: the diagnostics report prints the ForeverDB line and never load
     local line = lineWith(reportLines(), "ForeverDB: ")
     assertEqual(line, "ForeverDB: present=yes loaded=no version=" .. FDB.VERSION, "not loaded")
     assertEqual(fake.loads, 0, "the report loads nothing")
-    assertTrue(lineWith(reportLines(), "ForeverDB 7") ~= nil, "the major among the running minors")
+    assertTrue(lineWith(reportLines(), "ForeverDB 8") ~= nil, "the major among the running minors")
     assertTrue(lineWith(reportLines(), "ForeverDBCreatures 1") ~= nil, "its creature lookups too")
   end)
   with({ loaded = true }, function(fake)

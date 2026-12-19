@@ -10,6 +10,20 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.137.0 — unreleased
+
+Opened 2026-12-19 on `feat/2026-12-19-perf-loads-windows`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (LibKa0s#146-#150, #152, ItemSearch#14). This block is written ahead of the release (`docs/releasing.md` step 4); `PL-LK-REL` dates it and adds the release gate and the re-look.
+
+Versions in this block: `LibKa0s-ForeverDB-1.0` key **8.1** (ForeverDB minor 8, ForeverDBCreatures still 1); every file not named here at its v1.136.0 minor, and the test kit at revision **78**. No payload file is added, no major is new, and no `NEEDS_*` floor rises.
+
+### `vendorInfo`'s limit comes from `vlim` (PL-LK-146, LibKa0s#146)
+
+- **ForeverDB minor 8** ([docs](docs/api/ForeverDB/version-8.1-docs.md)): `ItemSources`' and `ItemVendors`' `vendorInfo` take `limited`, `stock` and the new `restock` from `vlim[npc][item] = { count, restockSeconds }` alone, and expose the purchase stack, `vendx[npc][item].s`, else `vp[npc][item][2]`, as the new `stack`. Minors 5 to 7 read `vendx`'s `s`, which ForeverDB means as how many one purchase gives (`s = 200` on arrows), as a stock limit, so every vendor row carrying an `s` came back `limited = true, stock = <stack size>`; the 7.1 document recorded it as a known limitation, and now points at the fix. No member moves. `VendorItems` already read the fields right and is unchanged.
+- **A contract change under an unchanged signature.** A stacked vendor row with no `vlim` row now answers `limited = false`. Ka0s TradeCraft's `modules/Classify.lua` `unlimitedVendor` reads `limited`, and gets the right source category at its re-vendor (`PL-TC-146`); Ka0s Item Search reads `vendorInfo` through `ItemVendors` only for who sells an item, so nothing it shows moves.
+- **Kit revision 78** ([docs](docs/api/testkit/version-78-docs.md)): `mock_foreverdb.lua`'s comments name `vendx`'s `s` and `vp`'s second field the purchase stack; no row changes, so every earlier answer is unchanged.
+- Tests: `tests/test_foreverdb_lookups.lua` replaces the `vendx`-stock case with two: the limit from `vlim` (base and Full, a 0 count and a reshaped `vlim` as no limit) and a stacked vendor row that is not limited (Full's `vendx` `s`, `vp`'s second field, a 0 stack as no stack); `ItemVendors`' parity case compares `restock` and `stack` too. `tests/test_foreverdb.lua` re-pins minor 8 and `tests/test_kit_inventory.lua` revision 78.
+- **What a consumer owes:** at the re-vendor, nothing in code; re-pin a suite pinning `ForeverDB` 7 or `KIT_VERSION` 77, and re-check any expectation built on `vendorInfo`'s old `limited` or `stock`.
+
 ## v1.136.0 — 2026-12-18
 
 Opened 2026-12-18 on `feat/2026-12-18-npc-search`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-18-NPC_SEARCH/` (NPC Search, ItemSearch#10), item `NS-LK-01`. This block is written ahead of the release (`docs/releasing.md` step 4); `NS-LK-REL` dates it and adds the release gate and the re-look.

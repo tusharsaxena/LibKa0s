@@ -1,0 +1,818 @@
+# `LibKa0s-ForeverDB-1.0` — version 8.1
+
+> **This document is the source of truth for this version of this major.** Anything else in this
+> repo that describes the ForeverDB surface points here rather than restating it. It describes the
+> contract *as it is at this version* — not as it is now, unless this version is also the current
+> one.
+
+| | |
+|---|---|
+| Major | `LibKa0s-ForeverDB-1.0` |
+| Files and minors | `ForeverDB.lua` minor **8**, `ForeverDBCreatures.lua` minor **1** |
+| Shipped in | v1.137.0 |
+| Status | **Current** |
+| Supersedes | [version 7.1](./version-7.1-docs.md) (v1.136.0) — `ItemSources`' and `ItemVendors`' `vendorInfo` read `vendx`'s `s`, the purchase stack, as a stock limit, so a vendor that sells an item in stacks came back `limited` with its stack size as `stock` (LibKa0s#146) |
+| Superseded by | — |
+| Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()` |
+| Version key | `<ForeverDB>.<ForeverDBCreatures>` = `8.1` |
+| Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 8, ForeverDBCreatures = 1 }` |
+
+## What changed at this version: `vendorInfo`'s limit comes from `vlim` (`PL-LK-146`, LibKa0s#146)
+
+`ForeverDB.lua` moves 7 -> **8**. `ForeverDBCreatures.lua` stays at **1**. No member is added or
+removed; one field's meaning moves and two fields are added.
+
+In ForeverDB's data `vendx[npc][item].s` is the **purchase stack**, how many one purchase gives
+(ForeverDB ships `s = 200` on arrows and `s = 5` on water), and `vp[npc][item]` is `{ price, stack }`.
+ForeverDB_Collector records each merchant row's limit only in `vlim[npc][item] = { count,
+restockSeconds }`. Versions 5 to 7.1 read `s` as the vendor's stock limit, so every vendor row that
+carried an `s` came back `limited = true, stock = <stack size>`. Version 7.1 recorded that as a known
+limitation; `VendorItems` (7.1) already read the fields right.
+
+- **`ItemSources`' and `ItemVendors`' `vendorInfo`** (**8**): `stock` is `vlim`'s count when 1 or
+  more, `limited` is whether there is one, and the new `restock` is `vlim`'s seconds. The new `stack`
+  is `vendx`'s `s`, else `vp`'s second field, when 1 or more. `price` is unchanged. Each table is
+  ForeverDB_Full's entry where Full is loaded and has one, as before. See *Item sources*.
+- **A contract change under an unchanged signature.** A vendor that sells an item in stacks and has
+  no `vlim` row now answers `limited = false, stock = nil`, where 7.1 answered `limited = true,
+  stock = <stack>`; a vendor with a `vlim` row answers its count, where 7.1 answered its stack or no
+  limit at all. A host that read `limited` (Ka0s TradeCraft's `modules/Classify.lua`
+  `unlimitedVendor`) gets the right category from here; one that showed `stock` as a count shows the
+  real limit.
+- **`VendorItems`** and every other member are unchanged.
+
+## What this major is
+
+**ForeverDB** (<https://github.com/foreverfraddons/forever-db>, CurseForge `forever-db`) is a WoW
+Forever data addon: QuestieDB, VMaNGOS, cMaNGOS and pfQuest merged and cross-checked, plus in-game
+recordings. It carries what the client's own data (DB2) cannot: which creature drops an item and how
+often, who sells it and for how much, where a creature or an object stands, who gives and ends a
+quest, what a trainer teaches. It is a **LoadOnDemand** addon of some 12 MB (`ForeverDB`, global
+`ForeverDB`), built as immutable `vYYYY.MM.DD.N` tags. Its tables are short names (`npc`, `item`,
+`drop`, `spm`, ...) holding **positional** rows; its README's table list is the authority for what each
+position means.
+
+This major is the one place that knows those positions, the one place that decides **when** the
+12 MB load happens, and the one place that answers plainly when ForeverDB is not there. A host never
+reads `ForeverDB` itself (WowAddonStandards clients-§11).
+
+**ForeverDB is optional for every player.** A host lists it in `## OptionalDeps` and MAY list it under
+`.pkgmeta`'s `optional-dependencies`; it never lists it in `## Dependencies` or `required-dependencies`
+(ForeverDB's own README asks consumers to require it; this collection deliberately does not). Without
+it the host works unchanged, and the one feature that would read it says so where the player sees the
+feature.
+
+**Licensing.** ForeverDB's data is GPL-3.0; LibKa0s is MIT and vendored into every consumer. Nothing in
+this library, its tests or the kit holds a row of ForeverDB. The kit's fake
+(`tests/_kit/mock_foreverdb.lua`, kit revision 65) is invented data in ForeverDB's shape. The measured
+numbers below are counts and percentages only, never a row.
+
+## Lib-level surface
+
+| Member | Kind | Since | Contract |
+|---|---|---|---|
+| `Available()` | function | 1 | `ok, reason` (exactly two values); from version 6 `false, "combat"`, not kept, for a load it would make in combat. See *When it loads*. |
+| `IsLoaded()` | function | 1 | Whether the client has ForeverDB loaded now, by any addon (`C_AddOns.IsAddOnLoaded`). Never loads anything; not gated on the client. |
+| `Status()` | function | 1 | A new `{ present, loaded, version, build, hash, full, fullCost, sources }` for the diagnostics report: `present` (the client knows the addon) and `loaded` are booleans, `version` is the TOC `Version` (readable unloaded; read only when `present`), `build` and `hash` are `meta`'s and only when loaded; from version 4 `full` is `FullStatus()`'s answer and `fullCost` a new copy of `FullCost()`'s (nil before this library loaded Full); from version 5 `sources` is `"full"` when `full` is `"loaded"`, else `"base"`. Never loads anything; not gated on the client. |
+| `FullStatus()` | function | 4 | `"loaded"`, `"available"`, `"missing"`, `"disabled"`, `"client"` or `"base"`. Never loads anything and never calls `Available()`. See *ForeverDB_Full*. |
+| `LoadFull()` | function | 4 | `ok, reason` (exactly two values): the one `C_AddOns.LoadAddOn("ForeverDB_Full")`. See *ForeverDB_Full*. |
+| `FullCost()` | function | 4 | A new `{ kb = n, ms = n \| nil }`, or nil before `LoadFull()` loaded Full. |
+| `Meta()` | function | 1 | A new `{ version, build, hash, counts }`, or nil when unavailable. `counts` is a new table of `meta.counts`' numeric entries. |
+| `NPC(id)` | function | 1 | A new `{ id, name, subname, minLevel, maxLevel, rank, faction }`, or nil. `faction` is `"A"`, `"H"`, `"AH"` or nil. |
+| `Item(id)` | function | 1 | A new `{ id, name, quality, requiredLevel, itemLevel, classID, subclassID, inventoryType, icon }`, or nil. |
+| `Object(id)` | function | 3 | A new `{ id, name }`, or nil: nil for an id with no row, a row that is not a table, or a row whose name is not a non-empty string. See *Objects*. |
+| `Quest(id)` | function | 1 | A new `{ id, title, level, minLevel, givers, enders }`, or nil. `givers` and `enders` are arrays (possibly empty) of `{ kind = "npc" \| "object", id }`. |
+| `ItemSources(id)` | function | 1 | A new `{ creatures, objects, items, vendors, vendorInfo, worldMinLevel, origin }` (`vendorInfo` and `origin` since 5; `vendorInfo`'s limit from `vlim`, and its `restock` and `stack`, since 8), or nil when ForeverDB names no source at all. See *Item sources*. |
+| `ItemVendors(id)` | function | 7 | A new `{ vendors, vendorInfo, origin }`: `ItemSources`' `vendors` and `vendorInfo`, and `"full"` or `"base"` for the `vend` row alone; nil when the id is bad, ForeverDB is unavailable or it names no vendor. Never reads `drop`, `odrop`, `idrop` or `world`. See *An item's vendors alone*. |
+| `VendorPrice(itemID)` | function | 1 | `price, npcID` (copper; exactly two values): the lowest price any vendor of the item was seen asking, across `vendx` and `vp` from version 4, or `nil, nil`. |
+| `VendorPriceAt(npcID, itemID)` | function | 4 | `price, origin` (copper; exactly two values): `vendx[npc][item].p` (origin `"vendx"`), else `vp[npc][item][1]` (origin `"vp"`), else `nil, nil`. See *Vendor prices*. |
+| `Spots(kind, id)` | function | 1 | `spots, origin`: a new `{ [uiMapID] = { { x = 0..1, y = 0..1 }, ... } }` and, from version 4, the table it came from (`"spz"`, `"spm"` or `"spw"`); or nil. `kind` is `"npc"` or `"object"`. See *Spots*. |
+| `WorldToMap(continent, worldX, worldY)` | function | 4 | `uiMapID, x, y` (x and y on 0..1), or nil. Pure: reads `umaa` and `zbord`, no client map API. See *World to map*. |
+| `TrainerSpells(npcID)` | function | 1 | A new `{ [spellName] = { cost = copper, level = n } }`, or nil. |
+| `SearchItems(query, limit)` | function | 2 | A new array of at most `limit` (default 50) new `{ id, name, quality, icon, requiredLevel }`, `{}` when nothing matches. See *Searching by name*. |
+| `QuestsForItem(itemID)` | function | 2 | A new array, by quest id, of new `{ id, title, level, minLevel, races, classes, preQuests }`: the quests with the item among their objectives. `{}` when none. See *Quests for an item*. |
+| `QuestsSourcingItem(itemID)` | function | 7 | `QuestsForItem`'s rows, for the quests whose **source item** (`qx` position 18) is the item: the item the quest hands the player at its accept and is carried to the turn-in. `{}` when none. See *Quests whose source item it is*. |
+| `RewardFrom(itemID)` | function | 2 | A new array of new `{ id, title, level }`: the quests that reward the item, in `rew`'s order, once each. `{}` when none. |
+| `StartsQuest(itemID)` | function | 2 | A new `{ id, title, level }`: the quest the item starts, or nil. |
+| `SkinnedFrom(itemID)` | function | 2 | A new array of new `{ id, name, chance }`: the creatures the item is skinned from, most likely first as `ItemSources` sorts. `{}` when none. |
+| `DropsOf(npcID)` | function | 7.1 | `rows, origin`: a new array of new `{ id, chance, name, quality }`, what the creature drops, most likely first, and `"full"` or `"base"`; `{}, nil` when no answer can be given. See *The creature indexes* and *Drops, skins and stock*. |
+| `SkinsInto(npcID)` | function | 7.1 | `rows, origin`, as `DropsOf`, from the reversed `skin` table. |
+| `VendorItems(npcID)` | function | 7.1 | `rows, origin`: a new array, by item id, of new `{ id, name, quality, price, priceOrigin, stack, limited, stock, restock }`. See *Drops, skins and stock*. |
+| `QuestsOf(npcID)` | function | 7.1 | A new array of new `{ id, title, level, minLevel, races, classes, preQuests, flags, relation, items }`, one per quest and relation (`"gives"`, `"ends"`, `"kill"`, `"drop"`). `{}` when none. See *Quests of a creature*. |
+| `SearchNPCs(query, limit)` | function | 7.1 | `SearchItems` over creature names: a new array of new `{ id, name, subname, minLevel, maxLevel, rank }`. |
+| `SearchQuests(query, limit)` | function | 7.1 | `SearchItems` over quest titles: a new array of new `{ id, title, level, minLevel }`. |
+| `Services(npcID)` | function | 7.1 | A new `{ letters, vendor, repair, innkeeper, trainer, banker, auctioneer, stable, flight, questgiver }`, or nil. See *One creature's rows*. |
+| `Rare(npcID)` | function | 7.1 | A new `{ rank, minLevel, maxLevel, zones, spawns, sightings, gap, items }`, or nil. |
+| `Money(npcID)` | function | 7.1 | A new `{ average, smallest, largest, kills }` (copper), or nil. |
+| `ItemPrice(itemID)` | function | 7.1 | A new `{ buy, sell }` (copper), or nil. |
+| `Trains(npcID)` | function | 7.1 | A new `{ kind, class, need, origin, spells }`, or nil. See *What a trainer teaches*. |
+| `QuestInfo(questID)` | function | 7.1 | `Quest(id)`'s answer with `races`, `classes`, `preQuests`, `flags`, `objectives` and `rewards`; nil when `Quest` answers nil. See *One quest in full*. |
+| `PrepareIndexes()` | function | 7.1 | `ok, reason` (exactly two values): builds every creature index now; `false, "combat"` in a combat lockdown, `false, <Available()'s reason>` when ForeverDB cannot be read. |
+| `PrepareIndexesStep(budgetMs)` | function | 7.1 | `done, reason` (exactly two values): advances the index builds by about `budgetMs` (default 4) of work; `true, nil` once all are built for the tables read now, else `false, "pending"`, `"combat"`, `"unloaded"` or `<Available()'s reason>`. Never loads ForeverDB. The first call opts the host in: no lookup builds from then on. See *The stepped build*. |
+| `IndexStatus()` | function | 7.1 | `indexes, overall`: a new `{ [name] = { built, current, pending, ms, kb, rows, origin, steps } }` for the six indexes, and a new `{ pending, stepping }`. Never loads or builds. |
+
+`MAJOR`, `MINOR` and `MODULES` are the usual bookkeeping and are not listed in the member manifest.
+From version 7.1, `__fdbKit` (the shell's private readers), `__creaturesMinor`,
+`__creaturesShellMinor` and `__resetCreatures` are private too: a host never reads or calls them.
+`__reset()` forgets the cached `Available()` answer and, from version 2, the two session indexes, and
+from version 4 the kept `LoadFull()` answer, its cost, the parsed map geometry and the `spw` memo; it
+is private, for tests, and a host never calls it.
+
+## When it loads
+
+`Available()` answers the first of these that applies, and keeps the answer for the session, except
+`"combat"` (row 3), which is never kept:
+
+| # | Answer | When |
+|---|---|---|
+| 1 | `false, "client"` | The client is not WoW Forever (Compat's `IsForever`, read at call time; without Compat, not Forever) |
+| 2 | `false, "missing"` | The client does not know the addon (`C_AddOns.DoesAddOnExist`, else `GetAddOnInfo`'s `MISSING` reason), or there is no `C_AddOns` |
+| 3 | `false, "combat"` | **Since 6.** It is not loaded and `InCombatLockdown()` (read bare, at call time) answers true: nothing loads, and the next call tries again |
+| 4 | `false, <reason>` | It was not loaded, and `C_AddOns.LoadAddOn("ForeverDB")` failed: the client's own reason (`"DISABLED"`, `"DEP_MISSING"`, ...), or `"failed"` when it gave none |
+| 5 | `false, "reshaped"` | It loaded, but the `ForeverDB` global is not a table |
+| 6 | `true, nil` | Otherwise |
+
+- **The first lookup is what loads.** Every lookup calls `Available()` first, and `Available()` is the
+  only place this library calls `C_AddOns.LoadAddOn("ForeverDB")`: once a session, and only when the
+  addon is not already loaded (another addon, Command Center for one, may have loaded it). Loading the
+  library loads nothing; neither do `IsLoaded()`, `Status()`, `FullStatus()` or the diagnostics
+  report. **Neither load runs in combat** (from version 6 for the base addon): a lookup in combat
+  before the first load answers nothing, and the first call out of combat loads. **ForeverDB_Full
+  loads only when a host calls `LoadFull()`**, never from a lookup (see *ForeverDB_Full*).
+- **A load costs some 12 MB and a hitch**, so a host makes its first call where the player asked for
+  the feature (a tooltip opened, a detail view shown), never at login or on a timer, and records the
+  memory in its perf ceiling (WowAddonStandards clients-§11).
+- On any answer but `true`, every version 1 lookup answers nil (`VendorPrice` answers `nil, nil`);
+  the version 2 lookups answer `{}`, and `StartsQuest` nil; version 3's `Object` answers nil (see
+  *Degradation*).
+- **The session indexes are built at the first call that needs them**, not at the load: a host that
+  wants the cost off a hover makes one `SearchItems` and one `QuestsForItem` call where it loads.
+
+## The field mapping
+
+| Member | ForeverDB table and positions |
+|---|---|
+| `NPC` | `npc[id] = { name, sub, minLv, maxLv, rank }` → `name`, `subname`, `minLevel`, `maxLevel`, `rank`; `nfac[id]` → `faction` |
+| `Item` | `item[id] = { name, quality, reqLevel, itemLevel, class, subclass, inventoryType, icon, ... }` → `name`, `quality`, `requiredLevel`, `itemLevel`, `classID`, `subclassID`, `inventoryType`, `icon`. The positions past the icon (allowable classes, required skill and rank, allowable races, faction and reputation) are not read in this version. |
+| `Object` | `obj[id] = { name, ... }` → `name`; the positions past the name are not read in this version |
+| `Quest` | `quest[id] = { title, level, minLevel }`; `qg[id]` and `qe[id] = { "c<id>", "o<id>", ... }` → `givers`, `enders` (`c` a creature, `kind = "npc"`; `o` an object, `kind = "object"`; any other entry skipped) |
+| `ItemSources` | `drop[id]`, `odrop[id]`, `idrop[id] = { sourceId, chancePer10000, ... }`; `vend[id] = { npcId, ... }`; `world[id]`. `chance` is the per-10000 figure over 10000, and nil (the rate unknown) unless it is above 0 and at most 10000. From version 5 the four source rows are ForeverDB_Full's where Full is loaded and has one (`world` is the base's); `vendorInfo`'s `price` is `VendorPriceAt`'s; from version 8 its `stock` and `restock` are `vlim[npc][item] = { count, restockSeconds }` and its `stack` is `vendx[npc][item].s`, else `vp[npc][item][2]` (versions 5 to 7.1 took `vendx`'s `s` for `stock`) |
+| `ItemVendors` | `vend[id]`, then `vendx`, `vp` and (from version 8) `vlim` for each vendor, exactly as `ItemSources`' `vendors` and `vendorInfo` (the same reader); Full's `vend` row where Full is loaded and has one |
+| `VendorPrice` | `vend[item]` × `VendorPriceAt(npc, item)` for each vendor |
+| `VendorPriceAt` | `vendx[npc] = { [item] = { p = price, s = stack, r = { requirement, ... }, u = usable } }` → `p` (`s` is the purchase stack, how many one purchase gives: ForeverDB ships `s = 200` on arrows and `s = 5` on water. `ItemSources`' `vendorInfo` read it as a stock limit in versions 5 to 7.1, a misreading fixed in version 8, where it is `vendorInfo`'s `stack`; see *Item sources*. `r` and `u` are not read); each entry ForeverDB_Full's where Full is loaded and has one, from version 5; else `vp[npc][item] = { price, stack }` → `price`. A price that is not a number, or is negative, is no answer from that table |
+| `Spots` | ForeverDB_Full's `spz[key]` (when loaded), else `spm[key]`, both `{ [uiMap] = { x, y, x, y, ... } }` on 0..1000 with `key` `"c<id>"` or `"o<id>"` → each pair becomes a named point `{ x = x / 1000, y = y / 1000 }`, a pair with either value outside 0..1000 skipped; else `spw[key] = { { continent, worldX, worldY, worldX, worldY, ... }, ... }` (a list of runs), each point through `WorldToMap` |
+| `WorldToMap` | `umaa[assignment] = { uiMap, continent, areaID, uiMinX, uiMinY, uiMaxX, uiMaxY, minX, minY, minZ, maxX, maxY, maxZ }` (positions 10 and 13, the Z bounds, are not read); `zbord[areaID] = { c = continent, m = { { x, y, x, y, ... }, ... } }` on the zone's 0..1000 map scale |
+| `FullStatus`, `LoadFull` | `C_AddOns.DoesAddOnExist`, `GetAddOnInfo`, `IsAddOnLoaded` and `LoadAddOn` for `"ForeverDB_Full"`; the `ForeverDBFull` global |
+| `TrainerSpells` | `trn[npc] = { [spellName] = { cost, level, ... } }` → named fields `{ cost = cost, level = level }` |
+| `Meta` | `meta = { build, hash, counts, ... }` and the TOC `Version` |
+| `SearchItems` | `item[id]` positions 1 (name), 2 (quality), 3 (required level) and 8 (icon) → `name`, `quality`, `requiredLevel`, `icon` |
+| `QuestsForItem` | `qx[quest] = { raceMask, classMask, preQuestsA, preQuestsB, ..., [10] = { itemId, ... }, ..., [18] = sourceItemId, ... }` → `races`, `classes`, `preQuests` (positions 3 and 4 merged, each read on its own), indexed by position 10; `quest[id]` → `title`, `level`, `minLevel` |
+| `QuestsSourcingItem` | `qx` as `QuestsForItem`, indexed by position 18 (the source item: one id; a list of ids is read too) instead of position 10 |
+| `RewardFrom` | `rew[item] = { questId, ... }`; `quest[id]` → `title`, `level` |
+| `StartsQuest` | `start[item] = questId`; `quest[id]` → `title`, `level` |
+| `SkinnedFrom` | `skin[item] = { npcId, chancePer10000, ... }` (flat pairs, scaled as `ItemSources`' are; ForeverDB_Full's row where Full is loaded and has one, from version 5); `npc[id]` position 1 → `name` |
+| `DropsOf`, `SkinsInto` | `drop` and `skin` reversed: each `[item] = { npcId, chancePer10000, ... }` pair becomes the creature's `{ id = item, chance }`, scaled as `ItemSources`' are; ForeverDB_Full's row for an item replaces the base's while Full is loaded; `item[id]` positions 1 and 2 → `name`, `quality` |
+| `VendorItems` | `vend[item] = { npcId, ... }` reversed (Full's row first), with the keys of `vp[npc]`, `vendx[npc]` and `vlim[npc]`; price as `VendorPriceAt`, else `iprice[item][1]`; `vendx[npc][item].s`, else `vp[npc][item][2]` → `stack`; `vlim[npc] = { [item] = { count, restockSeconds } }` → `stock`, `restock` |
+| `QuestsOf` | `qg` and `qe` reversed (`"c<id>"` entries only); `qx[quest][8] = { npcId, ... }` reversed → `"kill"`; the creature's `DropsOf` items through `QuestsForItem`'s index over `qx` position 10 → `"drop"`; `quest`, `qx` 1 to 4 as `QuestsForItem`; `qflag[quest]` (letters) and `qgone[quest]` → `flags` |
+| `SearchNPCs` | `npc[id]` positions 1 to 5 → `name`, `subname`, `minLevel`, `maxLevel`, `rank` |
+| `SearchQuests` | `quest[id]` positions 1 to 3 → `title`, `level`, `minLevel` |
+| `Services` | `nsvc[npc]`, a string of letters |
+| `Rare` | `rarenpc[npc] = { r, lv = { min, max }, z = { [uiMap] = spawns }, n, gap, i = { itemId, ... } }` |
+| `Money` | `gold[npc] = { average, smallest, largest, kills }` |
+| `ItemPrice` | `iprice[item] = { buy, sell }` |
+| `Trains` | `trainer[npc] = { t, cl, need, s = { [spellId] = { cost, skillLine, skillValue, level } } }`; `recipe[spell].m` → `makes`; ForeverDB_Full's `spell[id].n` → `name`; else `trn` through `TrainerSpells` |
+| `QuestInfo` | `Quest`'s tables; `qx[quest]` positions 1 to 4 and 8 to 10; `qflag`, `qgone`; `qrw[quest] = { money, xp, { choiceItem, ... }, { fixedItem, ... } }` |
+
+A table this version does not read (`spf`, Shortest Path Forever's data, among them) is simply not
+reached. Of ForeverDB_Full, version 5 reads `spz`, `drop`, `odrop`, `idrop`, `vend`, `skin`, `vendx` and `vp`,
+and version 7.1 adds `iprice`, `gold`, `nsvc`, `rarenpc`, `trainer`, `vlim`, `qrw` and `spell`, each
+Full's row where Full is loaded and has one (the creature lookups' rule is the source lookups' rule);
+ForeverDB_Locales is not read.
+
+## Spots
+
+`Spots(kind, id)` answers `spots, origin`. The order is:
+
+1. **`ForeverDBFull.spz[key]`**, when ForeverDB_Full is loaded (its global is a table). Same shape as
+   `spm`. It held 16536 keys at ForeverDB v2026.11.25.48 against `spm`'s 5000.
+2. **`ForeverDB.spm[key]`**, the base slice, read as version 3 read it.
+3. **`ForeverDB.spw[key]`**, world coordinates (15877 keys at v2026.11.25.48), each point converted on
+   its own by `WorldToMap` and grouped under the map it lands on. A point that lands on no map, or off
+   0..1 there, is skipped; if none converts, this table gives no answer.
+
+A table whose row gives no usable point is passed over for the next, so a malformed `spz` row falls
+to `spm`. The answer is always a fresh table. The converted `spw` answer is **memoized per key for the
+session**, kept with the `spw` table and the parsed geometry it was built from (a swapped table is
+converted afresh), and each call hands out a deep copy. The first `spw` answer of a session also parses
+`umaa` and `zbord` once.
+
+## World to map
+
+`WorldToMap(continent, worldX, worldY)` answers `uiMapID, x, y`, or nil. It reads only ForeverDB's
+`umaa` (61 rows at v2026.11.25.48) and `zbord` (48 of those rows have one), and no client map API, so it
+works headless and needs no probe. **The conversion**, for a `umaa` row whose continent matches and
+whose world region holds the point (`minX ≤ worldX ≤ maxX`, `minY ≤ worldY ≤ maxY`):
+
+```
+u = (maxY − worldY) / (maxY − minY)        -- world Y runs east to west; map x runs west to east
+v = (maxX − worldX) / (maxX − minX)        -- world X runs south to north; map y runs north to south
+x = uiMinX + u · (uiMaxX − uiMinX)
+y = uiMinY + v · (uiMaxY − uiMinY)
+```
+
+**Which map, when several regions hold the point.** Zone rectangles overlap, so of the rows that hold
+it, smallest world area first:
+
+1. the first whose `zbord` polygons (for its `areaID`, on its continent) hold `(x · 1000, y · 1000)`,
+   by the even-odd rule;
+2. otherwise the smallest that has no `zbord` entry, normally the continent's own map, so the point is
+   still at the right place in the world;
+3. otherwise nil.
+
+A `umaa` row with a field the conversion needs missing or not a number, a whole-number continent below
+0, or an empty world or map range is skipped. A `zbord` polygon with fewer than three points or a value
+that is not a number is skipped, and a `zbord` entry whose `c` names another continent is not read; a
+zone with no usable polygon is treated as having no `zbord` entry.
+
+**Measured offline** at ForeverDB v2026.11.25.48 (the client folder read-only, from a scratch script in
+no repo), over the 1517 keys that are in both `spm` and `spw`, converting each key's `spw` with its
+`spm` row hidden:
+
+| Measure | Value |
+|---|---|
+| The map holding most converted points is one of `spm`'s maps | 1428 keys (94.1%); another map on 88; no map on 1 |
+| Each `spm` point to the nearest converted point on the same map | median 0.89% of the map's width, p90 2.53% (9892 points) |
+| Each converted point to the nearest `spm` point on the same map | median 1.53%, p90 12.77% (33480 points; `spw` holds spawns the capped `spm` slice leaves out) |
+| The same, with the map's x and y swapped | median 16.73%: the axis order above is the right one |
+| `spw` keys with no `spm` row | 14360, of which 11637 convert |
+| Time, cold memo, Lua 5.1 `os.clock` | 0.24 s over the 1517 shared keys, 0.38 s over the 14360 others |
+
+The planning recon (that bundle's `inputs/RECON.md`) measured 93.4% agreement and a 0.31% median by a
+method it does not spell out; the numbers above are this version's own, by the method in the table. A
+point near a zone border can land on the neighbor's map or the continent's (about 6% of the measured
+keys), and it is still at the right place in the world.
+
+## Vendor prices
+
+- `VendorPriceAt(npcID, itemID)` answers `price, origin`: `vendx[npc][item].p` (`"vendx"`), else
+  `vp[npc][item][1]` (`"vp"`), else `nil, nil`. Copper.
+- `VendorPrice(itemID)` takes the lowest `VendorPriceAt` price across every vendor in `vend[item]`; the
+  first vendor in `vend`'s order still wins a tie. Its returns are version 1's.
+- From version 5, while ForeverDB_Full is loaded, each `vendx` and `vp` entry and the `vend` row are
+  Full's where Full has one, else the base's; the origin still names the table.
+- Both tables are sparse: at v2026.11.25.48 `vendx` holds 6 vendors and 60 entries, `vp` 32 vendors and
+  443 entries. A host that wants a price for every vendor records what the merchant window shows.
+
+## ForeverDB_Full
+
+ForeverDB_Full is a LoadOnDemand companion addon (global `ForeverDBFull`, some 20 MB of Lua in seven
+files) holding the uncapped database. Version 4 reads its `spz` once it is loaded, and version 5 its
+source rows too (*Item sources*, *Vendor prices*); **the library never decides when to load it**.
+That is the host's policy.
+
+**"Loaded" for the source lookups** is `FullStatus()`'s `"loaded"`: the client reports
+ForeverDB_Full loaded and `ForeverDBFull` is a table, whoever loaded it. Each lookup then takes
+Full's row for that table and key where it is a table, and the base's where Full has none, or where
+Full's table or row is not a table; a Full row replaces the base's whole, it is not merged with it.
+
+`FullStatus()` answers the first that applies, and never loads anything:
+
+| Answer | When |
+|---|---|
+| `"client"` | Not WoW Forever |
+| `"loaded"` | The client has ForeverDB_Full loaded and `ForeverDBFull` is a table |
+| `"missing"` | The client does not know ForeverDB_Full (`DoesAddOnExist`, else `GetAddOnInfo`'s `MISSING`) |
+| `"base"` | The base ForeverDB is not available: the client does not know it, `GetAddOnInfo` gives Full a `DEP_*` reason, or `Available()` has already answered false |
+| `"disabled"` | `GetAddOnInfo` says Full is not loadable, for any other reason (`DISABLED`, `INTERFACE_VERSION`, ...) |
+| `"available"` | Otherwise: installed and loadable (`DEMAND_LOADED`) |
+
+`LoadFull()` answers `ok, reason`:
+
+1. `false, "combat"` while `InCombatLockdown()` answers true. **Not kept**: a later call tries again.
+2. `false, "client"` off WoW Forever.
+3. `false, "base"` unless `Available()` answers true (this call may load the base addon, as any lookup
+   does).
+4. `false, "missing"`, `"disabled"` or `"base"` as `FullStatus()` reports.
+5. Otherwise it loads, once a session, and keeps the answer: `true, nil`; the client's load reason
+   (`"failed"` when it gives none); or `false, "reshaped"` when `ForeverDBFull` is still not a table.
+   When another addon already loaded Full, nothing loads and the answer is `true, nil`.
+
+**The load is measured**: `collectgarbage("count")` before and after (KB), and `debugprofilestop()`
+before and after (ms) where the client has it. `FullCost()` answers a fresh `{ kb, ms }` after a load
+this library made (a reshaped one included), and nil before one or when another addon loaded Full.
+`Status()` carries the same as `full` and `fullCost`, and from version 5 `sources`: `"full"` while
+`full` is `"loaded"`, else `"base"`.
+
+## Item sources
+
+`ItemSources(id)` answers:
+
+- `creatures` (from `drop`), `objects` (`odrop`) and `items` (`idrop`, the containers the item comes
+  out of): arrays of `{ id = sourceID, chance = 0..1 }`. `chance` is the database's per-10000 figure
+  over 10000, and **nil where the database says 0**, its "rate unknown". Each array is sorted **most
+  likely first**, an unknown rate last, ties by id, so a host that shows the top three takes the first
+  three.
+- `vendors`: an array of creature ids, in `vend`'s order.
+- `vendorInfo` (version 5): an array beside `vendors`, in its order, of new
+  `{ id = npcID, limited = bool, stock = n | nil, restock = seconds | nil, stack = n | nil,
+  price = copper | nil }`. From version 8 (LibKa0s#146):
+  - `stock` is the count of the vendor's `vlim[npc][item] = { count, restockSeconds }` when that is a
+    number of 1 or more (anything else, a 0 among them, is no limit), `limited` is whether there is a
+    `stock`, and `restock` is the row's seconds when there is one;
+  - `stack` is the purchase stack, how many one purchase gives: `vendx[npc][item].s`, else
+    `vp[npc][item][2]`, when 1 or more. A stack is never a limit: arrows sold 200 at a time answer
+    `stack = 200, limited = false` unless `vlim` has a row for them;
+  - `price` is `VendorPriceAt(npc, item)`'s price.
+
+  Each of `vendx`, `vp` and `vlim` is ForeverDB_Full's entry where Full is loaded and has one. In
+  versions 5 to 7.1 `stock` was `vendx[npc][item].s`, the purchase stack misread as a limit, and
+  there was no `restock` or `stack`.
+- `worldMinLevel`: the minimum level of a world drop, or nil.
+- `origin` (version 5): `"full"` when any of `drop`, `odrop`, `idrop` or `vend` was read from
+  ForeverDB_Full's row, else `"base"`. Full not loaded is always `"base"`, and so is Full loaded
+  with no row for the item.
+
+Every array is present, empty when it has none. The answer is nil only when the four source arrays are empty
+and there is no world level. Names are a second call: `NPC(id)` for a creature or a vendor, `Item(id)`
+for a container, and from version 3 `Object(id)` for an object.
+
+## An item's vendors alone
+
+`ItemVendors(id)` (from version 7, `NS-FIX-11`, LibKa0s#151) answers a new
+`{ vendors, vendorInfo, origin }` for a host that needs only who sells an item:
+
+- `vendors` and `vendorInfo` are `ItemSources`' fields of those names, built by the one reader both
+  members call, so the shape, the order, the Full-first rule (version 5) and the `vendorInfo` limit
+  from `vlim` (version 8) are the same.
+- `origin` is `"full"` when the `vend` row was ForeverDB_Full's, else `"base"`. It speaks for the
+  vendors alone, so it can be `"base"` where `ItemSources`' `origin` is `"full"` because of a Full
+  drop row.
+
+It answers nil when the id is bad, when `Available()` is false, and when ForeverDB names no vendor
+for the item (no `vend` row, or none of its entries an id), even when the item drops. It reads `vend`,
+`vendx`, `vp` and `vlim` only, never `drop`, `odrop`, `idrop` or `world`, so it skips `ItemSources`' source
+rows and their sort. Measured offline over the real database (Item Search's NPC Search,
+ItemSearch#10): over one creature's 577 drops, `ItemSources` built and sorted 365,655 source rows to
+answer the 2 items that have a vendor, and was 302.9 ms of a 308.1 ms cold badge pass.
+
+## Objects
+
+`Object(id)` answers `{ id, name }` from `obj[id]`'s first position, and nothing else: the name is
+the one fact about an object this version reads. It is nil for an id with no row, for a row that is
+not a table, and for a row whose name is not a string or is empty, so a host never has a nameless
+object to draw. What a host does with the answers is its own:
+
+- **Many object ids share a name** in ForeverDB (one chest drawn on several maps, say). The library
+  answers each id on its own; a host that wants one row per name merges by `name` itself, and its
+  merged row takes what it chooses of the parts (Drop Watcher: the highest chance, the union of the
+  spots).
+- **An object source with no name is the host's to leave out.** The library does not guess one, and a
+  host that would draw "Object <id>" drops the source (Drop Watcher counts it in its debug log).
+
+## Searching by name
+
+`SearchItems(query, limit)`:
+
+- **Plain and case-insensitive.** `query` is trimmed and lower-cased and found with a plain find, so
+  `%`, `.` and the other pattern characters are themselves. A `query` that is not a string, or is
+  under two characters once trimmed, answers `{}` and looks nothing up (so it never loads).
+- **Order:** names that **start** with the query first, then shorter names, then lower ids. A `query` of
+  digits alone also matches the item with **that id**, which comes first and is never listed twice.
+- **`limit`** is a number of at least 1 (floored); anything else is the default, 50. The id match counts
+  toward it.
+- **The index.** The first call builds, once a session, a lower-cased copy of every item name with a
+  numeric id (32,279 rows at ForeverDB v2026.11.24.46), kept by the library with the `item` table it
+  was built from; later calls only scan it. The rows answered are read off `item` at answer time,
+  in the database's own spelling.
+
+## Quests for an item
+
+`QuestsForItem(itemID)` answers every quest whose item objectives (`qx` position 10) list the item,
+ordered by quest id. Each row:
+
+| Field | From | Notes |
+|---|---|---|
+| `id` | the quest id | |
+| `title`, `level`, `minLevel` | `quest[id]` positions 1–3 | nil when `quest` has no row for it; the quest is still answered |
+| `races`, `classes` | `qx` positions 1 and 2 | the masks as numbers; **nil means any** (a 0 or a missing mask reads as nil) |
+| `preQuests` | `qx` positions 3 and 4 | one new array, position 3's ids then position 4's, without repeats; empty when none |
+
+The item → quests index is built once a session at the first call, from `qx`, and kept with the `qx`
+table it was built from. A host filters by the player's race and class itself (`bit.band` on the
+masks): the library answers the facts, not a verdict.
+
+## Quests whose source item it is
+
+`QuestsSourcingItem(itemID)` (from version 7, `NS-FIX-5`) answers every quest whose **source item**
+(`qx` position 18) is the item, ordered by quest id, in exactly `QuestsForItem`'s rows. The source
+item is what the quest gives the player when it is accepted (or the item that offered it) and what
+the turn-in takes back: a letter to deliver, a sword to return, documents to carry. It is no
+objective, so `QuestsForItem` never lists it, and before this member a quest item of that kind (class
+12) answered no quest at all, though ForeverDB names the quest. At ForeverDB v2026.12.14.248, 1359
+`qx` rows carry a source item (1112 distinct items; 158 of them source more than one quest), and
+only 4 of those rows list the same item among their objectives. Position 18 is one id; a list of ids
+is read too, ids only, and anything else is no entry.
+
+**Why it is a separate member.** `QuestsForItem` means "the quests that need this item", and its
+hosts read it so: Ka0s TradeCraft and `QuestsOf`'s `"drop"` relation (a creature drops an item a
+quest needs) both take an answer as an objective. Folding the source items into it would make every
+dropped letter look like a quest objective there. A host that wants both asks both; an item can be in
+both answers for the same quest.
+
+Both members read **one index**, built in one pass over `qx` (`byItem` from position 10, `bySource`
+from position 18), so `PrepareIndexes()` and the stepped build (*The stepped build*) cover it with no
+new job. Measured offline over the real ForeverDB v2026.12.14.248 (Lua 5.1, a scratch script in no
+repo): the build went from about 3.4–4.1 ms and 417 KB kept to about 4.4–5.4 ms and 588 KB.
+
+## The creature indexes
+
+`DropsOf`, `SkinsInto`, `VendorItems`, `QuestsOf`, `SearchNPCs` and `SearchQuests` read six
+**reverse indexes**, each built on the first call that needs it:
+
+| Index | Built from | Answers |
+|---|---|---|
+| `drops` | `drop` (Full's row for an item where Full is loaded and has one, else the base's) | `DropsOf`, `QuestsOf`'s `"drop"` relation |
+| `skins` | `skin`, the same way | `SkinsInto` |
+| `vendors` | `vend`, the same way | `VendorItems` |
+| `quests` | `qg`, `qe` and `qx` position 8 | `QuestsOf` |
+| `npcNames` | `npc` names | `SearchNPCs` |
+| `questTitles` | `quest` titles | `SearchQuests` |
+
+- **Built once, kept with its tables.** An index is kept with the identity of every table it was built
+  from, Full's included. A database the client swapped in builds it afresh, and so does a
+  ForeverDB_Full load (or an unload): the next call reads Full's rows. Once a host steps the builds
+  (*The stepped build*), only `PrepareIndexesStep` and `PrepareIndexes` build, never a lookup. A row added to a table the
+  index was built from is not seen; ForeverDB is static data.
+- **Never built in combat.** A call that needs an index not built for the current tables answers as
+  though ForeverDB were unavailable while `InCombatLockdown()` answers true: `{}` and an origin of
+  nil, or `{}` alone, and builds nothing, so the next call out of combat builds it. An index already
+  built answers in combat. `QuestsOf` needs `quests`, `drops` and the shell's item -> quests index
+  (`QuestsForItem`'s), all three, or answers `{}`.
+- **Built where the host chooses.** `PrepareIndexes()` builds all six and the item -> quests index
+  now: `true, nil`; `false, "combat"` in a lockdown (nothing kept); `false, <Available()'s reason>`
+  when ForeverDB cannot be read (the call may load it, as any lookup does). An index none of whose
+  tables is there is left unbuilt and is not a failure. A host calls it where the player asked for the
+  feature, or the frame after its first lookup loaded ForeverDB, never inside a tooltip's post call.
+- **Measured.** `IndexStatus()` answers a fresh `{ drops, skins, vendors, quests, npcNames,
+  questTitles }`, each `{ built, current, pending, ms, kb, rows, origin, steps }`: whether it is
+  built now, whether that build read the tables read now (`current`), whether a stepped rebuild of
+  it is in progress (`pending`), and of its last build the time (`debugprofilestop`, nil without
+  it; for a stepped build the sum of its steps), the Lua heap it added (`collectgarbage`, KB, never
+  below 0), the entries it holds, `"full"` when it read a Full table (the three source indexes),
+  else `"base"`, and the steps it took (1 for a build in one go). All nil before a build. A second
+  value, a new `{ pending, stepping }`, says whether any index (or the shell's item -> quests index)
+  is not yet built for the tables read now, and whether a host has opted in to stepping; a host
+  that reads only the first value sees exactly the six entries. `current` and `pending` read false
+  while ForeverDB is not loaded. It never loads or builds, so a host's diagnostics print it freely.
+- **Origin.** `DropsOf`, `SkinsInto` and `VendorItems` answer a second value: `"full"` when any of the
+  creature's rows came from a Full row, `"base"` otherwise (an unknown creature included), and nil
+  when no answer could be given (ForeverDB unavailable, a bad id, the index's tables all absent, or a
+  build refused in combat). `{}, "base"` is "nothing"; `{}, nil` is "cannot say now".
+
+**Measured offline** at ForeverDB v2026.12.14.248, the base addon alone (the client folder read-only,
+from a scratch script in no repo, Lua 5.1 with `os.clock` as the clock; `kb` is the heap growth over
+the build, garbage included):
+
+| Index | Entries | Time | Heap |
+|---|---|---|---|
+| `drops` | 184,772 creature-item pairs | 115 ms | 14.4 MB |
+| `skins` | 1,621 | 1 ms | 0.2 MB |
+| `vendors` | 14,105 | 8 ms | 2.4 MB |
+| `quests` | 13,115 | 24 ms | 4.3 MB |
+| `npcNames` | 15,020 | 12 ms | 1.3 MB |
+| `questTitles` | 6,224 | 5 ms | 0.6 MB |
+
+Some 170 ms and 23 MB in all, once a session, which is why a host builds them with
+`PrepareIndexes()` at a moment it chooses. Once built, a `DropsOf` and a `QuestsOf` call for a
+creature with 70 drops and 42 quest rows took 0.4 ms together. (The table above was measured before
+the packed entries; see *The stepped build* for the figures that replace its `drops` row and for
+ForeverDB_Full.)
+
+## The stepped build
+
+The figures above are the base addon's. Once ForeverDB_Full is loaded the source indexes rebuild over
+its uncapped rows, and `drops` alone is some 1.7 million creature-item pairs: built in one go, that
+rebuild froze the client for most of a second in the frame after the load (NS-FIX-2 of
+Ka0sAddonsCommonTasks `docs/2026-12-18-NPC_SEARCH/`, the owner's smoke of 2026-12-18). So the builds
+can be spread across frames:
+
+- **`PrepareIndexesStep(budgetMs)`** advances every index that is not built for the tables read now,
+  in the order `drops`, `skins`, `vendors`, `quests`, `npcNames`, `questTitles`, then the shell's item
+  -> quests index (some 3 ms, built in one go as its own step), spending about `budgetMs` (default
+  4) of `debugprofilestop` time per call. Each index build is a coroutine that yields between entries
+  of its loops (never inside a `table.sort`, so a step can overrun by one sort: the name indexes'
+  sort of some 15,000 ids is the largest), and picks up where it stopped on the next call. A host
+  calls it once a frame (a ticker, or an `OnUpdate` it removes once the call answers `true`).
+- **Answers.** `true, nil` once every index is built for the tables read now; `false, "pending"`
+  while work remains; `false, "combat"` in a combat lockdown (nothing advances, and the progress is
+  kept for the next call out of combat); `false, "unloaded"` while ForeverDB is not loaded, and
+  `false, <Available()'s reason>` (`"client"`, `"missing"`, the kept load reason) when it cannot be
+  read. Exactly two values.
+- **It never loads ForeverDB.** Unlike every lookup, it reads no table until ForeverDB is loaded
+  (by the host's own first lookup, or by another addon), so a host can step from login without
+  paying the 12 MB load. Without `debugprofilestop`, a budget of `budgetMs` is `budgetMs * 200`
+  entries (at least one), so a headless suite is deterministic.
+- **The tables move under it.** A build whose tables change before it finishes (ForeverDB_Full
+  loaded mid-build, a database swapped in) is dropped and starts again on the new tables. A built
+  index is replaced only when its rebuild finishes.
+- **Opting in.** The first `PrepareIndexesStep` call opts the host in, for the session: from then on
+  no lookup (`DropsOf`, `SkinsInto`, `VendorItems`, `QuestsOf`, `SearchNPCs`, `SearchQuests`) ever
+  builds or rebuilds an index. A lookup answers from the index last built, even one built for older
+  tables (the base's, while Full's rebuild steps: its rows' origin says `"base"`), and answers as
+  unavailable (`{}, nil`, or `{}`) before any index is built, the same as the combat refusal.
+  `QuestsOf` peeks at the shell's item -> quests index rather than building it. A host that never
+  steps keeps the build on first use, and `PrepareIndexes()` still builds in one go when called,
+  ending any stepped build it overtakes.
+
+**The packed entries.** `drops` and `skins` keep one number per creature-item pair, `item * 32768 +
+rate * 2 + fromFull`, the rate per 10,000 (0 for unknown) and `fromFull` 1 for a Full row. Every
+whole item id below 2^37 and every whole rate packs exactly under 2^53; ForeverDB's largest item id
+is under 300,000 and every rate it carries is a whole number from 0 to 10,000. Anything else (a
+fractional id or rate) is kept as a small table, so every answer is exactly the flat triples'
+(order, a nil chance for unknown, origin).
+
+**Measured offline** at ForeverDB v2026.12.14.248 with ForeverDB_Full of the same build (the client
+folder read-only, from a scratch script in no repo, Lua 5.1, `os.clock` as the clock; heap is
+`collectgarbage("count")` over the build, garbage included; NS-FIX-2):
+
+| Index | Base: entries | Base: time | Base: heap | Full: entries | Full: time | Full: heap |
+|---|---|---|---|---|---|---|
+| `drops`, flat triples (before) | 184,772 | 71 ms | 14.0 MB | 1,670,797 | 774 ms | 111.8 MB |
+| `drops`, packed | 184,772 | 62 ms | 4.8 MB | 1,670,797 | 625 ms | 37.8 MB |
+| `skins`, packed | 1,621 | 1 ms | 0.1 MB | 1,621 | 1 ms | 0.1 MB |
+| `vendors` | 14,105 | 6 ms | 2.4 MB | 18,512 | 10 ms | 2.9 MB |
+| `quests` | 13,115 | 19 ms | 4.2 MB | (base tables) | | |
+| `npcNames` | 15,020 | 10 ms | 1.3 MB | (base tables) | | |
+| `questTitles` | 6,224 | 4 ms | 0.6 MB | (base tables) | | |
+
+Built in one go, all six took some 104 ms over the base and 635 ms for the Full rebuild (119 ms and
+783 ms before the packing). Stepped at 4 ms a call (three runs): the base's 26 to 31 calls took
+106 to 123 ms in all, the Full rebuild's 161 to 173 calls 645 to 695 ms in all, and the largest
+single call was 4.6 ms. At 2 ms a call: 53 and 341 calls, the largest 3.3 ms, which is the shell's
+item -> quests index (some 3 ms, one sort-bound build) in the step of its own it always gets. The retained heap of the Full indexes fell from
+98 MB to 33 MB. The answers of fourteen creatures, base and Full, were identical byte for byte
+before and after, in one go and stepped.
+
+## Drops, skins and stock
+
+- **`DropsOf(npcID)`** answers the creature's drop table as new `{ id, chance, name, quality }`:
+  `chance` on 0..1 (the database's per-10000 figure over 10000, nil where it says 0, the rate
+  unknown), `name` and `quality` from `item`. Most likely first, an unknown rate last, ties by item
+  id, the order `ItemSources` uses.
+- **`SkinsInto(npcID)`** is the same over `skin`.
+- **`VendorItems(npcID)`** answers every item `vend` names for the vendor and every item its own `vp`,
+  `vendx` and `vlim` rows name, by item id, as new rows:
+
+| Field | From |
+|---|---|
+| `id`, `name`, `quality` | the item id; `item` positions 1 and 2 |
+| `price`, `priceOrigin` | `VendorPriceAt`'s (`"vendx"`, then `"vp"`), else `iprice`'s buy price (`"iprice"`), else nil. Copper; 0 is a price, a negative figure is none |
+| `stack` | `vendx[npc][item].s`, else `vp[npc][item][2]`, when 1 or more: how many one purchase gives |
+| `limited`, `stock`, `restock` | `vlim[npc][item] = { count, seconds }`: `stock` the count when 1 or more, `limited` whether there is one, `restock` the seconds |
+
+## Quests of a creature
+
+`QuestsOf(npcID)` answers one row per quest and relation, by quest id and then relation:
+
+| `relation` | The creature |
+|---|---|
+| `"gives"` | is named in `qg[quest]` (`"c<id>"`) |
+| `"ends"` | is named in `qe[quest]` |
+| `"kill"` | is one of the quest's creature objectives, `qx` position 8 |
+| `"drop"` | drops an item that is one of the quest's item objectives (`qx` position 10); `items` is a new array of those `{ id, chance }`, most likely first |
+
+A repeated entry is answered once; `items` is `{}` for the first three. `title`, `level` and
+`minLevel` are `quest`'s (nil when it has no row; the quest is still answered); `races`, `classes`
+(nil means any) and `preQuests` are `qx`'s as `QuestsForItem` reads them. `flags` is a new `{ letters,
+gone, breadcrumb, exclusive, unobtainable, noKnownStart, eventOnly, classOnly, allianceOnly,
+hordeOnly, repeatable }`: `letters` is `qflag[quest]` as written (`""` when it is not a string; an
+unknown letter is kept there and sets nothing), each named flag its letter (b, x, u, n, e, c, A, H, p),
+and `gone` whether `qgone` names the quest. The library answers facts: whether the player can take a
+quest, has it or has done it, and whether a repeatable is grouped, is the host's call.
+
+## One creature's rows
+
+Each reads one row, ForeverDB_Full's while Full is loaded and has one, else the base's, and answers nil
+for a bad id, an unknown one, a missing table or a row that is not a table (a string for `nsvc`).
+
+- **`Services(npcID)`**: `nsvc[npc]`'s letters as booleans, `vendor` (v), `repair` (r), `innkeeper`
+  (i), `trainer` (t), `banker` (b), `auctioneer` (a), `stable` (s), `flight` (f) and `questgiver` (q),
+  every key present; `letters` the string as written (an unknown letter is kept there).
+- **`Rare(npcID)`**: `rarenpc[npc]`: `rank` (`r`: 2 rare elite, 4 rare), `minLevel` and `maxLevel`
+  (`lv`), `zones` a new `{ [uiMapID] = spawns }` (an entry with a bad map or a count that is not a
+  number of 0 or more skipped), `spawns` their sum, `sightings` (`n`), `gap` (seconds), `items` a new
+  array of ids (once each, bad ids skipped).
+- **`Money(npcID)`**: `gold[npc]`'s `average`, `smallest` and `largest` copper per kill and the
+  `kills` seen; a field that is not a number of 0 or more is nil, and a row where none reads is nil.
+- **`ItemPrice(itemID)`**: `iprice[item]`'s `buy` and `sell` copper, each nil when not a number of 0
+  or more, nil when neither reads. The base carries a slice of `iprice`; ForeverDB_Full the rest.
+
+## What a trainer teaches
+
+`Trains(npcID)` reads `trainer[npc]` (`origin` `"trainer"`): `kind` is `"class"` (`t` 0), `"mounts"`
+(1), `"professions"` (2) or `"pets"` (3), else nil; `class` the class id (`cl`); `need` the spell the
+player must already know (`need`); `spells` a new array of new `{ id, cost, skillLine, skill, level,
+makes, name }`, by level, then skill, then id. `skillLine` and `skill` are nil where the row says 0
+(a class spell). `makes` is `recipe[spell].m`, the item the recipe makes; `name` is ForeverDB_Full's
+`spell[id].n` while Full is loaded (the base carries no `spell` table), else the made item's name,
+else nil. An entry whose key is not an id or whose value is not a table is skipped.
+
+When `trainer` has no row for the creature, `trn`'s answers through `TrainerSpells`: `origin` `"trn"`,
+no `kind`, `class` or `need`, and `spells` of `{ name, cost, level }` (no id), by level then name. Nil
+when neither names the creature.
+
+## One quest in full
+
+`QuestInfo(questID)` answers `Quest(questID)`'s new table (nil when `Quest` answers nil) with:
+
+- `races`, `classes`, `preQuests` from `qx` as `QuestsForItem` reads them, and `flags` as `QuestsOf`'s;
+- `objectives`, a new `{ creatures, objects, items }`, each an array of new `{ id, name }` from `qx`
+  positions 8, 9 and 10 in order (once each; `name` the creature's, object's or item's, nil when
+  unknown); empty arrays when `qx` has no row;
+- `rewards`, a new `{ money, xp, choice, fixed }` from `qrw[quest] = { money, xp, { choice item, ... },
+  { fixed item, ... } }`, `choice` and `fixed` arrays of new `{ id, name }`; nil when `qrw` has no row.
+
+## Searching creatures and quests
+
+`SearchNPCs(query, limit)` and `SearchQuests(query, limit)` follow `SearchItems`' rules (plain,
+case-insensitive, trimmed, two characters or more, prefix matches then shorter names then id, a
+default limit of 50) over `npc` names and `quest` titles. A query of digits alone matches that id
+first, and that row is answered **even before the name index is built** (in combat, say); the
+matches by name need the index.
+
+## The rules every member obeys
+
+- **WoW Forever only**, through Compat's `IsForever` at call time (clients-§3). The Retail answer is
+  "not available".
+- **Globals are read bare and at call time** (`ForeverDB`, `ForeverDBFull`, `C_AddOns`,
+  `InCombatLockdown`, `debugprofilestop`), never through the global table and never captured at load,
+  pinned by a case.
+- **No pcall, and no raise** on a missing, old or reshaped ForeverDB: a table that is not a table or a
+  row that is not a table is no answer, and a field of the wrong type reads nil. An unknown kind or
+  entry inside a list is skipped.
+- **Every answer is a fresh table** built here, never one of ForeverDB's rows, so a caller can sort,
+  keep or edit it without touching the database every addon on the client shares.
+- **Ids are plain positive numbers**; a string id or anything else is no answer.
+
+## What a headless harness answers
+
+The kit's fake, `tests/_kit/mock_foreverdb.lua` (kit revision 61, rows for version 2's lookups since
+revision 63, `obj` rows for version 3's `Object` since revision 64, and since revision 65 an invented
+continent in `umaa` with `zbord` zones, `spw` world coordinates, a `vendx` price and a ForeverDB_Full
+fake, `opts.full`, and since revision 69 an ore with ForeverDB_Full source rows that outnumber the
+base's and a Full `vendx` stock; [its document](../testkit/version-69-docs.md)):
+
+```lua
+local FDB = dofile("tests/_kit/mock_foreverdb.lua")
+local fake = FDB.install(M, { preset = "present", client = "forever" })
+-- ... the first adapter lookup loads it: fake.loads == 1
+fake.restore()
+```
+
+Presets `present`, `missing`, `loadfails` and `reshaped`; `fake.loads` counts the loads, so a host
+proves that nothing loads at its login. `opts.full` (`present`, `missing`, `disabled`, `loadfails`,
+`reshaped`) adds the ForeverDB_Full fake, with `fake.fullLoads` and `opts.onFullLoad` for a case that
+measures the load. Because the adapter keeps its answer for the session, a host
+suite that switches presets calls `LibStub("LibKa0s-ForeverDB-1.0").__reset()` between them.
+`tests/test_foreverdb.lua` is this library's own suite: the client gate, every failure answer, every
+member's mapping, the chance and coordinate scaling, fresh tables, a reshaped database, no load at file
+load, and the diagnostics line with and without the addon loaded. `tests/test_foreverdb_lookups.lua`
+covers version 2's five: the search order, the limit, the digit match, both session indexes and
+their rebuild, every field mapping, bad entries skipped, and every degraded answer. Version 3's
+`Object` is in `tests/test_foreverdb.lua`: the name, a shared name, a nameless row, a row that is
+not a table, a non-string or empty name, an absent `obj`, a fresh table, and nil when unavailable.
+`tests/test_foreverdb_spots.lua` covers version 4: each `Spots` origin and their precedence, the
+formula on hand-worked points, the overlap pick, the no-polygon fallback and nil off every region,
+malformed `umaa`, `zbord`, `spw` and `spz` rows, the memo's fresh tables and rebuild, `VendorPriceAt`'s
+two origins and `VendorPrice`'s lowest-of-both, `FullStatus` never loading, `LoadFull`'s combat refusal
+(not kept), its single load, its cost, its refusals and `"reshaped"`, and `Status`' Full fields.
+Version 5's cases are in `tests/test_foreverdb_lookups.lua`: `ItemSources` preferring Full's rows
+once Full is loaded (by `LoadFull()` or by another addon) and falling back to the base's before, a
+Full with no row or a reshaped table or row reading as absent, `vendorInfo`'s limit from `vlim` in
+the base and in Full (version 8; a 0 count or a reshaped `vlim` as no limit), its `stack` from `vendx`'s
+`s`, else `vp`'s second field, a stacked vendor row that is not limited and a 0 stack as no stack, `SkinnedFrom`, `VendorPrice` and `VendorPriceAt`
+reading Full, and `Status().sources`, which never loads.
+Version 7.1's creature lookups read kit revision 77's rows (a rare stalker, a class mentor, a
+profession artisan, an invented fang, pelt, tonic and pattern, the fangs and the lost errand, `qx`
+positions 8 and 9, and `nsvc`, `gold`, `iprice`, `rarenpc`, `trainer`, `recipe`, `qflag`, `qgone`,
+`qrw`, `vlim` and Full rows that differ from the base's; [its document](../testkit/version-77-docs.md)).
+`tests/test_foreverdb_creatures.lua` covers the index-backed members: every mapping and order, every
+degraded answer, bad ids, fresh tables, the index kept with its table and rebuilt when it is swapped,
+the combat refusal and an index built before combat answering in it, the digit search in combat,
+`PrepareIndexes`, `IndexStatus` with and without `debugprofilestop`, and the Full swap.
+`tests/test_foreverdb_creatures_step.lua` covers `PrepareIndexesStep`: a build over many calls with
+the synchronous answers, base and Full; the clock budget; the combat refusal keeping progress; Full
+loaded mid-build; the lookups once a host steps (unavailable before a build, the old index while a
+rebuild steps, no rebuild of a swapped table); `PrepareIndexes` after stepping; the never-load
+guarantee; and the packed entries at their extremes.
+`tests/test_foreverdb_npc_rows.lua` covers the one-row members, Full's rows among them.
+`ItemVendors`' cases are in `tests/test_foreverdb_lookups.lua` too: the same `vendors` and
+`vendorInfo` as `ItemSources` with Full loaded and not, `origin` both ways, nil for an item that drops
+but has no vendor, a bad id and every unavailable preset, a fresh table each call, and a fixture
+whose `drop`, `odrop`, `idrop` and `world` tables count every read (base and Full) proving it reads
+none. `QuestsSourcingItem`'s cases are in `tests/test_foreverdb_lookups.lua`, over the kit's fixture with
+invented `qx` position 18 entries added by the suite itself (the kit's rows are unchanged): the
+mapping, a list in position 18, an item both objective and source of one quest answered by both
+members, a quest with no `quest` row, bad entries, every degraded answer, fresh rows and the shared
+index; and `preQuests` reading position 4 alone.
+
+## Degradation
+
+A host resolves the major with `LibStub("LibKa0s-ForeverDB-1.0", true)` and needs a stand-in when it
+is absent (a partial payload). The stand-in answers the all-absent values: `Available()` →
+`false, "missing"`; `IsLoaded()` → `false`; `Status()` → `{ present = false, loaded = false }`;
+`VendorPrice()` and `VendorPriceAt()` → `nil, nil`; `SearchItems()`, `QuestsForItem()`, `RewardFrom()`
+and `SkinnedFrom()` → `{}`, and from 7 `QuestsSourcingItem()` → `{}`; `FullStatus()` → `"missing"`; `LoadFull()` → `false, "missing"`; from 7.1
+`DropsOf()`, `SkinsInto()` and `VendorItems()` → `{}, nil`, `QuestsOf()`, `SearchNPCs()` and
+`SearchQuests()` → `{}`, `PrepareIndexes()` and `PrepareIndexesStep()` → `false, "missing"` and `IndexStatus()` → `{}`; every
+other member (`StartsQuest`, `ItemVendors`, `Object`, `Spots`, `WorldToMap`, `FullCost`, `Services`, `Rare`, `Money`,
+`ItemPrice`, `Trains` and `QuestInfo` among them) → nil. A payload whose shell is 7 or later but which
+lacks `ForeverDBCreatures.lua` has none of the 7.1 members: resolve each with a type check.
+
+The library itself answers the same way when the major is present but ForeverDB is not readable
+(off Forever, missing, a failed load, a reshaped global), and when a table it reads is absent or not
+a table:
+
+| Member | Unavailable, or its table absent | A bad id | Bad entries |
+|---|---|---|---|
+| `SearchItems` | `{}` | n/a (a non-string or short query is `{}`) | a row that is not a table, or has no string name, or a non-numeric key, is not indexed |
+| `QuestsForItem` | `{}` | `{}` | a non-numeric quest or item id, a position 10 that is not a list, a non-numeric prequest is skipped |
+| `QuestsSourcingItem` | `{}` | `{}` | as `QuestsForItem`, over position 18: an entry that is not an id (or a list entry that is not one) is skipped |
+| `RewardFrom` | `{}` | `{}` | a non-numeric quest id is skipped; a repeat is answered once |
+| `StartsQuest` | nil | nil | a `start` value that is not an id is nil |
+| `ItemVendors` | nil | nil | a `vend` entry that is not an id is skipped; nil when none is left |
+| `SkinnedFrom` | `{}` | `{}` | a pair with a bad creature id is skipped; a chance outside 0..10000 is nil |
+| `Object` | nil | nil | a row that is not a table, or a name that is not a non-empty string, is nil |
+| `Spots` | nil | nil | see *Spots*: a row with no usable point passes to the next table |
+| `WorldToMap` | nil | nil (a non-number or a continent that is not a whole number from 0) | see *World to map* |
+| `VendorPriceAt` | `nil, nil` | `nil, nil` | a price that is not a number, or is negative, is no answer from that table |
+| `DropsOf`, `SkinsInto` | `{}, nil` (and in combat before its index is built) | `{}, nil` | a pair whose creature is not an id is skipped; a chance outside 0..10000 is nil |
+| `VendorItems` | `{}, nil` (as `DropsOf`) | `{}, nil` | an item key that is not an id is skipped; a price, stack or count that does not read is nil |
+| `QuestsOf` | `{}` (as `DropsOf`) | `{}` | a `qg` / `qe` entry that is not `"c<id>"`, a `qx` 8 entry that is not an id, and a repeat are skipped |
+| `SearchNPCs`, `SearchQuests` | `{}`; the digit id row still answers in combat | n/a | a row with no string name or title, or a non-numeric key, is not indexed |
+| `Services`, `Rare`, `Money`, `ItemPrice`, `Trains` | nil | nil | see *One creature's rows* and *What a trainer teaches* |
+| `QuestInfo` | nil | nil | an objective or reward entry that is not an id is skipped |
+
+## Adopting it
+
+1. Re-vendor v1.114.0 or later, whole-folder (v1.115.0 or later for the version 2 lookups, v1.116.0
+   or later for `Object`, v1.117.0 or later for version 4's spots, prices and ForeverDB_Full,
+   v1.127.0 or later for version 5's Full source rows and vendor stock, v1.136.0 or later for version
+   7.1's creature lookups, v1.137.0 or later for version 8's `vendorInfo` limit from `vlim`).
+2. Add `ForeverDB` to the TOC's `## OptionalDeps` (and, if wanted, `forever-db` to `.pkgmeta`'s
+   `optional-dependencies`). Never to `## Dependencies`.
+3. Gate the feature on Forever (clients-§4), and make its first lookup where the player asked for it.
+   From version 6 the library refuses that load in combat (`"combat"`, not kept), so a host drops its
+   own combat guard around the first lookup and treats `"combat"` as "ask again later".
+4. Show the feature only when `Available()` answers true; where the player would look for it, say
+   that it needs ForeverDB.
+5. Test it on the kit's fake with `present`, `missing` and `reshaped`, and on the Retail profile that
+   it stays inert.
+6. Record the memory the load adds in the perf ceiling of the addon that loads it.
+7. To read ForeverDB_Full, call `LoadFull()` where the player asked for the feature (never from a
+   tooltip, never in combat: wait for `PLAYER_REGEN_ENABLED`), check `FullStatus()` first, list
+   `ForeverDB_Full` in `## OptionalDeps` too, clear whatever the host cached from `Spots` once it
+   loads, and record `FullCost()` in the host's diagnostics and perf notes. From version 5 the same
+   load widens `ItemSources`, `SkinnedFrom` and `VendorPrice`: clear what the host cached from them
+   too, and print `Status().sources` in the host's diagnostics.
+8. For the creature lookups (7.1), **step the builds**: call `PrepareIndexesStep(budgetMs)` once a
+   frame (4 ms, say) from the frame after the host's first lookup loaded ForeverDB until it answers
+   `true`, and start stepping again after `LoadFull()`, so no frame pays for a whole build. Once a
+   host steps no lookup builds, so treat `{}, nil` as "cannot say now" and ask again when the step
+   answers `true` (`IndexStatus()`'s second value says whether anything is pending). A host may
+   instead call `PrepareIndexes()` once out of combat at the same moments; over ForeverDB_Full that
+   is a frame of most of a second. Print `IndexStatus()` in the host's diagnostics and record its
+   build costs in the host's perf notes. Clear whatever the host cached from the creature lookups
+   when ForeverDB_Full loads, and again when the rebuild finishes.
+9. Where a host reads only an item's vendors from `ItemSources`, call `ItemVendors` instead
+   (version 7): same `vendors` and `vendorInfo`, nil for "no vendor", and none of the drop rows built
+   and sorted.
+
+## What is not here
+
+- **ForeverDB's other tables.** Achievements, areas, flight paths, quest texts, Shortest Path
+  Forever's data and the rest are not read in version 8.1; a later minor adds what a host asks for.
+  `vendx`'s requirements (`r`) are not read. Pickpocket loot has no table in ForeverDB.
+- **A verdict on a creature.** The creature lookups answer facts: con color, whether a quest is in
+  the player's log, which drops the player still needs and what a kill is worth to them are the
+  host's to work out.
+- **A creature's spots.** `Spots("npc", id)` (version 4) is the reader; the creature lookups add none.
+- **Reagents.** ForeverDB carries no recipe reagent lists, so "what is this item crafted into" is not
+  here; Drop Watcher ships its own table from the client's DB2.
+- **A verdict on a quest.** `QuestsForItem` answers the masks and prequests; whether the player can take
+  the quest, has it or has done it is the host's to read from the client.
+- **ForeverDB_Full's other tables, and ForeverDB_Locales.** Of Full, version 8.1 reads `spz`, the
+  source rows and the creature lookups' rows named under *The field mapping*; `world`, `npc`, `item`,
+  `quest`, `qg`, `qe`, `qx`, `qflag`, `qgone` and `recipe` are the base's.
+- **A merge of Full's row with the base's.** Full's row replaces the base's whole for that table and
+  key; the base's slice of an uncapped row adds nothing.
+- **`C_Map.GetMapPosFromWorldPos`.** The conversion is the library's own, over ForeverDB's tables, so
+  it is pure and headless; the client API is unprobed on Forever. A host may compare the two in game.
+- **A diagnostics-line change.** `LibKa0s-DebugLog-1.0`'s report prints the ForeverDB line as version 3
+  did (its running-minors line names `ForeverDBCreatures 1` beside `ForeverDB 8`); the Full state and
+  `sources` are in `Status()`, and the index costs in `IndexStatus()`, for a host's own diagnostics to
+  print.
+- **Any copy of the data.** This major reads the live global and copies only the fields it answers.
+- **Events and timers.** ForeverDB is static data; nothing here watches anything, and nothing here
+  schedules a frame. A host that loads ForeverDB_Full steps (or calls `PrepareIndexes()`) again
+  itself; the library does not notice the load until the next call.

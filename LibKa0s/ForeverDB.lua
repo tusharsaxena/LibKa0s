@@ -22,12 +22,14 @@
 -- (Ka0s TradeCraft) reads ForeverDB_Full's uncapped source rows once it is loaded: ItemSources,
 -- SkinnedFrom, VendorPrice and VendorPriceAt take Full's `drop`, `odrop`, `idrop`, `vend`, `skin`,
 -- `vendx` and `vp` row where Full has one and the base's where it has none, ItemSources says which
--- (`origin`) and adds `vendorInfo` (each vendor's `vendx` stock limit and price), and Status() says
+-- (`origin`) and adds `vendorInfo` (each vendor's limit and price), and Status() says
 -- which database answers (`sources`). Minor 7 (NPC Search, ItemSearch#10) publishes `lib.__fdbKit`,
 -- the private readers ForeverDBCreatures.lua, the creature lookups' secondary file on this major,
 -- reads, so the row positions stay known in one place (see the end of this file), and adds
 -- QuestsSourcingItem, the quests whose `qx` source item (position 18) is the item, and ItemVendors,
--- an item's vendors alone, which reads none of the drop tables (NS-FIX-11, LibKa0s#151).
+-- an item's vendors alone, which reads none of the drop tables (NS-FIX-11, LibKa0s#151). Minor 8
+-- (LibKa0s#146) reads vendorInfo's limit from `vlim` alone and adds its `stack` and `restock`: minors
+-- 5 to 7 took `vendx`'s `s`, the purchase stack, for a stock limit.
 --
 -- ForeverDB is an OPTIONAL runtime dependency. A host lists it in `## OptionalDeps` (and MAY list it
 -- under `.pkgmeta`'s `optional-dependencies`), never in `## Dependencies`: no player needs it
@@ -66,7 +68,7 @@ local core = LibStub and LibStub("LibKa0s-Core-1.0", true)
 local NEEDS_CORE = 1
 if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary; module absent
 
-local MAJOR, MINOR = "LibKa0s-ForeverDB-1.0", 7
+local MAJOR, MINOR = "LibKa0s-ForeverDB-1.0", 8
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -481,20 +483,40 @@ function lib.VendorPriceAt(npcID, itemID)
   return priceFrom(vendorEntry("vendx", npcID, itemID, full), npcID, itemID, full)
 end
 
---- ItemSources' `vendors`, its `vendorInfo` and whether the `vend` row was Full's (minor 5). Each
---- vendor's `vendx` entry is read once, for both its stock (`.s`, a number of 1 or more) and price.
+--- A number of 1 or more, or nil.
+local function atLeastOne(v)
+  v = num(v)
+  if v and v >= 1 then return v end
+  return nil
+end
+
+--- One vendor's `vendorInfo` entry for one item (minor 8, LibKa0s#146). `stack` is the purchase
+--- stack, `vendx[npc][item].s`, else `vp[npc][item][2]`; the limit is `vlim[npc][item] = { count,
+--- restockSeconds }` alone, since `s` is how many one purchase gives and never a limit. The `vendx`
+--- entry is read once, for both the stack and the price.
+local function vendorInfoFor(npcID, itemID, full)
+  local x = vendorEntry("vendx", npcID, itemID, full)
+  local stack = x and atLeastOne(x.s)
+  if not stack then
+    local vp = vendorEntry("vp", npcID, itemID, full)
+    stack = vp and atLeastOne(vp[2])
+  end
+  local lim = vendorEntry("vlim", npcID, itemID, full)
+  local stock = lim and atLeastOne(lim[1])
+  return {
+    id = npcID, limited = stock ~= nil, stock = stock, restock = stock and num(lim[2]) or nil,
+    stack = stack, price = (priceFrom(x, npcID, itemID, full)),
+  }
+end
+
+--- ItemSources' `vendors`, its `vendorInfo` and whether the `vend` row was Full's (minor 5).
 local function vendorsFor(itemID, full)
   local list, fromFull = sourceRow("vend", itemID, full)
   local ids, info = {}, {}
   for _, n in ipairs(list or {}) do
     if id(n) then
-      local x = vendorEntry("vendx", n, itemID, full)
-      local stock = x and num(x.s)
-      if not (stock and stock >= 1) then stock = nil end
       ids[#ids + 1] = n
-      info[#info + 1] = {
-        id = n, limited = stock ~= nil, stock = stock, price = (priceFrom(x, n, itemID, full)),
-      }
+      info[#info + 1] = vendorInfoFor(n, itemID, full)
     end
   end
   return ids, info, fromFull
@@ -514,9 +536,12 @@ end
 --- `idrop` and `vend` is read from Full's row for the item, which is uncapped, and from the base's
 --- where Full has no row (a Full table or row that is not a table reads as no row). `origin` is
 --- `"full"` when any of the four came from Full, else `"base"`. `vendorInfo` is an array beside
---- `vendors`, in its order, of new `{ id = npcID, limited = bool, stock = n | nil, price = copper |
---- nil }`: `stock` is the vendor's `vendx[npc][item].s` when that is a number of 1 or more (Full's
---- entry first), `limited` is whether there is one, and `price` is VendorPriceAt's. `vendors` keeps
+--- `vendors`, in its order, of new `{ id = npcID, limited = bool, stock = n | nil, restock = seconds
+--- | nil, stack = n | nil, price = copper | nil }`. From minor 8 (LibKa0s#146) `stock` is the count
+--- of the vendor's `vlim[npc][item] = { count, restockSeconds }` when 1 or more, `limited` is whether
+--- there is one and `restock` its seconds; `stack` is the purchase stack, `vendx[npc][item].s`, else
+--- `vp[npc][item][2]`, when 1 or more (minors 5 to 7 read `s` as the stock, a misreading: it is how
+--- many one purchase gives). Each entry is Full's first. `price` is VendorPriceAt's. `vendors` keeps
 --- its id form, because hosts index it.
 ---
 --- @param itemID number
