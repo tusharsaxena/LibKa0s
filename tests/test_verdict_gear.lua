@@ -375,10 +375,10 @@ local function countReads(W)
   return reads
 end
 
-test("verdict gear: VerdictGear is at minor 3 and VerdictScore at 2 (the bounded score retry), the shell at 4", function()
+test("verdict gear: VerdictGear is at minor 4 and VerdictScore at 3 (the judge keeps its scorer, LibKa0s#152), the shell at 4", function()
   local W = world()
-  assertEqual(W.V.MODULES.VerdictGear, 3)
-  assertEqual(W.V.MODULES.VerdictScore, 2)
+  assertEqual(W.V.MODULES.VerdictGear, 4)
+  assertEqual(W.V.MODULES.VerdictScore, 3)
   assertEqual(W.V.MODULES.Verdict, 4)
 end)
 

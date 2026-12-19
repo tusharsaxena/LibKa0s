@@ -1135,6 +1135,20 @@ Total.
 - verdict score retry: a link Pawn still has no data on is not judged again
 - verdict score retry: a link given up on is not queued again until your gear moves
 
+### test_verdict_judge_cache.lua (11)
+
+- verdict judge cache: a second judgment on the same snapshot does not value your worn items again
+- verdict judge cache: a gear change values your worn items again
+- verdict judge cache: a config change starts the scorer afresh
+- verdict judge cache: Pawn becoming ready starts the scorer afresh
+- verdict judge cache: a pending value is never kept as final
+- verdict judge cache: your candidate is built once a snapshot; the undesired list is read each call
+- verdict judge cache: another player's candidate is judged on the same kept scorer
+- verdict judge cache: on Forever a talent tree change values your worn items on the new scale
+- verdict judge cache: the evaluate perf note is split into drop, worn and kernel
+- verdict judge cache: a stand-down drops the cache
+- verdict judge cache: the Pawn scorer's memo starts afresh past MEMO_CAP and still answers
+
 ### test_verdict_gear.lua (25)
 
 - verdict gear: each worn slot is a copy of its facts at the current level; an empty slot is false
@@ -1155,7 +1169,7 @@ Total.
 - verdict gear: Retail rebuilds on your spec change alone; Forever on talents and levels
 - verdict gear: the first lazy read announces nothing; an item still loading is unknown, then rebuilt
 - verdict gear: stand-down drops pending refresh, and nothing fires until the stand-up
-- verdict gear: VerdictGear is at minor 3 and VerdictScore at 2 (the bounded score retry), the shell at 4
+- verdict gear: VerdictGear is at minor 4 and VerdictScore at 3 (the judge keeps its scorer, LibKa0s#152), the shell at 4
 - verdict gear: StandUp{ lazy = true } keeps the handlers and reads and announces nothing
 - verdict gear: after a lazy stand-up the first Judge reads your gear, quietly, once
 - verdict gear: after a lazy stand-up each first gear ask (Snapshot, Candidate, Signature) reads quietly
@@ -7620,6 +7634,7 @@ Total.
 | test_verdict_facts.lua | 21 |
 | test_verdict_score.lua | 19 |
 | test_verdict_score_retry.lua | 10 |
+| test_verdict_judge_cache.lua | 11 |
 | test_verdict_gear.lua | 25 |
 | test_verdict_instances.lua | 20 |
 | test_verdict_settings.lua | 25 |
@@ -7894,4 +7909,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6596** |
+| **Total** | **6607** |

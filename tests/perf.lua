@@ -9,7 +9,8 @@
 -- 185,000 drop pairs, ForeverDB's base order of size; no row is ForeverDB's, which is GPL-3.0). These
 -- are the library's own hot path: no host can bracket the builds from outside, and every consumer that
 -- reads a creature lookup (Item Search's NPC Search, TradeCraft through LibKa0s#144) pays them once a
--- session.
+-- session. And LibKa0s-Verdict-1.0's gear judge through the Pawn adapter (LibKa0s#152), whose rows
+-- and failures are described where they are built, below.
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -157,6 +158,166 @@ do
     steps = steps / iters, maxstep = largest }
 end
 
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Verdict-1.0's gear judge through the Pawn adapter (LibKa0s#152)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES. v:JudgeFacts over VERDICT_DROPS invented gear drops for a WoW Forever Hunter
+-- wearing a full set, scored through the Pawn adapter, the way Item Search's creature window
+-- judges a loot table's badges (one snapshot, one drop after another, no host memo). Pawn is a
+-- stand-in whose PawnGetItemData, PawnGetSingleValueFromItem and PawnIsItemAnUpgrade each burn a
+-- fixed amount of work (PAWN_COST loop turns) and count their calls, split by whether the link is
+-- one you wear or own (the baseline) or the drop. Every pass reads a fresh snapshot first
+-- (RefreshGear), so a pass starts as a creature window does after any gear change.
+--
+-- THE ROWS (the table's columns, read for these rows):
+--   iters       judged items (VERDICT_DROPS a pass, VERDICT_PASSES passes);
+--   ms/iter     wall clock per judged item;
+--   rows/iter   verdicts per judged item that were not "unknown" (1: every drop is judged);
+--   bytes/iter  bytes one judged item allocates, gross, the collector stopped (one pass / drops);
+--   steps/iter  Pawn calls per judged item (all three functions, drop and baseline together);
+--   maxstep_ms  the largest single judgment.
+-- `verdict.judgeGear` is your top talent tree's scale; `verdict.judgeGear.noTree` is a tie in the
+-- trees, where each drop is valued on every class scale and the best kept (bestOfClass).
+-- Below the table, the `evaluate` perf note's split per judged item (the host's perf.Note keys),
+-- and the baseline's Pawn calls per judged item after the first.
+--
+-- WHAT FAILS THE RUN: a verdict other than the reference's; a byte ceiling; and BASELINE CALLS: the
+-- Pawn calls made for worn or owned items, per judged item after a pass's first, over
+-- VERDICT_WORN_CEILING (scores of what you wear are kept per snapshot and scale, LibKa0s#152).
+
+_G.LK_TEST = _G.LK_TEST or { loader = Loader }
+local FC = dofile("tests/fixture_verdict_client.lua")
+
+local VERDICT_DROPS, VERDICT_PASSES = 50, 4
+-- Baseline Pawn calls per judged item after a pass's first. Measured by LibKa0s#152 (2026-12-19):
+-- 2.000 before (every drop valued its slot's worn item again), 0.531 after (each of the 13 worn or
+-- owned items a pass compares with is valued once, on the first drop for its slot: 26 calls over 49
+-- items). A longer list tends to 0; a figure near 2 is the per-drop re-scoring back.
+local VERDICT_WORN_CEILING = 0.75
+local PAWN_COST = 20000            -- loop turns a stand-in Pawn call burns (orientation only)
+local AGI = "ITEM_MOD_AGILITY_SHORT"
+
+-- The worn set: { slot, equipLoc, classID, subClassID }. Mail is the Hunter's armor from 40.
+local WORN = {
+  { 1, "INVTYPE_HEAD", 4, 3 }, { 2, "INVTYPE_NECK", 4, 0 }, { 3, "INVTYPE_SHOULDER", 4, 3 },
+  { 5, "INVTYPE_CHEST", 4, 3 }, { 6, "INVTYPE_WAIST", 4, 3 }, { 7, "INVTYPE_LEGS", 4, 3 },
+  { 8, "INVTYPE_FEET", 4, 3 }, { 9, "INVTYPE_WRIST", 4, 3 }, { 10, "INVTYPE_HAND", 4, 3 },
+  { 11, "INVTYPE_FINGER", 4, 0 }, { 12, "INVTYPE_FINGER", 4, 0 }, { 13, "INVTYPE_TRINKET", 4, 0 },
+  { 14, "INVTYPE_TRINKET", 4, 0 }, { 15, "INVTYPE_CLOAK", 4, 1 }, { 16, "INVTYPE_2HWEAPON", 2, 6 },
+  { 18, "INVTYPE_RANGED", 2, 2 },
+}
+
+local function burn()
+  local x = 0
+  for i = 1, PAWN_COST do x = x + i % 7 end
+  return x
+end
+
+-- A world: the Hunter, the worn set (ids 9500001+), a few bag items, the drops (ids 9510001+), and
+-- the costed Pawn. `tie` seeds equal trees (no top tree).
+local function verdictWorld(tie)
+  local count = { drop = 0, base = 0 }
+  local baseLinks, drops = {}, {}
+  local W = FC.new{ client = "forever", host = { perf = { on = true } }, seed = function(m)
+    m.__context.class, m.__context.classToken, m.__context.level = "Hunter", "HUNTER", 60
+    m.seedTalents(1485, tie and { { name = "Beast Mastery", spent = 10 }, { name = "Marksmanship", spent = 10 },
+      { name = "Survival", spent = 0 } } or { { name = "Beast Mastery", spent = 5 },
+      { name = "Marksmanship", spent = 31 }, { name = "Survival", spent = 15 } })
+    for i, w in ipairs(WORN) do
+      local link = m.addItem(FC.link(9500000 + i), FC.def(w[2], 60, w[3], w[4], { stats = { [AGI] = 20 + i } }))
+      m.inventory.player[w[1]] = link
+      baseLinks[link] = true
+    end
+    m.bags[0] = { size = 16 }
+    for i = 1, 4 do
+      local w = WORN[i * 3]
+      local link = m.addItem(FC.link(9505000 + i), FC.def(w[2], 58, w[3], w[4], { stats = { [AGI] = 30 } }))
+      m.bags[0][i] = link
+      baseLinks[link] = true
+    end
+    for i = 1, VERDICT_DROPS do
+      local w = WORN[(i - 1) % #WORN + 1]
+      drops[i] = m.addItem(FC.link(9510000 + i), FC.def(w[2], 55 + (i * 7) % 12, w[3], w[4],
+        { stats = { [AGI] = 10 + (i * 13) % 40 } }))
+    end
+    local scales = {}
+    for i = 1, 3 do scales["HUNTER" .. i] = { ClassID = 3, SpecID = i, Provider = "Classic", ProviderActive = true } end
+    local function tally(link)
+      burn()
+      if baseLinks[link] then count.base = count.base + 1 else count.drop = count.drop + 1 end
+    end
+    m.PawnIsReady = function() return true end
+    m.PawnCommon = { Scales = scales }
+    m.PawnIsScaleVisible = function(name) return scales[name] ~= nil end
+    m.PawnGetItemData = function(link) tally(link); return { link = link } end
+    m.PawnIsItemAnUpgrade = function(item) tally(item.link); return {} end
+    m.PawnFindScaleForSpec = function(classID, specID)
+      for name, s in pairs(scales) do
+        if s.ClassID == classID and s.SpecID == specID then return name end
+      end
+    end
+    m.PawnGetSingleValueFromItem = function(item, scale)
+      tally(item.link)
+      local id = tonumber(item.link:match("item:(%d+)")) or 0
+      return 50 + (id * 31 + #scale * 17) % 97
+    end
+  end }
+  W.config = { scorer = "pawn", compareOwned = true }
+  local notes = {}
+  W.host.perf.Note = function(key, ms) notes[key] = (notes[key] or 0) + ms end
+  W.m.debugprofilestop = function() return os.clock() * 1000 end
+  local facts = {}
+  for i, link in ipairs(drops) do facts[i] = W.v:Facts(link) end
+  return { W = W, facts = facts, count = count, notes = notes }
+end
+
+-- One pass over the drops on a fresh snapshot: the verdicts, and per item its ms and base calls.
+local function judgePass(world)
+  world.W.v:RefreshGear("perf", true)
+  local out, ms, base = {}, {}, {}
+  for i, f in ipairs(world.facts) do
+    local b0, t0 = world.count.base, os.clock()
+    local me = world.W.v:JudgeFacts(f)
+    ms[i] = (os.clock() - t0) * 1000
+    base[i] = world.count.base - b0
+    out[i] = me.verdict .. ":" .. tostring(me.scoreDelta)
+  end
+  return out, ms, base
+end
+
+local verdictSplit, verdictWorn = {}, {}
+local function verdictScenario(name, tie)
+  local world = verdictWorld(tie)
+  local reference = judgePass(world)          -- warms the facts; its verdicts are the reference
+  local bytes = grossOf(function() judgePass(world) end) / VERDICT_DROPS
+  for k in pairs(world.notes) do world.notes[k] = nil end
+  local c0 = world.count.drop + world.count.base
+  local sumMs, maxMs, known, after, afterN = 0, 0, 0, 0, 0
+  for _ = 1, VERDICT_PASSES do
+    collectgarbage("collect")
+    local verdicts, ms, base = judgePass(world)
+    for i = 1, VERDICT_DROPS do
+      if verdicts[i] ~= reference[i] then fail(("%s: drop %d judged %s, then %s"):format(name, i, reference[i], verdicts[i])) end
+      if not verdicts[i]:match("^unknown") then known = known + 1 end
+      sumMs = sumMs + ms[i]
+      if ms[i] > maxMs then maxMs = ms[i] end
+      if i > 1 then after, afterN = after + base[i], afterN + 1 end
+    end
+  end
+  local n = VERDICT_DROPS * VERDICT_PASSES
+  rows[#rows + 1] = { name = name, iters = n, ms = sumMs / n, rows = known / n, bytes = bytes,
+    steps = (world.count.drop + world.count.base - c0) / n, maxstep = maxMs, expect = 1 }
+  local split = {}
+  for k, v in pairs(world.notes) do split[#split + 1] = { k, v / n } end
+  table.sort(split, function(a, b) return a[1] < b[1] end)
+  verdictSplit[#verdictSplit + 1] = { name = name, split = split }
+  verdictWorn[#verdictWorn + 1] = { name = name, perItem = after / afterN }
+end
+
+verdictScenario("verdict.judgeGear", false)
+verdictScenario("verdict.judgeGear.noTree", true)
+
 -- The ceilings, in bytes a build, gross with the collector stopped (see the header). Each is the
 -- figure measured when it was set plus some 2%. Set by LibKa0s#147 (PL-LK-147, 2026-12-19), Lua 5.1,
 -- over five runs: the one-go figures were the same to the byte in all five; the stepped build's moved
@@ -170,20 +331,32 @@ local CEILINGS = {
   ["index.drops"] = 7800000, ["index.skins"] = 1630000, ["index.vendors"] = 4730000,
   ["index.quests"] = 8060000, ["index.npcNames"] = 2590000, ["index.questTitles"] = 1230000,
   prepareIndexesStep = 25700000,
+  -- Per judged item (LibKa0s#152, 2026-12-19, the same to the byte over five runs): 7,781.9 and
+  -- 8,840.1 bytes. Before the judge kept its scorer they were 8,813.7 and 9,822.4.
+  ["verdict.judgeGear"] = 7950, ["verdict.judgeGear.noTree"] = 9030,
 }
 
 print(("LibKa0s — offline perf  (label '%s'; fixture %d drop pairs, %d index rows)"):format(
   opts.label, expect.drops, total))
 print("")
-print(("%-22s %6s %12s %10s %14s %10s %11s"):format(
+print(("%-26s %6s %12s %10s %14s %10s %11s"):format(
   "scenario", "iters", "ms/iter", "rows/iter", "bytes/iter", "steps/iter", "maxstep_ms"))
 for _, r in ipairs(rows) do
-  print(("%-22s %6d %12.3f %10d %14.1f %10.1f %11.3f"):format(
+  print(("%-26s %6d %12.3f %10d %14.1f %10.1f %11.3f"):format(
     r.name, r.iters, r.ms, r.rows, r.bytes, r.steps, r.maxstep))
 end
 print("")
 print(("step budget %d ms; largest step %.3f ms (fails past %d ms)"):format(
   STEP_BUDGET, largestStep, STEP_BUDGET * STEP_FACTOR))
+for _, v in ipairs(verdictSplit) do
+  local parts = {}
+  for _, e in ipairs(v.split) do parts[#parts + 1] = ("%s %.3f"):format(e[1], e[2]) end
+  print(("%s: ms per judged item by perf note: %s"):format(v.name, table.concat(parts, ", ")))
+end
+for _, v in ipairs(verdictWorn) do
+  print(("%s: baseline Pawn calls per judged item after the first %.3f (fails past %.3f)"):format(
+    v.name, v.perItem, VERDICT_WORN_CEILING))
+end
 print("timings are for orientation only — compare scenarios within a run, never across machines")
 
 if opts.out then
@@ -208,6 +381,12 @@ for _, r in ipairs(rows) do
     breach(("%s has no byte ceiling"):format(r.name))
   elseif r.bytes > cap then
     breach(("%s allocated %.1f bytes/iter, over its %d-byte ceiling"):format(r.name, r.bytes, cap))
+  end
+end
+for _, v in ipairs(verdictWorn) do
+  if v.perItem > VERDICT_WORN_CEILING then
+    breach(("%s made %.3f baseline Pawn calls per judged item after the first, over its %.3f ceiling"):format(
+      v.name, v.perItem, VERDICT_WORN_CEILING))
   end
 end
 if largestStep > STEP_BUDGET * STEP_FACTOR then

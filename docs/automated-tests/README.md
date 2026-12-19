@@ -56,7 +56,10 @@ every other suite. It measures one thing, the library's own hot path that no hos
 outside: `LibKa0s-ForeverDB-1.0`'s creature reverse index builds (`LibKa0s/ForeverDBCreatures.lua`),
 in one go (`PrepareIndexes`) and stepped (`PrepareIndexesStep`), over a large invented database the
 runner generates in code (`tests/fixture_fdb_large.lua`: 185,000 drop pairs, ForeverDB's base order
-of size, and not one of its rows, since ForeverDB is GPL-3.0).
+of size, and not one of its rows, since ForeverDB is GPL-3.0). From LibKa0s#152 it measures a second:
+`LibKa0s-Verdict-1.0`'s gear judge (`v:JudgeFacts`) over 50 invented gear drops for a WoW Forever
+Hunter in a full set, through the Pawn adapter over a stand-in whose calls each cost the same and are
+counted (`verdict.judgeGear`, and `verdict.judgeGear.noTree` for the best-of-class scale pick).
 
 What it prints: one row a scenario, `scenario iters ms/iter rows/iter bytes/iter steps/iter
 maxstep_ms`, which the runner tables as it reads any host's. `prepareIndexes` is the six builds in
@@ -69,7 +72,12 @@ a build whose `rows` differ from the generator's exact count; a build over its b
 ceiling sits in `tests/perf.lua` with the figure it was set from and its date, and moves only with
 its reason beside it); and a stepped build whose largest step runs past twice the 5 ms step budget
 (the owner's frame budgets of 2026-12-19, with Item Search's factor of two as the slack a wall clock
-needs). The ms are printed for orientation within one run and never compared across machines.
+needs). For the verdict rows, `rows/iter` is the verdicts per judged item, `steps/iter` the Pawn
+calls per judged item and `maxstep_ms` the largest single judgment; below the table it prints the
+`evaluate` perf note's split per judged item, and it fails on a verdict that moves between passes and
+when the worn items' Pawn calls pass 0.75 per judged item after a list's first (each worn item is
+valued once a snapshot). The ms are printed for orientation within one run and never compared across
+machines.
 
 ### The skip this replaced
 
