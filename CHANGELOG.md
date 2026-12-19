@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.137.0 — unreleased
+## v1.137.0 — 2026-12-19
 
 Opened 2026-12-19 on `feat/2026-12-19-perf-loads-windows`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (LibKa0s#146-#150, #152, ItemSearch#14). This block is written ahead of the release (`docs/releasing.md` step 4); `PL-LK-REL` dates it and adds the release gate and the re-look.
 
