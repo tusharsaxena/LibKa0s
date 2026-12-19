@@ -318,6 +318,16 @@ local function runningMinors()
   return parts
 end
 
+--- The load scheduler's line (ForeverDBLoad.lua), only once there is something to say: a host asked
+--- for a moment, or a load was made.
+local function foreverDBLoad(out, F)
+  if type(F.LoadStats) ~= "function" or type(F.LoadLine) ~= "function" then return end
+  local st = F.LoadStats()
+  if type(st) == "table" and (next(st.requests or {}) ~= nil or st.base or st.full) then
+    out:add(TAG, "%s", F.LoadLine())
+  end
+end
+
 --- The ForeverDB line (minor 12): LibKa0s-ForeverDB-1.0's Status(), when that major is running in
 --- this client. Status() never loads the data addon and is not gated on the client, so the line
 --- reports what is installed and loaded on either client and the report never loads anything.
@@ -332,12 +342,7 @@ local function foreverDB(out)
     if type(s[key]) == "string" then parts[#parts + 1] = key .. "=" .. s[key] end
   end
   out:add(TAG, "%s", table.concat(parts, " "))
-  -- The load scheduler's line (ForeverDBLoad.lua), only once there is something to say.
-  if type(F.LoadStats) ~= "function" or type(F.LoadLine) ~= "function" then return end
-  local st = F.LoadStats()
-  if type(st) == "table" and (next(st.requests or {}) ~= nil or st.base or st.full) then
-    out:add(TAG, "%s", F.LoadLine())
-  end
+  foreverDBLoad(out, F)
 end
 
 local function identity(out, D, d)

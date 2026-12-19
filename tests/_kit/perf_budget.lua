@@ -190,6 +190,20 @@ local function budgetOf(self, kind, spec)
   return budget, budget * self.factor
 end
 
+--- Fold one iteration's figures into `rec`: the largest ms, bytes and counter deltas, and `rows`
+--- from `ret` when no `rows` counter is kept.
+local function fold(rec, counters, ms, bytes, before, after, ret)
+  if ms > rec.ms then rec.ms = ms end
+  if bytes > rec.figures.bytes then rec.figures.bytes = bytes end
+  for k, v in pairs(after) do
+    local d = v - (before[k] or 0)
+    if rec.figures[k] == nil or d > rec.figures[k] then rec.figures[k] = d end
+  end
+  if counters.rows == nil and type(ret) == "number" then
+    if rec.figures.rows == nil or ret > rec.figures.rows then rec.figures.rows = ret end
+  end
+end
+
 --- Measure `fn` `spec.iters` times (default 1) as a `kind` check named `name`. Before each
 --- iteration `spec.setup` runs untimed, then the collector runs a full cycle and stops for the
 --- iteration. Records the largest ms, bytes and counter deltas over the iterations; `rows` is the
@@ -212,17 +226,7 @@ function Budget:check(kind, name, fn, spec)
     local kb1 = self.heap()
     self.gc("restart")
     if not ok then error(("perf budget: %s raised: %s"):format(name, tostring(ret)), 2) end
-    local after = sample(counters)
-    if ms > rec.ms then rec.ms = ms end
-    local bytes = math.max(0, (kb1 - kb0) * 1024)
-    if bytes > rec.figures.bytes then rec.figures.bytes = bytes end
-    for k, v in pairs(after) do
-      local d = v - (before[k] or 0)
-      if rec.figures[k] == nil or d > rec.figures[k] then rec.figures[k] = d end
-    end
-    if counters.rows == nil and type(ret) == "number" then
-      if rec.figures.rows == nil or ret > rec.figures.rows then rec.figures.rows = ret end
-    end
+    fold(rec, counters, ms, math.max(0, (kb1 - kb0) * 1024), before, sample(counters), ret)
   end
   return judge(self, rec, spec)
 end
