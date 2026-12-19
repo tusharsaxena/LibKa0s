@@ -28,8 +28,9 @@ quests it gives, ends or is killed for, what it sells and trains, what it is ski
 kill is worth. ForeverDB keys its source tables by item, so each of those is a scan of a whole table;
 the library owns every row position, so the scans and their indexes live here rather than in a host.
 
-- **`ForeverDB.lua` 7** adds **one public member**, `QuestsSourcingItem` (`NS-FIX-5`, see *Quests
-  whose source item it is*). It publishes `lib.__fdbKit`, the private readers
+- **`ForeverDB.lua` 7** adds **two public members**, `QuestsSourcingItem` (`NS-FIX-5`, see *Quests
+  whose source item it is*) and `ItemVendors` (`NS-FIX-11`, LibKa0s#151, see *An item's vendors
+  alone*). It publishes `lib.__fdbKit`, the private readers
   the new file reads ForeverDB through (the guarded table and row reads, the Full-first row read, the
   flat pair reader, the chance order, the search matcher, the `qx` positions by name), so every rule
   under *The rules every member obeys* holds in both files and the positions of the shell's tables
@@ -95,6 +96,7 @@ numbers below are counts and percentages only, never a row.
 | `Object(id)` | function | 3 | A new `{ id, name }`, or nil: nil for an id with no row, a row that is not a table, or a row whose name is not a non-empty string. See *Objects*. |
 | `Quest(id)` | function | 1 | A new `{ id, title, level, minLevel, givers, enders }`, or nil. `givers` and `enders` are arrays (possibly empty) of `{ kind = "npc" \| "object", id }`. |
 | `ItemSources(id)` | function | 1 | A new `{ creatures, objects, items, vendors, vendorInfo, worldMinLevel, origin }` (`vendorInfo` and `origin` since 5), or nil when ForeverDB names no source at all. See *Item sources*. |
+| `ItemVendors(id)` | function | 7 | A new `{ vendors, vendorInfo, origin }`: `ItemSources`' `vendors` and `vendorInfo`, and `"full"` or `"base"` for the `vend` row alone; nil when the id is bad, ForeverDB is unavailable or it names no vendor. Never reads `drop`, `odrop`, `idrop` or `world`. See *An item's vendors alone*. |
 | `VendorPrice(itemID)` | function | 1 | `price, npcID` (copper; exactly two values): the lowest price any vendor of the item was seen asking, across `vendx` and `vp` from version 4, or `nil, nil`. |
 | `VendorPriceAt(npcID, itemID)` | function | 4 | `price, origin` (copper; exactly two values): `vendx[npc][item].p` (origin `"vendx"`), else `vp[npc][item][1]` (origin `"vp"`), else `nil, nil`. See *Vendor prices*. |
 | `Spots(kind, id)` | function | 1 | `spots, origin`: a new `{ [uiMapID] = { { x = 0..1, y = 0..1 }, ... } }` and, from version 4, the table it came from (`"spz"`, `"spm"` or `"spw"`); or nil. `kind` is `"npc"` or `"object"`. See *Spots*. |
@@ -168,6 +170,7 @@ is private, for tests, and a host never calls it.
 | `Object` | `obj[id] = { name, ... }` → `name`; the positions past the name are not read in this version |
 | `Quest` | `quest[id] = { title, level, minLevel }`; `qg[id]` and `qe[id] = { "c<id>", "o<id>", ... }` → `givers`, `enders` (`c` a creature, `kind = "npc"`; `o` an object, `kind = "object"`; any other entry skipped) |
 | `ItemSources` | `drop[id]`, `odrop[id]`, `idrop[id] = { sourceId, chancePer10000, ... }`; `vend[id] = { npcId, ... }`; `world[id]`. `chance` is the per-10000 figure over 10000, and nil (the rate unknown) unless it is above 0 and at most 10000. From version 5 the four source rows are ForeverDB_Full's where Full is loaded and has one (`world` is the base's); `vendorInfo`'s `stock` is `vendx[npc][item].s` and its `price` `VendorPriceAt`'s |
+| `ItemVendors` | `vend[id]`, then `vendx` and `vp` for each vendor, exactly as `ItemSources`' `vendors` and `vendorInfo` (the same reader); Full's `vend` row where Full is loaded and has one |
 | `VendorPrice` | `vend[item]` × `VendorPriceAt(npc, item)` for each vendor |
 | `VendorPriceAt` | `vendx[npc] = { [item] = { p = price, s = stack, r = { requirement, ... }, u = usable } }` → `p` (`s` is the purchase stack, how many one purchase gives: ForeverDB ships `s = 200` on arrows and `s = 5` on water. `ItemSources`' `vendorInfo` reads it as a stock limit from version 5, a misreading; see *Item sources*. `r` and `u` are not read); each entry ForeverDB_Full's where Full is loaded and has one, from version 5; else `vp[npc][item] = { price, stack }` → `price`. A price that is not a number, or is negative, is no answer from that table |
 | `Spots` | ForeverDB_Full's `spz[key]` (when loaded), else `spm[key]`, both `{ [uiMap] = { x, y, x, y, ... } }` on 0..1000 with `key` `"c<id>"` or `"o<id>"` → each pair becomes a named point `{ x = x / 1000, y = y / 1000 }`, a pair with either value outside 0..1000 skipped; else `spw[key] = { { continent, worldX, worldY, worldX, worldY, ... }, ... }` (a list of runs), each point through `WorldToMap` |
@@ -339,6 +342,25 @@ this library made (a reshaped one included), and nil before one or when another 
 Every array is present, empty when it has none. The answer is nil only when the four source arrays are empty
 and there is no world level. Names are a second call: `NPC(id)` for a creature or a vendor, `Item(id)`
 for a container, and from version 3 `Object(id)` for an object.
+
+## An item's vendors alone
+
+`ItemVendors(id)` (from version 7, `NS-FIX-11`, LibKa0s#151) answers a new
+`{ vendors, vendorInfo, origin }` for a host that needs only who sells an item:
+
+- `vendors` and `vendorInfo` are `ItemSources`' fields of those names, built by the one reader both
+  members call, so the shape, the order, the Full-first rule (version 5) and the `vendorInfo` known
+  limitation above are the same.
+- `origin` is `"full"` when the `vend` row was ForeverDB_Full's, else `"base"`. It speaks for the
+  vendors alone, so it can be `"base"` where `ItemSources`' `origin` is `"full"` because of a Full
+  drop row.
+
+It answers nil when the id is bad, when `Available()` is false, and when ForeverDB names no vendor
+for the item (no `vend` row, or none of its entries an id), even when the item drops. It reads `vend`,
+`vendx` and `vp` only, never `drop`, `odrop`, `idrop` or `world`, so it skips `ItemSources`' source
+rows and their sort. Measured offline over the real database (Item Search's NPC Search,
+ItemSearch#10): over one creature's 577 drops, `ItemSources` built and sorted 365,655 source rows to
+answer the 2 items that have a vendor, and was 302.9 ms of a 308.1 ms cold badge pass.
 
 ## Objects
 
@@ -690,7 +712,11 @@ loaded mid-build; the lookups once a host steps (unavailable before a build, the
 rebuild steps, no rebuild of a swapped table); `PrepareIndexes` after stepping; the never-load
 guarantee; and the packed entries at their extremes.
 `tests/test_foreverdb_npc_rows.lua` covers the one-row members, Full's rows among them.
-`QuestsSourcingItem`'s cases are in `tests/test_foreverdb_lookups.lua`, over the kit's fixture with
+`ItemVendors`' cases are in `tests/test_foreverdb_lookups.lua` too: the same `vendors` and
+`vendorInfo` as `ItemSources` with Full loaded and not, `origin` both ways, nil for an item that drops
+but has no vendor, a bad id and every unavailable preset, a fresh table each call, and a fixture
+whose `drop`, `odrop`, `idrop` and `world` tables count every read (base and Full) proving it reads
+none. `QuestsSourcingItem`'s cases are in `tests/test_foreverdb_lookups.lua`, over the kit's fixture with
 invented `qx` position 18 entries added by the suite itself (the kit's rows are unchanged): the
 mapping, a list in position 18, an item both objective and source of one quest answered by both
 members, a quest with no `quest` row, bad entries, every degraded answer, fresh rows and the shared
@@ -705,7 +731,7 @@ is absent (a partial payload). The stand-in answers the all-absent values: `Avai
 and `SkinnedFrom()` → `{}`, and from 7 `QuestsSourcingItem()` → `{}`; `FullStatus()` → `"missing"`; `LoadFull()` → `false, "missing"`; from 7.1
 `DropsOf()`, `SkinsInto()` and `VendorItems()` → `{}, nil`, `QuestsOf()`, `SearchNPCs()` and
 `SearchQuests()` → `{}`, `PrepareIndexes()` and `PrepareIndexesStep()` → `false, "missing"` and `IndexStatus()` → `{}`; every
-other member (`StartsQuest`, `Object`, `Spots`, `WorldToMap`, `FullCost`, `Services`, `Rare`, `Money`,
+other member (`StartsQuest`, `ItemVendors`, `Object`, `Spots`, `WorldToMap`, `FullCost`, `Services`, `Rare`, `Money`,
 `ItemPrice`, `Trains` and `QuestInfo` among them) → nil. A payload whose shell is 7 or later but which
 lacks `ForeverDBCreatures.lua` has none of the 7.1 members: resolve each with a type check.
 
@@ -720,6 +746,7 @@ a table:
 | `QuestsSourcingItem` | `{}` | `{}` | as `QuestsForItem`, over position 18: an entry that is not an id (or a list entry that is not one) is skipped |
 | `RewardFrom` | `{}` | `{}` | a non-numeric quest id is skipped; a repeat is answered once |
 | `StartsQuest` | nil | nil | a `start` value that is not an id is nil |
+| `ItemVendors` | nil | nil | a `vend` entry that is not an id is skipped; nil when none is left |
 | `SkinnedFrom` | `{}` | `{}` | a pair with a bad creature id is skipped; a chance outside 0..10000 is nil |
 | `Object` | nil | nil | a row that is not a table, or a name that is not a non-empty string, is nil |
 | `Spots` | nil | nil | see *Spots*: a row with no usable point passes to the next table |
@@ -763,6 +790,9 @@ a table:
    is a frame of most of a second. Print `IndexStatus()` in the host's diagnostics and record its
    build costs in the host's perf notes. Clear whatever the host cached from the creature lookups
    when ForeverDB_Full loads, and again when the rebuild finishes.
+9. Where a host reads only an item's vendors from `ItemSources`, call `ItemVendors` instead
+   (version 7): same `vendors` and `vendorInfo`, nil for "no vendor", and none of the drop rows built
+   and sorted.
 
 ## What is not here
 

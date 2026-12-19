@@ -730,7 +730,7 @@ Total.
 - foreverdb: a client read that raises costs the report only the ForeverDB line
 - foreverdb: Status reads no Version for an addon the client does not know
 
-### test_foreverdb_lookups.lua (29)
+### test_foreverdb_lookups.lua (33)
 
 - foreverdb lookups: minor 2 and later register the five Item Search members
 - foreverdb lookups: missing, loadfails, reshaped and Retail answer {} or nil
@@ -761,6 +761,10 @@ Total.
 - foreverdb lookups: VendorPrice and VendorPriceAt read Full
 - foreverdb lookups: Full never answers while Available() is false
 - foreverdb lookups: Status().sources says which database answers, and never loads
+- foreverdb lookups: ItemVendors answers ItemSources' vendors and vendorInfo, base and Full
+- foreverdb lookups: ItemVendors is nil with no vendor, a bad id or no database
+- foreverdb lookups: ItemVendors never reads drop, odrop, idrop or world
+- foreverdb lookups: ItemVendors answers a fresh table each call
 
 ### test_foreverdb_spots.lua (21)
 
@@ -7501,7 +7505,7 @@ Total.
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
 | test_foreverdb.lua | 35 |
-| test_foreverdb_lookups.lua | 29 |
+| test_foreverdb_lookups.lua | 33 |
 | test_foreverdb_spots.lua | 21 |
 | test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_creatures_step.lua | 13 |
@@ -7789,4 +7793,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6515** |
+| **Total** | **6519** |

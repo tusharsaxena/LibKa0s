@@ -72,7 +72,8 @@ end
 
 -- -- registration and shape -------------------------------------------------------------------
 
--- Minor 7 adds one member to the shell, QuestsSourcingItem (NS-FIX-5, tests/test_foreverdb_lookups.lua);
+-- Minor 7 adds two members to the shell, QuestsSourcingItem (NS-FIX-5) and ItemVendors (NS-FIX-11), both
+-- in tests/test_foreverdb_lookups.lua;
 -- the creature lookups' members (DropsOf through VendorItems below) are ForeverDBCreatures.lua's,
 -- minor 1, and tests/test_foreverdb_creatures.lua covers them.
 test("foreverdb: registers minor 7 with exactly its public members", function()
@@ -86,7 +87,7 @@ test("foreverdb: registers minor 7 with exactly its public members", function()
   end
   assertEqual(table.concat(names, ","), "Available:function,DropsOf:function,FullCost:function,"
     .. "FullStatus:function,IndexStatus:function,IsLoaded:function,Item:function,ItemPrice:function,"
-    .. "ItemSources:function,LoadFull:function,Meta:function,Money:function,NPC:function,"
+    .. "ItemSources:function,ItemVendors:function,LoadFull:function,Meta:function,Money:function,NPC:function,"
     .. "Object:function,PrepareIndexes:function,PrepareIndexesStep:function,Quest:function,QuestInfo:function,QuestsForItem:function,"
     .. "QuestsOf:function,QuestsSourcingItem:function,Rare:function,RewardFrom:function,SearchItems:function,SearchNPCs:function,"
     .. "SearchQuests:function,Services:function,SkinnedFrom:function,SkinsInto:function,Spots:function,"

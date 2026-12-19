@@ -16,6 +16,7 @@
     { "name": "Item", "kind": "function" },
     { "name": "ItemPrice", "kind": "function" },
     { "name": "ItemSources", "kind": "function" },
+    { "name": "ItemVendors", "kind": "function" },
     { "name": "LoadFull", "kind": "function" },
     { "name": "Meta", "kind": "function" },
     { "name": "Money", "kind": "function" },

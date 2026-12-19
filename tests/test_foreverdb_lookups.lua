@@ -510,3 +510,97 @@ test("foreverdb lookups: Status().sources says which database answers, and never
     assertEqual(fdbLib.Status().sources, "base")
   end)
 end)
+
+-- -- ItemVendors (minor 7, NS-FIX-11, LibKa0s#151): an item's vendors alone -------------------------
+--
+-- A host that reads only an item's vendors (Item Search's drop badges) skips ItemSources' drop,
+-- odrop and idrop rows and their sort. The answer's vendors and vendorInfo are ItemSources' own.
+
+--- The vendor half of an answer, as one string: the ids, then each vendorInfo entry.
+local function vendorText(t)
+  local out = { table.concat(t.vendors, ",") }
+  for _, v in ipairs(t.vendorInfo) do
+    out[#out + 1] = table.concat({ tostring(v.id), tostring(v.limited), tostring(v.stock),
+      tostring(v.price) }, "/")
+  end
+  return table.concat(out, ";")
+end
+
+--- `D` with its drop, odrop, idrop and world tables taken out and every read of those names
+--- counted in `reads` (the answer is nil, so a reader would see no row).
+local function poisoned(D, reads)
+  local kept = {}
+  for _, name in ipairs({ "drop", "odrop", "idrop", "world" }) do kept[name], D[name] = D[name], nil end
+  return setmetatable(D, { __index = function(_, k)
+    if kept[k] ~= nil then reads[k] = (reads[k] or 0) + 1 end
+    return nil
+  end })
+end
+
+test("foreverdb lookups: ItemVendors answers ItemSources' vendors and vendorInfo, base and Full", function()
+  with({ full = "present" }, function()
+    for _, item in ipairs({ I.blade, I.ore }) do
+      local v, s = fdbLib.ItemVendors(item), fdbLib.ItemSources(item)
+      assertEqual(vendorText(v), vendorText(s), "Full not loaded: " .. item)
+      assertEqual(v.origin, "base")
+    end
+    assertEqual(vendorText(fdbLib.ItemVendors(I.blade)), list(I.vendor, I.trainer)
+      .. ";" .. I.vendor .. "/true/5/1400;" .. I.trainer .. "/false/nil/1200", "the blade's two vendors")
+  end)
+  withFull({}, function()
+    local v, s = fdbLib.ItemVendors(I.ore), fdbLib.ItemSources(I.ore)
+    assertEqual(vendorText(v), vendorText(s), "Full loaded")
+    assertEqual(table.concat(v.vendors, ","), list(I.vendor, I.trainer), "Full's vend row")
+    assertEqual(v.origin, "full", "the vend row was Full's")
+    local b = fdbLib.ItemVendors(I.blade)
+    assertEqual(vendorText(b), vendorText(fdbLib.ItemSources(I.blade)), "Full has no blade row")
+    assertEqual(b.origin, "base", "Full loaded, but the vend row was the base's")
+  end)
+end)
+
+test("foreverdb lookups: ItemVendors is nil with no vendor, a bad id or no database", function()
+  with({}, function()
+    assertTrue(#fdbLib.ItemSources(I.fang).creatures > 0, "the fang drops")
+    assertNil(fdbLib.ItemVendors(I.fang), "drops but no vendor")
+    assertNil(fdbLib.ItemVendors(I.pebble), "no source at all")
+    for _, bad in ipairs({ "990101", -1, 0, {}, true }) do assertNil(fdbLib.ItemVendors(bad)) end
+    assertNil(fdbLib.ItemVendors(nil))
+  end)
+  local D = FDB.fixture()
+  D.vend[I.blade] = { "x", {} }
+  with({ data = D }, function() assertNil(fdbLib.ItemVendors(I.blade), "no entry is an id") end)
+  for _, opts in ipairs({
+    { preset = "missing" }, { preset = "loadfails" }, { preset = "reshaped" },
+    { preset = "present", client = "retail" },
+    { preset = "reshaped", full = "present", fullLoaded = true },
+  }) do
+    with(opts, function() assertNil(fdbLib.ItemVendors(I.blade), opts.preset) end)
+  end
+end)
+
+test("foreverdb lookups: ItemVendors never reads drop, odrop, idrop or world", function()
+  local reads, fullReads = {}, {}
+  local D, F = poisoned(FDB.fixture(), reads), poisoned(FDB.fullFixture(), fullReads)
+  withFull({ data = D, fullData = F }, function()
+    assertEqual(table.concat(fdbLib.ItemVendors(I.ore).vendors, ","), list(I.vendor, I.trainer))
+    assertEqual(table.concat(fdbLib.ItemVendors(I.blade).vendors, ","), list(I.vendor, I.trainer))
+    assertNil(fdbLib.ItemVendors(I.fang))
+    assertNil(next(reads), "no base drop table read")
+    assertNil(next(fullReads), "no Full drop table read")
+    fdbLib.ItemSources(I.ore)
+    assertTrue((reads.drop or 0) > 0 and (fullReads.drop or 0) > 0, "the poison counts: ItemSources reads them")
+  end)
+end)
+
+test("foreverdb lookups: ItemVendors answers a fresh table each call", function()
+  with({}, function()
+    local a = fdbLib.ItemVendors(I.blade)
+    local b = fdbLib.ItemVendors(I.blade)
+    assertTrue(a ~= b and a.vendors ~= b.vendors and a.vendorInfo ~= b.vendorInfo, "fresh tables")
+    assertTrue(a.vendorInfo[1] ~= b.vendorInfo[1], "fresh entries")
+    a.vendors[1], a.vendorInfo[1].price = 1, 1
+    local c = fdbLib.ItemVendors(I.blade)
+    assertEqual(c.vendors[1], I.vendor, "an edit reaches nothing"); assertEqual(c.vendorInfo[1].price, 1400)
+    assertEqual(#fdbLib.ItemSources(I.blade).vendors, 2, "ItemSources unchanged")
+  end)
+end)
