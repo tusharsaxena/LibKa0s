@@ -243,11 +243,13 @@ index builds over a large invented database, the Verdict gear judge through the 
 typing (PL-LK-X2), a settings tab click built and re-shown over a large page (PL-LK-X1), and a
 skin change over a large recorded set, shown and hidden, with the Feed preview row's repaint
 (PL-LK-X3), and the ForeverDB name searches, a fresh query and typing on, over 20,000 creatures and
-40,000 invented items (PL-LK-X5; all the kit's `budget:` lines), and exits 1 on a row, byte-ceiling,
-step-budget, worn-item-call, widget-count, primitive-count, names-scanned or frame-budget breach. A
+40,000 invented items (PL-LK-X5), and the virtual list over 10,000 invented rows, opened, scrolled and
+resized (PL-LK-X6; all the kit's `budget:` lines), and exits 1 on a row, byte-ceiling,
+step-budget, worn-item-call, widget-count, primitive-count, names-scanned, row/bind/frame-count or
+frame-budget breach. A
 change to `LibKa0s/ForeverDBCreatures.lua`, the shell's readers and name search, `VerdictScore.lua`, `VerdictGear.lua`, the
 `IconBrowser*.lua` files, `WidgetsSearchBox.lua`, `OptionsTabbed.lua`, the flow engine
-(`OptionsFlow.lua`), `Skin.lua`'s repaint or `FeedPreview.lua` runs it before its commit, and a
+(`OptionsFlow.lua`), `Skin.lua`'s repaint, `FeedPreview.lua` or `WidgetsVirtualList.lua` runs it before its commit, and a
 ceiling moves only with its reason beside it in that file.
 
 That `luacheck` figure is **scoped by `.luacheckrc`'s `exclude_files`**, not repo-wide: everything

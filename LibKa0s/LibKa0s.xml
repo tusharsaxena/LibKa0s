@@ -74,6 +74,7 @@
 	<Script file="WidgetsFade.lua"/>
 	<Script file="WidgetsSearchBox.lua"/>
 	<Script file="WidgetsLoading.lua"/>
+	<Script file="WidgetsVirtualList.lua"/>
 	<Script file="Export.lua"/>
 	<Script file="ExportWindow.lua"/>
 	<Script file="DebugLog.lua"/>

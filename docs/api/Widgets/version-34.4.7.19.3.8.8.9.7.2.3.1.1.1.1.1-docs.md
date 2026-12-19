@@ -1,4 +1,4 @@
-# `LibKa0s-Widgets-1.0` — version 34.4.7.19.3.8.8.9.7.2.3.1.1.1.1
+# `LibKa0s-Widgets-1.0` — version 34.4.7.19.3.8.8.9.7.2.3.1.1.1.1.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Widgets surface points here rather than restating it. It describes the
@@ -8,13 +8,13 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Widgets-1.0` |
-| Files and minors | `Widgets.lua` **34** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **9** · `WidgetsHeader.lua` **7** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **1** · `WidgetsLoading.lua` **1** |
+| Files and minors | `Widgets.lua` **34** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **9** · `WidgetsHeader.lua` **7** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **1** · `WidgetsLoading.lua` **1** · `WidgetsVirtualList.lua` **1** |
 | Shipped in | v1.137.0 (unreleased) |
 | Status | **Current** |
-| Supersedes | [version 33.4.7.19.3.8.8.9.7.2.3.1.1](./version-33.4.7.19.3.8.8.9.7.2.3.1.1-docs.md) (v1.135.0) — a search box with no way to clear its text but the keyboard, and no loading state |
+| Supersedes | [version 33.4.7.19.3.8.8.9.7.2.3.1.1](./version-33.4.7.19.3.8.8.9.7.2.3.1.1-docs.md) (v1.135.0) — a search box with no way to clear its text but the keyboard, no loading state and no virtual list |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); a locked grip needs Core minor 22 (`isLocked`), resolved through the grip itself; the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
-| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 34, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 9, WidgetsHeader = 7, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 1, WidgetsLoading = 1 }` |
+| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 34, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 9, WidgetsHeader = 7, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 1, WidgetsLoading = 1, WidgetsVirtualList = 1 }` |
 
 ## What changed at this version: the search box's clear mark (`PL-LK-148`, LibKa0s#148)
 
@@ -81,6 +81,53 @@ Builds the loading state over `parent`, **hidden**, and answers a table:
 **New members:** `LoadingState`, `LOADING_STRINGS` (`{ LOADING = "Loading..." }`, read with `rawget`) and `LOADING_STATE` (`{ TOP_Y = 8, LEVELS = 5 }`, read-only layout figures).
 
 `tests/test_widgets_loading.lua` (new) carries its cases. **What a consumer owes:** nothing at the re-vendor. **To adopt** (the owner's rulings for LibKa0s#149): a pane or a list that waits on a load or a stepped build shows a `LoadingState` meanwhile and hides it in the repaint that has the data; a host's own "Loading..." or "Reading ..." note is deleted for it.
+
+## What changed at this version, too: the virtual list (`PL-LK-X6`)
+
+Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (`PL-LK-X6`, X-6 of its `01_AUDIT.md`): seven addons build a frame per data row, or no list that draws its visible rows first (CharacterLedger's family windows, DropWatcher's tables, ConsumableMaster's Macros, LootHistory's Holdings, PGFE's Blocked Leaders, QuickComms' Groups lists, MultiMeters' Insights panels), so a long list costs a frame a row on its first open and a walk of all of them on every repaint. A new paired file, `WidgetsVirtualList.lua`, arrives at minor **1** (`lib.__vlistMinor`, `lib.__vlistShellMinor`; load order: after `WidgetsLoading.lua`), so the version key gains a sixteenth number. `Widgets.lua` stays at **34**.
+
+### `VirtualList(parent, opts)` (Since `WidgetsVirtualList` 1)
+
+Builds a list over `parent` (all points) that draws any number of data rows through a **fixed pool of row frames sized to its viewport**, and answers a table:
+
+| Member | What it does |
+|---|---|
+| `vl:SetCount(n)` | Sets the number of data rows (or a function answering it). The offset is kept on the list (clamped), and the visible rows are bound again |
+| `vl:Refresh()` | Binds the visible rows again (the data changed); a `count` function is read again |
+| `vl:SetOffset(n)` | Shows the list from data row `n + 1` (0-based, clamped to `0 .. Stats().maxOffset`, rounded to a whole row). The same offset binds nothing |
+| `vl:GetOffset()` | The 0-based offset |
+| `vl:ScrollTo(index)` | Brings data row `index` into view with the least move: no move when it shows, else it becomes the first or the last whole row |
+| `vl:Resize()` | Re-reads the viewport's height, grows the pool to it and binds again. The list's own frame calls it on `OnSizeChanged`; a host that sizes the list another way calls it |
+| `vl:RowFor(index)` | The pooled row showing data row `index`, or nil when it is not in view |
+| `vl:Visible()` | The first and last data rows in view (a part row included), or nil with nothing shown |
+| `vl:Stats()` | `{ built, binds, count, offset, maxOffset, capacity }`: rows built (the pool), binds so far, the data count, the offset, its largest value, the rows the viewport holds. The figures a host's `tests/perf.lua` holds as exact ceilings |
+| `vl.frame`, `vl.content`, `vl.bar`, `vl.rows` | The covering `Frame`; the rows' area inside it; the scroll bar (`Slider`; nil with `bar = false`); the pool, top to bottom (`row.index` is the data row a shown row holds, nil on a hidden one; `row.slot` its place) |
+
+`opts`:
+
+| Field | Meaning |
+|---|---|
+| `rowHeight` | Required. A positive number, each row's height in px. A missing or non-positive one raises |
+| `bind` | Required. `bind(row, index, vl)`: dress `row` for data row `index`. Called for each shown row whenever the rows it shows change, and only for those. A missing one raises |
+| `count` | The number of data rows, or a function `count(vl)` read on every `Refresh` (and so on `SetCount` and `Resize`). Default 0 |
+| `create` | `create(row, vl)`: called once per pooled row when it is made: the host's fonts, textures and scripts go here, painted through its own skin facade |
+| `owner` | A registered skin owner: the bar is painted through the owner's facade, `ScrollBar(bar, { track })`, and follows its skin. Owner-less, the track is black at 0.3 alpha under the stock knob |
+| `gap` | px between rows (default 0). The pitch is `rowHeight + gap` |
+| `wheel` | Rows a wheel notch moves (default `VIRTUAL_LIST.WHEEL_ROWS`, 3) |
+| `bar` | `false` builds no bar and gives the rows the whole width |
+| `rowType` | The rows' frame type (default `"Button"`) |
+
+- **The pool** holds `ceil(viewport height / pitch)` rows, a part row at the bottom included (the list's frame clips its children). It is built at once for the viewport the list reads when it is made, and **grows** when the viewport grows; it **never shrinks**: a row past the viewport or past the data is hidden with its `index` cleared and kept for later. 10,000 data rows in 200 px of 20 px rows build ten rows; a scroll builds none.
+- **The viewport** is the list frame's height, else, before the client has laid the frame out, the parent's. A list made in a parent with no height yet builds no row until its `OnSizeChanged` (or the host's `Resize`).
+- **The offset** runs from 0 to `max(0, count - whole rows shown)`, so the last data row scrolls fully into view. A shrinking `count` pulls it back onto the list.
+- **The bar** sits inside the frame's right edge, `VIRTUAL_LIST.BAR_W` (16) px wide, the rows `BAR_GAP` (4) px clear of it. It carries the list's range (`0 .. maxOffset`) and offset, which the list sets without its own `OnValueChanged` moving the list again; dragging it moves the list to the row its value names. With nothing to scroll it stays shown, **disabled**, so the rows' width does not move with the count. The wheel scrolls over the rows and over the bar.
+- **It paints no row and owns no data.** Rows are the host's, dressed in `create` and `bind`; a row recorded with the host's facade repaints itself on a skin switch (a hidden pooled row on its next show, `Skin` 20).
+- An owner-less list inside a window an owner paints is reported through `OwnerWarnings`, as every constructor's is (`kind` `"VirtualList"`).
+- **No AceGUI-page variant.** A settings page that needs a long list gives an AceGUI `SimpleGroup` a fixed height, builds the list on the group's `content` frame and calls `vl:Resize()` when the group's height is set. An AceGUI widget type would be released and acquired again on every page draw, the cost the list exists to avoid.
+
+**New members:** `VirtualList` and `VIRTUAL_LIST` (`{ BAR_W = 16, BAR_GAP = 4, WHEEL_ROWS = 3 }`, read-only layout figures).
+
+**Measured offline** (`tests/perf.lua`, mock frames, one machine): 10,000 data rows in a 400 px viewport of 20 px rows open in 0.26-0.27 ms, 119,072 bytes, 23 frames (the pool's 20, the list's frame, content and bar) and 20 binds; a page down binds 20 rows and makes no frame (1,056 bytes); a doubled viewport makes the 20 new rows only. A frame a data row, bound once, made 10,000 frames in 35-62 ms and 49.8 MB on the same mock. `tests/test_widgets_virtual_list.lua` (new) carries the cases. **What a consumer owes:** nothing at the re-vendor. **To adopt** (X-6, the rollout): a host list that builds a frame per data row, or walks every row on a repaint, draws through `VirtualList` (its row's look in `create`, its data in `bind`, `SetCount` or `Refresh` on a data change), and its `tests/perf.lua` holds the pool's size and the binds exact.
 
 ## What changed at version 33.4.7.19.3.8.8.9.7.2.3.1.1: a locked window hides its resize grip (`R8B-LK1`)
 

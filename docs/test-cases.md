@@ -3333,6 +3333,24 @@ Total.
 - LoadingState: it sits above its parent, a few levels up
 - LoadingState: an owned line wears the owner's text.muted and follows the skin
 
+### test_widgets_virtual_list.lua (15)
+
+- VirtualList: WidgetsVirtualList is at minor 1, paired on the shell
+- VirtualList: 10,000 rows build a pool the viewport's size, bound to rows 1 to 10
+- VirtualList: rows sit one pitch apart under the top of the list
+- VirtualList: a scroll binds the rows it brings into view, and clamps at both ends
+- VirtualList: the wheel moves WHEEL_ROWS rows a notch, the bar sets the offset
+- VirtualList: ScrollTo brings a row into view with the least move
+- VirtualList: a taller viewport grows the pool, a shorter one hides the spare rows
+- VirtualList: a list shorter than its viewport hides the rows it has no data for
+- VirtualList: the same offset binds nothing, Refresh binds the visible rows again
+- VirtualList: a shrinking count keeps the offset on the list
+- VirtualList: a count function is read again on every Refresh
+- VirtualList: the bar reads the range and the offset, and is idle with nothing to scroll
+- VirtualList: bar = false leaves the rows the whole width and builds no bar
+- VirtualList: rowHeight and bind are required
+- VirtualList: an owned list's bar is painted through the owner's ScrollBar
+
 ### test_widgets_teststrip.lua (21)
 
 - TestStrip: born hidden, unanchored and 18 tall, with its regions
@@ -7815,6 +7833,7 @@ Total.
 | test_widgets_searchbox_clear.lua | 11 |
 | test_widgets_searchbox_debounce.lua | 11 |
 | test_widgets_loading.lua | 7 |
+| test_widgets_virtual_list.lua | 15 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_footer.lua | 32 |
@@ -8010,4 +8029,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6680** |
+| **Total** | **6695** |

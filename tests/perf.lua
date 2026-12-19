@@ -16,7 +16,8 @@
 -- lines through the kit's perf_budget.lua (described where they run, below). And LibKa0s-Options-1.0's
 -- tab switch over a large invented page, built and re-shown (PL-LK-X1, X-1), as `budget:` lines too.
 -- And LibKa0s-Skin-1.0's repaint over a large recorded set, shown and hidden, and the Feed preview
--- row's repaint (PL-LK-X3, X-3), as `budget:` lines.
+-- row's repaint (PL-LK-X3, X-3), as `budget:` lines. And LibKa0s-Widgets-1.0's virtual list over
+-- 10,000 invented rows, opened, scrolled and resized (PL-LK-X6, X-6), as `budget:` lines.
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -36,9 +37,9 @@
 --   * STEP: a stepped build whose largest step ran past twice the 5 ms step budget (the owner's frame
 --     budget of 2026-12-19; the factor is Item Search's, `npcIndexStep`). Wall clock varies by
 --     machine, so the factor is the slack; the ms is printed for orientation.
---   * BUDGET: an IconBrowser, Options, Skin or Feed `budget:` check over its ms (at the kit's factor),
---     its bytes, or its exact search, widget or primitive count (perf_budget.lua's lines, below the
---     table).
+--   * BUDGET: an IconBrowser, Options, Skin, Feed or virtual list `budget:` check over its ms (at the
+--     kit's factor), its bytes, or its exact search, widget, primitive, row, bind or frame count
+--     (perf_budget.lua's lines, below the table).
 -- Raise a ceiling only with its reason in a comment beside it, never bare.
 
 local Loader     = dofile("tests/_kit/loader.lua")
@@ -678,6 +679,65 @@ do
     setup = after(lib.SearchItems, "ro"), counters = counters, exact = { rows = 50, finds = hitsRo + 2 },
     ceilings = { bytes = FDB_SEARCH_CEILINGS.itemsTyping } })
   data.item = saved
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Widgets-1.0's virtual list (PL-LK-X6, X-6 of the perf bundle's 01_AUDIT.md)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines, over VL_COUNT invented data rows in a VL_HEIGHT px viewport
+-- of VL_ROW px rows (a host's bind sets one text a row, as a list's label would):
+--   virtualList.open     the list built and drawn the first time (an `open`, 50 ms): `rows` is the
+--                        pool built, exactly the viewport's VL_HEIGHT / VL_ROW rows and never the data's
+--                        count; `binds` the rows bound, the same; `frames` CreateFrame's calls, the pool
+--                        plus the list's frame, content and bar.
+--   virtualList.scroll   one page down (a `repaint`): no frame made, exactly a pool's binds.
+--   virtualList.resize   the viewport doubled (a `transition`): only the new rows are made.
+-- Measured at PL-LK-X6 (2026-12-20, one machine; bytes the same over three runs), and for the before
+-- figure a list built the way the audit found seven addons building theirs, a frame a data row bound
+-- once (scratch, not kept as a scenario: it is what no host should ship):
+--   a frame per data row  10,000 frames         35-62 ms   49,840,052 bytes  (the mock's frames;
+--                                                                          the client's cost more)
+--   virtualList.open          23 frames, 20 binds  0.26-0.27 ms  119,072 bytes
+--   virtualList.scroll         0 frames, 20 binds  0.03-0.04 ms    1,056 bytes
+--   virtualList.resize        20 frames, 40 binds  0.28-0.38 ms  102,208 bytes
+-- The byte ceilings are the after figures plus some 10%; the row, bind and frame counts are exact.
+
+local VL_COUNT, VL_HEIGHT, VL_ROW = 10000, 400, 20
+local VL_POOL = VL_HEIGHT / VL_ROW
+local VL_CEILINGS = { open = 131000, scroll = 1170, resize = 112500 }
+
+do
+  local W = mocks.LibStub("LibKa0s-Widgets-1.0")
+  local vl, parent
+  local made, create = 0, mocks.CreateFrame
+  mocks.CreateFrame = function(...) made = made + 1; return create(...) end
+  local function newParent()
+    parent = create("Frame", nil, mocks.UIParent)
+    parent:__setGeom(300, VL_HEIGHT)
+    vl = nil
+  end
+  local function build()
+    vl = W.VirtualList(parent, { rowHeight = VL_ROW, count = VL_COUNT,
+      create = function(row) row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight") end,
+      bind = function(row, index) row.label:SetText(index) end })
+  end
+  local counters = {
+    rows = function() return vl and vl.built or 0 end,
+    binds = function() return vl and vl.binds or 0 end,
+    frames = function() return made end,
+  }
+  IBB:open("virtualList.open", build, { iters = 5, setup = newParent, counters = counters,
+    exact = { rows = VL_POOL, binds = VL_POOL, frames = VL_POOL + 3 }, ceilings = { bytes = VL_CEILINGS.open } })
+  IBB:repaint("virtualList.scroll", function() vl:SetOffset(vl:GetOffset() + VL_POOL) end, { iters = 5,
+    setup = function() newParent(); build() end, counters = counters,
+    exact = { rows = 0, binds = VL_POOL, frames = 0 }, ceilings = { bytes = VL_CEILINGS.scroll } })
+  IBB:transition("virtualList.resize", function()
+    parent:__setGeom(300, VL_HEIGHT * 2)
+    vl:Resize()
+  end, { iters = 5, setup = function() newParent(); build() end, counters = counters,
+    exact = { rows = VL_POOL, binds = VL_POOL * 2, frames = VL_POOL }, ceilings = { bytes = VL_CEILINGS.resize } })
+  mocks.CreateFrame = create
 end
 
 -- The ceilings, in bytes a build, gross with the collector stopped (see the header). Each is the
