@@ -239,11 +239,13 @@ The third line is the seed contract's own gate ([`docs/validate-seeds.md`](docs/
 
 Beside the gate, not in it: `lua tests/perf.lua` (from v1.137.0, LibKa0s#147) measures the creature
 index builds over a large invented database, the Verdict gear judge through the Pawn adapter
-(LibKa0s#152), and the icon browser's first open, Game icons tab, search text warm and search
-typing (PL-LK-X2, the kit's `budget:` lines), and exits 1 on a row, byte-ceiling, step-budget,
-worn-item-call or frame-budget breach. A change to `LibKa0s/ForeverDBCreatures.lua`, the shell's
-readers, `VerdictScore.lua`, `VerdictGear.lua`, the `IconBrowser*.lua` files or `WidgetsSearchBox.lua`
-runs it before its commit, and a ceiling moves only with its reason beside it in that file.
+(LibKa0s#152), the icon browser's first open, Game icons tab, search text warm and search
+typing (PL-LK-X2), and a settings tab click built and re-shown over a large page (PL-LK-X1; both
+the kit's `budget:` lines), and exits 1 on a row, byte-ceiling, step-budget, worn-item-call,
+widget-count or frame-budget breach. A change to `LibKa0s/ForeverDBCreatures.lua`, the shell's
+readers, `VerdictScore.lua`, `VerdictGear.lua`, the `IconBrowser*.lua` files, `WidgetsSearchBox.lua`,
+`OptionsTabbed.lua` or the flow engine (`OptionsFlow.lua`) runs it before its commit, and a ceiling
+moves only with its reason beside it in that file.
 
 That `luacheck` figure is **scoped by `.luacheckrc`'s `exclude_files`**, not repo-wide: everything
 but `tests/_kit/` (the same scope `docs/releasing.md` step 1 gives). How many files that is, no

@@ -54,7 +54,10 @@ if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary
 -- Minor 41 (LG-07, G-37 of Ka0sAddonsCommonTasks docs/2026-12-09-ADDON_POLISH): O.RefuseInCombat, the
 -- combat refusal published for a host-owned act the library cannot see (a confirmation's press and
 -- its OnAccept, options-ui-§2). The same function as O.__combatRefused, which stays.
-local MAJOR, MINOR = "LibKa0s-Options-1.0", 41
+-- Minor 42 (PL-LK-X1, X-1 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS): O.ClearScroll
+-- asks the tabbed page (OptionsTabbed minor 4) first, which takes the body a tab click leaves off the
+-- scroll and keeps it, or lets every kept body go when the clear is not a tab click. One line, no member.
+local MAJOR, MINOR = "LibKa0s-Options-1.0", 42
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -859,6 +862,9 @@ function lib.New(_, d)
     -- take that pooled frame inherits a stack of live buttons on top of its own content.
     -- Guarded because __AttachWidgets runs after this file and a ctx may be built before it.
     if O.__releaseSubTabs then O.__releaseSubTabs(ctx) end
+    -- Minor 42: also before ReleaseChildren. A tab click's body leaves the scroll here, kept for the
+    -- click back; any other clear lets every kept body go (OptionsTabbed.lua's KEPT TABS).
+    if O.__keepOnClear then O.__keepOnClear(ctx) end
     if ctx.scroll and ctx.scroll.ReleaseChildren then
       ctx.scroll:ReleaseChildren()
     end

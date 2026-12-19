@@ -4900,6 +4900,21 @@ Total.
 - widgets: PageBanner's action re-rendering from its own click never hands itself back
 - widgets: PageBanner's action is refused in combat, like its picker
 
+### test_options_tabbed_keep.lua (12)
+
+- keep: a schema tab clicked away and back is re-shown, not rebuilt, its values re-read
+- keep: the refreshers a re-shown tab brings are the page's again, once
+- keep: a ClearScroll outside a tab click releases every kept body
+- keep: a structural refresh of a page on screen lets its kept bodies go
+- keep: O.ForgetTabs releases the kept bodies of one page
+- keep: off by default, and with opts.keep = false: a click rebuilds, as at minor 3
+- keep: a host tab is not kept unless it, or the render, says keep
+- keep: with keep, a group's host hooks are drawn once and re-shown with it
+- keep: a body is rebuilt when the unit, the disable or the width moved
+- keep: a host rerender on a tab click keeps too, and O.ViewSwitch keeps a host's own switch
+- keep: a body that drew a secondary strip is not kept
+- keep: minors
+
 ### test_options_clients.lua (9)
 
 - options clients: a page declared retail registers no builder on Forever, and does on Retail
@@ -7839,6 +7854,7 @@ Total.
 | test_options_tabs.lua | 41 |
 | test_options_tabs_muted.lua | 5 |
 | test_options_tabbed.lua | 20 |
+| test_options_tabbed_keep.lua | 12 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
 | test_options_banner_acts.lua | 11 |
@@ -7970,4 +7986,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6652** |
+| **Total** | **6664** |

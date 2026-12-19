@@ -13,7 +13,8 @@
 -- and failures are described where they are built, below. And LibKa0s-IconBrowser-1.0's browser over
 -- a large invented icon list (X-10 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS,
 -- PL-LK-X2): its first open, the Game icons tab, and a burst of keys in its search box, as `budget:`
--- lines through the kit's perf_budget.lua (described where they run, below).
+-- lines through the kit's perf_budget.lua (described where they run, below). And LibKa0s-Options-1.0's
+-- tab switch over a large invented page, built and re-shown (PL-LK-X1, X-1), as `budget:` lines too.
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -33,8 +34,8 @@
 --   * STEP: a stepped build whose largest step ran past twice the 5 ms step budget (the owner's frame
 --     budget of 2026-12-19; the factor is Item Search's, `npcIndexStep`). Wall clock varies by
 --     machine, so the factor is the slack; the ms is printed for orientation.
---   * BUDGET: an IconBrowser `budget:` check over its ms (at the kit's factor), its bytes or its
---     exact search count (perf_budget.lua's lines, below the table).
+--   * BUDGET: an IconBrowser or Options `budget:` check over its ms (at the kit's factor), its bytes,
+--     its exact search count or its exact widget count (perf_budget.lua's lines, below the table).
 -- Raise a ceiling only with its reason in a comment beside it, never bare.
 
 local Loader     = dofile("tests/_kit/loader.lua")
@@ -374,7 +375,7 @@ local function iconBench()
     searches = function() return searches end }
 end
 
-local IBB = PB.new()
+local IBB = PB.new()   -- every `budget:` check in this file, the icon browser's and the settings tabs'
 do
   local bench
   local function count(name) return function() return bench and bench[name]() or 0 end end
@@ -412,6 +413,94 @@ do
     for _, t in ipairs(SEARCH_KEYS) do bench.B:SetSearch(t) end
   end, { iters = 3, setup = warmed, counters = { searches = count("searches") },
     exact = { searches = #SEARCH_KEYS }, ceilings = { bytes = IB_CEILINGS.searchPerKey } })
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Options-1.0's tab switch (PL-LK-X1, X-1 of the perf bundle's 01_AUDIT.md)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines (transitions, 16 ms), over an invented tabbed page with the
+-- audit's largest tab: OPT_ROWS rows in "Bar" (AuraMaster's Spell categories tab drew 192 widgets,
+-- AbsorbTracker's Bar tab some 538 KB a switch), and smaller "Size" and "Text" tabs. Rows cycle
+-- through a checkbox, a slider, a dropdown and a color swatch, a subsection every twelve rows.
+--   options.tabBuild      a click onto Bar with no keep: ClearScroll and the full render, what
+--                         minor 3 did on every click (the before figure). `widgets` counts AceGUI
+--                         Create calls.
+--   options.tabBuildKeep  the same first visit with `opts.keep`: the build plus its record.
+--   options.tabReshow     with `opts.keep`, a click back onto the kept Bar: no widget made
+--                         (exactly 0), its refreshers run once, one DoLayout.
+-- Mock AceGUI widgets cost a fraction of the client's (the audit's S-5), so the widget count is the
+-- figure to read: the client pays per widget built, and a re-show builds none.
+-- Measured at PL-LK-X1 (2026-12-20, one machine; the bytes and widgets the same over four runs):
+--   tabBuild      4.9-5.3 ms   4,094,551 bytes   428 widgets
+--   tabBuildKeep  5.3-6.5 ms   4,267,480 bytes   428 widgets   (the record: the body's lists, and
+--                                                               the Size body kept on the way)
+--   tabReshow     0.75-0.9 ms    100,624 bytes     0 widgets
+-- The byte ceilings are those figures plus some 10%; the widget counts are exact.
+
+local OPT_ROWS = 190
+local OPT_WIDGETS = 428   -- what the flow engine builds for Bar's OPT_ROWS rows; a change is a changed build
+local OPT_CEILINGS = { tabBuild = 4510000, tabBuildKeep = 4700000, tabReshow = 111000 }
+
+local function optionsBench()
+  local Opt = mocks.LibStub("LibKa0s-Options-1.0")
+  local ace = mocks.__libs["AceGUI-3.0"]
+  local schema, store = {}, {}
+  local kinds = { "bool", "number", "string", "color" }
+  local function add(group, n)
+    for i = 1, n do
+      local kind = kinds[(i - 1) % 4 + 1]
+      local row = { path = group .. i, page = "big", group = group, order = i, type = kind,
+        label = group .. " row " .. i, subgroup = "Block " .. math.floor((i - 1) / 12 + 1) }
+      if kind == "number" then row.min, row.max, row.step, row.default = 0, 100, 1, 50
+      elseif kind == "string" then row.values, row.default = { A = "A", B = "B", C = "C" }, "A"
+      elseif kind == "color" then row.default = { r = 1, g = 1, b = 1, a = 1 }
+      else row.default = false end
+      schema[#schema + 1] = row
+      store[row.path] = row.default
+    end
+  end
+  add("Size", 30); add("Bar", OPT_ROWS); add("Text", 60)
+  local O = Opt:New({
+    parentTitle = "Perf", mainPanelName = "PerfOptionsMain", print = function() end,
+    get = function(path) return store[path] end, set = function(path, v) store[path] = v end,
+    applyDefault = function(row) store[row.path] = row.default end,
+    findRow = function() return nil end, allRows = function() return schema end,
+    rowsForPage = function(pageKey)
+      local out = {}
+      for _, r in ipairs(schema) do if r.page == pageKey then out[#out + 1] = r end end
+      return out
+    end,
+  })
+  local seq = 0
+  local function page(keep)
+    seq = seq + 1
+    local ctx = O.CreatePanel("PerfOptionsPage" .. seq, "Page " .. seq, {})
+    O.RenderTabbedSchema(ctx, "big", nil, nil, { keep = keep })
+    return ctx
+  end
+  local function click(ctx, key)
+    for _, b in ipairs(ctx.__tabKids) do
+      if b.__ka0sTabTipLabel == key then return b:__fire("OnClick") end
+    end
+    fail("the settings bench drew no tab " .. key)
+  end
+  return { page = page, click = click, created = function() return #ace.__created end }
+end
+
+do
+  local ob = optionsBench()
+  local ctx
+  local widgets = { widgets = ob.created }
+  IBB:transition("options.tabBuild", function() ob.click(ctx, "Bar") end, {
+    iters = 5, setup = function() ctx = ob.page(false) end, counters = widgets,
+    exact = { widgets = OPT_WIDGETS }, ceilings = { bytes = OPT_CEILINGS.tabBuild } })
+  IBB:transition("options.tabBuildKeep", function() ob.click(ctx, "Bar") end, {
+    iters = 5, setup = function() ctx = ob.page(true) end, counters = widgets,
+    exact = { widgets = OPT_WIDGETS }, ceilings = { bytes = OPT_CEILINGS.tabBuildKeep } })
+  IBB:transition("options.tabReshow", function() ob.click(ctx, "Bar") end, {
+    iters = 5, setup = function() ctx = ob.page(true); ob.click(ctx, "Bar"); ob.click(ctx, "Size") end,
+    counters = widgets, exact = { widgets = 0 }, ceilings = { bytes = OPT_CEILINGS.tabReshow } })
 end
 
 -- The ceilings, in bytes a build, gross with the collector stopped (see the header). Each is the
