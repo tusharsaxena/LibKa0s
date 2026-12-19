@@ -1,4 +1,4 @@
-# `LibKa0s-ForeverDB-1.0` — version 8.1.1
+# `LibKa0s-ForeverDB-1.0` — version 8.2.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the ForeverDB surface points here rather than restating it. It describes the
@@ -8,19 +8,19 @@
 | | |
 |---|---|
 | Major | `LibKa0s-ForeverDB-1.0` |
-| Files and minors | `ForeverDB.lua` minor **8**, `ForeverDBCreatures.lua` minor **1**, `ForeverDBLoad.lua` minor **1** (new) |
+| Files and minors | `ForeverDB.lua` minor **8**, `ForeverDBCreatures.lua` minor **2**, `ForeverDBLoad.lua` minor **1** (new) |
 | Shipped in | v1.137.0 |
 | Status | **Current** |
 | Supersedes | [version 7.1](./version-7.1-docs.md) (v1.136.0) — `ItemSources`' and `ItemVendors`' `vendorInfo` read `vendx`'s `s`, the purchase stack, as a stock limit, so a vendor that sells an item in stacks came back `limited` with its stack size as `stock` (LibKa0s#146) |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor (absent, nothing is held or skipped) |
-| Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>` = `8.1.1` |
-| Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 8, ForeverDBCreatures = 1, ForeverDBLoad = 1 }` |
+| Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>` = `8.2.1` |
+| Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 8, ForeverDBCreatures = 2, ForeverDBLoad = 1 }` |
 
 ## What changed at this version: `vendorInfo`'s limit comes from `vlim` (`PL-LK-146`, LibKa0s#146)
 
-`ForeverDB.lua` moves 7 -> **8**. `ForeverDBCreatures.lua` stays at **1**. No member is added or
-removed; one field's meaning moves and two fields are added.
+`ForeverDB.lua` moves 7 -> **8**. No member is added or removed; one field's meaning moves and two
+fields are added.
 
 In ForeverDB's data `vendx[npc][item].s` is the **purchase stack**, how many one purchase gives
 (ForeverDB ships `s = 200` on arrows and `s = 5` on water), and `vp[npc][item]` is `{ price, stack }`.
@@ -45,7 +45,7 @@ limitation; `VendorItems` (7.1) already read the fields right.
 
 A third file on the major, **`ForeverDBLoad.lua` minor 1**, paired on the shell's minor
 (`__loadMinor`, `__loadShellMinor`) as `ForeverDBCreatures.lua` is, decides **when** ForeverDB and
-ForeverDB_Full load, for every host at once. The key gains a third number: 8.1.1. v1.137.0 is
+ForeverDB_Full load, for every host at once. The key gains a third number (8.1.1; 8.2.1 with `ForeverDBCreatures.lua` 2, below). v1.137.0 is
 unreleased, so the shell stays at 8.
 
 - **New members:** `ScheduleLoad`, `RequestLoad`, `LoadMoment`, `LoadStats`, `LoadLine` and
@@ -59,6 +59,30 @@ unreleased, so the shell stays at 8.
   `LoadLine()` under the `ForeverDB:` line once a host asked for a moment or a load was made.
 - **Nothing changes for a host that does not ask.** A lookup still loads in its own call; nothing
   loads at login unless a host calls `ScheduleLoad`.
+- **A base and a Full asked in one frame** (`PL-LK-R`): the base's load and Full's both fire in the
+  next frame, and Full then sees the base loaded in that same frame and arms again for the next one,
+  so the two never share a frame (the scheduler reads `GetTime()`, which the client keeps for a
+  frame).
+
+## What changed at this version: no stepped build holds a step of its own (`PL-LK-R`)
+
+`ForeverDBCreatures.lua` moves 1 -> **2**, so the key's second number moves: 8.2.1. No member is
+added or removed, and every answer is unchanged. The owner's budget of 2026-12-19 is 5 ms a step, and
+two builds still ran whole inside one `PrepareIndexesStep` call, some 7 ms each over the library's
+large invented fixture (`tests/perf.lua`): the name indexes' sort of every id, and the shell's item
+-> quests index.
+
+- **The name indexes' sort** (`npcNames`, `questTitles`): while a step runs, the ids are sorted in
+  runs of 256 and the runs merged a tick an entry, so a step yields inside the merge; built in one go
+  (`PrepareIndexes()` or a lookup), it is one `table.sort` as before.
+- **The shell's item -> quests index** is a stepped job too: `ForeverDB.lua`'s private builder takes
+  the step's tick and yields between quests, where 7.1 gave it a step of its own. A step that
+  finishes the six indexes goes on into it while its budget lasts, so a frozen clock builds all of it
+  in one call (two before).
+- **The cost**: the stepped build allocates some 0.8 MB more over the fixture (one run buffer and a
+  merge buffer as long as the list); the largest step over the fixture fell from 7.4-8.1 ms to
+  5.2-6.4 ms, the rest being a garbage-collector pause or a loop body that lands past the
+  budget.
 
 ## What this major is
 
@@ -96,12 +120,12 @@ numbers below are counts and percentages only, never a row.
 | `FullStatus()` | function | 4 | `"loaded"`, `"available"`, `"missing"`, `"disabled"`, `"client"` or `"base"`. Never loads anything and never calls `Available()`. See *ForeverDB_Full*. |
 | `LoadFull()` | function | 4 | `ok, reason` (exactly two values): the one `C_AddOns.LoadAddOn("ForeverDB_Full")`. See *ForeverDB_Full*. |
 | `FullCost()` | function | 4 | A new `{ kb = n, ms = n \| nil }`, or nil before `LoadFull()` loaded Full. |
-| `ScheduleLoad(d)` | function | 8.1.1 | `ok, reason`: records host `d.host`'s wish, `d.moment` (`"idle"`, the default, `"use"` or `"never"`) for the base and `d.full` for ForeverDB_Full, with `d.delay` seconds for idle; replaces that host's last wish. Raises on a bad descriptor. See *The load scheduler*. |
-| `RequestLoad(d)` | function | 8.1.1 | `ok, how`: a hover's, key's or window's ask for the base (or Full, `d.full = true`) on the next safe frame; `d.onDone(ok, reason)` a frame after the load. `true, "loaded"`, `true, "pending"`, `true, "combat"`, or `false, reason`. See *The load scheduler*. |
-| `LoadMoment(full)` | function | 8.1.1 | The strongest wish over every host: `"idle"`, `"use"` or `"never"`; `"use"` for the base and `"never"` for Full when no host asked. |
-| `LoadStats()` | function | 8.1.1 | A new `{ moment, fullMoment, requests, fullRequests, base, full, loaded, fullLoaded, pending, waiting, combatWaits }`; `base` and `full` are `{ ms, kb, mb, via }` for each load this library made. Never loads anything. |
-| `LoadLine()` | function | 8.1.1 | The one diagnostics line: `ForeverDB load: moment=idle (2 hosts); base 512 ms +128.0 MB (idle); Full not loaded`, or `ForeverDB load: nothing asked, nothing loaded`. Never loads anything. |
-| `LOAD_DELAY` | number | 8.1.1 | `5`: the idle load's seconds after `PLAYER_ENTERING_WORLD` when no host gives a `delay`. |
+| `ScheduleLoad(d)` | function | 8.2.1 | `ok, reason`: records host `d.host`'s wish, `d.moment` (`"idle"`, the default, `"use"` or `"never"`) for the base and `d.full` for ForeverDB_Full, with `d.delay` seconds for idle; replaces that host's last wish. Raises on a bad descriptor. See *The load scheduler*. |
+| `RequestLoad(d)` | function | 8.2.1 | `ok, how`: a hover's, key's or window's ask for the base (or Full, `d.full = true`) on the next safe frame; `d.onDone(ok, reason)` a frame after the load. `true, "loaded"`, `true, "pending"`, `true, "combat"`, or `false, reason`. See *The load scheduler*. |
+| `LoadMoment(full)` | function | 8.2.1 | The strongest wish over every host: `"idle"`, `"use"` or `"never"`; `"use"` for the base and `"never"` for Full when no host asked. |
+| `LoadStats()` | function | 8.2.1 | A new `{ moment, fullMoment, requests, fullRequests, base, full, loaded, fullLoaded, pending, waiting, combatWaits }`; `base` and `full` are `{ ms, kb, mb, via }` for each load this library made. Never loads anything. |
+| `LoadLine()` | function | 8.2.1 | The one diagnostics line: `ForeverDB load: moment=idle (2 hosts); base 512 ms +128.0 MB (idle); Full not loaded`, or `ForeverDB load: nothing asked, nothing loaded`. Never loads anything. |
+| `LOAD_DELAY` | number | 8.2.1 | `5`: the idle load's seconds after `PLAYER_ENTERING_WORLD` when no host gives a `delay`. |
 | `Meta()` | function | 1 | A new `{ version, build, hash, counts }`, or nil when unavailable. `counts` is a new table of `meta.counts`' numeric entries. |
 | `NPC(id)` | function | 1 | A new `{ id, name, subname, minLevel, maxLevel, rank, faction }`, or nil. `faction` is `"A"`, `"H"`, `"AH"` or nil. |
 | `Item(id)` | function | 1 | A new `{ id, name, quality, requiredLevel, itemLevel, classID, subclassID, inventoryType, icon }`, or nil. |
@@ -139,7 +163,7 @@ numbers below are counts and percentages only, never a row.
 `MAJOR`, `MINOR` and `MODULES` are the usual bookkeeping and are not listed in the member manifest.
 From version 7.1, `__fdbKit` (the shell's private readers), `__creaturesMinor`,
 `__creaturesShellMinor` and `__resetCreatures` are private too: a host never reads or calls them.
-From version 8.1.1 so are `__loadMinor`, `__loadShellMinor`, `__loadState`, `__loadFrame`, `__loadVia`,
+From version 8.2.1 so are `__loadMinor`, `__loadShellMinor`, `__loadState`, `__loadFrame`, `__loadVia`,
 `__onLoadEvent`, `__onLoadIdle` and `__resetLoad` (the scheduler's state, its event frame and its
 reset, which `__reset()` calls).
 `__reset()` forgets the cached `Available()` answer and, from version 2, the two session indexes, and
@@ -168,7 +192,7 @@ is private, for tests, and a host never calls it.
   before the first load answers nothing, and the first call out of combat loads. **ForeverDB_Full
   loads only when a host calls `LoadFull()`**, never from a lookup (see *ForeverDB_Full*).
 - **A load costs some 0.5 s and 128 MB in one frame** (Full some 0.85 s and 210 MB; measured
-  2026-12-18), so from version 8.1.1 a host asks the scheduler for a moment the player cannot feel
+  2026-12-18), so from version 8.2.1 a host asks the scheduler for a moment the player cannot feel
   (`ScheduleLoad`, idle by default) or for the next safe frame (`RequestLoad`), rather than making its
   first call where the player asked for the feature; it records the memory in its perf ceiling
   (WowAddonStandards clients-§11). See *The load scheduler*.
@@ -180,7 +204,7 @@ is private, for tests, and a host never calls it.
 
 ## The load scheduler
 
-**Since 8.1.1** (`ForeverDBLoad.lua` 1, LibKa0s#150). The owner's ruling of 2026-12-19: the base
+**Since 8.2.1** (`ForeverDBLoad.lua` 1, LibKa0s#150). The owner's ruling of 2026-12-19: the base
 loads in idle time a few seconds after login, out of combat, once a session shared across every
 addon. The scheduler is that moment; `Available()` and `LoadFull()` still make the load.
 
@@ -574,10 +598,11 @@ can be spread across frames:
 
 - **`PrepareIndexesStep(budgetMs)`** advances every index that is not built for the tables read now,
   in the order `drops`, `skins`, `vendors`, `quests`, `npcNames`, `questTitles`, then the shell's item
-  -> quests index (some 3 ms, built in one go as its own step), spending about `budgetMs` (default
-  4) of `debugprofilestop` time per call. Each index build is a coroutine that yields between entries
-  of its loops (never inside a `table.sort`, so a step can overrun by one sort: the name indexes'
-  sort of some 15,000 ids is the largest), and picks up where it stopped on the next call. A host
+  -> quests index (stepped too, from 8.2.1; before it, built in one go as its own step), spending
+  about `budgetMs` (default 4) of `debugprofilestop` time per call. Each index build is a coroutine
+  that yields between entries of its loops (never inside a `table.sort`: from 8.2.1 the name indexes
+  sort their ids in runs of 256 merged a tick an entry, so no step holds a sort of every id), and
+  picks up where it stopped on the next call. A host
   calls it once a frame (a ticker, or an `OnUpdate` it removes once the call answers `true`).
 - **Answers.** `true, nil` once every index is built for the tables read now; `false, "pending"`
   while work remains; `false, "combat"` in a combat lockdown (nothing advances, and the progress is
@@ -625,7 +650,7 @@ Built in one go, all six took some 104 ms over the base and 635 ms for the Full 
 783 ms before the packing). Stepped at 4 ms a call (three runs): the base's 26 to 31 calls took
 106 to 123 ms in all, the Full rebuild's 161 to 173 calls 645 to 695 ms in all, and the largest
 single call was 4.6 ms. At 2 ms a call: 53 and 341 calls, the largest 3.3 ms, which is the shell's
-item -> quests index (some 3 ms, one sort-bound build) in the step of its own it always gets. The retained heap of the Full indexes fell from
+item -> quests index (some 3 ms, one sort-bound build) in the step of its own it always got at 7.1 (stepped from 8.2.1). The retained heap of the Full indexes fell from
 98 MB to 33 MB. The answers of fourteen creatures, base and Full, were identical byte for byte
 before and after, in one go and stepped.
 
@@ -885,7 +910,7 @@ a table:
 - **`C_Map.GetMapPosFromWorldPos`.** The conversion is the library's own, over ForeverDB's tables, so
   it is pure and headless; the client API is unprobed on Forever. A host may compare the two in game.
 - **A diagnostics-line change.** `LibKa0s-DebugLog-1.0`'s report prints the ForeverDB line as version 3
-  did (its running-minors line names `ForeverDBCreatures 1` beside `ForeverDB 8`); the Full state and
+  did (its running-minors line names `ForeverDBCreatures 2` beside `ForeverDB 8`); the Full state and
   `sources` are in `Status()`, and the index costs in `IndexStatus()`, for a host's own diagnostics to
   print.
 - **Any copy of the data.** This major reads the live global and copies only the fields it answers.

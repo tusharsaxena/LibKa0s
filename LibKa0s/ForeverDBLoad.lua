@@ -39,7 +39,7 @@
 -- its own once a host asked).
 --
 -- Paired on the SHELL's minor, as ForeverDBCreatures.lua is. Depends on ForeverDB.lua minor 8's
--- `__fdbKit.loadCosts`; reads C_Timer, CreateFrame, InCombatLockdown, geterrorhandler and
+-- `__fdbKit.loadCosts`; reads C_Timer, CreateFrame, GetTime, InCombatLockdown, geterrorhandler and
 -- LibKa0s-Stepper-1.0 bare at call time (the stepper absent, nothing is held). One frame, made at
 -- file load, hears PLAYER_ENTERING_WORLD until it first fires, and PLAYER_REGEN_ENABLED only while
 -- a load waits for combat's end.
@@ -140,6 +140,19 @@ local function ready(which)
 end
 
 --- A host's callback, run so a raise reaches the error handler and costs no other host its call.
+--- The client's frame time (GetTime keeps one value a frame), or nil without the clock.
+local function frameNow()
+  if type(GetTime) == "function" then return GetTime() end
+  return nil
+end
+
+--- Whether this scheduler loaded the base in the current frame: a base and a Full armed in one
+--- frame both fire in the next, and Full must still wait a frame of its own.
+local function baseThisFrame()
+  local at, t = state().baseAt, frameNow()
+  return at ~= nil and t ~= nil and at == t
+end
+
 local function call(fn, ...)
   local ok, err = pcall(fn, ...)
   if ok then return end
@@ -180,8 +193,8 @@ local function afterBase(via)
   end
 end
 
--- The load's own frame: out of combat, the base alone (Full waits a frame for a base not loaded),
--- the hold released (which skips this frame for every stepper), the waiters told a frame later.
+-- The load's own frame: out of combat, the base alone (Full waits a frame for a base not loaded, or
+-- loaded in this same frame, PL-LK-R), the hold released (which skips this frame for every stepper), the waiters told a frame later.
 local function loadFrame(which)
   local s = state()
   local a = s.armed[which]
@@ -189,6 +202,11 @@ local function loadFrame(which)
   if not a then return end
   if kit.inCombat() then release(which); return waitCombat(which, a.via) end
   lib.__loadVia = a.via
+  if which == "full" and ready("base") and baseThisFrame() then
+    lib.__loadVia = nil
+    release(which)
+    return arm(which, a.via)
+  end
   if which == "full" and not ready("base") then
     local ok, reason = lib.Available()
     lib.__loadVia = nil
@@ -200,7 +218,7 @@ local function loadFrame(which)
   if which == "full" then ok, reason = lib.LoadFull() else ok, reason = lib.Available() end
   lib.__loadVia = nil
   release(which)
-  if ok and which == "base" then afterBase(a.via) end
+  if ok and which == "base" then s.baseAt = frameNow(); afterBase(a.via) end
   tell(which, ok, reason)
 end
 

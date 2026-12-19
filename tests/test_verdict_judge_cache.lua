@@ -177,6 +177,23 @@ test("verdict judge cache: the evaluate perf note is split into drop, worn and k
   assertEqual(notes["evaluate.kernel"], notes.evaluate)
 end)
 
+test("verdict judge cache: a Pawn scale edited in Pawn's window is read once the cache's lifetime ends", function()
+  -- red under: a cache that lived for the whole snapshot, so an edit in Pawn's own window was not
+  -- read until a bag, gear or talent event rebuilt it (PL-LK-R)
+  local W, pawn, calls = world()
+  W.m.__now = 100
+  assertEqual(judge(W, 7101).scoreDelta, 95 - 100)
+  pawn.values.Dps[WORN_HEAD] = 80
+  W.m.__now = 100 + W.V.Gear.SCORER_TTL - 1
+  assertEqual(judge(W, 7101).scoreDelta, 95 - 100, "inside the lifetime the kept values answer")
+  assertEqual(calls[WORN_HEAD], 1)
+  W.m.__now = 100 + W.V.Gear.SCORER_TTL
+  assertEqual(judge(W, 7101).scoreDelta, 95 - 80, "past it, the edited scale is read")
+  assertEqual(calls[WORN_HEAD], 2)
+  judge(W, 7102)
+  assertEqual(calls[WORN_HEAD], 2, "and kept again from then on")
+end)
+
 test("verdict judge cache: a stand-down drops the cache", function()
   local W, _, calls = world()
   W.v:StandUp()

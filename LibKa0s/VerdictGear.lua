@@ -47,8 +47,10 @@
 -- you alone, heirloomProtect. The scorer and your candidate are kept per snapshot and config (from
 -- minor 4, LibKa0s#152): a new snapshot (any rebuild, a stand-down), another scorer in use (the
 -- config's, or Pawn becoming ready) or another weights table starts them afresh, so the Pawn
--- adapter values each worn or owned item once per scale and snapshot. A Pawn scale edited in Pawn's
--- own window is read at the next snapshot. With the host's perf capture on, the judge notes
+-- adapter values each worn or owned item once per scale and snapshot. Pawn tells no one of an edit
+-- in its own window (a weight changed, another scale shown), so the kept scorer lives at most
+-- SCORER_TTL seconds of GetTime (PL-LK-R): such an edit is read within that, or at the next
+-- snapshot if that comes sooner. With the host's perf capture on, the judge notes
 -- `evaluate` (the whole kernel call, as ever) and its split: `evaluate.scorer.drop`,
 -- `evaluate.scorer.worn` (worn and owned items) and `evaluate.kernel` (the rest). v:Judge(link) reads the facts first and answers `me, pending`:
 -- pending while the item loads (it is asked for, and onChange("item", link) fires when it arrives)
@@ -102,6 +104,7 @@ G.SCORE_RETRY = 1
 G.SCORE_TRIES = 5
 G.SCORE_PER_TICK = 4      -- links one retry tick judges at most
 G.SCORE_BUDGET_MS = 4     -- and the milliseconds after which it stops (one link always runs)
+G.SCORER_TTL = 10         -- seconds the judge keeps one scorer: an edit in Pawn's window is read by then
 
 local TAG = "GEAR"
 
@@ -451,13 +454,16 @@ function G.ScorePending(me) return scorePending(me) end
 
 -- The judge's cache (minor 4): the scorer and your candidate for one snapshot, scorer in use and
 -- weights table (the weights scorer's alone: a config with no weights of its own answers a fresh
--- default each read). The snapshot is the stored table itself, so any rebuild starts it afresh.
+-- default each read). The snapshot is the stored table itself, so any rebuild starts it afresh; so
+-- does SCORER_TTL seconds of GetTime (none without the clock), for an edit in Pawn's own window.
 local function judgeCache(v, cfg)
   local snap, use = v:Snapshot(), v:ScorerInUse(cfg)
   local weights = use == "weights" and cfg.weights or nil
+  local now = type(GetTime) == "function" and GetTime() or nil
   local c = v.__judge
-  if c and c.snap == snap and c.use == use and c.weights == weights then return c end
-  c = { snap = snap, use = use, weights = weights, scorer = v:Scorer(cfg) }
+  local live = c and not (now and c.at and now - c.at >= G.SCORER_TTL)
+  if live and c.snap == snap and c.use == use and c.weights == weights then return c end
+  c = { snap = snap, use = use, weights = weights, at = now, scorer = v:Scorer(cfg) }
   v.__judge = c
   return c
 end

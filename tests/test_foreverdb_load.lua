@@ -374,6 +374,34 @@ test("foreverdb load: Full through the same gate, the base in one frame and Full
   end)
 end)
 
+test("foreverdb load: a base and a Full asked in one frame still load in two frames", function()
+  -- red under: loadFrame("full") read only ready("base"), so the base's timer and Full's, armed in
+  -- one frame, both ran in the next one and Full loaded in the base's frame (PL-LK-R)
+  with({ preset = "present", full = "present" }, function(fake)
+    assertEqual(select(2, fdbLib.RequestLoad{ host = "A" }), "pending")
+    local told
+    assertEqual(select(2, fdbLib.RequestLoad{ host = "B", full = true, onDone = function(a) told = a end }), "pending")
+    frame()
+    assertEqual(fake.loads, 1, "the base in the next frame")
+    assertEqual(fake.fullLoads, 0, "never Full in the base's frame")
+    assertTrue(fdbLib.LoadStats().pending.full, "Full re-armed for a later frame")
+    frame()
+    assertEqual(fake.fullLoads, 1, "then Full, in a frame of its own")
+    frame()
+    assertTrue(told)
+  end)
+  with({ preset = "present", full = "present" }, function(fake)
+    fdbLib.ScheduleLoad{ host = "A" }
+    fire("PLAYER_ENTERING_WORLD")
+    frame()   -- the idle timer arms the base
+    fdbLib.RequestLoad{ host = "B", full = true }
+    frame()
+    assertEqual(fake.loads, 1); assertEqual(fake.fullLoads, 0, "the idle base alone in its frame")
+    frame()
+    assertEqual(fake.fullLoads, 1)
+  end)
+end)
+
 test("foreverdb load: a host's Full moment of idle loads Full on a frame after the idle base", function()
   with({ preset = "present", full = "present" }, function(fake)
     fdbLib.ScheduleLoad{ host = "A", full = "idle" }

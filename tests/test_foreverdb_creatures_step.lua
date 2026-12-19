@@ -137,8 +137,8 @@ test("foreverdb step: with a clock, a step stops once its budget is spent and th
     assertTrue(d.kb >= 0); assertEqual(d.rows, 6); assertEqual(d.origin, "base")
   end)
   with({ loaded = true, clock = true }, function()
-    assertEqual(stepAll(1000), 2, "a frozen clock never spends the budget: one call builds the six,"
-      .. " and the item -> quests index takes a step of its own")
+    assertEqual(stepAll(1000), 1, "a frozen clock never spends the budget: one call builds the six"
+      .. " and the item -> quests index, stepped too (PL-LK-R), not a step of its own")
   end)
 end)
 
@@ -264,7 +264,7 @@ test("foreverdb step: PrepareIndexesStep never loads ForeverDB", function()
     assertFalse(s.drops.current); assertFalse(overall.pending, "nothing can be pending unloaded")
     assertEqual(fake.loads, 0, "IndexStatus loads nothing")
     fake.loadNow()
-    assertEqual(stepAll(1000), 2, "another addon loaded it: the steps run")
+    assertEqual(stepAll(1000), 1, "another addon loaded it: the steps run")
     assertEqual(fake.loads, 0)
   end)
   for _, opts in ipairs({ { preset = "missing" }, { preset = "present", client = "retail" } }) do

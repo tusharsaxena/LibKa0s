@@ -83,7 +83,7 @@ test("foreverdb: registers minor 8 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
   assertEqual(fdbLib.MINOR, 8)
   assertEqual(fdbLib.MODULES.ForeverDB, 8)
-  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 1)
+  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 2)
   local names = {}
   for _, member in ipairs(T.publicMembers(fdbLib)) do
     names[#names + 1] = member.name .. ":" .. member.kind
@@ -558,7 +558,7 @@ test("foreverdb: the diagnostics report prints the ForeverDB line and never load
     assertEqual(line, "ForeverDB: present=yes loaded=no version=" .. FDB.VERSION, "not loaded")
     assertEqual(fake.loads, 0, "the report loads nothing")
     assertTrue(lineWith(reportLines(), "ForeverDB 8") ~= nil, "the major among the running minors")
-    assertTrue(lineWith(reportLines(), "ForeverDBCreatures 1") ~= nil, "its creature lookups too")
+    assertTrue(lineWith(reportLines(), "ForeverDBCreatures 2") ~= nil, "its creature lookups too")
   end)
   with({ loaded = true }, function(fake)
     local line = lineWith(reportLines(), "ForeverDB: ")

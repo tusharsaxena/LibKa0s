@@ -1038,14 +1038,15 @@ end
 --- objectives (position 10) and, from minor 7, `bySource` from the source item (position 18, a
 --- number, or read as a list of ids), each item's quest ids ascending and without repeats. Nil when
 --- ForeverDB is unavailable, and (minor 7) nil when `peek` is true and the index is not built for
---- this qx table, so a caller in combat builds nothing.
-local function questIndexFor(peek)
+--- this qx table, so a caller in combat builds nothing. `step`, the stepped build's tick, per quest.
+local function questIndexFor(peek, step)
   local qx = tbl("qx")
   if not qx then return nil end
   if questIndex and questIndex.src == qx then return questIndex end
   if peek then return nil end
-  local byItem, bySource = {}, {}
+  local byItem, bySource, tick = {}, {}, step or function() end
   for questID, r in pairs(qx) do
+    tick()
     if id(questID) and type(r) == "table" then
       local list, source = r[OBJECTIVES], r[SOURCE_ITEM]
       for _, itemID in ipairs(type(list) == "table" and list or {}) do fileQuest(byItem, itemID, questID) end
@@ -1056,8 +1057,8 @@ local function questIndexFor(peek)
       end
     end
   end
-  for _, quests in pairs(byItem) do table.sort(quests) end
-  for _, quests in pairs(bySource) do table.sort(quests) end
+  for _, quests in pairs(byItem) do table.sort(quests); tick() end
+  for _, quests in pairs(bySource) do table.sort(quests); tick() end
   questIndex = { src = qx, byItem = byItem, bySource = bySource }
   return questIndex
 end

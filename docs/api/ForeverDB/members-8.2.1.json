@@ -1,10 +1,10 @@
 {
   "major": "LibKa0s-ForeverDB-1.0",
-  "versionKey": "8.1.1",
+  "versionKey": "8.2.1",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "ForeverDB", "minor": 8 },
-    { "file": "ForeverDBCreatures", "minor": 1 },
+    { "file": "ForeverDBCreatures", "minor": 2 },
     { "file": "ForeverDBLoad", "minor": 1 }
   ],
   "members": [

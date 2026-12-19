@@ -326,11 +326,14 @@ verdictScenario("verdict.judgeGear.noTree", true)
 --   prepareIndexes      26,479,104      index.drops        7,638,824    index.skins   1,596,968
 --   index.vendors        4,630,808      index.quests       7,897,648    index.npcNames 2,533,280
 --   index.questTitles    1,200,848      prepareIndexesStep 25,191,280 (the largest of five)
+-- PL-LK-R (2026-12-19) moved the stepped build to 25,996,448 (the largest of five, 25,990,144 to
+-- 25,996,448): the name indexes' stepped sort keeps one run buffer and a merge buffer as long as the
+-- list, so no step holds a sort of every id, and the shell's item -> quests index runs as a coroutine.
 local CEILINGS = {
   prepareIndexes = 27000000,
   ["index.drops"] = 7800000, ["index.skins"] = 1630000, ["index.vendors"] = 4730000,
   ["index.quests"] = 8060000, ["index.npcNames"] = 2590000, ["index.questTitles"] = 1230000,
-  prepareIndexesStep = 25700000,
+  prepareIndexesStep = 26520000,
   -- Per judged item (LibKa0s#152, 2026-12-19, the same to the byte over five runs): 7,781.9 and
   -- 8,840.1 bytes. Before the judge kept its scorer they were 8,813.7 and 9,822.4.
   ["verdict.judgeGear"] = 7950, ["verdict.judgeGear.noTree"] = 9030,

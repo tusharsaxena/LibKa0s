@@ -73,6 +73,51 @@ test("fdb large fixture: the stepped build reports the same rows", function()
   end)
 end)
 
+-- The owner's 5 ms a step (PL-LK-R): two builds once ran whole inside one step, some 7 ms each over
+-- the full fixture: the name indexes' sort of every id, and the shell's item -> quests index.
+
+test("fdb large fixture: a stepped build sorts no long list in one call", function()
+  -- red under: nameIndex's one table.sort over every creature id inside a step
+  with(0.1, function()
+    local sort, longest, inStep = table.sort, 0, false
+    rawset(table, "sort", function(t, cmp)
+      if inStep and #t > longest then longest = #t end
+      return sort(t, cmp)
+    end)
+    local ok, err = pcall(function()
+      local done = false
+      while not done do
+        inStep = true
+        done = fdbLib.PrepareIndexesStep(1)
+        inStep = false
+      end
+    end)
+    rawset(table, "sort", sort)
+    if not ok then error(err, 0) end
+    assertTrue(longest > 0, "the build sorts")
+    assertTrue(longest <= 256, "the longest list one step sorted was " .. longest)
+    assertTrue((fdbLib.PrepareIndexes()), "and the index set is current")
+  end)
+end)
+
+test("fdb large fixture: the shell's item -> quests index is built over several steps", function()
+  -- red under: runStep's one kit.questIndexFor() call, a whole build in a step of its own
+  with(0.1, function()
+    local s, overall
+    local after = 0
+    repeat
+      local done = fdbLib.PrepareIndexesStep(0.005)
+      s, overall = fdbLib.IndexStatus()
+      local all = true
+      for _, name in ipairs(INDEXES) do all = all and s[name].built and s[name].current end
+      if all and (after > 0 or not done) then after = after + 1 end
+    until done
+    assertTrue(after > 2, "the quest index took " .. after .. " steps")
+    assertTrue(not overall.pending)
+    assertTrue(#fdbLib.QuestsForItem(9200000) > 0, "and it answers")
+  end)
+end)
+
 test("fdb large fixture: a generated creature answers its drops from the index", function()
   with(0.01, function()
     local rows = fdbLib.DropsOf(9100000)
