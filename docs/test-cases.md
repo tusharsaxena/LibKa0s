@@ -815,7 +815,7 @@ Total.
 
 ### test_foreverdb_creatures.lua (28)
 
-- foreverdb creatures: minor 1 pairs on the shell's minor and registers its members
+- foreverdb creatures: minor 2 pairs on the shell's minor and registers its members
 - foreverdb creatures: a shell without the seam gets no creature members
 - foreverdb creatures: the file reads no ForeverDB global and never loads an addon
 - foreverdb creatures: missing, loadfails, reshaped and Retail answer empty
@@ -877,7 +877,7 @@ Total.
 - foreverdb npc rows: QuestInfo reads the quest, its qx objectives and its qrw rewards
 - foreverdb npc rows: QuestInfo names creature and object objectives and skips bad entries
 
-### test_foreverdb_load.lua (23)
+### test_foreverdb_load.lua (24)
 
 - foreverdb load: ForeverDBLoad is minor 1, paired on the shell's minor, and loads nothing itself
 - foreverdb load: file load arms no timer and loads nothing; its frame hears only the world
@@ -898,17 +898,20 @@ Total.
 - foreverdb load: a raising callback costs neither the load nor the other callbacks
 - foreverdb load: off Forever, or with ForeverDB missing, nothing is armed
 - foreverdb load: Full through the same gate, the base in one frame and Full in a later one
+- foreverdb load: a base and a Full asked in one frame still load in two frames
 - foreverdb load: a host's Full moment of idle loads Full on a frame after the idle base
 - foreverdb load: each load's ms and MB are kept, and the diagnostics line says them
 - foreverdb load: a base another addon loaded reads as such, with no cost
 - foreverdb load: the diagnostics report prints the load line once a host asked
 
-### test_fdb_large_fixture.lua (5)
+### test_fdb_large_fixture.lua (7)
 
 - fdb large fixture: the full size is ForeverDB's order, 185,000 drop pairs
 - fdb large fixture: the same scale generates the same tables
 - fdb large fixture: PrepareIndexes reports exactly the rows the generator emitted
 - fdb large fixture: the stepped build reports the same rows
+- fdb large fixture: a stepped build sorts no long list in one call
+- fdb large fixture: the shell's item -> quests index is built over several steps
 - fdb large fixture: a generated creature answers its drops from the index
 
 ### test_recipes.lua (11)
@@ -1135,7 +1138,7 @@ Total.
 - verdict score retry: a link Pawn still has no data on is not judged again
 - verdict score retry: a link given up on is not queued again until your gear moves
 
-### test_verdict_judge_cache.lua (11)
+### test_verdict_judge_cache.lua (12)
 
 - verdict judge cache: a second judgment on the same snapshot does not value your worn items again
 - verdict judge cache: a gear change values your worn items again
@@ -1146,6 +1149,7 @@ Total.
 - verdict judge cache: another player's candidate is judged on the same kept scorer
 - verdict judge cache: on Forever a talent tree change values your worn items on the new scale
 - verdict judge cache: the evaluate perf note is split into drop, worn and kernel
+- verdict judge cache: a Pawn scale edited in Pawn's window is read once the cache's lifetime ends
 - verdict judge cache: a stand-down drops the cache
 - verdict judge cache: the Pawn scorer's memo starts afresh past MEMO_CAP and still answers
 
@@ -2125,7 +2129,7 @@ Total.
 - media: RegisterLSM('X') registers 'Ka0s Nunito' under X's own libs folder, each face with its mask
 - media: a ruRU client keeps every Cyrillic face and is refused the western-only ones
 
-### test_icon_browser_sources.lua (26)
+### test_icon_browser_sources.lua (28)
 
 - sources: the major registers with the three built-in tabs, in order
 - sources: the module is absent without the Media major
@@ -2149,6 +2153,8 @@ Total.
 - sources: MacroIcons reads the loose lists first, as the macro icon selector does
 - sources: Search matches a marker by name, a glyph by key or label, a game icon by id
 - sources: Search narrows its last results, and stays correct when the query widens or the list grows
+- sources: WarmSearch builds a list's search text a step at a time, and a search then builds none
+- sources: WarmSearch with a clock stops near its budget and goes on from there
 - sources: a host tab is searched by its search text, else its names, else the ids
 - sources: IsGlyph names a catalog glyph by its path, for any owner, and nothing else
 - sources: ColorFrom gives false for white and lowercase hex otherwise
@@ -2190,10 +2196,14 @@ Total.
 - icon browser: the window is a companion of the settings row that opened it
 - icon browser: its close shows a tooltip on enter and hides it on leave
 
-### test_icon_browser_search.lua (14)
+### test_icon_browser_search.lua (18)
 
 - browser: the search box filters the tab as you type; the count says N of M
-- browser: the search box keeps its text inset clear of the magnifier after AceGUI resets it
+- browser: the search box is the library's, with one clear mark and no hand-rolled one
+- browser: typing is debounced: Sources.Search runs once a burst, Enter and the clear at once
+- browser: a tab switch while a search is pending keeps what was typed
+- browser: the Game icons tab warms its search text a step at a time; a close stops it
+- browser: a host's SetSearch while a typed search is pending wins, and nothing stale lands later
 - browser: the search is kept across tabs and the session's opens, and re-filters each tab
 - browser: Game icons carries the Wowhead hint; its button shows the address in a copy window
 - browser: a host's copy window is used when it passes one
@@ -2209,7 +2219,7 @@ Total.
 
 ### test_icon_browser_lease.lua (23)
 
-- icon browser lease: IconBrowser.lua is at minor 5 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
+- icon browser lease: IconBrowser.lua is at minor 6 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
 - icon browser lease: the stored pick and the lease live in IconBrowserLease.lua, read at call time
 - icon browser lease: ValidFileId takes a positive whole number and nothing else
 - icon browser lease: Resolve answers a usable pick as it is, untinted
@@ -3277,6 +3287,20 @@ Total.
 - SearchBox clear: an owner-less box draws an ASCII x in the magnifier's gray
 - SearchBox clear: an owned box draws the close art in icon.tint, icon.hot under the pointer, and follows the skin
 - SearchBox clear: an unregistered owner draws what no owner draws
+
+### test_widgets_searchbox_debounce.lua (11)
+
+- SearchBox debounce: typing waits SEARCH_BOX.DEBOUNCE, then runs onChange once with the text then
+- SearchBox debounce: the hint and the clear mark follow each keystroke at once
+- SearchBox debounce: Enter runs the pending change at once, before the box lets go of the keys
+- SearchBox debounce: the clear mark fires "" at once and drops the typed change
+- SearchBox debounce: a host's SetText (userInput false) fires at once and drops a pending change
+- SearchBox debounce: opts.debounce = 0 runs onChange on every keystroke, no timer armed
+- SearchBox debounce: a number sets the delay; a negative or non-number one reads as its rule
+- SearchBox debounce: W.SearchFlush runs a pending change now and answers whether one ran
+- SearchBox debounce: a client with no C_Timer runs onChange at once
+- SearchBox debounce: clear = true keeps the mark on a panel-scoped box
+- SearchBox debounce: the Autocomplete under the box asks its provider once a burst
 
 ### test_widgets_loading.lua (7)
 
@@ -7653,8 +7677,8 @@ Total.
 | test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_creatures_step.lua | 13 |
 | test_foreverdb_npc_rows.lua | 14 |
-| test_foreverdb_load.lua | 23 |
-| test_fdb_large_fixture.lua | 5 |
+| test_foreverdb_load.lua | 24 |
+| test_fdb_large_fixture.lua | 7 |
 | test_recipes.lua | 11 |
 | test_verdict.lua | 8 |
 | test_verdict_classdata.lua | 18 |
@@ -7667,7 +7691,7 @@ Total.
 | test_verdict_facts.lua | 21 |
 | test_verdict_score.lua | 19 |
 | test_verdict_score_retry.lua | 10 |
-| test_verdict_judge_cache.lua | 11 |
+| test_verdict_judge_cache.lua | 12 |
 | test_verdict_gear.lua | 25 |
 | test_verdict_instances.lua | 20 |
 | test_verdict_settings.lua | 25 |
@@ -7706,9 +7730,9 @@ Total.
 | test_charts_host.lua | 15 |
 | test_media.lua | 38 |
 | test_media_fonts.lua | 11 |
-| test_icon_browser_sources.lua | 26 |
+| test_icon_browser_sources.lua | 28 |
 | test_icon_browser.lua | 33 |
-| test_icon_browser_search.lua | 14 |
+| test_icon_browser_search.lua | 18 |
 | test_icon_browser_lease.lua | 23 |
 | test_skin.lua | 36 |
 | test_skin_override.lua | 28 |
@@ -7750,6 +7774,7 @@ Total.
 | test_widgets_autocomplete.lua | 37 |
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_searchbox_clear.lua | 11 |
+| test_widgets_searchbox_debounce.lua | 11 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
@@ -7945,4 +7970,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6631** |
+| **Total** | **6652** |

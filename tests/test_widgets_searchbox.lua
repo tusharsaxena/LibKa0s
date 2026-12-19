@@ -169,7 +169,10 @@ test("SearchBox: onChange gets (text, box) exactly once per change", function()
   recording(function()
     local calls = {}
     local box
+    -- `debounce = 0`: every key is a change of its own. The default's coalescing is
+    -- tests/test_widgets_searchbox_debounce.lua's.
     box = W.SearchBox(mocks.UIParent, 160, {
+      debounce = 0,
       onChange = function(text, b) calls[#calls + 1] = { text, b } end,
     })
     typeText(box, "ore")

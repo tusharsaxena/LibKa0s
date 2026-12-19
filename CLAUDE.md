@@ -238,10 +238,12 @@ The third line is the seed contract's own gate ([`docs/validate-seeds.md`](docs/
 `## Gate`, LibKa0s#93), which also runs the suite under `KA0S_KIT_CLIENT=forever`.
 
 Beside the gate, not in it: `lua tests/perf.lua` (from v1.137.0, LibKa0s#147) measures the creature
-index builds over a large invented database, and the Verdict gear judge through the Pawn adapter
-(LibKa0s#152), and exits 1 on a row, byte-ceiling, step-budget or worn-item-call breach. A change to
-`LibKa0s/ForeverDBCreatures.lua`, the shell's readers, `VerdictScore.lua` or `VerdictGear.lua` runs it before its commit, and a
-ceiling moves only with its reason beside it in that file.
+index builds over a large invented database, the Verdict gear judge through the Pawn adapter
+(LibKa0s#152), and the icon browser's first open, Game icons tab, search text warm and search
+typing (PL-LK-X2, the kit's `budget:` lines), and exits 1 on a row, byte-ceiling, step-budget,
+worn-item-call or frame-budget breach. A change to `LibKa0s/ForeverDBCreatures.lua`, the shell's
+readers, `VerdictScore.lua`, `VerdictGear.lua`, the `IconBrowser*.lua` files or `WidgetsSearchBox.lua`
+runs it before its commit, and a ceiling moves only with its reason beside it in that file.
 
 That `luacheck` figure is **scoped by `.luacheckrc`'s `exclude_files`**, not repo-wide: everything
 but `tests/_kit/` (the same scope `docs/releasing.md` step 1 gives). How many files that is, no

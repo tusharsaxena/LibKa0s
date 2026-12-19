@@ -89,6 +89,7 @@
     { "name": "SEARCH_BOX", "kind": "table" },
     { "name": "SEARCH_STRINGS", "kind": "table" },
     { "name": "SearchBox", "kind": "function" },
+    { "name": "SearchFlush", "kind": "function" },
     { "name": "SelectedColor", "kind": "function" },
     { "name": "SnapNearest", "kind": "function" },
     { "name": "SnapRect", "kind": "function" },

@@ -121,6 +121,7 @@ test("SearchBox clear: a click empties the box, runs onChange once with \"\", an
     local box = W.SearchBox(mocks.UIParent, 160, { hint = "Search...",
       onChange = function(text, b) calls[#calls + 1] = { text, b } end })
     typeText(box, "ore")
+    flush()   -- the typed change lands after the debounce (tests/test_widgets_searchbox_debounce.lua)
     assertEqual(#calls, 1)
     box.clear:__fire("OnClick", "LeftButton")
     assertEqual(box:GetText(), "")
@@ -139,6 +140,7 @@ test("SearchBox clear: where SetText fires OnTextChanged (the client), onChange 
     local box = W.SearchBox(mocks.UIParent, 160, { onChange = function() calls = calls + 1 end })
     rawset(box, "SetText", function(self, t) self.__text = t; self:__fire("OnTextChanged", false) end)
     typeText(box, "ore")
+    flush()
     box.clear:__fire("OnClick", "LeftButton")
     assertEqual(calls, 2, "the type and the clear, nothing doubled")
     assertFalse(box.clear:IsShown())

@@ -10,9 +10,9 @@
 | Major | `LibKa0s-IconBrowser-1.0` |
 | Files and minors | `IconBrowserSources.lua` minor **1** · `IconBrowserWindow.lua` minor **3** · `IconBrowser.lua` minor **5** · `IconBrowserLease.lua` minor **1** (new) |
 | Shipped in | v1.134.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 1.3.4.1](./version-1.3.4.1-docs.md) (v1.129.0) — the browser appeared at once |
-| Superseded by | — |
+| Superseded by | [version 2.3.6.1](./version-2.3.6.1-docs.md) (v1.137.0) — the search box is LibKa0s-Widgets-1.0's, debounced, with its one clear mark |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 and `LibKa0s-Media-1.0` ≥ 5 (the shell's floors); the browser needs the host's LibKa0s Options instance (`spec.helpers`) and AceGUI-3.0 through it |
 | Optional at call time | `LibKa0s-Compat-1.0` (the macro lists' secret guard), `LibKa0s-Skin-1.0` (the owner's facade and the four owner tokens), `LibKa0s-Widgets-1.0` (`CopyWindow`, the Wowhead link window), `LibKa0s-Tooltip-1.0` (where a tooltip opens) |
 | Confirm in-game | `LibStub("LibKa0s-IconBrowser-1.0").MODULES` → `{ IconBrowserSources = 1, IconBrowserWindow = 3, IconBrowser = 5, IconBrowserLease = 1 }` |

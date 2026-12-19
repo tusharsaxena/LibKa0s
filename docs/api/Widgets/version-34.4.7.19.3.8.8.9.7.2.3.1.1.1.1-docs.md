@@ -37,6 +37,25 @@ Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (`PL-LK-148`), the o
 
 **What a consumer owes at its re-vendor:** a suite that loads `Widgets.lua` by name and builds a search box loads `WidgetsSearchBox.lua` after it (a suite that loads `LibKa0s.xml` needs nothing); re-pin a suite that pins `Widgets` 33. Every window search box gains the mark with no host change. **To adopt** (the owner's ruling): delete a clear button or "x" the host drew beside or inside its box, since the mark replaces it; a host that must keep its own passes `clear = false`. A settings page's box (`panel = true`) draws none.
 
+## What changed at this version, too: the search box's typing debounce (`PL-LK-X2`)
+
+Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (`PL-LK-X2`, X-2 of its `01_AUDIT.md`): hosts repainted their whole list on every keystroke (DropWatcher 13-69 ms a key, LootHistory 23-37 ms), and BankLedger rolled its own 0.2 s timer behind `onChange`. The box now coalesces typing for every host. `WidgetsSearchBox.lua` stays at minor **1**: v1.137.0 is unreleased and the file is new in it.
+
+- **Typed text waits.** `OnTextChanged` with `userInput` true (the player's key) arms one timer, `opts.debounce` seconds (default `SEARCH_BOX.DEBOUNCE`, **0.15**, the Autocomplete's own `AUTOCOMPLETE.DEBOUNCE`); each key re-arms it. When it runs, `opts.onChange(text, box)` gets the text the box holds **then**, once. The hint and the clear mark still follow every key at once.
+- **At once.** Enter (the pending change runs **before** the box lets go of the keys, so a host's `OnEnterPressed` hook reads the applied search), the clear mark, and any change that is not typing: a host's `SetText` (the client fires `OnTextChanged` with `userInput` false) or a script call with no argument. Each drops a pending change first, so nothing runs twice and nothing stale runs later.
+- **`opts.debounce = 0`** (or negative) is immediate: `onChange` on every key, as before this. A value that is not a number is the default. A client with no `C_Timer` is immediate.
+- **`SearchFlush(box)`** (new member) runs a pending change now and answers `true`, else `false` (nothing waiting, or not a search box). A host that redraws the box from its own state, or switches what the box filters, calls it first (`LibKa0s-IconBrowser-1.0`'s browser does, on a tab switch and in `SetSearch`).
+- **A host hook on `OnTextChanged`** still runs on every key: the debounce is `onChange`'s, not the script's.
+- **`opts.clear = true` with `opts.panel = true`** keeps the clear mark on a panel-scoped box (a companion window opened over a settings page, the icon browser); `panel` alone still draws none.
+- **The timer** is a generation stamp under `C_Timer.After`, read at call time: no handle to cancel on either client; a superseded timer finds its stamp moved and does nothing.
+- **The Autocomplete** under the box needs no change: it already asked its provider `AUTOCOMPLETE.DEBOUNCE` after the last key, once a burst (`WidgetsAutocomplete.lua` 8, unchanged; pinned again by the new suite's last case), so the audit's "not debounced" reading of BankLedger's `SuggestNames` and LootHistory's suggestions was the host's filter, not the list's. Both now settle on the same default delay.
+
+**New member:** `SearchFlush`. `SEARCH_BOX` gains `DEBOUNCE` (0.15).
+
+`tests/test_widgets_searchbox_debounce.lua` (new) carries the cases (red under the box as `PL-LK-148` built it, which ran `onChange` per key). `tests/test_widgets_searchbox.lua`'s once-per-change case passes `debounce = 0`, and `tests/test_widgets_searchbox_clear.lua` runs its timers after typing.
+
+**What a consumer owes at its re-vendor:** a suite that types into a search box (`OnTextChanged` with `userInput` true) and asserts `onChange`'s effect at once now runs its timers first (the kit's `__fireTimers`), presses Enter, or builds the box with `debounce = 0`. A host whose `onChange` must run per key (a live preview that costs nothing) passes `debounce = 0`. **A host that kept its own debounce behind `onChange`** (BankLedger's 0.2 s `ScheduleApplyFilter`) can drop it and apply at once in `onChange`, or keep exactly its own timing with `debounce = 0`; keeping both delays the filter by both.
+
 ## What changed at this version, too: the loading state (`PL-LK-149`, LibKa0s#149)
 
 Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (`PL-LK-149`): a view that waits on a load or a stepped build (`LibKa0s-Stepper-1.0`) shows what it knows at once and repaints when the rest arrives, and meanwhile says so, rather than showing an empty view. A new paired file, `WidgetsLoading.lua`, arrives at minor **1** (`lib.__loadingMinor`, `lib.__loadingShellMinor`; load order: after `WidgetsSearchBox.lua`), so the version key gains a fifteenth number. `Widgets.lua` stays at **34**: v1.137.0 is unreleased, and the shell itself did not change for it.
@@ -1582,7 +1601,8 @@ library's.
 |---|---|---|
 | `Dropdown(parent, width, opts)` | 1 (`opts.owner` **Since 16**) | Builds one flat-skin dropdown button parented to `parent`, `width` px wide and 20px tall, that opens the shared popup menu on click. Returns the dropdown frame. |
 | `SearchBox(parent, width, opts)` | **13** (`opts.owner` **Since 16**; the clear mark, `opts.clear` and `opts.clearTip` **Since `WidgetsSearchBox` 1**) | Builds one flat search box, an `EditBox` parented to `parent`, in the dropdown's skin, with a hint while empty, the gold focus line and, in a window, a clear mark while it holds text. Returns the box. See *The search box*. |
-| `SEARCH_BOX` | `WidgetsSearchBox` **1** | `{ HEIGHT = 20, INSET = 6, INSET_ICON = 21, INSET_CLEAR = 20, CLEAR_SIZE = 14, CLEAR_ART = 10, CLEAR_X = 3 }`. Read-only in effect. |
+| `SEARCH_BOX` | `WidgetsSearchBox` **1** | `{ HEIGHT = 20, INSET = 6, INSET_ICON = 21, INSET_CLEAR = 20, CLEAR_SIZE = 14, CLEAR_ART = 10, CLEAR_X = 3, DEBOUNCE = 0.15 }`. Read-only in effect. |
+| `SearchFlush(box)` | `WidgetsSearchBox` **1** | Runs a search box's pending typed change now (its `onChange`, with the text it holds); `true` when one ran, `false` when none was waiting or `box` is not a search box. See *The search box*. |
 | `SEARCH_STRINGS` | `WidgetsSearchBox` **1** | `{ CLEAR_TIP = "Clear" }`, the clear mark's words, read with `rawget`. |
 | `TestStrip(parent, opts)` | **13** (`opts.owner` **Since 16**; the dock fields **Since 27**) | Builds one mode strip, a `Frame` parented to `parent`: an amber band (test mode) or, with `opts.kind = "sim"`, a cyan one (a simulation), an optional host-passed mark and one line of text, born hidden and unanchored. Returns the strip. See *The test-mode strip*. |
 | `TEST_STRIP` | **13** | `{ HEIGHT = 18 }`, the strip's height, published so a host lays out around it. Read-only in effect: a write moves no strip. See *The test-mode strip*. |
@@ -1811,17 +1831,18 @@ defaults are filled into a copy.
 |---|---|
 | `parent` | The frame to parent it to. |
 | `width` | The box's width, set **only when it is a number**. Pass `nil` when the host anchors both edges (LootHistory and DropWatcher do). |
-| `opts` | Optional. Seven fields, each optional: the three of version 13, `owner` (16), `panel` (17), and `clear` and `clearTip` (`WidgetsSearchBox` 1). |
+| `opts` | Optional. Eight fields, each optional: the three of version 13, `owner` (16), `panel` (17), and `clear`, `clearTip` and `debounce` (`WidgetsSearchBox` 1). |
 
 | `opts` field | Since | Meaning | With no value |
 |---|---|---|---|
 | `hint` | 13 | The gray text shown while the box is empty. | An empty hint. |
 | `icon` | 13 | A resolved texture path or a fileID, drawn as an 11x11 mark at the box's left edge (+5px), tinted 0.7, 0.7, 0.72. **Host-passed**: `Widgets.lua` cannot call `LibKa0s-Media-1.0` (see *Why it takes no dependency* above), so a host that passes a Media icon declares that icon's name on its `LibKa0s icons:` line. It adds nothing to the set the library draws itself, `VendorSync.LIBRARY_MARKS`. Any other type is ignored. | No icon; `box.icon` is `nil`. |
-| `onChange` | 13 | `function(text, box)`, called once per text change, after the hint is toggled. `text` is the box's text, `""` when the client answers `nil`. | Nothing is called. |
+| `onChange` | 13 | `function(text, box)`, called once per text change, after the hint is toggled. `text` is the box's text, `""` when the client answers `nil`. From `WidgetsSearchBox` 1 a **typed** change waits for `debounce` and runs once a burst with the text then; Enter, the clear mark and a change that is not typing (`SetText`) run at once. | Nothing is called. |
 | `owner` | **16** | A registered skin owner: the box, its hint, its focus line and its icon wear that owner's skin, painted after the five scripts are set so the facade's focus hooks run after them. See *Skin owners*. | The flat skin; an unregistered name is the same. |
 | `panel` | **17** | `true`: the box sits on its owner's settings page, so while the owner ignores its settings panel the box, its hint, its focus line and its icon are the flat skin's, live. From `WidgetsSearchBox` 1 a panel box also draws no clear mark. | A window's box: it keeps the skin, and carries the clear mark. |
-| `clear` | `WidgetsSearchBox` **1** | `false`: no clear mark (a host that keeps a clear control of its own). Any other value is the default. | The clear mark (absent anyway with `panel = true`). |
+| `clear` | `WidgetsSearchBox` **1** | `false`: no clear mark (a host that keeps a clear control of its own). `true`: the mark even with `panel = true` (a companion window over a settings page). Any other value is the default. | The clear mark (absent with `panel = true`). |
 | `clearTip` | `WidgetsSearchBox` **1** | The clear mark's tooltip words. | `SEARCH_STRINGS.CLEAR_TIP`, "Clear". |
+| `debounce` | `WidgetsSearchBox` **1** | Seconds typed text waits before `onChange`, re-armed by each key; `0` or less runs `onChange` on every key. Not a number: the default. | `SEARCH_BOX.DEBOUNCE`, 0.15. |
 
 ### What it builds
 
@@ -1831,9 +1852,10 @@ defaults are filled into a copy.
 | Text insets | Left 21 with an icon, else 6; right 6, and 20 while the clear mark shows; top and bottom 0. |
 | `box.hint` | A `FontString` (`GameFontDisableSmall`) at the text inset, holding `opts.hint` or `""`. Shown exactly when the box's text is `""` (a `nil` text counts as `""`). |
 | `box.icon` | The icon `Texture` (`ARTWORK`), or `nil` with no icon. |
-| `box.clear` | `WidgetsSearchBox` **1**: the clear mark's `Button`, built hidden, with `.icon` (the owner's `close` art) or `.label` (the `x`); `nil` with `panel = true` or `clear = false`. See *What changed at this version*. |
-| `OnTextChanged` | Toggles the hint and the clear mark (and the right inset with it), then calls `opts.onChange(text, box)`. |
-| `OnEscapePressed`, `OnEnterPressed` | `ClearFocus`. |
+| `box.clear` | `WidgetsSearchBox` **1**: the clear mark's `Button`, built hidden, with `.icon` (the owner's `close` art) or `.label` (the `x`); `nil` with `panel = true` (unless `clear = true`) or `clear = false`. See *What changed at this version*. |
+| `OnTextChanged` | Toggles the hint and the clear mark (and the right inset with it), then calls `opts.onChange(text, box)`: at once, or for a typed change (`userInput` true) once `debounce` after the last key (`WidgetsSearchBox` 1). |
+| `OnEscapePressed` | `ClearFocus`. |
+| `OnEnterPressed` | Runs a pending typed change (`SearchFlush`), then `ClearFocus`. |
 | `OnEditFocusGained` | Paints the border the **gold focus line**, 1, 0.82, 0, 0.9. |
 | `OnEditFocusLost` | Paints the border back to the line color. |
 
@@ -1847,6 +1869,9 @@ defaults are filled into a copy.
   the host's, as on any frame.
 - **`lib.Autocomplete(box, ...)` composes after construction.** The autocomplete hooks the box's
   scripts, so it keeps the search box's own handlers; build the box first, then hang the list.
+- **`onChange` is debounced while typed** (`WidgetsSearchBox` 1). A host that keeps its own state
+  of the search and redraws the box from it calls `SearchFlush(box)` first, or what was typed in
+  the last 0.15 s is written back over. A host hook on `OnTextChanged` runs on every key.
 - **The icon is the host's to declare.** See `opts.icon` above.
 
 ## The test-mode strip
@@ -2679,7 +2704,7 @@ Read when the handle is made. Every field is **Since 1**.
 | `maxRows` | `AUTOCOMPLETE.MAX_ROWS` | The most rows shown, an integer; the rest of the provider's answer is dropped. **Since 2** a fraction is floored, and a value that floors below 1 (or is not a positive number) falls back to the default. |
 | `rowHeight` | `AUTOCOMPLETE.ROW_H` | Row height in pixels. |
 | `minChars` | `AUTOCOMPLETE.MIN_CHARS` | Trimmed characters before the provider is asked. |
-| `debounce` | `AUTOCOMPLETE.DEBOUNCE` | Seconds; never below `AUTOCOMPLETE.DEBOUNCE`. |
+| `debounce` | `AUTOCOMPLETE.DEBOUNCE` | Seconds; never below `AUTOCOMPLETE.DEBOUNCE`. Under a `SearchBox` on its default delay, the list and the box's `onChange` settle on the same delay. |
 | `font` | `AUTOCOMPLETE.FONT` | Font object the row labels are created with. On an owned list it is the template, with the skin's body face over it and *Ignore fonts* giving it back (**Since 6**); an owner-less list keeps it. |
 | `strata` | `AUTOCOMPLETE.STRATA` | The list's frame strata. |
 | `owner` | none | **Since 4.** A registered skin owner: plain rows in `menu.text`, the highlight in `menu.hover`, read on every show (*Skin owners*); **since 5** the rows in the skin's body face, over `font` from 6. |

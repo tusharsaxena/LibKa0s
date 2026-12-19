@@ -10,7 +10,10 @@
 -- are the library's own hot path: no host can bracket the builds from outside, and every consumer that
 -- reads a creature lookup (Item Search's NPC Search, TradeCraft through LibKa0s#144) pays them once a
 -- session. And LibKa0s-Verdict-1.0's gear judge through the Pawn adapter (LibKa0s#152), whose rows
--- and failures are described where they are built, below.
+-- and failures are described where they are built, below. And LibKa0s-IconBrowser-1.0's browser over
+-- a large invented icon list (X-10 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS,
+-- PL-LK-X2): its first open, the Game icons tab, and a burst of keys in its search box, as `budget:`
+-- lines through the kit's perf_budget.lua (described where they run, below).
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -30,6 +33,8 @@
 --   * STEP: a stepped build whose largest step ran past twice the 5 ms step budget (the owner's frame
 --     budget of 2026-12-19; the factor is Item Search's, `npcIndexStep`). Wall clock varies by
 --     machine, so the factor is the slack; the ms is printed for orientation.
+--   * BUDGET: an IconBrowser `budget:` check over its ms (at the kit's factor), its bytes or its
+--     exact search count (perf_budget.lua's lines, below the table).
 -- Raise a ceiling only with its reason in a comment beside it, never bare.
 
 local Loader     = dofile("tests/_kit/loader.lua")
@@ -318,6 +323,97 @@ end
 verdictScenario("verdict.judgeGear", false)
 verdictScenario("verdict.judgeGear.noTree", true)
 
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-IconBrowser-1.0's browser (PL-LK-X2, X-10 of the perf bundle's 01_AUDIT.md)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, through the kit's frame-budget helper (testkit/perf_budget.lua), one `budget:`
+-- line a check, over a fresh browser on tests/fixture_icon_browser.lua's bench with ICON_COUNT
+-- invented game icon ids (the client's macro lists hold tens of thousands; none of these is one):
+--   iconBrowser.firstOpen    the first Open after a build: the window, the toolbar, the search box,
+--                            the grid, on the first tab (an `open`, 50 ms). `frames` counts the
+--                            frames CreateFrame made.
+--   iconBrowser.gameTab      the Game icons tab shown the first time: its list read and drawn, and
+--                            the search text warm armed, not run (a `transition`, 16 ms).
+--   iconBrowser.searchWarm   the search text warm the tab arms (Sources.WarmSearch), run a 5 ms step
+--                            at a time to the end, as LibKa0s-Stepper-1.0 runs it (a `step`).
+--   iconBrowser.searchBurst  SEARCH_KEYS keys typed into the search box once the warm is done, then
+--                            the box's debounce runs out (a `repaint`, 16 ms). `searches` is
+--                            Sources.Search's calls: one for the burst, exactly.
+--   iconBrowser.searchPerKey the same keys applied one SetSearch a key, what minor 5's box did, for
+--                            the before figure (a `repaint`; its `searches` is one a key).
+-- The ms is wall clock on a mock client, judged at the kit's factor; the frame, step and search
+-- counts are exact. Byte ceilings: PL-LK-X2's figures (2026-12-19, the same to the byte over three
+-- runs) plus some 10%; the warm's steps, 6 or 7 at 5 ms (where a step ends follows the clock), 12.
+-- Measured at PL-LK-X2 on the same bench before the warm (one run, orientation): the first search's
+-- burst built every icon's text in its own frame, 32-34 ms and 3.9 MB, and minor 5's box, a search a
+-- key, 42-45 ms and 5.7 MB for the four keys.
+
+local PB = dofile("tests/_kit/perf_budget.lua")
+local FIB = dofile("tests/fixture_icon_browser.lua")
+local ICON_COUNT, ICON_ITEMS, SEARCH_KEYS = 40000, 10000, { "7", "71", "712", "7123" }
+local IB_CEILINGS = {
+  firstOpen = 1670000, gameTab = 8270000, searchWarm = 4300000, searchBurst = 18100, searchPerKey = 1970000,
+}
+
+--- A fresh client and an unopened browser with ICON_COUNT game icons, and the counters' reads.
+local function iconBench()
+  local m, IB, helpers = FIB.env()
+  -- Both kinds answer, as both do in the client: a kind that answers none leaves the merged list
+  -- unkept, so every fill would build it again and every search would start cold.
+  FIB.spells(m, FIB.range(7000000, ICON_COUNT - ICON_ITEMS), FIB.range(8000000, ICON_ITEMS))
+  m.debugprofilestop = function() return os.clock() * 1000 end
+  local made, create = 0, m.CreateFrame
+  m.CreateFrame = function(...) made = made + 1; return create(...) end
+  local Src = IB.Sources
+  local searches, search = 0, Src.Search
+  Src.Search = function(...) searches = searches + 1; return search(...) end
+  local B = FIB.browserOf(m, IB, helpers)
+  local req = { owner = "perf", onChoose = function() end }
+  return { m = m, B = B, Src = Src, req = req, frames = function() return made end,
+    searches = function() return searches end }
+end
+
+local IBB = PB.new()
+do
+  local bench
+  local function count(name) return function() return bench and bench[name]() or 0 end end
+  local function onGame()
+    bench = iconBench()
+    bench.B:Open(bench.req)
+    bench.B:SetTab("game")
+  end
+  local function warmed()
+    onGame()
+    local B = bench.B
+    local n = 0
+    while not bench.Src.WarmSearch(B.all, B.byKey.game, 5) do
+      n = n + 1
+      if n > 10000 then fail("the search text warm never finished") end
+    end
+  end
+  IBB:open("iconBrowser.firstOpen", function() bench.B:Open(bench.req) end, {
+    iters = 3, setup = function() bench = iconBench() end, counters = { frames = count("frames") },
+    ceilings = { bytes = IB_CEILINGS.firstOpen } })
+  IBB:transition("iconBrowser.gameTab", function() bench.B:SetTab("game") end, {
+    iters = 3, setup = function() bench = iconBench(); bench.B:Open(bench.req) end,
+    ceilings = { bytes = IB_CEILINGS.gameTab } })
+  IBB:stepped("iconBrowser.searchWarm", function(budget)
+    return bench.Src.WarmSearch(bench.B.all, bench.B.byKey.game, budget)
+  end, { start = onGame, ceilings = { bytes = IB_CEILINGS.searchWarm, steps = 12 } })
+  IBB:repaint("iconBrowser.searchBurst", function()
+    local box = bench.B:Widgets().search
+    for _, t in ipairs(SEARCH_KEYS) do FIB.typeIn(box, t) end
+    bench.m.__fireTimers()
+    if bench.B:State().search ~= SEARCH_KEYS[#SEARCH_KEYS] then fail("the burst's search did not land") end
+  end, { iters = 3, setup = warmed, counters = { searches = count("searches") },
+    exact = { searches = 1 }, ceilings = { bytes = IB_CEILINGS.searchBurst } })
+  IBB:repaint("iconBrowser.searchPerKey", function()
+    for _, t in ipairs(SEARCH_KEYS) do bench.B:SetSearch(t) end
+  end, { iters = 3, setup = warmed, counters = { searches = count("searches") },
+    exact = { searches = #SEARCH_KEYS }, ceilings = { bytes = IB_CEILINGS.searchPerKey } })
+end
+
 -- The ceilings, in bytes a build, gross with the collector stopped (see the header). Each is the
 -- figure measured when it was set plus some 2%. Set by LibKa0s#147 (PL-LK-147, 2026-12-19), Lua 5.1,
 -- over five runs: the one-go figures were the same to the byte in all five; the stepped build's moved
@@ -392,6 +488,7 @@ for _, v in ipairs(verdictWorn) do
       v.name, v.perItem, VERDICT_WORN_CEILING))
   end
 end
+over = over + IBB:finish(true)
 if largestStep > STEP_BUDGET * STEP_FACTOR then
   breach(("a stepped index build ran a %.3f ms step, past %d times its %d ms budget"):format(
     largestStep, STEP_FACTOR, STEP_BUDGET))

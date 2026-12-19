@@ -1,5 +1,6 @@
 -- LibKa0s-Widgets-1.0 — WidgetsSearchBox: the flat filter-bar search box (`lib.SearchBox`) and,
--- from minor 1, its clear mark: an "x" inside the right edge while the box holds text.
+-- from minor 1, its clear mark (an "x" inside the right edge while the box holds text) and its
+-- typing debounce (`opts.debounce`).
 --
 -- ── WHY IT IS A FILE OF ITS OWN AND NOT MORE OF Widgets.lua ──────────────────────────────────
 --
@@ -44,6 +45,35 @@
 -- The mark's three scripts (OnClick, OnEnter, OnLeave) are the constructor's, like the box's five:
 -- a host extends them with HookScript and never SetScripts them.
 --
+-- `opts.clear = true` keeps the mark on a `panel` box: a companion window opened over a settings
+-- page (LibKa0s-IconBrowser-1.0's browser) wears the page's scope and is still a window.
+--
+-- ── THE TYPING DEBOUNCE (minor 1, X-2 of the same bundle's 01_AUDIT.md, PL-LK-X2) ────────────
+--
+-- The audit measured hosts repainting their whole list on every keystroke (DropWatcher 13-69 ms a
+-- key, LootHistory 23-37 ms, ItemSearch's query), and BankLedger rolling its own 0.2 s timer. So the
+-- box coalesces typing for every host at once:
+--
+--   TYPED        OnTextChanged with `userInput` true (the player's key) arms one timer,
+--                `opts.debounce` seconds (default SEARCH_BOX.DEBOUNCE, 0.15); each key re-arms it.
+--                When it runs, `opts.onChange(text, box)` gets the text the box holds THEN, once.
+--                The hint and the clear mark follow every key at once: they cost nothing.
+--   AT ONCE      Enter (before the box lets go of the keys, so a host's Enter hook reads the
+--                applied search), the clear mark, and any change that is not typing: a host's
+--                SetText (`userInput` false in the client) or a script call with no argument. Each
+--                drops a pending change first, so nothing runs twice and nothing stale runs later.
+--   FLUSH        `lib.SearchFlush(box)` runs a pending change now (a host that redraws the box
+--                from its own state, or switches what the box filters, calls it first).
+--   IMMEDIATE    `opts.debounce = 0` (or negative) is minor 1's box before this: onChange on every
+--                key. So is a client with no C_Timer.
+--
+-- A host that kept its own timer behind onChange (BankLedger's 0.2 s `ScheduleApplyFilter`) can
+-- drop it, or pass `debounce = 0` to keep exactly its own. A host HOOK on OnTextChanged still runs
+-- on every key: the debounce is onChange's, not the script's.
+--
+-- The timer is a generation stamp under C_Timer.After (read at call time), not a handle: no
+-- Cancel is needed on either client, and a superseded timer finds its stamp moved and does nothing.
+--
 -- Depends on LibStub, on the Widgets shell and on LibKa0s-Core-1.0, with the shell's attach floor.
 
 local lib = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
@@ -55,7 +85,9 @@ if not core or (core.MINOR or 0) < NEEDS_CORE or type(lib.__dropdownKit) ~= "tab
 
 local SEARCH_MINOR = 1
 -- Minor 1 (PL-LK-148 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS, LibKa0s#148): the
--- search box moved here unchanged from Widgets.lua (its minor 34), and the clear mark.
+-- search box moved here unchanged from Widgets.lua (its minor 34), and the clear mark. Unreleased
+-- when PL-LK-X2 of the same bundle added the typing debounce, `lib.SearchFlush` and `clear = true`
+-- on a panel box, so they are minor 1 too.
 -- Paired on the SHELL's minor as well as this file's own, as WidgetsDropdown.lua is.
 if lib.__searchMinor and lib.__searchMinor >= SEARCH_MINOR
   and lib.__searchShellMinor == lib.MINOR then return end
@@ -83,6 +115,9 @@ local SEARCH_INSET, SEARCH_INSET_ICON = 6, 21
 -- and bottom edges, as the magnifier sits 4.5 px off them.
 local CLEAR_SIZE, CLEAR_ART, CLEAR_X = 14, 10, 3
 local SEARCH_INSET_CLEAR = CLEAR_X + CLEAR_SIZE + 3
+-- The typing debounce's default, in seconds (THE TYPING DEBOUNCE above): the Autocomplete's own
+-- (AUTOCOMPLETE.DEBOUNCE), so a list hanging under the box settles with it.
+local DEBOUNCE = 0.15
 -- The owner-less face: a plain ASCII "x". Not Core's multiplication sign, which tests/test_prose.lua
 -- ratifies in Core.lua alone: a non-ASCII byte that reaches a player is the one gate it would need.
 local CLEAR_GLYPH = "x"
@@ -91,7 +126,7 @@ local CLEAR_GLYPH = "x"
 --- own insets rather than copying them. Writing to this table moves nothing.
 lib.SEARCH_BOX = { HEIGHT = SKIN.height, INSET = SEARCH_INSET, INSET_ICON = SEARCH_INSET_ICON,
                    INSET_CLEAR = SEARCH_INSET_CLEAR, CLEAR_SIZE = CLEAR_SIZE, CLEAR_ART = CLEAR_ART,
-                   CLEAR_X = CLEAR_X }
+                   CLEAR_X = CLEAR_X, DEBOUNCE = DEBOUNCE }
 
 --- The box's own words, keyed for a host override (rawget, as every library string).
 lib.SEARCH_STRINGS = { CLEAR_TIP = "Clear" }
@@ -197,9 +232,10 @@ local function clearBox(box)
   if type(box.SetFocus) == "function" then box:SetFocus() end
 end
 
---- Build the clear mark on `box` (hidden), unless `opts` says it is a settings box or opts out.
+--- Build the clear mark on `box` (hidden), unless `opts` opts out, or says it is a settings box
+--- and does not ask for the mark anyway (`clear = true`).
 local function buildClear(box, opts)
-  if opts.panel == true or opts.clear == false then return end
+  if opts.clear == false or (opts.panel == true and opts.clear ~= true) then return end
   local b = CreateFrame("Button", nil, box)
   b:SetSize(CLEAR_SIZE, CLEAR_SIZE)
   b:SetPoint("RIGHT", box, "RIGHT", -CLEAR_X, 0)
@@ -217,10 +253,70 @@ local function buildClear(box, opts)
   box.clear = b
 end
 
+-- ── the typing debounce (minor 1) ────────────────────────────────────────────────────────────
+
+--- The debounce `opts` asks for, in seconds: a number as given (0 or less is immediate), else the
+--- default.
+local function debounceOf(opts)
+  local d = opts.debounce
+  if type(d) ~= "number" or d ~= d then return DEBOUNCE end
+  return d > 0 and d or 0
+end
+
+--- Run `box`'s change now, with the text it holds now, and drop any pending one.
+local function fireChange(box)
+  box.__searchSeq = (box.__searchSeq or 0) + 1
+  box.__searchPending = nil
+  local onChange = box.__searchOnChange
+  if onChange then onChange(searchText(box), box) end
+end
+
+--- One change: typed text waits for the debounce (re-armed by each key), anything else runs now.
+local function change(box, userInput)
+  local delay, timers = box.__searchDebounce, C_Timer
+  if userInput ~= true or delay <= 0 or type(timers) ~= "table" or type(timers.After) ~= "function" then
+    return fireChange(box)
+  end
+  local seq = (box.__searchSeq or 0) + 1
+  box.__searchSeq, box.__searchPending = seq, true
+  timers.After(delay, function()
+    if box.__searchSeq == seq then fireChange(box) end
+  end)
+end
+
+--- Run `box`'s pending typed change now (THE TYPING DEBOUNCE). Answers true when one ran, false
+--- when none was waiting or `box` is not a search box.
+--- @param box table  a box `lib.SearchBox` built
+--- @return boolean
+function lib.SearchFlush(box)
+  if type(box) ~= "table" or not box.__searchPending then return false end
+  fireChange(box)
+  return true
+end
+
+--- The box's typing: the hint and the mark follow every key, `opts.onChange` the debounce; Enter
+--- applies a waiting change before the box lets go of the keys.
+local function wireChange(box, opts)
+  box.__searchOnChange = type(opts.onChange) == "function" and opts.onChange or nil
+  box.__searchDebounce = debounceOf(opts)
+  box:SetScript("OnTextChanged", function(self, userInput)
+    self.__changed = true
+    local text = searchText(self)
+    self.hint:SetShown(text == "")
+    syncClear(self, text)
+    change(self, userInput)
+  end)
+  box:SetScript("OnEnterPressed", function(self)
+    lib.SearchFlush(self)
+    self:ClearFocus()
+  end)
+end
+
 --- Build the flat filter-bar search box. A host EXTENDS it with HookScript and never SetScripts the
 --- five scripts below, which this constructor sets: OnTextChanged (the hint, the clear mark, then
---- `opts.onChange`), OnEscapePressed and OnEnterPressed (ClearFocus), OnEditFocusGained (the gold
---- line) and OnEditFocusLost (the gray line); nor the clear mark's three (THE CLEAR MARK above).
+--- `opts.onChange`, debounced while typed), OnEscapePressed (ClearFocus) and OnEnterPressed (a
+--- pending change, then ClearFocus), OnEditFocusGained (the gold line) and OnEditFocusLost (the gray
+--- line); nor the clear mark's three (THE CLEAR MARK above).
 --- There are no setters: the host rewrites `box.hint:SetText` directly, and
 --- `lib.Autocomplete(box, ...)` composes after construction. The magnifier's art is HOST-PASSED, a
 --- resolved path or a fileID, because the shell cannot call Media; a host that passes one declares
@@ -231,12 +327,16 @@ end
 --- @param width number|nil   the box's width; nil sets none, for a host that anchors both edges
 --- @param opts table|nil     { hint = string|nil, icon = path|fileID|nil,
 ---                             onChange = function(text, box)|nil, owner = string|nil,
----                             panel = boolean|nil, clear = boolean|nil, clearTip = string|nil };
+---                             panel = boolean|nil, clear = boolean|nil, clearTip = string|nil,
+---                             debounce = number|nil };
 ---                             `owner` (minor 16) is a registered skin owner: the box, its hint, its
 ---                             focus line, its icon and its clear mark wear that owner's skin;
 ---                             `panel` (minor 17), true for a box on the owner's settings page (THE
 ---                             SCOPE SWITCHES), which also draws no clear mark; `clear = false`
----                             (WidgetsSearchBox 1) draws none; `clearTip` replaces "Clear"
+---                             (WidgetsSearchBox 1) draws none, `clear = true` draws one even
+---                             with `panel`; `clearTip` replaces "Clear"; `debounce` (WidgetsSearchBox
+---                             1) is the seconds typed text waits before onChange, default
+---                             SEARCH_BOX.DEBOUNCE, 0 for every key (THE TYPING DEBOUNCE)
 --- @return table  the EditBox, with `box.hint` (FontString), `box.icon` (Texture or nil) and
 ---                `box.clear` (the clear mark's Button, or nil where there is none)
 function lib.SearchBox(parent, width, opts)
@@ -276,16 +376,8 @@ function lib.SearchBox(parent, width, opts)
   box.hint = hint
   buildClear(box, opts)
 
-  local onChange = opts.onChange
-  box:SetScript("OnTextChanged", function(self)
-    self.__changed = true
-    local text = searchText(self)
-    self.hint:SetShown(text == "")
-    syncClear(self, text)
-    if onChange then onChange(text, self) end
-  end)
+  wireChange(box, opts)
   box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-  box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
   box:SetScript("OnEditFocusGained", function(self) paintSearchBorder(self, SKIN.focus) end)
   box:SetScript("OnEditFocusLost", function(self) paintSearchBorder(self, SKIN.line) end)
   hint:SetShown(searchText(box) == "")
