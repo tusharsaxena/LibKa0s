@@ -50,7 +50,9 @@ if not lib then return end
 local DIAG_MINOR = 18
 -- Minor 18 (PL-LK-149 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS, LibKa0s#149): the
 -- identity header names LibKa0s-Stepper-1.0 among the running majors, directly after Lifecycle. No
--- member change.
+-- member change. Also in 18 (PL-LK-150, LibKa0s#150): once a host asked LibKa0s-ForeverDB-1.0's load
+-- scheduler for a moment, or a load was made, the ForeverDB line is followed by its LoadLine() (the
+-- moment, and each load's ms and MB), which loads nothing.
 -- Minor 16 (Ka0s TradeCraft's plan, Task 0b): the identity header names LibKa0s-Recipes-1.0 among the
 -- running majors, directly after ForeverDB. No member change.
 -- Minor 15 (LibKa0s#124, LK-124B of Ka0sAddonsCommonTasks docs/2026-11-30-LIBKA0S_ISSUES_112_125): the
@@ -330,6 +332,12 @@ local function foreverDB(out)
     if type(s[key]) == "string" then parts[#parts + 1] = key .. "=" .. s[key] end
   end
   out:add(TAG, "%s", table.concat(parts, " "))
+  -- The load scheduler's line (ForeverDBLoad.lua), only once there is something to say.
+  if type(F.LoadStats) ~= "function" or type(F.LoadLine) ~= "function" then return end
+  local st = F.LoadStats()
+  if type(st) == "table" and (next(st.requests or {}) ~= nil or st.base or st.full) then
+    out:add(TAG, "%s", F.LoadLine())
+  end
 end
 
 local function identity(out, D, d)

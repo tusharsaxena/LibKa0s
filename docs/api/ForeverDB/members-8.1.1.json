@@ -1,10 +1,11 @@
 {
   "major": "LibKa0s-ForeverDB-1.0",
-  "versionKey": "8.1",
+  "versionKey": "8.1.1",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "ForeverDB", "minor": 8 },
-    { "file": "ForeverDBCreatures", "minor": 1 }
+    { "file": "ForeverDBCreatures", "minor": 1 },
+    { "file": "ForeverDBLoad", "minor": 1 }
   ],
   "members": [
     { "name": "Available", "kind": "function" },
@@ -17,7 +18,11 @@
     { "name": "ItemPrice", "kind": "function" },
     { "name": "ItemSources", "kind": "function" },
     { "name": "ItemVendors", "kind": "function" },
+    { "name": "LOAD_DELAY", "kind": "number" },
     { "name": "LoadFull", "kind": "function" },
+    { "name": "LoadLine", "kind": "function" },
+    { "name": "LoadMoment", "kind": "function" },
+    { "name": "LoadStats", "kind": "function" },
     { "name": "Meta", "kind": "function" },
     { "name": "Money", "kind": "function" },
     { "name": "NPC", "kind": "function" },
@@ -30,7 +35,9 @@
     { "name": "QuestsOf", "kind": "function" },
     { "name": "QuestsSourcingItem", "kind": "function" },
     { "name": "Rare", "kind": "function" },
+    { "name": "RequestLoad", "kind": "function" },
     { "name": "RewardFrom", "kind": "function" },
+    { "name": "ScheduleLoad", "kind": "function" },
     { "name": "SearchItems", "kind": "function" },
     { "name": "SearchNPCs", "kind": "function" },
     { "name": "SearchQuests", "kind": "function" },

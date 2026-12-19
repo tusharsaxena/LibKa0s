@@ -930,8 +930,9 @@ data addon, which a host lists under `## OptionalDeps`, never `## Dependencies`.
 answers `ok, reason`: `"client"` off Forever, `"missing"`, the client's load reason, `"reshaped"`,
 and from v1.129.0 `"combat"`, which means "ask again after combat", never "absent for the session".
 The first call it does not refuse is the one `LoadAddOn` of the session. Lookups never call `LoadFull`, and
-`Status().sources` says whether the base or the full data answered. Delete any private copy of the
-Forever data.
+`Status().sources` says whether the base or the full data answered. From v1.137.0 a host asks the
+load scheduler for the moment (`ScheduleLoad`, idle by default; `RequestLoad` from a hover, key or
+window) rather than loading on first use. Delete any private copy of the Forever data.
 
 **`LibKa0s-Verdict-1.0` (v1.119.0).** The upgrade verdict engine. The kernel is pure and names the
 client per call: `Evaluate(facts, candidate, opts)`, beside `Equippability`, `ItemVerdict`, the
@@ -1011,6 +1012,7 @@ index above.
 | Widgets | `W.SearchBox`'s clear mark (`box.clear`, `WidgetsSearchBox` 1): an "x" inside the right edge while the box holds text, a click clears it through the box's own `OnTextChanged` and gives it the keys; none with `panel = true`; `clear = false` opts out | v1.137.0 | a host clear button or "x" beside or inside its search box (the owner's ruling: the mark replaces it) |
 | Widgets | `W.LoadingState(parent, { owner, text, anchor })` with `ls:Show(text)` / `ls:Hide()`: a pane's or a list's "Loading..." line over the parent while the host waits on a load or a stepped build, hidden by the repaint that has the data | v1.137.0 | a host "Loading..." or "Reading ..." note, or an empty view while a load runs |
 | DebugLog | `D:OpenTimer(label, "open" \| "transition")` with `t:Mark(part)` and `t:Done()`, `D:WatchLongFrames(true)`, and `{ "timing", D.TimingSection }` among the diagnostics sections: one TIMING line per open or transition with its parts, heap and budget, the long frames with the host's last work, and the per-label counts in the report | v1.137.0 | a host timing module (Ka0s Item Search's `core/DebugTiming.lua`) or hand-written `debugprofilestop` brackets around a window open |
+| ForeverDB | The load scheduler (`ForeverDBLoad.lua` 1): `F.ScheduleLoad{ host, moment = "idle" \| "use" \| "never", full, delay }` at `OnEnable` from the host's setting (idle, the default: a few seconds after login, out of combat, once a session across every host), `F.RequestLoad{ host, full, onDone }` where a hover, key or window finds the base (or Full) not loaded, and `F.LoadLine()` in the diagnostics (the library's report prints it already) | v1.137.0 | a host `C_AddOns.LoadAddOn` of ForeverDB or ForeverDB_Full, a host combat deferral or next-frame load, a load on a hover's or a window's first open, a host-measured load cost |
 | Core | `MakeResizable(frame, { isLocked = fn })` (or in `W.Footer`'s `opts.resize`), with `grip:Sync()` or `Core.SyncResizeGrips(owner)` from the lock's reaction: a locked window hides its resize grip and refuses a press; `W.Fold` keeps it hidden on expand and `W.Footer` closes its corner | v1.135.0 | host `SetShown` writers on the grip, a `gripShown` that mirrors the lock, a `canResize` used as the only lock |
 | Core | A host `skin` table with `skinBands` in `ApplySkin` | v1.108.0 | a host repaint of a window's bands |
 | Options | `O.IconChooser`, its lease and its stored pick | v1.123.0 | a host icon row and its browser wiring |

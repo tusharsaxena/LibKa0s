@@ -69,7 +69,7 @@ the file you need:
 | `LibKa0s-Schema-1.0` | `<Schema>` | `LibStub("LibKa0s-Schema-1.0").MODULES` |
 | `LibKa0s-Pool-1.0` | `<Pool>` | `LibStub("LibKa0s-Pool-1.0").MODULES` |
 | `LibKa0s-Item-1.0` | `<Item>` | `LibStub("LibKa0s-Item-1.0").MODULES` |
-| `LibKa0s-ForeverDB-1.0` | `<ForeverDB>.<ForeverDBCreatures>` (one number through 6) | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` |
+| `LibKa0s-ForeverDB-1.0` | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>` (one number through 6, two at 7.1) | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` |
 | `LibKa0s-Verdict-1.0` | `<Verdict>.<VerdictConstants>.<VerdictClassData>.<VerdictTierTokens>.<VerdictEvaluate>.<VerdictReads>.<VerdictCollect>.<VerdictFacts>.<VerdictScore>.<VerdictGear>.<VerdictSettings>` | `LibStub("LibKa0s-Verdict-1.0").MODULES` |
 | `LibKa0s-Glow-1.0` | `<Glow>` | `LibStub("LibKa0s-Glow-1.0").MODULES` |
 | `LibKa0s-Toast-1.0` | `<Toast>` | `LibStub("LibKa0s-Toast-1.0").MODULES` |
@@ -234,7 +234,7 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [8.1](./ForeverDB/version-8.1-docs.md) | **`ForeverDB.lua` 8** (`vendorInfo`'s `limited`, `stock` and the new `restock` from `vlim` alone; the purchase stack, `vendx`'s `s` else `vp`'s second field, as the new `stack`; no member moves; LibKa0s#146) · `ForeverDBCreatures.lua` 1 | v1.137.0 | **Current** |
+| [8.1.1](./ForeverDB/version-8.1.1-docs.md) | **`ForeverDB.lua` 8** (`vendorInfo`'s `limited`, `stock` and the new `restock` from `vlim` alone; the purchase stack, `vendx`'s `s` else `vp`'s second field, as the new `stack`; LibKa0s#146; the base load measured and the stepper's frame skip after either load, LibKa0s#150) · `ForeverDBCreatures.lua` 1 · **`ForeverDBLoad.lua` 1** (new: the load scheduler `ScheduleLoad`, `RequestLoad`, `LoadMoment`, `LoadStats`, `LoadLine`, `LOAD_DELAY`; idle a few seconds after login, out of combat, once a session across hosts; LibKa0s#150) | v1.137.0 | **Current** |
 | [7.1](./ForeverDB/version-7.1-docs.md) | **`ForeverDB.lua` 7** (the private seam `__fdbKit`; `QuestsSourcingItem`, the quests whose `qx` source item is the item, `NS-FIX-5`; `ItemVendors`, an item's vendors alone, `NS-FIX-11`) · **`ForeverDBCreatures.lua` 1** (new: the creature lookups `DropsOf`, `QuestsOf`, `SearchNPCs`, `SearchQuests`, `VendorItems`, `Services`, `Rare`, `Money`, `ItemPrice`, `Trains`, `SkinsInto`, `QuestInfo`, `PrepareIndexes`, `PrepareIndexesStep`, `IndexStatus`; NPC Search, ItemSearch#10, `NS-LK-01`) | v1.136.0 | Superseded |
 | [6](./ForeverDB/version-6-docs.md) | **`ForeverDB.lua` 6** (`Available()` refuses the base load in combat with `"combat"`, never kept; no member moves; LKA-21) | v1.129.0 – v1.135.0 | Superseded |
 | [5](./ForeverDB/version-5-docs.md) | **`ForeverDB.lua` 5** (Full-aware source lookups: `ItemSources`, `SkinnedFrom`, `VendorPrice` and `VendorPriceAt` read ForeverDB_Full's uncapped rows while it is loaded; `ItemSources` gains `origin` and `vendorInfo` with `vendx`'s stock; `Status().sources`; Ka0s TradeCraft M0a) | v1.127.0 – v1.128.0 | Superseded |

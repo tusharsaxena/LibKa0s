@@ -877,6 +877,32 @@ Total.
 - foreverdb npc rows: QuestInfo reads the quest, its qx objectives and its qrw rewards
 - foreverdb npc rows: QuestInfo names creature and object objectives and skips bad entries
 
+### test_foreverdb_load.lua (23)
+
+- foreverdb load: ForeverDBLoad is minor 1, paired on the shell's minor, and loads nothing itself
+- foreverdb load: file load arms no timer and loads nothing; its frame hears only the world
+- foreverdb load: without the load file the shell's members are unchanged
+- foreverdb load: ScheduleLoad and RequestLoad refuse a descriptor with no host or a bad moment
+- foreverdb load: idle loads once, the delay after PLAYER_ENTERING_WORLD, never in the timer's frame
+- foreverdb load: a host's delay is used, and the shortest of several hosts' wins
+- foreverdb load: a host asking after the world is entered arms the idle load from then
+- foreverdb load: idle waits out combat, then loads on a frame after combat's end
+- foreverdb load: combat starting between the arm and the load frame waits too
+- foreverdb load: a second host never loads twice; the strongest moment wins
+- foreverdb load: a host asking again replaces its own moment
+- foreverdb load: an idle timer already armed is canceled when no host wants idle any more
+- foreverdb load: never fires for a host set to never, and its own requests refuse
+- foreverdb load: use arms nothing at login; a lookup still loads in its own call
+- foreverdb load: RequestLoad loads on the next safe frame and answers a frame after the load
+- foreverdb load: RequestLoad in combat waits for combat's end
+- foreverdb load: a raising callback costs neither the load nor the other callbacks
+- foreverdb load: off Forever, or with ForeverDB missing, nothing is armed
+- foreverdb load: Full through the same gate, the base in one frame and Full in a later one
+- foreverdb load: a host's Full moment of idle loads Full on a frame after the idle base
+- foreverdb load: each load's ms and MB are kept, and the diagnostics line says them
+- foreverdb load: a base another addon loaded reads as such, with no cost
+- foreverdb load: the diagnostics report prints the load line once a host asked
+
 ### test_fdb_large_fixture.lua (5)
 
 - fdb large fixture: the full size is ForeverDB's order, 185,000 drop pairs
@@ -7580,6 +7606,7 @@ Total.
 | test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_creatures_step.lua | 13 |
 | test_foreverdb_npc_rows.lua | 14 |
+| test_foreverdb_load.lua | 23 |
 | test_fdb_large_fixture.lua | 5 |
 | test_recipes.lua | 11 |
 | test_verdict.lua | 8 |
@@ -7867,4 +7894,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6573** |
+| **Total** | **6596** |

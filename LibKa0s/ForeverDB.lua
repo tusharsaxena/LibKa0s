@@ -29,7 +29,10 @@
 -- QuestsSourcingItem, the quests whose `qx` source item (position 18) is the item, and ItemVendors,
 -- an item's vendors alone, which reads none of the drop tables (NS-FIX-11, LibKa0s#151). Minor 8
 -- (LibKa0s#146) reads vendorInfo's limit from `vlim` alone and adds its `stack` and `restock`: minors
--- 5 to 7 took `vendx`'s `s`, the purchase stack, for a stock limit.
+-- 5 to 7 took `vendx`'s `s`, the purchase stack, for a stock limit. Minor 8 also (LibKa0s#150) measures
+-- the base load as LoadFull measures Full's, raises LibKa0s-Stepper-1.0's frame skip after either
+-- load, and publishes both costs to ForeverDBLoad.lua, the load scheduler, a secondary file on this
+-- major: when the load happens is that file's, how it happens stays here.
 --
 -- ForeverDB is an OPTIONAL runtime dependency. A host lists it in `## OptionalDeps` (and MAY list it
 -- under `.pkgmeta`'s `optional-dependencies`), never in `## Dependencies`: no player needs it
@@ -44,8 +47,11 @@
 --      when a host calls LoadFull(), its one caller of C_AddOns.LoadAddOn("ForeverDB_Full"). Neither
 --      load runs in combat: each refuses with "combat", not kept, so a later call tries again
 --      (Available() from minor 6, LKA-21; LoadFull() since minor 4). Nothing loads at file load
---      or at login. IsLoaded(), Status() and FullStatus()
---      never load: they are the diagnostics' reads.
+--      or at login on this file's account: a host that wants the load at a moment the player
+--      cannot feel asks ForeverDBLoad.lua's scheduler (ScheduleLoad, RequestLoad; LibKa0s#150),
+--      which calls these two and never LoadAddOn. Every load this file makes is measured and
+--      raises the stepper's frame skip, so no stepped work lands in the load's frame. IsLoaded(),
+--      Status() and FullStatus() never load: they are the diagnostics' reads.
 --   2. WoW Forever only. "Is this WoW Forever" is answered by LibKa0s-Compat-1.0's IsForever,
 --      looked up at call time (clients-§3); without Compat the answer is "not Forever". On any other
 --      client every lookup answers nil and Available() answers false, "client".
@@ -141,6 +147,7 @@ end
 
 local cached   -- { ok, reason } once Available() has answered; cleared only by __reset
 local fullCached, fullCost   -- LoadFull()'s kept { ok, reason } and its measured { kb, ms } (minor 4)
+local baseCost   -- the base load's measured { kb, ms, via } when this library made it (minor 8)
 -- The session indexes (minor 2), each built on its first use from the table it names and kept with
 -- that table, so a database the client swapped in is indexed afresh: `nameIndex` for SearchItems
 -- ({ src = item, ids, names, lens }), `questIndex` for QuestsForItem ({ src = qx, byItem }).
@@ -156,6 +163,25 @@ local function inCombat()
   return type(combat) == "function" and combat() and true or false
 end
 
+-- The clock, when the client has one: debugprofilestop() read bare at call time.
+local function clockNow()
+  local clock = debugprofilestop
+  return type(clock) == "function" and clock() or nil
+end
+
+-- After a load this file made: no stepped work in this frame (LibKa0s-Stepper-1.0, read at call
+-- time; absent, nothing to tell), since the load is most of it (minor 8, LibKa0s#150).
+local function skipFrame()
+  local S = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+  if type(S) == "table" and type(S.SkipFrame) == "function" then S.SkipFrame() end
+end
+
+-- What asked for a load, for its cost record: the scheduler sets `lib.__loadVia` ("idle" or "use")
+-- around its call; anything else is a lookup's own first call.
+local function via()
+  return str(lib.__loadVia) or "lookup"
+end
+
 local function evaluate()
   if not isForever() then return false, "client" end
   local A = addons()
@@ -163,8 +189,12 @@ local function evaluate()
   if not loadedNow(A) then
     if not A.LoadAddOn then return false, "missing" end
     if inCombat() then return false, "combat" end
+    local kb0, t0 = collectgarbage("count"), clockNow()
     local loaded, reason = A.LoadAddOn(ADDON)
+    skipFrame()
     if not loaded then return false, str(reason) or "failed" end
+    local t1 = t0 and clockNow()
+    baseCost = { kb = math.max(0, collectgarbage("count") - kb0), ms = t1 and t1 - t0 or nil, via = via() }
   end
   if type(ForeverDB) ~= "table" then return false, "reshaped" end
   return true, nil
@@ -230,11 +260,13 @@ end
 
 --- Forget the cached answer and the session indexes, so the next Available() asks again. For
 --- tests; a host never calls it. From minor 7 it also runs `lib.__resetCreatures` when the creature
---- lookups' file set one, so one call forgets that file's indexes too.
+--- lookups' file set one, so one call forgets that file's indexes too; from minor 8 the base load's
+--- cost and `lib.__resetLoad`, the scheduler's state (ForeverDBLoad.lua).
 function lib.__reset()
-  cached, nameIndex, questIndex = nil, nil, nil
+  cached, nameIndex, questIndex, baseCost = nil, nil, nil, nil
   fullCached, fullCost, geoIndex, spwMemo = nil, nil, nil, nil
   if type(lib.__resetCreatures) == "function" then lib.__resetCreatures() end
+  if type(lib.__resetLoad) == "function" then lib.__resetLoad() end
 end
 
 -- -- the database ---------------------------------------------------------------------------------
@@ -1181,13 +1213,12 @@ end
 
 --- The one load of ForeverDB_Full, measured: `ok, reason`.
 local function loadFull(A)
-  local kb0 = collectgarbage("count")
-  local clock = debugprofilestop
-  local t0 = type(clock) == "function" and clock() or nil
+  local kb0, t0 = collectgarbage("count"), clockNow()
   local loaded, reason = A.LoadAddOn(FULL)
+  skipFrame()
   if not loaded then return false, str(reason) or "failed" end
-  local ms = t0 and clock() - t0 or nil
-  fullCost = { kb = math.max(0, collectgarbage("count") - kb0), ms = ms }
+  local t1 = t0 and clockNow()
+  fullCost = { kb = math.max(0, collectgarbage("count") - kb0), ms = t1 and t1 - t0 or nil, via = via() }
   if type(ForeverDBFull) ~= "table" then return false, "reshaped" end
   return true, nil
 end
@@ -1235,7 +1266,8 @@ end
 -- ForeverDB knows about a creature (NPC Search, ItemSearch#10). It reads ForeverDB through these
 -- readers rather than through the global, so every rule above holds there too and the positions of
 -- the tables this file reads are named once, here. Private: not a member a host calls, and not in
--- the member manifest. `QX` names the `qx` positions; 1 to 4, 10 and 18 are read above, 8
+-- the member manifest. From minor 8 the load scheduler (ForeverDBLoad.lua) reads it too: `loadCosts`
+-- answers the base's and Full's measured `{ kb, ms, via }` (the live records; the reader copies). `QX` names the `qx` positions; 1 to 4, 10 and 18 are read above, 8
 -- (creature objectives) and 9 (object objectives) by the creature lookups.
 
 --- Available()'s answer when asking would load nothing: the kept answer, else `false, "client"` off
@@ -1257,6 +1289,6 @@ lib.__fdbKit = {
   sourceRow = sourceRow, vendorEntry = vendorEntry, priceFrom = priceFrom, eachPair = eachPair,
   byChance = byChance, actors = actors, preQuests = preQuests, questIndexFor = questIndexFor,
   matches = matches, searchLimit = searchLimit, SEARCH_MIN = SEARCH_MIN, availableNow = availableNow,
-  CHANCE_SCALE = CHANCE_SCALE,
+  CHANCE_SCALE = CHANCE_SCALE, loadCosts = function() return baseCost, fullCost end,
   QX = { RACES = 1, CLASSES = 2, CREATURES = 8, OBJECTS = 9, ITEMS = OBJECTIVES },
 }

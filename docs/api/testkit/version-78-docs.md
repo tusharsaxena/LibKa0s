@@ -24,7 +24,7 @@ handle, and no fixture row changes.
 
 ### The ForeverDB fake names the purchase stack (`mock_foreverdb.lua`, LibKa0s#146)
 
-LibKa0s-ForeverDB-1.0 version 8.1 (v1.137.0, [its document](../ForeverDB/version-8.1-docs.md)) reads
+LibKa0s-ForeverDB-1.0 version 8.1 (v1.137.0, [its document](../ForeverDB/version-8.1.1-docs.md)) reads
 `vendorInfo`'s limit from `vlim[npc][item] = { count, restockSeconds }` alone and exposes
 `vendx[npc][item].s`, else `vp[npc][item][2]`, as `stack`. The fake's comments said otherwise:
 `vendx`'s shape read `{ p = price, s = stock }` (twice), `vp`'s `{ price, seen }`, and the header and

@@ -76,7 +76,9 @@ end
 -- in tests/test_foreverdb_lookups.lua; minor 8 (LibKa0s#146) adds none, it reads vendorInfo's limit
 -- from vlim (tests/test_foreverdb_lookups.lua too);
 -- the creature lookups' members (DropsOf through VendorItems below) are ForeverDBCreatures.lua's,
--- minor 1, and tests/test_foreverdb_creatures.lua covers them.
+-- minor 1, and tests/test_foreverdb_creatures.lua covers them; the load scheduler's (LOAD_DELAY,
+-- LoadLine, LoadMoment, LoadStats, RequestLoad, ScheduleLoad) are ForeverDBLoad.lua's, minor 1
+-- (LibKa0s#150), in tests/test_foreverdb_load.lua.
 test("foreverdb: registers minor 8 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
   assertEqual(fdbLib.MINOR, 8)
@@ -88,9 +90,11 @@ test("foreverdb: registers minor 8 with exactly its public members", function()
   end
   assertEqual(table.concat(names, ","), "Available:function,DropsOf:function,FullCost:function,"
     .. "FullStatus:function,IndexStatus:function,IsLoaded:function,Item:function,ItemPrice:function,"
-    .. "ItemSources:function,ItemVendors:function,LoadFull:function,Meta:function,Money:function,NPC:function,"
+    .. "ItemSources:function,ItemVendors:function,LOAD_DELAY:number,LoadFull:function,LoadLine:function,"
+    .. "LoadMoment:function,LoadStats:function,Meta:function,Money:function,NPC:function,"
     .. "Object:function,PrepareIndexes:function,PrepareIndexesStep:function,Quest:function,QuestInfo:function,QuestsForItem:function,"
-    .. "QuestsOf:function,QuestsSourcingItem:function,Rare:function,RewardFrom:function,SearchItems:function,SearchNPCs:function,"
+    .. "QuestsOf:function,QuestsSourcingItem:function,Rare:function,RequestLoad:function,RewardFrom:function,"
+    .. "ScheduleLoad:function,SearchItems:function,SearchNPCs:function,"
     .. "SearchQuests:function,Services:function,SkinnedFrom:function,SkinsInto:function,Spots:function,"
     .. "StartsQuest:function,Status:function,TrainerSpells:function,Trains:function,"
     .. "VendorItems:function,VendorPrice:function,VendorPriceAt:function,WorldToMap:function")

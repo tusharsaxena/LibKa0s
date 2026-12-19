@@ -1,4 +1,4 @@
-# `LibKa0s-ForeverDB-1.0` — version 8.1
+# `LibKa0s-ForeverDB-1.0` — version 8.1.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the ForeverDB surface points here rather than restating it. It describes the
@@ -8,14 +8,14 @@
 | | |
 |---|---|
 | Major | `LibKa0s-ForeverDB-1.0` |
-| Files and minors | `ForeverDB.lua` minor **8**, `ForeverDBCreatures.lua` minor **1** |
+| Files and minors | `ForeverDB.lua` minor **8**, `ForeverDBCreatures.lua` minor **1**, `ForeverDBLoad.lua` minor **1** (new) |
 | Shipped in | v1.137.0 |
 | Status | **Current** |
 | Supersedes | [version 7.1](./version-7.1-docs.md) (v1.136.0) — `ItemSources`' and `ItemVendors`' `vendorInfo` read `vendx`'s `s`, the purchase stack, as a stock limit, so a vendor that sells an item in stacks came back `limited` with its stack size as `stock` (LibKa0s#146) |
 | Superseded by | — |
-| Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()` |
-| Version key | `<ForeverDB>.<ForeverDBCreatures>` = `8.1` |
-| Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 8, ForeverDBCreatures = 1 }` |
+| Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor (absent, nothing is held or skipped) |
+| Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>` = `8.1.1` |
+| Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 8, ForeverDBCreatures = 1, ForeverDBLoad = 1 }` |
 
 ## What changed at this version: `vendorInfo`'s limit comes from `vlim` (`PL-LK-146`, LibKa0s#146)
 
@@ -40,6 +40,25 @@ limitation; `VendorItems` (7.1) already read the fields right.
   `unlimitedVendor`) gets the right category from here; one that showed `stock` as a count shows the
   real limit.
 - **`VendorItems`** and every other member are unchanged.
+
+## What changed at this version: the load scheduler (`PL-LK-150`, LibKa0s#150)
+
+A third file on the major, **`ForeverDBLoad.lua` minor 1**, paired on the shell's minor
+(`__loadMinor`, `__loadShellMinor`) as `ForeverDBCreatures.lua` is, decides **when** ForeverDB and
+ForeverDB_Full load, for every host at once. The key gains a third number: 8.1.1. v1.137.0 is
+unreleased, so the shell stays at 8.
+
+- **New members:** `ScheduleLoad`, `RequestLoad`, `LoadMoment`, `LoadStats`, `LoadLine` and
+  `LOAD_DELAY`. See *The load scheduler*.
+- **`ForeverDB.lua` 8** measures the base load as `LoadFull()` measures Full's
+  (`collectgarbage("count")` before and after, `debugprofilestop()` when the client has it, and
+  which moment asked), and raises `LibKa0s-Stepper-1.0`'s `SkipFrame()` after either load, so no
+  stepped work lands in a load's frame. `Available()` and `LoadFull()` stay the only callers of
+  `LoadAddOn`; the scheduler calls them. `FullCost()` is unchanged.
+- **The diagnostics report** (`LibKa0s-DebugLog-1.0`'s `DebugLogDiagnostics.lua` 18) prints
+  `LoadLine()` under the `ForeverDB:` line once a host asked for a moment or a load was made.
+- **Nothing changes for a host that does not ask.** A lookup still loads in its own call; nothing
+  loads at login unless a host calls `ScheduleLoad`.
 
 ## What this major is
 
@@ -77,6 +96,12 @@ numbers below are counts and percentages only, never a row.
 | `FullStatus()` | function | 4 | `"loaded"`, `"available"`, `"missing"`, `"disabled"`, `"client"` or `"base"`. Never loads anything and never calls `Available()`. See *ForeverDB_Full*. |
 | `LoadFull()` | function | 4 | `ok, reason` (exactly two values): the one `C_AddOns.LoadAddOn("ForeverDB_Full")`. See *ForeverDB_Full*. |
 | `FullCost()` | function | 4 | A new `{ kb = n, ms = n \| nil }`, or nil before `LoadFull()` loaded Full. |
+| `ScheduleLoad(d)` | function | 8.1.1 | `ok, reason`: records host `d.host`'s wish, `d.moment` (`"idle"`, the default, `"use"` or `"never"`) for the base and `d.full` for ForeverDB_Full, with `d.delay` seconds for idle; replaces that host's last wish. Raises on a bad descriptor. See *The load scheduler*. |
+| `RequestLoad(d)` | function | 8.1.1 | `ok, how`: a hover's, key's or window's ask for the base (or Full, `d.full = true`) on the next safe frame; `d.onDone(ok, reason)` a frame after the load. `true, "loaded"`, `true, "pending"`, `true, "combat"`, or `false, reason`. See *The load scheduler*. |
+| `LoadMoment(full)` | function | 8.1.1 | The strongest wish over every host: `"idle"`, `"use"` or `"never"`; `"use"` for the base and `"never"` for Full when no host asked. |
+| `LoadStats()` | function | 8.1.1 | A new `{ moment, fullMoment, requests, fullRequests, base, full, loaded, fullLoaded, pending, waiting, combatWaits }`; `base` and `full` are `{ ms, kb, mb, via }` for each load this library made. Never loads anything. |
+| `LoadLine()` | function | 8.1.1 | The one diagnostics line: `ForeverDB load: moment=idle (2 hosts); base 512 ms +128.0 MB (idle); Full not loaded`, or `ForeverDB load: nothing asked, nothing loaded`. Never loads anything. |
+| `LOAD_DELAY` | number | 8.1.1 | `5`: the idle load's seconds after `PLAYER_ENTERING_WORLD` when no host gives a `delay`. |
 | `Meta()` | function | 1 | A new `{ version, build, hash, counts }`, or nil when unavailable. `counts` is a new table of `meta.counts`' numeric entries. |
 | `NPC(id)` | function | 1 | A new `{ id, name, subname, minLevel, maxLevel, rank, faction }`, or nil. `faction` is `"A"`, `"H"`, `"AH"` or nil. |
 | `Item(id)` | function | 1 | A new `{ id, name, quality, requiredLevel, itemLevel, classID, subclassID, inventoryType, icon }`, or nil. |
@@ -114,6 +139,9 @@ numbers below are counts and percentages only, never a row.
 `MAJOR`, `MINOR` and `MODULES` are the usual bookkeeping and are not listed in the member manifest.
 From version 7.1, `__fdbKit` (the shell's private readers), `__creaturesMinor`,
 `__creaturesShellMinor` and `__resetCreatures` are private too: a host never reads or calls them.
+From version 8.1.1 so are `__loadMinor`, `__loadShellMinor`, `__loadState`, `__loadFrame`, `__loadVia`,
+`__onLoadEvent`, `__onLoadIdle` and `__resetLoad` (the scheduler's state, its event frame and its
+reset, which `__reset()` calls).
 `__reset()` forgets the cached `Available()` answer and, from version 2, the two session indexes, and
 from version 4 the kept `LoadFull()` answer, its cost, the parsed map geometry and the `spw` memo; it
 is private, for tests, and a host never calls it.
@@ -139,14 +167,62 @@ is private, for tests, and a host never calls it.
   report. **Neither load runs in combat** (from version 6 for the base addon): a lookup in combat
   before the first load answers nothing, and the first call out of combat loads. **ForeverDB_Full
   loads only when a host calls `LoadFull()`**, never from a lookup (see *ForeverDB_Full*).
-- **A load costs some 12 MB and a hitch**, so a host makes its first call where the player asked for
-  the feature (a tooltip opened, a detail view shown), never at login or on a timer, and records the
-  memory in its perf ceiling (WowAddonStandards clients-§11).
+- **A load costs some 0.5 s and 128 MB in one frame** (Full some 0.85 s and 210 MB; measured
+  2026-12-18), so from version 8.1.1 a host asks the scheduler for a moment the player cannot feel
+  (`ScheduleLoad`, idle by default) or for the next safe frame (`RequestLoad`), rather than making its
+  first call where the player asked for the feature; it records the memory in its perf ceiling
+  (WowAddonStandards clients-§11). See *The load scheduler*.
 - On any answer but `true`, every version 1 lookup answers nil (`VendorPrice` answers `nil, nil`);
   the version 2 lookups answer `{}`, and `StartsQuest` nil; version 3's `Object` answers nil (see
   *Degradation*).
 - **The session indexes are built at the first call that needs them**, not at the load: a host that
   wants the cost off a hover makes one `SearchItems` and one `QuestsForItem` call where it loads.
+
+## The load scheduler
+
+**Since 8.1.1** (`ForeverDBLoad.lua` 1, LibKa0s#150). The owner's ruling of 2026-12-19: the base
+loads in idle time a few seconds after login, out of combat, once a session shared across every
+addon. The scheduler is that moment; `Available()` and `LoadFull()` still make the load.
+
+```lua
+local F = LibStub("LibKa0s-ForeverDB-1.0", true)
+-- OnEnable (before PLAYER_ENTERING_WORLD): the host's wish, from its own setting.
+if F and F.ScheduleLoad then
+  F.ScheduleLoad{ host = "Ka0s Item Search", moment = "idle", full = "use" }   -- each "idle"|"use"|"never"
+end
+-- A hover that finds the base not loaded: ask, never load in the hover's frame.
+if not F.IsLoaded() then
+  F.RequestLoad{ host = "Ka0s Item Search", onDone = function(ok) if ok then refreshTooltip() end end }
+end
+```
+
+| Moment | What happens |
+|---|---|
+| `"idle"` (the default) | `LOAD_DELAY` (5) seconds after `PLAYER_ENTERING_WORLD` (the shortest `delay` a host gave), or after the wish when the world was already entered. The timer's frame only arms the load: it takes `Stepper.Hold("ForeverDB")` and the load runs on the next frame, which then releases it (skipping that frame for every stepper). In combat it waits for `PLAYER_REGEN_ENABLED` and arms on the frame after. Once a session: a later loading screen or a later host arms nothing. |
+| `"use"` | Nothing at login. The host's `RequestLoad` loads on the next safe frame; a lookup called first still loads in its own call, as before. |
+| `"never"` | This host never triggers a load: no idle timer for it, and its `RequestLoad` answers `false, "never"`. Another host's idle wish still loads. |
+
+- **The strongest wish wins**, idle over use over never (`LoadMoment()`), over every host that called
+  `ScheduleLoad`; LibStub shares the one major, so two addons never each pay for a load. A host
+  calling again replaces its own wish, and an idle timer no host wants any more is canceled.
+- **ForeverDB_Full keeps the host's own policy** (`d.full`): `"idle"` loads Full on a frame after the
+  idle base, never in the base's frame; `"use"` and `"never"` arm nothing, and
+  `RequestLoad{ full = true }` loads it through the same gate and frame rules (the base first, in a
+  frame of its own, when it is not loaded). `LoadFull()` called directly behaves as before.
+- **Never in the caller's frame, never in the load's frame for the host.** `RequestLoad` arms a
+  `C_Timer.NewTimer(0)` handle and answers; its `onDone(ok, reason)` runs a frame after the load, so a
+  host's index build or repaint never lands on the load. Several asks share one pending load. A
+  raising `onDone` reaches `geterrorhandler()` and costs no other host its call.
+- **Refusals.** Off WoW Forever `ScheduleLoad` and `RequestLoad` answer `false, "client"`, with
+  ForeverDB not installed `false, "missing"`, after a failed load Available()'s kept reason, and for
+  Full FullStatus()'s answer; nothing is armed. `ScheduleLoad` records the wish either way.
+- **What each load cost.** `LoadStats()` answers each load this library made, base and Full: `ms`
+  (nil with no `debugprofilestop`), `kb` and `mb` (the Lua heap it added), and `via` (`"idle"`,
+  `"use"` or `"lookup"`), with the wishes, what is pending or waiting for combat, and `combatWaits`.
+  `LoadLine()` is the one line for `/x diagnostics`; the library's diagnostics report prints it on
+  its own once there is something to say.
+- **One event frame**, made at file load: it hears `PLAYER_ENTERING_WORLD` until it first fires, and
+  `PLAYER_REGEN_ENABLED` only while a load waits for combat's end.
 
 ## The field mapping
 

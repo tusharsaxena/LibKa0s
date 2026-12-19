@@ -269,7 +269,7 @@ Most of the 165 fall into four groups. The rows below give each export's own rea
 
 **v1.137.0, not in the census (2026-12-19), `vendorInfo`'s limit from `vlim`.** `ForeverDB.lua` minor 8 adds no member and
 changes what `ItemSources`' and `ItemVendors`' `vendorInfo` mean: `limited`, `stock` and the new `restock` come from `vlim`
-alone, and the purchase stack is the new `stack` (LibKa0s#146, [the document](ForeverDB/version-8.1-docs.md)). No row
+alone, and the purchase stack is the new `stack` (LibKa0s#146, [the document](ForeverDB/version-8.1.1-docs.md)). No row
 moves here. That is a contract change under unchanged signatures for Ka0s TradeCraft, whose `modules/Classify.lua`
 `unlimitedVendor` reads `limited`: a vendor that sells an item in stacks no longer counts as limited, so its re-vendor
 re-checks the source categories (`PL-TC-146` of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`). Ka0s Item
