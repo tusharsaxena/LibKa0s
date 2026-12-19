@@ -1025,8 +1025,12 @@ function lib.SearchItems(query, limit)
   return out
 end
 
---- File `questID` under `itemID` in `map` (an item -> quest ids map), once per quest in a row.
+--- File `questID` under `itemID`, or each id of a table, in `map` (item -> quest ids), once a row.
 local function fileQuest(map, itemID, questID)
+  if type(itemID) == "table" then
+    for _, one in ipairs(itemID) do fileQuest(map, one, questID) end
+    return
+  end
   itemID = id(itemID)
   if not itemID then return end
   local quests = map[itemID] or {}
@@ -1048,13 +1052,9 @@ local function questIndexFor(peek, step)
   for questID, r in pairs(qx) do
     tick()
     if id(questID) and type(r) == "table" then
-      local list, source = r[OBJECTIVES], r[SOURCE_ITEM]
-      for _, itemID in ipairs(type(list) == "table" and list or {}) do fileQuest(byItem, itemID, questID) end
-      if type(source) == "table" then
-        for _, itemID in ipairs(source) do fileQuest(bySource, itemID, questID) end
-      else
-        fileQuest(bySource, source, questID)
-      end
+      local list = r[OBJECTIVES]
+      if type(list) == "table" then fileQuest(byItem, list, questID) end
+      fileQuest(bySource, r[SOURCE_ITEM], questID)
     end
   end
   for _, quests in pairs(byItem) do table.sort(quests); tick() end
