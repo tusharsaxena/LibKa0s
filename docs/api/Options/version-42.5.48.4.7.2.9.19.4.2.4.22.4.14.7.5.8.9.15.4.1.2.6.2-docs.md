@@ -1,4 +1,4 @@
-# `LibKa0s-Options-1.0` — version 42.5.48.4.7.2.9.19.4.2.4.22.4.14.7.5.8.9.14.3.1.2.6.2
+# `LibKa0s-Options-1.0` — version 42.5.48.4.7.2.9.19.4.2.4.22.4.14.7.5.8.9.15.4.1.2.6.2
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Options surface points here rather than restating it. It describes the
@@ -8,14 +8,14 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Options-1.0` |
-| Files and minors | `Options.lua` **42** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **48** · `OptionsFlow.lua` **4** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **19** · `OptionsTabbed.lua` **4** · `OptionsHeader.lua` **2** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **22** · `OptionsComposeMaster.lua` **4** · `OptionsScroll.lua` **14** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **9** · `OptionsSkinPicker.lua` **14** · `OptionsSkinPickerQueue.lua` **3** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **6** · `OptionsIconChooser.lua` **2** |
-| Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>` = `42.5.48.4.7.2.9.19.4.2.4.22.4.14.7.5.8.9.14.3.1.2.6.2` |
+| Files and minors | `Options.lua` **42** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **48** · `OptionsFlow.lua` **4** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **2** · `OptionsIdList.lua` **9** · `OptionsTabs.lua` **19** · `OptionsTabbed.lua` **4** · `OptionsHeader.lua` **2** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **22** · `OptionsComposeMaster.lua` **4** · `OptionsScroll.lua` **14** · `OptionsNav.lua` **7** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **9** · `OptionsSkinPicker.lua` **15** · `OptionsSkinPickerQueue.lua` **4** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **6** · `OptionsIconChooser.lua` **2** |
+| Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>` = `42.5.48.4.7.2.9.19.4.2.4.22.4.14.7.5.8.9.15.4.1.2.6.2` |
 | Shipped in | v1.137.0 (unreleased) |
 | Status | **Current** |
 | Supersedes | [version 41.5.48.4.7.2.9.19.3.2.4.22.4.13.7.5.8.9.14.3.1.2.5.2](./version-41.5.48.4.7.2.9.19.3.2.4.22.4.13.7.5.8.9.14.3.1.2.5.2-docs.md) (v1.135.0) — every tab click released the tab and built the next from nothing |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `OptionsWidgets.lua` additionally requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 14.14.3.3. `OptionsRegistry.lua`, `OptionsIds.lua`, `OptionsIdList.lua` and `OptionsCombat.lua` declare no floor of their own, and neither do `OptionsDrawer.lua`, `OptionsKeybinds.lua` and `OptionsAppearance.lua` (which reads `LibKa0s-Skin-1.0` at call time, not as a floor). `O.IdList` uses `LibKa0s-Item-1.0`'s `LoadItem` when it is present, looked up at call time; it is not a floor, and without it an uncached item stays unnamed. `O.IdInput`'s pre-warm and name lookup use it too, and fall back to `C_Item.RequestLoadItemDataByID` with `C_Timer.After` without it; `OptionsNav.lua` requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 25.31.5.7.4.1. |
-| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 42, OptionsRegistry = 5, OptionsWidgets = 48, OptionsFlow = 4, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 19, OptionsTabbed = 4, OptionsHeader = 2, OptionsCombat = 4, OptionsCompose = 22, OptionsComposeMaster = 4, OptionsScroll = 14, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 9, OptionsSkinPicker = 14, OptionsSkinPickerQueue = 3, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 6, OptionsIconChooser = 2 }` |
+| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 42, OptionsRegistry = 5, OptionsWidgets = 48, OptionsFlow = 4, OptionsIds = 7, OptionsIdSuggest = 2, OptionsIdList = 9, OptionsTabs = 19, OptionsTabbed = 4, OptionsHeader = 2, OptionsCombat = 4, OptionsCompose = 22, OptionsComposeMaster = 4, OptionsScroll = 14, OptionsNav = 7, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 9, OptionsSkinPicker = 15, OptionsSkinPickerQueue = 4, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 6, OptionsIconChooser = 2 }` |
 
 ## What changed at this version: kept tabs (`PL-LK-X1`)
 
@@ -86,6 +86,69 @@ pinning `OptionsScroll` 13 or `OptionsMedia` 5 re-pins. **To adopt** (the M4 rol
 `fontPreload = "idle"` to the descriptor, and let a suite that fires `PLAYER_ENTERING_WORLD` and
 counts armed timers or shown frames expect the library's idle timer (5 s) and, once it ran, the
 preload frame.
+
+## Also at this version: the skin picker's first open (`PL-LK-X8`)
+
+Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (`PL-LK-X8`, the audit's X-8): the skin
+picker's first open was estimated near or over the owner's 50 ms first-open budget in the client
+(PartyFrameEnhanced's row 4; AbsorbTracker and KickCD the same window). Its first show made a row of
+the list for every skin (a frame, three swatches, a name, the row's paint and its face) and loaded
+every skin's body face, all in one frame. `OptionsSkinPicker.lua` 14 -> **15** and
+`OptionsSkinPickerQueue.lua` 3 -> **4** (both shipped in v1.136.0); `Options.lua` stays at 42
+(unreleased). No member is added or removed; one descriptor field is, `skinPickerWarm`.
+
+- **The list's rows are made on its first open** (**OptionsSkinPicker 15**), not in the window's
+  first show, and kept for every later open and showing, as rows always were. A row made by the
+  open wears the state the dropdown shows. A skin registered since gains its row at the **next open**
+  (it was the next show). `O.SkinPicker`'s answer, its spec, its words and every close route are
+  unchanged.
+- **The faces are cached** (**OptionsSkinPickerQueue 4**, internal `lib.__pickerFaces(Skin)`): every
+  skin's body face in `Skin:Skins()` order, `{ key, path, size }` with `byKey`, kept on the library
+  table for every host and keyed on the Skin major's resolved table, which `Skin:RegisterSkin` (and a
+  newer Skin minor's load) replaces. A list holding a face LibSharedMedia could not fetch is not kept,
+  so the next read fetches again. A row's name reads its face there.
+- **The warm** (**OptionsSkinPickerQueue 4**): those faces loaded a step at a time
+  (`lib.__pickerWarmStep`, through `OptionsScroll.lua`'s `lib.__LoadFace`, about
+  `Stepper.BUDGET_MS` (5) a frame, at least one face a step, four with no `debugprofilestop`), once a
+  session for every host.
+  - **Opt-in: `skinPickerWarm = "idle"`.** `lib:New` with that field queues the warm on
+    [`LibKa0s-Stepper-1.0`'s idle queue](../Stepper/version-1-docs.md#the-idle-queue) (key
+    `LibKa0s-Options.skinPicker`), a few seconds after `PLAYER_ENTERING_WORLD`. One host opting in
+    serves every host.
+  - **A show before the warm finished, a host opted in.** `O.SkinPicker`'s show spends the queued job
+    (`Stepper.RunIdle`) and starts the warm, and loads **no skin face in its own frame**; the owner's
+    worn override and its own face still load there, for the closed rows. A list opened while the warm
+    runs dresses its rows as before (a face that arrives later paints on the next frame's pass).
+  - **Both halves are opt-in**, for the reason `fontPreload` is: the warm's timer is the library's,
+    and a host suite that shows the picker or fires `PLAYER_ENTERING_WORLD` and counts armed timers
+    sees it (KickCD's and PrettyChat's notice and first-run cases, measured on scratch copies).
+  - **With no host opted in, after the warm, or with no stepper or `C_Timer.NewTimer`**, a show walks
+    the skins' faces in one go as minor 14 did, which loads only what is new (a skin registered
+    since), and arms nothing.
+- **Measured** (`tests/perf.lua`, `tests/fixture_skin_picker.lua`'s nine skins, a font file's first
+  reference costing 1 ms, one machine, each figure in a process of its own): minor 14's first show
+  made 23 frames and loaded 9 faces, 10.5-10.6 ms and 690,490 bytes; minor 15's, a host opted in,
+  makes 14 frames and loads 1 face, 2.0 ms and 362,505 bytes (`skinPicker.firstOpen`), and with no
+  host opted in 14 frames and 9 faces, 10.3 ms and 539,477 bytes. The warm takes the other 8 faces
+  in 2 steps, the largest 5.3 ms (`skinPicker.warm`); the list's first open makes its 9 rows in
+  0.31-0.41 ms (`skinPicker.listOpen`, a transition); a later show makes nothing and loads nothing,
+  0.23 ms (`skinPicker.reopen`). In the client each frame and each face cost far more than the mock's
+  (the audit's S-5), so the frame and face counts are the figures to read.
+
+Cases: `tests/test_options_skin_picker_warm.lua` (new, twelve: the rows on the first open and kept, a
+made row's state, a later show building nothing, a late skin's row, the face cache and its fetch
+retry, the opt-in, the step's budget, a show before the warm, a show with no host opted in (arming
+nothing), a show after the warm, and no stepper). `tests/test_options_skin_picker_faces.lua` opens the list before reading a row, and
+`tests/test_options_skin_picker_shared.lua`'s late-skin case reads its row at the next show's open.
+
+**What a consumer owes at its re-vendor:** nothing in code. A suite that reads the list's rows right
+after a show (`f.list:GetChildren()`, a row's face) opens the list first, as every host's `pickRow`
+already does; a suite pinning `OptionsSkinPicker` 14 or `OptionsSkinPickerQueue` 3 re-pins 15 and 4
+(LootHistory's release pins). Eight hosts' suites (AbsorbTracker, AuraMaster, BankLedger,
+OutfitterReborn, LootHistory, KickCD, PrettyChat, PartyFrameEnhanced; scratch copies on this library
+against the branch before it) move no other case. **To adopt** (the M4 rollout): a host that shows the first-run picker
+adds `skinPickerWarm = "idle"` to the descriptor beside `fontPreload = "idle"`, and lets a suite that
+shows the picker or fires `PLAYER_ENTERING_WORLD` and counts armed timers expect the warm's.
 
 ## What changed at version 41.5.48.4.7.2.9.19.3.2.4.22.4.13.7.5.8.9.14.3.1.2.5.2: *Lock frame* names resizing (`R8B-LK1`)
 
@@ -3471,8 +3534,9 @@ spec, show }, ... } }`, created when absent and adopted by a newer copy of the f
 - **Nothing up, or this owner up on this instance:** shows the picker and answers its frame. A
   window is built per owner on an instance on that owner's first show and kept (frames are never
   destroyed), so a second call while it is up re-reads `spec` (keeping a pending preview) and
-  answers the same frame. Each window refreshes only on its own owner's `OnLooksChanged`. A skin
-  registered after a window was built gains its row, at the end, on the next call.
+  answers the same frame. Each window refreshes only on its own owner's `OnLooksChanged`. The
+  skin list's rows are made on the list's first open and kept (minor 15, *the skin picker's first
+  open*, above); a skin registered since gains its row, at the end, at the next open.
 - **Another owner's picker up** (on any instance, this one included), **or the queue waiting out
   combat**: the owner is queued and the call answers **`nil, "queued"`**; nothing is drawn. A
   repeat call while queued refreshes the queued `spec` (one entry per owner). When the picker up

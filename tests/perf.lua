@@ -19,6 +19,7 @@
 -- row's repaint (PL-LK-X3, X-3), as `budget:` lines. And LibKa0s-Widgets-1.0's virtual list over
 -- 10,000 invented rows, opened, scrolled and resized (PL-LK-X6, X-6), as `budget:` lines. And
 -- LibKa0s-Options-1.0's font preload, a first show and the stepped pass (PL-LK-X7, X-7), the same.
+-- And the skin picker's first open, its warm, its list's first open and a later show (PL-LK-X8, X-8).
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -38,7 +39,7 @@
 --   * STEP: a stepped build whose largest step ran past twice the 5 ms step budget (the owner's frame
 --     budget of 2026-12-19; the factor is Item Search's, `npcIndexStep`). Wall clock varies by
 --     machine, so the factor is the slack; the ms is printed for orientation.
---   * BUDGET: an IconBrowser, Options, Skin, Feed or virtual list `budget:` check over its ms (at the
+--   * BUDGET: an IconBrowser, Options, skin picker, Skin, Feed or virtual list `budget:` check over its ms (at the
 --     kit's factor), its bytes, or its exact search, widget, primitive, row, bind, frame or face count
 --     (perf_budget.lua's lines, below the table).
 -- Raise a ceiling only with its reason in a comment beside it, never bare.
@@ -811,6 +812,103 @@ do
     ceilings = { bytes = FONT_CEILINGS.fontPreload, steps = FONT_CEILINGS.steps } })
   fresh()
   mocks.__fireTimers()
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Options-1.0's skin picker (PL-LK-X8, X-8 of the perf bundle's 01_AUDIT.md)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines, over tests/fixture_skin_picker.lua's bench (its nine skins,
+-- two owners, so Apply to all shows; LibKa0s-Stepper-1.0 loaded, as LibKa0s.xml loads it; the host
+-- opted into the warm with `skinPickerWarm = "idle"`, as the rollout adopts it). A font
+-- file's first reference costs PICK_FACE_MS of wall clock, the client's load of it (a face already
+-- referenced costs nothing more); `faces` counts those first references, `frames` CreateFrame's calls.
+--   skinPicker.firstOpen  O.SkinPicker's first show (an `open`, 50 ms): the window, its controls and
+--                         rows of the Skin tab, the owner's worn and own faces; no list row, and no
+--                         other skin's face (the warm takes them, a step at a time).
+--   skinPicker.warm       that warm run to the end (a `step`, 5 ms): every other skin's face once.
+--   skinPicker.listOpen   the list's first open, the warm done (a `transition`): one row a skin.
+--   skinPicker.reopen     a later show, the list built before (an `open`): nothing made, no face.
+-- Measured at PL-LK-X8 (2026-12-20, one machine, three runs each in a process of its own, the bytes
+-- and counts the same in all three), and for the before figure OptionsSkinPicker minor 14 and
+-- OptionsSkinPickerQueue minor 3 on the same bench (scratch, the commit before):
+--                          frames  faces  ms           bytes
+--   minor 14's first show      23      9  10.5-10.6    690,490   (its list's open then made nothing)
+--   minor 15, no host opted in 14      9  10.3         539,477   (scratch: the rows wait, the faces not)
+--   skinPicker.firstOpen       14      1  2.0          362,505
+--   skinPicker.warm             0      8  2 steps, the largest 5.3 ms, 180,668 bytes in all
+--   skinPicker.listOpen         9      0  0.31-0.41    156,251
+--   skinPicker.reopen           0      0  0.23 (minor 14: 0.24-0.26, 65,184 bytes)
+-- In this file's process the same checks read some 1 ms more (its heap holds the large fixtures) and
+-- the bytes move by a few hundred. The byte ceilings are the figures plus some 10%; the frame and face
+-- counts are exact, the warm's steps a ceiling (where a step ends follows the clock).
+
+local PICK_FACE_MS = 1
+local PICK_CEILINGS = { firstOpen = 400000, warm = 199000, listOpen = 172000, reopen = 71500 }
+
+do
+  local PickBench = dofile("tests/fixture_skin_picker.lua")
+  local bench
+  --- A fresh client with the picker's host, its counters, and the face cost armed.
+  local function pickerBench()
+    local m, Skin, Opt = PickBench.env({ media = true })
+    Loader.load("LibKa0s/Stepper.lua", nil, m)
+    m.debugprofilestop = function() return os.clock() * 1000 end
+    m.LibStub("LibSharedMedia-3.0", true).Fetch = function(_, _, key) return "Fonts\\" .. key .. ".ttf" end
+    local b = { m = m, Skin = Skin, Opt = Opt, frames = 0, faces = 0, refs = {} }
+    local create = m.CreateFrame
+    m.CreateFrame = function(...)
+      b.frames = b.frames + 1
+      local f = create(...)
+      local mk = f.CreateFontString
+      rawset(f, "CreateFontString", function(self, ...)
+        local fs = mk(self, ...)
+        local setFont = fs.SetFont
+        rawset(fs, "SetFont", function(x, path, ...)
+          if type(path) == "string" and not b.refs[path] then
+            b.refs[path], b.faces = true, b.faces + 1
+            local t = os.clock() + PICK_FACE_MS / 1000
+            while os.clock() < t do end   -- luacheck: ignore 542
+          end
+          return setFont(x, path, ...)
+        end)
+        return fs
+      end)
+      return f
+    end
+    local store = PickBench.register(Skin, PickBench.OWNER)
+    PickBench.register(Skin, PickBench.OTHER)
+    b.O = PickBench.instance(Opt, PickBench.OWNER, { skinPickerWarm = "idle" })   -- the adopted host
+    b.spec = PickBench.specFor(store)
+    return b
+  end
+  local function warmed()
+    bench = pickerBench()
+    bench.f = bench.O.SkinPicker(bench.spec)
+    for _ = 1, 50 do if bench.m.__fireTimers() == 0 then break end end   -- the warm, through its stepper
+    if not bench.Opt.__pickerWarmState.ready then fail("the skin picker's warm never finished") end
+  end
+  local counters = {
+    frames = function() return bench and bench.frames or 0 end,
+    faces = function() return bench and bench.faces or 0 end,
+  }
+  local skins = #pickerBench().Skin:Skins()
+  IBB:open("skinPicker.firstOpen", function() bench.f = bench.O.SkinPicker(bench.spec) end, {
+    iters = 3, setup = function() bench = pickerBench() end, counters = counters,
+    exact = { frames = 14, faces = 1 }, ceilings = { bytes = PICK_CEILINGS.firstOpen } })
+  IBB:stepped("skinPicker.warm", function(budget) return bench.Opt.__pickerWarmStep(budget) end, {
+    start = function() bench = pickerBench(); bench.f = bench.O.SkinPicker(bench.spec) end,
+    counters = counters, exact = { faces = 8 }, ceilings = { bytes = PICK_CEILINGS.warm, steps = 3 } })
+  IBB:transition("skinPicker.listOpen", function() bench.f.dd:__fire("OnClick") end, {
+    iters = 3, setup = warmed, counters = counters, exact = { frames = skins, faces = 0 },
+    ceilings = { bytes = PICK_CEILINGS.listOpen } })
+  IBB:open("skinPicker.reopen", function() bench.O.SkinPicker(bench.spec) end, {
+    iters = 3, setup = function()
+      warmed()
+      bench.f.dd:__fire("OnClick")
+      bench.f.dd:__fire("OnClick")
+      bench.O.HideSkinPicker()
+    end, counters = counters, exact = { frames = 0, faces = 0 }, ceilings = { bytes = PICK_CEILINGS.reopen } })
 end
 
 -- The ceilings, in bytes a build, gross with the collector stopped (see the header). Each is the

@@ -5235,7 +5235,7 @@ Total.
 
 ### test_options_skin_picker.lua (43)
 
-- skin picker: OptionsSkinPicker is minor 14, paired on the shell, and attaches three members
+- skin picker: OptionsSkinPicker is minor 15, paired on the shell, and attaches three members
 - skin picker: a newer attach of the file adopts the queue already on the library table
 - skin picker: shows one small DIALOG, toplevel, clamped window naming the addon and the skin worn now
 - skin picker: the window's center sits 75% of the way up UIParent, re-anchored on every show
@@ -5289,7 +5289,7 @@ Total.
 - skin picker: one instance's second owner queues behind its first, each refreshed only by its own
 - skin picker: with the client's own OnHide, one instance's first owner closing leaves the second up
 - skin picker: with the client's own OnHide, onClose still runs once per showing, by every route
-- skin picker: a skin registered after the first show gains its row on the next
+- skin picker: a skin registered after the list was built gains its row at the next show's open
 - skin picker: onClose runs once per showing, by every route
 
 ### test_options_skin_picker_close.lua (13)
@@ -5328,7 +5328,7 @@ Total.
 
 ### test_options_skin_picker_preview.lua (23)
 
-- skin picker preview: OptionsSkinPicker is minor 14, with the eye's per-mode words
+- skin picker preview: OptionsSkinPicker is minor 15, with the eye's per-mode words
 - skin picker preview: a fresh show with the surface hidden and the mode off enters it, then raises
 - skin picker preview: a host with no isShown counts as hidden
 - skin picker preview: a shown surface, or a mode already on, is not entered and not undone
@@ -5426,6 +5426,21 @@ Total.
 - skin picker rows: the EllesmereUI source keeps the rows, as the Skin tab does
 - skin picker rows: a Skin major without the seams draws the window as before
 
+### test_options_skin_picker_warm.lua (12)
+
+- skin picker warm: the skin list's rows are made on the list's first open, not in the show
+- skin picker warm: a row made on the open wears the state the dropdown shows
+- skin picker warm: a later show makes no row, and a pick from a kept row still previews
+- skin picker warm: a skin registered after the list was built gains its row at the next open
+- skin picker warm: lib.__pickerFaces lists every skin's body face, kept until a skin registers
+- skin picker warm: a face LibSharedMedia cannot fetch yet is not kept
+- skin picker warm: skinPickerWarm = "idle" queues the warm once a session; a host without it queues none
+- skin picker warm: the warm's step loads skin faces until its budget is spent, at least one a step
+- skin picker warm: a show before the warm ran starts it and loads no other skin's face in its frame
+- skin picker warm: with no host opted in a show loads the faces itself, as minor 14 did, and arms nothing
+- skin picker warm: a show after the warm finished loads nothing new and starts nothing
+- skin picker warm: without a stepper the show loads every skin's face itself
+
 ### test_options_skin_verb.lua (7)
 
 - skin verb: SkinVerb is a member, and its four words are ASCII
@@ -5447,7 +5462,7 @@ Total.
 
 ### test_options_skin_notice_arm.lua (11)
 
-- skin notice arm: OptionsSkinPickerQueue is at minor 3 and every instance carries SkinNoticeArm
+- skin notice arm: OptionsSkinPickerQueue is at minor 4 and every instance carries SkinNoticeArm
 - skin notice arm: out of combat Ask shows the notice exactly as SkinNotice does, and arms nothing
 - skin notice arm: in combat Ask arms ONE retry, and the retry after combat shows it
 - skin notice arm: Cancel puts the retry out, so nothing fires on a stood-down addon
@@ -7943,6 +7958,7 @@ Total.
 | test_options_skin_picker_preview.lua | 23 |
 | test_options_skin_picker_faces.lua | 15 |
 | test_options_skin_picker_rows.lua | 53 |
+| test_options_skin_picker_warm.lua | 12 |
 | test_options_skin_verb.lua | 7 |
 | test_options_skin_notice.lua | 6 |
 | test_options_skin_notice_arm.lua | 11 |
@@ -8055,4 +8071,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6717** |
+| **Total** | **6729** |

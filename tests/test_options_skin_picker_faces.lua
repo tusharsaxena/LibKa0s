@@ -50,6 +50,14 @@ local function bench(refuse)
   return m, Skin, lib, O, store
 end
 
+--- The window with its list's rows made: since minor 15 (PL-LK-X8) they are made on the list's
+--- first open, so open it and close it again.
+local function opened(f)
+  f.dd:__fire("OnClick")
+  f.dd:__fire("OnClick")
+  return f
+end
+
 local function rowsOf(f)
   local rows = {}
   for _, row in ipairs({ f.list:GetChildren() }) do
@@ -106,7 +114,7 @@ for _, how in ipairs({ { "false", false }, { "nil", "nil" }, { "a raise", "raise
       if path == azeroth then return how[2] end
       return true
     end)
-    local f = O.SkinPicker(Bench.specFor(store))
+    local f = opened(O.SkinPicker(Bench.specFor(store)))
     local row = rowFor(f, "azeroth")
     assertEqual(row.text:GetText(), Skin:GetSkin("azeroth").label, "the row keeps its name")
     assertEqual(row.text:GetFontObject(), "GameFontHighlight", "the template's face draws it")
@@ -117,10 +125,10 @@ end
 
 test("skin picker faces: a SetFont answering true, or nothing with the face read back, keeps the face", function()
   local _, _, _, O, store = bench(function() return true end)
-  local f = O.SkinPicker(Bench.specFor(store))
+  local f = opened(O.SkinPicker(Bench.specFor(store)))
   assertEqual(fontPath(rowFor(f, "azeroth").text), faceOf("Ka0s Open Sans Semibold"))
   local _, _, _, O2, store2 = bench()   -- the kit's SetFont answers nothing
-  local f2 = O2.SkinPicker(Bench.specFor(store2))
+  local f2 = opened(O2.SkinPicker(Bench.specFor(store2)))
   assertEqual(fontPath(rowFor(f2, "azeroth").text), faceOf("Ka0s Open Sans Semibold"))
 end)
 
@@ -146,7 +154,7 @@ end)
 test("skin picker faces: a copy without the preload shows its rows", function()
   local _, _, lib, O, store = bench()
   lib.__PreloadFonts = nil
-  local f = O.SkinPicker(Bench.specFor(store))
+  local f = opened(O.SkinPicker(Bench.specFor(store)))
   assertEqual(#rowsOf(f) > 0, true)
 end)
 
@@ -154,7 +162,7 @@ end)
 
 test("skin picker faces: every open dresses each row, then again next frame, font and text through an empty string", function()
   local m, Skin, _, O, store = bench()
-  local f = O.SkinPicker(Bench.specFor(store))
+  local f = opened(O.SkinPicker(Bench.specFor(store)))
   armWidths(f, 40)
   local row = rowFor(f, "azeroth")
   local log = spy(row)
@@ -176,7 +184,7 @@ end)
 
 test("skin picker faces: a list closed before the next frame is left alone", function()
   local m, _, _, O, store = bench()
-  local f = O.SkinPicker(Bench.specFor(store))
+  local f = opened(O.SkinPicker(Bench.specFor(store)))
   armWidths(f, 40)
   m.__timers = {}
   f.dd:__fire("OnClick")
@@ -188,7 +196,7 @@ end)
 
 test("skin picker faces: a closed list is not dressed by a repaint", function()
   local m, Skin, _, O, store = bench()
-  local f = O.SkinPicker(Bench.specFor(store))
+  local f = opened(O.SkinPicker(Bench.specFor(store)))
   local log = spy(rowFor(f, "azeroth"))
   m.__timers = {}
   Skin:SetChoice(OWNER, "ka0s", "ember")
@@ -198,7 +206,7 @@ end)
 
 test("skin picker faces: a skin switch under an open list dresses each row, which keep their names and faces", function()
   local m, Skin, _, O, store = bench()
-  local f = O.SkinPicker(Bench.specFor(store))
+  local f = opened(O.SkinPicker(Bench.specFor(store)))
   armWidths(f, 40)
   f.dd:__fire("OnClick")
   runTimers(m)
@@ -215,7 +223,7 @@ end)
 
 test("skin picker faces: a pick's repaint leaves the next open dressing every row", function()
   local m, _, _, O, store = bench()
-  local f = O.SkinPicker(Bench.specFor(store))
+  local f = opened(O.SkinPicker(Bench.specFor(store)))
   armWidths(f, 40)
   f.dd:__fire("OnClick")
   rowFor(f, "ember"):__fire("OnClick")
@@ -231,7 +239,7 @@ end)
 test("skin picker faces: a later showing of the same window still dresses on open", function()
   local m, _, _, O, store = bench()
   local spec = Bench.specFor(store)
-  local f = O.SkinPicker(spec)
+  local f = opened(O.SkinPicker(spec))
   armWidths(f, 40)
   O.HideSkinPicker()
   O.SkinPicker(spec)
@@ -244,7 +252,7 @@ end)
 
 test("skin picker faces: a host's name for a skin survives the redress", function()
   local m, _, _, O, store = bench()
-  local f = O.SkinPicker(Bench.specFor(store, { strings = { SKIN_azeroth = "Azeroth!" } }))
+  local f = opened(O.SkinPicker(Bench.specFor(store, { strings = { SKIN_azeroth = "Azeroth!" } })))
   armWidths(f, 40)
   f.dd:__fire("OnClick")
   runTimers(m)
@@ -253,7 +261,7 @@ end)
 
 test("skin picker faces: a name that measures nothing next frame takes the template's face, and the next open tries its own", function()
   local m, Skin, _, O, store = bench()
-  local f = O.SkinPicker(Bench.specFor(store))
+  local f = opened(O.SkinPicker(Bench.specFor(store)))
   armWidths(f, 40)
   local row = rowFor(f, "azeroth")
   rawset(row.text, "GetStringWidth", function() return 0 end)
@@ -272,7 +280,7 @@ end)
 
 test("skin picker faces: a client without C_Timer dresses at once and raises nothing", function()
   local m, _, _, O, store = bench()
-  local f = O.SkinPicker(Bench.specFor(store))
+  local f = opened(O.SkinPicker(Bench.specFor(store)))
   m.C_Timer = nil
   local log = spy(rowFor(f, "azeroth"))
   f.dd:__fire("OnClick")

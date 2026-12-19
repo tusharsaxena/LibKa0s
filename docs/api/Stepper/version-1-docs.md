@@ -117,8 +117,8 @@ puts it in the idle slot, once a session across hosts. `WhenIdle(key, fn)` queue
   at call time.
 - **A job that is long** starts a stepper from its `fn`; the queue decides only when it begins.
 - **The fallback.** `RunIdle(key)` runs a queued job now, for a host that needs the work before the
-  idle moment came (the settings panel's first show does this for the font preload); the idle moment
-  then skips it.
+  idle moment came (the settings panel's first show does this for the font preload, and the skin
+  picker's first show for its face warm, `PL-LK-X8`); the idle moment then skips it.
 - **A job that raises** reaches `geterrorhandler()` and costs no other job.
 
 `WhenIdle` raises on an empty key or a missing `fn`. `Stepper.__resetIdle()` forgets every job for

@@ -215,17 +215,20 @@ function()
   assertNil(lib.__pickerQueue.current)
 end)
 
-test("skin picker: a skin registered after the first show gains its row on the next", function()
-  -- red under: the rows built once per window.
+test("skin picker: a skin registered after the list was built gains its row at the next show's open", function()
+  -- red under: the rows built once per window. Since minor 15 (PL-LK-X8) the rows are made on the
+  -- list's open, so the next showing's open is where the late skin's row appears.
   local _, Skin, lib = env()
   local store = register(Skin, OWNER)
   local O = instance(lib, OWNER)
   local f = O.SkinPicker(specFor(store))
+  f.dd:__fire("OnClick"); f.dd:__fire("OnClick")
   local before = #{ f.list:GetChildren() }
   Skin:RegisterSkin({ key = "late", label = "Late Skin", swatches = { "#112233", "#445566", "#778899" },
                       tokens = {} })
   O.HideSkinPicker()
   O.SkinPicker(specFor(store))
+  f.dd:__fire("OnClick")
   local rows = { f.list:GetChildren() }
   assertEqual(#rows, before + 1, "one row added")
   assertEqual(rows[#rows].key, "late", "at the end")

@@ -60,6 +60,8 @@ if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary
 -- Still minor 42 (PL-LK-X7, X-7 of the same bundle): a panel's show starts the font preload stepped
 -- (OptionsScroll minor 14) instead of loading every face in its frame, and a descriptor's
 -- `fontPreload = "idle"` queues it on the idle queue after login. No member.
+-- Still minor 42 (PL-LK-X8): a descriptor's `skinPickerWarm = "idle"` queues the skin picker's warm
+-- (OptionsSkinPickerQueue minor 4) on the same queue. No member.
 local MAJOR, MINOR = "LibKa0s-Options-1.0", 42
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
@@ -431,6 +433,11 @@ end
 ---                              LibKa0s-Stepper-1.0's idle queue, a few seconds after login, once a
 ---                              session for every host, so it is done before a page is opened.
 ---                              Anything else: the first show starts it.
+---   skinPickerWarm             optional (minor 42, PL-LK-X8). "idle": queue the skin picker's warm
+---                              (every skin's body face loaded a step at a time) on the same idle
+---                              queue, once a session for every host; a picker shown before then
+---                              starts it. Anything else, with no host opted in: the picker's show
+---                              loads the faces itself (OptionsSkinPickerQueue.lua, THE FIRST OPEN).
 ---   validate()                 optional. Runs once, before the page builders.
 ---   onAceGUI(AceGUI)           optional. Handed the resolved AceGUI so the host can stash it
 ---                              (library-stack-§4) for its own page files.
@@ -531,6 +538,8 @@ function lib.New(_, d)
     and type(lib.__QueueFontPreload) == "function" then
     pcall(lib.__QueueFontPreload, d.getLSM)
   end
+  -- The same slot for the skin picker's warm (PL-LK-X8), opt-in for the same reason.
+  if d.skinPickerWarm == "idle" and type(lib.__QueuePickerWarm) == "function" then pcall(lib.__QueuePickerWarm) end
 
   -- ── the combat lock's instance half (minor 22) ───────────────────────────────────────────
 
