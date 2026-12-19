@@ -72,20 +72,27 @@ end
 
 -- -- registration and shape -------------------------------------------------------------------
 
-test("foreverdb: registers minor 6 with exactly its public members", function()
+-- Minor 7 adds two members to the shell, QuestsSourcingItem (NS-FIX-5) and ItemVendors (NS-FIX-11), both
+-- in tests/test_foreverdb_lookups.lua;
+-- the creature lookups' members (DropsOf through VendorItems below) are ForeverDBCreatures.lua's,
+-- minor 1, and tests/test_foreverdb_creatures.lua covers them.
+test("foreverdb: registers minor 7 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
-  assertEqual(fdbLib.MINOR, 6)
-  assertEqual(fdbLib.MODULES.ForeverDB, 6)
+  assertEqual(fdbLib.MINOR, 7)
+  assertEqual(fdbLib.MODULES.ForeverDB, 7)
+  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 1)
   local names = {}
   for _, member in ipairs(T.publicMembers(fdbLib)) do
     names[#names + 1] = member.name .. ":" .. member.kind
   end
-  assertEqual(table.concat(names, ","), "Available:function,FullCost:function,FullStatus:function,"
-    .. "IsLoaded:function,Item:function,ItemSources:function,LoadFull:function,Meta:function,NPC:function,"
-    .. "Object:function,Quest:function,QuestsForItem:function,"
-    .. "RewardFrom:function,SearchItems:function,SkinnedFrom:function,Spots:function,"
-    .. "StartsQuest:function,Status:function,TrainerSpells:function,VendorPrice:function,"
-    .. "VendorPriceAt:function,WorldToMap:function")
+  assertEqual(table.concat(names, ","), "Available:function,DropsOf:function,FullCost:function,"
+    .. "FullStatus:function,IndexStatus:function,IsLoaded:function,Item:function,ItemPrice:function,"
+    .. "ItemSources:function,ItemVendors:function,LoadFull:function,Meta:function,Money:function,NPC:function,"
+    .. "Object:function,PrepareIndexes:function,PrepareIndexesStep:function,Quest:function,QuestInfo:function,QuestsForItem:function,"
+    .. "QuestsOf:function,QuestsSourcingItem:function,Rare:function,RewardFrom:function,SearchItems:function,SearchNPCs:function,"
+    .. "SearchQuests:function,Services:function,SkinnedFrom:function,SkinsInto:function,Spots:function,"
+    .. "StartsQuest:function,Status:function,TrainerSpells:function,Trains:function,"
+    .. "VendorItems:function,VendorPrice:function,VendorPriceAt:function,WorldToMap:function")
 end)
 
 test("foreverdb: the Core floor keeps the major absent from a payload without Core", function()
@@ -545,7 +552,8 @@ test("foreverdb: the diagnostics report prints the ForeverDB line and never load
     local line = lineWith(reportLines(), "ForeverDB: ")
     assertEqual(line, "ForeverDB: present=yes loaded=no version=" .. FDB.VERSION, "not loaded")
     assertEqual(fake.loads, 0, "the report loads nothing")
-    assertTrue(lineWith(reportLines(), "ForeverDB 6") ~= nil, "the major among the running minors")
+    assertTrue(lineWith(reportLines(), "ForeverDB 7") ~= nil, "the major among the running minors")
+    assertTrue(lineWith(reportLines(), "ForeverDBCreatures 1") ~= nil, "its creature lookups too")
   end)
   with({ loaded = true }, function(fake)
     local line = lineWith(reportLines(), "ForeverDB: ")

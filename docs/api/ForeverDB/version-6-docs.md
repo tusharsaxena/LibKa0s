@@ -10,9 +10,9 @@
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **6** |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 5](./version-5-docs.md) (v1.127.0 to v1.128.0) — `Available()` loaded the base addon in combat, so each host guarded its first lookup itself |
-| Superseded by | — |
+| Superseded by | [version 7.1](./version-7.1-docs.md) (v1.136.0) — the creature lookups, a new file on this major |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 6 }` |
 
@@ -452,3 +452,13 @@ a table:
   did; the Full state and `sources` are in `Status()` for a host's own diagnostics to print.
 - **Any copy of the data.** This major reads the live global and copies only the fields it answers.
 - **Events.** ForeverDB is static data; nothing here watches anything.
+
+## Moving to version 7.1
+
+**Take it; nothing to change.** `ForeverDB.lua` moves to 7 with no member added, removed or changed
+(it publishes a private seam), and a second file, `ForeverDBCreatures.lua` minor 1, adds the creature
+lookups: `DropsOf`, `QuestsOf`, `SearchNPCs`, `SearchQuests`, `VendorItems`, `Services`, `Rare`,
+`Money`, `ItemPrice`, `Trains`, `SkinsInto`, `QuestInfo`, `PrepareIndexes` and `IndexStatus`. The
+version key is two numbers from here. A suite pinning `ForeverDB` 6 re-pins it at 7; a host stub
+of the library table that answers `Kit.assertSurfaceParity` adds the fourteen members. See
+[version 7.1](./version-7.1-docs.md).
