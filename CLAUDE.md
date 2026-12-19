@@ -236,6 +236,11 @@ python3 -m pytest -q tools/seeds   # the seed tool's cases; without pytest: pyth
 The third line is the seed contract's own gate ([`docs/validate-seeds.md`](docs/validate-seeds.md)
 `## Gate`, LibKa0s#93), which also runs the suite under `KA0S_KIT_CLIENT=forever`.
 
+Beside the gate, not in it: `lua tests/perf.lua` (from v1.137.0, LibKa0s#147) measures the creature
+index builds over a large invented database and exits 1 on a row, byte-ceiling or step-budget breach.
+A change to `LibKa0s/ForeverDBCreatures.lua` or the shell's readers runs it before its commit, and a
+ceiling moves only with its reason beside it in that file.
+
 That `luacheck` figure is **scoped by `.luacheckrc`'s `exclude_files`**, not repo-wide: everything
 but `tests/_kit/` (the same scope `docs/releasing.md` step 1 gives). How many files that is, no
 prose here says: luacheck prints it (`in N files`), and every run's

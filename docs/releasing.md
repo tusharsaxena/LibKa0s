@@ -231,9 +231,9 @@ next one is not.
 
    `lint`, `tests` and `complexity` must read `pass` and `complexity.warnings` must be zero — no
    function above CCN 15 (`automated-tests-§3`, *The release gate*). A `skip` is NOT EVALUATED
-   rather than passed. `perf` is the one standing `skip` here, because this repo ships no
-   `tests/perf.lua`; that is a known and recorded hole in the gate rather than a pass — see
-   [`automated-tests/README.md`](automated-tests/README.md). **No tag is cut without a bundle whose
+   rather than passed. `perf` must read `pass` too: from v1.137.0 this repo ships a `tests/perf.lua`
+   (LibKa0s#147), and through v1.136.0 `perf` was a standing `skip`, a recorded hole in the gate
+   rather than a pass — see [`automated-tests/README.md`](automated-tests/README.md). **No tag is cut without a bundle whose
    `release` field names it.** `v1.24.0` is the reason that sentence is here: the tag exists, the
    bundles jump 1.23.0 to 1.25.0, and there is a released version of this library whose test record
    does not. Six more followed it: `v1.28.0`, `v1.29.0`, `v1.36.0`, `v1.36.1`, `v1.54.1` and
@@ -248,14 +248,16 @@ next one is not.
 
    **The release-notes line.** `automated-tests-§3` requires the perf skip to be stated in the
    release notes when a repo ships no `tests/perf.lua`, and from v1.47.0 on it came and went with
-   whoever wrote the entry. End the version's `CHANGELOG.md` block with this line, every figure
-   read off `$S` (`lint.warnings`/`lint.errors`/`lint.files`, `tests.total`/`tests.failed`,
-   `complexity.warnings`):
+   whoever wrote the entry. Through v1.136.0 the line ended *Perf SKIPPED, not measured — no
+   `tests/perf.lua` — so the gate covered three suites, not four.* From v1.137.0 (LibKa0s#147) it
+   names the perf suite's result instead. End the version's `CHANGELOG.md` block with this line,
+   every figure read off `$S` (`lint.warnings`/`lint.errors`/`lint.files`,
+   `tests.total`/`tests.failed`, `perf.scenarios`, `complexity.warnings`):
 
    ```text
    Release gate (`docs/automated-tests/<stamp>/`): lint pass, <warnings>/<errors> in <files> files;
-   tests pass, <total> tests, <failed> failed; complexity pass, <warnings> over CCN 15. Perf
-   SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four.
+   tests pass, <total> tests, <failed> failed; perf pass, <scenarios> scenarios; complexity pass,
+   <warnings> over CCN 15.
    ```
 
    Directly after it, write the second fixed line, the answer to step 5's re-look:

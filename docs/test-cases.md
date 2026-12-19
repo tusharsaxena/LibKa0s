@@ -694,7 +694,7 @@ Total.
 
 ### test_foreverdb.lua (35)
 
-- foreverdb: registers minor 7 with exactly its public members
+- foreverdb: registers minor 8 with exactly its public members
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
 - foreverdb: loading the library loads nothing; the first lookup is the load
@@ -730,7 +730,7 @@ Total.
 - foreverdb: a client read that raises costs the report only the ForeverDB line
 - foreverdb: Status reads no Version for an addon the client does not know
 
-### test_foreverdb_lookups.lua (33)
+### test_foreverdb_lookups.lua (34)
 
 - foreverdb lookups: minor 2 and later register the five Item Search members
 - foreverdb lookups: missing, loadfails, reshaped and Retail answer {} or nil
@@ -756,7 +756,8 @@ Total.
 - foreverdb lookups: ItemSources prefers Full rows when Full loaded
 - foreverdb lookups: ItemSources falls back to base when Full not loaded
 - foreverdb lookups: Full loaded with no row for the item answers base, origin base
-- foreverdb lookups: vendor limited flag from vendx stock
+- foreverdb lookups: vendorInfo's limit comes from vlim alone
+- foreverdb lookups: a stacked vendor row is not limited
 - foreverdb lookups: SkinnedFrom reads Full
 - foreverdb lookups: VendorPrice and VendorPriceAt read Full
 - foreverdb lookups: Full never answers while Available() is false
@@ -853,6 +854,14 @@ Total.
 - foreverdb npc rows: Trains falls back to trn when trainer has no row
 - foreverdb npc rows: QuestInfo reads the quest, its qx objectives and its qrw rewards
 - foreverdb npc rows: QuestInfo names creature and object objectives and skips bad entries
+
+### test_fdb_large_fixture.lua (5)
+
+- fdb large fixture: the full size is ForeverDB's order, 185,000 drop pairs
+- fdb large fixture: the same scale generates the same tables
+- fdb large fixture: PrepareIndexes reports exactly the rows the generator emitted
+- fdb large fixture: the stepped build reports the same rows
+- fdb large fixture: a generated creature answers its drops from the index
 
 ### test_recipes.lua (11)
 
@@ -7113,7 +7122,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 77
+- the kit is revision 78
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -7505,11 +7514,12 @@ Total.
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
 | test_foreverdb.lua | 35 |
-| test_foreverdb_lookups.lua | 33 |
+| test_foreverdb_lookups.lua | 34 |
 | test_foreverdb_spots.lua | 21 |
 | test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_creatures_step.lua | 13 |
 | test_foreverdb_npc_rows.lua | 14 |
+| test_fdb_large_fixture.lua | 5 |
 | test_recipes.lua | 11 |
 | test_verdict.lua | 8 |
 | test_verdict_classdata.lua | 18 |
@@ -7793,4 +7803,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **6519** |
+| **Total** | **6525** |

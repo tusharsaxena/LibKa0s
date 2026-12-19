@@ -51,37 +51,41 @@ run that measured nothing cannot be mistaken for a green run that measured every
 never a pass, and **at the release gate it is NOT EVALUATED rather than passed**: install the tool
 and re-run. A `—` is a suite that was not selected, which is a different fact again.
 
-This repo ships no `tests/perf.lua`, so its `perf` column is a standing `skip`: the records here say
-nothing about the library's scenario-level runtime cost, and the release gate's `perf` arm has
-nothing to evaluate here. `RESULTS.md`'s `## Perf` section explains what that costs.
+From v1.137.0 this repo ships a `tests/perf.lua` (LibKa0s#147), so `perf` is measured here like
+every other suite. It measures one thing, the library's own hot path that no host can bracket from
+outside: `LibKa0s-ForeverDB-1.0`'s creature reverse index builds (`LibKa0s/ForeverDBCreatures.lua`),
+in one go (`PrepareIndexes`) and stepped (`PrepareIndexesStep`), over a large invented database the
+runner generates in code (`tests/fixture_fdb_large.lua`: 185,000 drop pairs, ForeverDB's base order
+of size, and not one of its rows, since ForeverDB is GPL-3.0).
 
-### Why that skip is permanent, and what closes the gap instead
+What it prints: one row a scenario, `scenario iters ms/iter rows/iter bytes/iter steps/iter
+maxstep_ms`, which the runner tables as it reads any host's. `prepareIndexes` is the six builds in
+one go, one `index.<name>` row per index off `IndexStatus()`, and `prepareIndexesStep` the same
+builds five ms at a time. `bytes/iter` is gross, measured once with the collector stopped, so the
+collector's pace cannot move it.
 
-**Recorded decision, 2026-08-05 — deferred, out of scope by the rule's own text.** A `skip` without
-its reason is indistinguishable from a tool nobody installed, so the reason lives beside the record
-rather than in a chat log.
+What fails it (exit 1, after the table and the JSON are written), the deterministic figures first:
+a build whose `rows` differ from the generator's exact count; a build over its byte ceiling (each
+ceiling sits in `tests/perf.lua` with the figure it was set from and its date, and moves only with
+its reason beside it); and a stepped build whose largest step runs past twice the 5 ms step budget
+(the owner's frame budgets of 2026-12-19, with Item Search's factor of two as the slack a wall clock
+needs). The ms are printed for orientation within one run and never compared across machines.
 
-`performance-§9` specifies the offline scenario runner, and its own fifth bullet scopes it: the
-scenarios **SHOULD** stay per-addon, because "they are about that addon's own hot paths, so they stay
-in the addon rather than moving into the shared lib". A library shipping no `tests/perf.lua` is
-therefore contemplated by the section rather than a departure from it — which is why this is a
-recorded disposition and **not** a row in a deviations register: there is no rule here to deviate
-from. A scenario file written in this repo would have to invent a host's hot path to measure, and the
-number it produced would describe the invention.
+### The skip this replaced
 
-The residue that argument leaves is real, and narrower than "no perf suite". `performance-§2`'s
-"free when off" claim is made **by this library**, on behalf of every host that brackets a path with
-it, and nobody in the collection held the measured number for the dormant `Perf.Open`/`Perf.Close`
-path — each addon measures its own code, not the library's brackets. That gap is closed by a **test
-case**, where it belongs: `tests/test_perf_isolation.lua`, *"iso: a dormant Open/Close bracket
-allocates nothing and records nothing"*, runs 10,000 dormant `Open`/`Close` pairs with the gate off,
-between two full collects, and pins heap growth under 1 KB with the bucket table still empty. It runs
-inside the green gate on every commit, which a `tests/perf.lua` deliberately would not (`testing-§4`).
+**Recorded decision, 2026-08-05; superseded 2026-12-19 by LibKa0s#147.** Through v1.136.0 this repo
+shipped no `tests/perf.lua` and `perf` was a standing `skip`, on the reading that `performance-§9`'s
+fifth bullet keeps scenarios per addon ("they are about that addon's own hot paths, so they stay in
+the addon rather than moving into the shared lib"). Its re-check trigger was the library growing a
+hot path of its own that no host can bracket from the outside. v1.136.0's creature index builds are
+that: a consumer can time `PrepareIndexes` as a whole, as Item Search's `npcIndexBuild` does, but
+not one index's build, and a regression in one would reach every consumer with no warning. The
+bundles up to `20261219-101003` record the skip and stay as written.
 
-**Re-check trigger:** the library growing a hot path of its own that no host can bracket from the
-outside — a sampler or a background reducer running on the library's own timer rather than on a host
-call. At that point the thing to measure is this repo's code, and the per-addon argument stops
-covering it.
+The other half of that decision stands: `performance-§2`'s "free when off" claim for the dormant
+`Perf.Open`/`Perf.Close` bracket is a **test case**, `tests/test_perf_isolation.lua`, *"iso: a
+dormant Open/Close bracket allocates nothing and records nothing"*, inside the green gate on every
+commit, which a `tests/perf.lua` deliberately is not (`testing-§4`).
 
 ## What is here
 

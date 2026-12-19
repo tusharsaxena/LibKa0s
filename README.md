@@ -319,6 +319,13 @@ The first two must be 0/0 before a release. `lua tests/run.lua` reports
 `N passed, 0 failed, S skipped, N total`, and the lint reports `0 warnings / 0 errors`. A skipped
 case is a case that did not run. It never counts as a pass, and the suite prints the reason beside it.
 
+Outside the gate, `lua tests/perf.lua` runs the library's offline perf scenarios: the creature
+index builds (`LibKa0s-ForeverDB-1.0`'s `PrepareIndexes` and `PrepareIndexesStep`) over a large
+invented database generated in code (`tests/fixture_fdb_large.lua`, 185,000 drop pairs). It prints
+one row a scenario and exits 1 when a build's rows or bytes pass their pinned figures, or when a
+stepped build's largest step runs past twice the 5 ms step budget. The kit's runner records it as
+the `perf` suite ([docs/automated-tests/README.md](docs/automated-tests/README.md)).
+
 `docs/test-cases.md` is the generated inventory of what the suite covers, and it is the authoritative
 case count. Regenerate it in the same change that adds or removes a test:
 
