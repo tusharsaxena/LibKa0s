@@ -65,9 +65,9 @@ Item Search's drop badges read each drop's vendors through `ItemSources`, which 
 - `LibKa0s/ForeverDB.lua` is 1237 lines (1217 before), under its band row's 1300-line re-check; the member is minor 7's, not a later minor's, so the row's trigger has not fired.
 - **What a consumer owes:** nothing in code at the re-vendor; a host stub of the ForeverDB library table that answers `Kit.assertSurfaceParity` adds `ItemVendors`. **To adopt** (Ka0s Item Search's `IS.BadgeFacts`, in the same run): call `ItemVendors` wherever only an item's vendors are read from `ItemSources`, and read nil as "no vendor".
 
-Release gate (`docs/automated-tests/20261219-005258/`, re-run for NS-FIX-7; the earlier records, `20261218-105958`, `20261218-173016` (NS-FIX-2) and `20261218-232151` (NS-FIX-5), stay frozen): lint pass, 0/0 in 511 files;
-tests pass, 6518 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
-SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four; the index builds' offline figures are in the `ANALYSIS.md` of `20261218-173016` (NS-FIX-2) and `20261218-232151` (NS-FIX-5), and what the bounded score retry costs a tick in `20261219-005258` (NS-FIX-7).
+Release gate (`docs/automated-tests/20261219-101003/`, re-run for NS-FIX-11; the earlier records, `20261218-105958`, `20261218-173016` (NS-FIX-2), `20261218-232151` (NS-FIX-5) and `20261219-005258` (NS-FIX-7), stay frozen): lint pass, 0/0 in 511 files;
+tests pass, 6522 tests, 0 failed; complexity pass, 0 over CCN 15. Perf
+SKIPPED, not measured — no `tests/perf.lua` — so the gate covered three suites, not four; the index builds' offline figures are in the `ANALYSIS.md` of `20261218-173016` (NS-FIX-2) and `20261218-232151` (NS-FIX-5), what the bounded score retry costs a tick in `20261219-005258` (NS-FIX-7), and what `ItemVendors` saves a badge in `20261219-101003` (NS-FIX-11).
 
 Preview and simulation re-look: Not applicable — the release moved only `ForeverDB.lua` (7), `VerdictScore.lua` (2) and `VerdictGear.lua` (3) and added `ForeverDBCreatures.lua` (1); `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua` (`W.TestStrip`) did not move, no commit since v1.135.0 touched them or their suites, and no host's scenarios or test-mode strips are affected.
 
