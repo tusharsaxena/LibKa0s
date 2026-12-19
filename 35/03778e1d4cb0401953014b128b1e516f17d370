@@ -1,0 +1,1 @@
+PL-LK-REVIEW (independent, snapshot of 1e5d8d71, 2026-12-19): 1 serious (Full could load in the base's frame), 3 low (#152 short of 'half' -> owner's in-game check decides, 8 ms stepped step, judge scorer lifetime), 6 info. All handled in 02e1ea71, e31e4032, 3503778e (tests red before fixes). Lead re-ran gate at 3503778e: 6634/0/4 retail+forever, luacheck 0/0 (531), perf exit 0.
