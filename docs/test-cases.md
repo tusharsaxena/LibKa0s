@@ -4029,6 +4029,24 @@ Total.
 - serialize: the instance's stringifier renders the values, the library's renders them bare
 - serialize: composes with a report's out
 
+### test_debuglog_report_step.lua (15)
+
+- report step: the sync and step line counts, and the fill's members
+- report step: without stepReports a long report writes in the caller's frame
+- report step: a report of REPORT_SYNC_LINES lines writes in the caller's frame
+- report step: a long report writes its header now and the rest a step a frame, in order
+- report step: a step stops at its budget of clock
+- report step: the status line says how many lines are still to come
+- report step: a step that lands in combat still writes
+- report step: a step under a hold waits for the next frame
+- report step: a report made while another fills waits behind it, even a short one
+- report step: CancelReport (the stand-down) stops the fill and says so in one line
+- report step: Clear drops the fill silently
+- report step: Copy writes the rest first, so it carries the whole report
+- report step: the diagnostics report lands after a report that is filling
+- report step: with no timer to step on, a long report writes in the caller's frame
+- report step: a refused report (no body) still writes nothing and queues nothing
+
 ### test_debuglog_footer.lua (7)
 
 - debuglog footer: the status line is one W.Footer on the console, with no owner and no left text
@@ -7904,6 +7922,7 @@ Total.
 | test_debuglog_descriptor.lua | 7 |
 | test_debuglog_plain.lua | 10 |
 | test_debuglog_report.lua | 31 |
+| test_debuglog_report_step.lua | 15 |
 | test_debuglog_footer.lua | 7 |
 | test_debuglog_fold.lua | 12 |
 | test_debuglog_timing.lua | 11 |
@@ -8071,4 +8090,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6729** |
+| **Total** | **6744** |

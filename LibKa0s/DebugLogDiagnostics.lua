@@ -610,13 +610,164 @@ local function reportLines(ctx, title, body, ok, err)
   return out
 end
 
+-- ── the stepped fill (PL-LK-X9) ────────────────────────────────────────────────────────────
+--
+-- X-9 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md: PrettyChat's Test
+-- report wrote 394 lines to the console in the click's frame, one AddMessage and its layout a line,
+-- estimated at 15-40 ms in the client against the owner's 16 ms frame budget. Collecting the body is
+-- cheap (0.61 ms for those 394 lines); the append is the cost. So, on a console whose descriptor
+-- sets `stepReports = true`, a report longer than REPORT_SYNC_LINES, header included, writes its
+-- header in the caller's frame and queues the rest,
+-- and LibKa0s-Stepper-1.0 writes the queue a step a frame: at most REPORT_STEP_LINES lines, and no
+-- more than the step's budget (5 ms) of clock, with one repaint a step. The pointer, its count and the
+-- reveal stay in the caller's frame, and the status line says how many lines are still to come.
+--
+--   ORDER       The queue is the instance's, first in first out: a report made while another fills,
+--               a short one too, queues behind it, so two reports never interleave. Trace lines
+--               (`Add`, `Debug`) are not queued: one landing mid-fill sits between two report lines.
+--   COMBAT      The fill steps in combat too (`combat = "run"`): the console is not protected, and
+--               a report the player asked for should not wait for a fight. A hold or a skipped frame
+--               (a large load's) still puts a step off a frame, as for any stepper.
+--   STAND-DOWN  `D:CancelReport()`, from the host's standDown: the pending step is canceled, the rest
+--               dropped, and one `<n> report line(s) not written: stopped` line says so. `Clear` drops
+--               the rest silently. Copy (`ShowCopy`) and `RunDiagnostics` write the rest first, so
+--               Copy carries the whole report and the diagnostics report lands after it.
+--   NO TIMER    With no LibKa0s-Stepper-1.0 or no C_Timer.NewTimer, a long report writes in the
+--               caller's frame, as every report did before.
+--   OPT-IN      Without `stepReports = true` (read at each report) every report writes in the
+--               caller's frame, as before: a host suite that reads the console straight after a long
+--               report (PrettyChat's Test report cases, MultiMeters' ring case, on scratch copies)
+--               would see only the header, so the host adopts it with its suite.
+
+--- A report this long or shorter, header included, writes in the caller's frame.
+lib.REPORT_SYNC_LINES = 100
+--- The most lines one step of the fill writes (the step's clock budget may stop it sooner).
+lib.REPORT_STEP_LINES = 50
+
+local REPORT_STOPPED = "%d report line(s) not written: stopped"
+local REPORT_FILLING = "writing %d more..."
+
+local function fillClock()
+  if type(debugprofilestop) == "function" then return debugprofilestop() end
+  return nil
+end
+
+--- LibKa0s-Stepper-1.0, when it is loaded and this client can arm a next-frame timer.
+local function stepperLib()
+  local S = LibStub("LibKa0s-Stepper-1.0", true)
+  local timer = C_Timer
+  if not (S and type(S.New) == "function") then return nil end
+  if type(timer) ~= "table" or type(timer.NewTimer) ~= "function" then return nil end
+  return S
+end
+
+--- One instance's queue: `tags[i]`, `lines[i]` for `first <= i <= last`.
+local function newFill(ctx)
+  local q = { tags = {}, lines = {}, first = 1, last = 0 }
+
+  function q.pending() return q.last - q.first + 1 end
+
+  function q.push(tag, line)
+    q.last = q.last + 1
+    q.tags[q.last], q.lines[q.last] = tag, line
+  end
+
+  local function reset()
+    q.tags, q.lines, q.first, q.last = {}, {}, 1, 0
+  end
+
+  --- Write up to `max` queued lines, stopping once `budget` ms of clock are spent (no clock: `max`).
+  local function write(max, budget)
+    local t0 = budget and fillClock()
+    local wrote = 0
+    while q.first <= q.last and wrote < max do
+      local i = q.first
+      ctx.append(q.tags[i], q.lines[i])
+      q.tags[i], q.lines[i] = nil, nil
+      q.first, wrote = i + 1, wrote + 1
+      if t0 and fillClock() - t0 >= budget then break end
+    end
+    if q.first > q.last then reset() end
+    return wrote
+  end
+
+  --- One step: the stepper's `step(budgetMs)`, done when nothing is left.
+  function q.step(budget)
+    write(lib.REPORT_STEP_LINES, budget)
+    ctx.repaint()
+    return q.pending() == 0
+  end
+
+  --- Arm the stepper (made on the first long report). False when it could not arm.
+  function q.start(S)
+    if not q.stepper then
+      local name = type(ctx.d.name) == "string" and ctx.d.name or "console"
+      q.stepper = S:New({ name = name .. " report", step = q.step, combat = "run" })
+    end
+    return q.stepper:Start() == true
+  end
+
+  local function stop()
+    if q.stepper then q.stepper:Cancel() end
+  end
+
+  --- Write every queued line now. Answers how many.
+  function q.flush()
+    if q.pending() == 0 then return 0 end
+    stop()
+    local n = write(q.pending())
+    ctx.repaint()
+    return n
+  end
+
+  --- Drop every queued line. With `say`, one line under the next line's tag says how many.
+  function q.drop(say)
+    local n = q.pending()
+    stop()
+    if n == 0 then return 0 end
+    local tag = q.tags[q.first]
+    reset()
+    if say then
+      ctx.append(tag, REPORT_STOPPED:format(n))
+      ctx.repaint()
+    end
+    return n
+  end
+
+  return q
+end
+
+--- Whether this report fills a step at a time: the host opted in, and it is long or queues behind one.
+local function stepsReport(ctx, q, n)
+  if ctx.d.stepReports ~= true then return nil end
+  if q.pending() == 0 and n <= lib.REPORT_SYNC_LINES then return nil end
+  return stepperLib()
+end
+
+--- Write `lines` under `tag`: in this frame when the host did not opt in, or they are few and nothing
+--- is queued; otherwise the header now (when nothing is queued ahead of it) and the rest through the
+--- fill.
+local function writeReport(ctx, tag, lines)
+  local q = ctx.fill
+  local S = stepsReport(ctx, q, #lines)
+  if not S then
+    q.flush()
+    for _, line in ipairs(lines) do ctx.append(tag, line) end
+    return
+  end
+  local from = 1
+  if q.pending() == 0 then ctx.append(tag, lines[1]); from = 2 end
+  for i = from, #lines do q.push(tag, lines[i]) end
+  if not q.start(S) then q.flush() end
+end
+
 local function runReport(D, ctx, tag, title, fn)
   tag = type(tag) == "string" and tag or REPORT_TAG
   title = type(title) == "string" and title or ctx.safeToString(title)
   local body, ok, err = collect(fn, ctx.safeToString)
   if ok and #body == 0 then return 0 end
   local lines = reportLines(ctx, title, body, ok, err)
-  for _, line in ipairs(lines) do ctx.append(tag, line) end
+  writeReport(ctx, tag, lines)
   ctx.repaint()
   if not D:IsShown() then D:Show() end
   local n = #lines
@@ -630,6 +781,25 @@ end
 --- `d` (the descriptor), `emit` (the chat printer), `safeToString`, `append` (Add without the
 --- repaint) and `repaint` (one scrollbar and status update).
 function lib.__installDiagnostics(D, ctx)
+  ctx.fill = newFill(ctx)
+
+  --- PL-LK-X9: stop a report still filling, from the host's standDown. The pending step is
+  --- canceled, the rest dropped, and one `<n> report line(s) not written: stopped` line says so.
+  --- Returns the lines dropped (0 when nothing was filling, and then writes nothing).
+  function D.CancelReport(_) return ctx.fill.drop(true) end
+
+  -- The shell's private seams (DebugLog minor 26): the lines still to come, Clear's silent drop,
+  -- Copy's flush, one step of the fill, and the status line's note while a report fills.
+  function D.__reportPending() return ctx.fill.pending() end
+  function D.__dropReport() return ctx.fill.drop(false) end
+  function D.__flushReport() return ctx.fill.flush() end
+  function D.__reportStep(budget) return ctx.fill.step(budget) end   -- tests/perf.lua's step
+  function D.__statusNote()
+    local n = ctx.fill.pending()
+    if n == 0 then return nil end
+    return (D:Text("REPORT_FILLING") or REPORT_FILLING):format(n)
+  end
+
   --- The report as data: `{ lines = { { tag, msg }, ... }, dropped = n, capped = bool,
   --- capsHit = bool }`. Writes nothing, anywhere.
   function D.BuildDiagnostics(_, spec) return build(D, ctx, spec) end
@@ -655,6 +825,7 @@ function lib.__installDiagnostics(D, ctx)
   --- the descriptor sets `diagnosticsEnablesLogging = false`; it never turns logging off. Returns
   --- the number of report lines written (the enable line and the summary are SetEnabled's).
   function D.RunDiagnostics(_, spec)
+    ctx.fill.flush()   -- a report still filling lands whole first (PL-LK-X9)
     if ctx.d.diagnosticsEnablesLogging ~= false and not D:IsEnabled() then D:SetEnabled(true) end
     local report = build(D, ctx, spec)
     for _, line in ipairs(report.lines) do ctx.append(line[1], line[2]) end

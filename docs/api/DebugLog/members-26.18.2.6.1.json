@@ -23,6 +23,8 @@
     { "name": "MAX_BUFFER", "kind": "number" },
     { "name": "MakeCloseButton", "kind": "function" },
     { "name": "New", "kind": "function" },
+    { "name": "REPORT_STEP_LINES", "kind": "number" },
+    { "name": "REPORT_SYNC_LINES", "kind": "number" },
     { "name": "STRINGS", "kind": "table" },
     { "name": "Serialize", "kind": "function" },
     { "name": "TIME_COPY", "kind": "boolean" },

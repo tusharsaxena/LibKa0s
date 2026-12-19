@@ -20,6 +20,7 @@
 -- 10,000 invented rows, opened, scrolled and resized (PL-LK-X6, X-6), as `budget:` lines. And
 -- LibKa0s-Options-1.0's font preload, a first show and the stepped pass (PL-LK-X7, X-7), the same.
 -- And the skin picker's first open, its warm, its list's first open and a later show (PL-LK-X8, X-8).
+-- And LibKa0s-DebugLog-1.0's long report, its call and its stepped fill (PL-LK-X9, X-9).
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -39,8 +40,8 @@
 --   * STEP: a stepped build whose largest step ran past twice the 5 ms step budget (the owner's frame
 --     budget of 2026-12-19; the factor is Item Search's, `npcIndexStep`). Wall clock varies by
 --     machine, so the factor is the slack; the ms is printed for orientation.
---   * BUDGET: an IconBrowser, Options, skin picker, Skin, Feed or virtual list `budget:` check over its ms (at the
---     kit's factor), its bytes, or its exact search, widget, primitive, row, bind, frame or face count
+--   * BUDGET: an IconBrowser, Options, skin picker, Skin, Feed, virtual list or report `budget:` check over its ms (at the
+--     kit's factor), its bytes, or its exact search, widget, primitive, row, bind, frame, face or line count
 --     (perf_budget.lua's lines, below the table).
 -- Raise a ceiling only with its reason in a comment beside it, never bare.
 
@@ -909,6 +910,63 @@ do
       bench.f.dd:__fire("OnClick")
       bench.O.HideSkinPicker()
     end, counters = counters, exact = { frames = 0, faces = 0 }, ceilings = { bytes = PICK_CEILINGS.reopen } })
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-DebugLog-1.0's long report (PL-LK-X9, X-9 of the perf bundle's 01_AUDIT.md)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines, over a report of REPORT_LINES invented lines (PrettyChat's
+-- Test report wrote 394) on a console that opted in (`stepReports = true`), with the console's AddMessage burning REPORT_LINE_MS of wall clock a line
+-- for the client's append and layout (the audit estimated 15-40 ms for the 394 lines, so some
+-- 0.04-0.1 ms a line). `lines` counts AddMessage calls.
+--   debuglog.reportLong  the D:Report call (a `frame`, 16 ms): collects the body, writes the header,
+--                        queues the rest and arms the fill; one line in its frame, exactly.
+--   debuglog.reportFill  the fill run to the end (a `step`, 5 ms): the other lines, in order.
+-- Measured at PL-LK-X9 (2026-12-20, one machine), for the before figure the same report with
+-- REPORT_SYNC_LINES raised past it, so it wrote in one frame (scratch, not kept as a scenario):
+--   before: the D:Report call   394 lines in its frame   22.0-22.2 ms
+--   debuglog.reportLong            1 line                 0.4-0.8 ms        98,078 bytes
+--   debuglog.reportFill          393 lines, 8 steps       largest step 3.0-3.1 ms (50 lines a step)
+--                                                                           113,208 bytes
+-- The bytes were the same over three runs. The byte ceilings are those figures plus some 10%; the
+-- line counts are exact, the steps a ceiling.
+
+local REPORT_LINES, REPORT_LINE_MS = 394, 0.05
+local REPORT_CEILINGS = { reportLong = 108000, reportFill = 125000, steps = 8 }
+
+do
+  local DL = mocks.LibStub("LibKa0s-DebugLog-1.0")
+  local appended = 0
+  local function burnLine()
+    local t = os.clock() + REPORT_LINE_MS / 1000
+    while os.clock() < t do end   -- luacheck: ignore 542
+  end
+  local seq, D = 0, nil
+  local function console()
+    seq = seq + 1
+    D = DL:New({ name = "PerfReport" .. seq, title = "Perf Report", font = "Interface\\Fonts\\FRIZQT__.TTF",
+      slash = "/pr", stepReports = true, isEnabled = function() return false end, setEnabled = function() end,
+      print = function() end })
+    D:Show()
+    local log = D._frameForTest.log
+    local add = log.AddMessage
+    log.AddMessage = function(...) appended = appended + 1; burnLine(); return add(...) end
+  end
+  local function report()
+    return D:Report("Test", "test", function(out)
+      for i = 1, REPORT_LINES - 1 do out("invented sample line " .. i) end
+    end)
+  end
+  local counters = { lines = function() return appended end }
+  IBB:frame("debuglog.reportLong", report, {
+    iters = 3, setup = console, counters = counters, exact = { lines = 1 },
+    ceilings = { bytes = REPORT_CEILINGS.reportLong } })
+  IBB:stepped("debuglog.reportFill", function(budget) return D.__reportStep(budget) end, {
+    start = function() console(); report() end, counters = counters, exact = { lines = REPORT_LINES - 1 },
+    ceilings = { bytes = REPORT_CEILINGS.reportFill, steps = REPORT_CEILINGS.steps } })
+  if D then D:CancelReport() end
+  mocks.__fireTimers()
 end
 
 -- The ceilings, in bytes a build, gross with the collector stopped (see the header). Each is the
