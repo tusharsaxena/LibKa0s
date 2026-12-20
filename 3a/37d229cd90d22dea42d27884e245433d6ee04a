@@ -1,0 +1,30 @@
+Independent review of 3503778e..5b84770d (the M2b library round of v1.137.0), PL-LK-R2 disposition.
+Fix commit 3f158f6d (all confirmed items, each test first, red then green); release record 3a37d229
+(bundle 20261220-113806, green, perf 30/30); local tag v1.137.0 moved to 3a37d229.
+
+#1 Skin.lua waits: HookScript("OnShow") dropped by a host's later SetScript("OnShow"), __showHooked
+   stayed true, frame never painted; host OnShow ran before the hook. CONFIRMED (constructed: host
+   SetScript after the mark, frame kept the old skin). FIXED 3f158f6d: watcher is a library-owned
+   child frame (lib.__showWatch, marked lib.__ours) with its own SetScript("OnShow"); host OnShow
+   measuring calls Skin:PaintPending(owner, frame) first (documented). Cost: one bare frame per
+   hidden recorded frame, once; perf skin.repaintShown re-baselined, skin.repaintAgain added.
+#2 ForeverDB.lua / ForeverDBCreatures.lua top-K short answer when a kept hit's row is nil.
+   CONFIRMED (constructed: rows removed from the indexed table answered 2 of 5). FIXED 3f158f6d:
+   shell-private fillRows reruns over every hit when the top-K was full and the answer short.
+#3 WidgetsSearchBox pending debounced change fires after Escape/close. CONFIRMED. FIXED 3f158f6d:
+   OnEditFocusLost runs SearchFlush (flush, not drop: keeps the player's typing).
+#4 Default debounce is a contract change under an unchanged signature. NOTED, no code change:
+   stated for the rollout in CHANGELOG 1.137.0, the Widgets document and docs/releasing.md step 8.
+#5 OptionsSkinPickerQueue face list not cached while a face is missing from LSM (~n^2 per open).
+   CONFIRMED (nit). FIXED 3f158f6d: kept while one LibSharedMedia_Registered watch is registered,
+   dropped on a font registration; not kept when LSM has no RegisterCallback.
+#6 DebugLogDiagnostics chat "N lines written" while most are queued. CONFIRMED (nit). FIXED
+   3f158f6d: new string REPORT_QUEUED ("N lines going ..., K still to write") while lines are queued.
+#7 Autocomplete debounce. NOT A DEFECT, no change: WidgetsAutocomplete unchanged, since
+   AUTOCOMPLETE.DEBOUNCE pre-existed; the search box's default takes the same 0.15 s.
+#8 WidgetsVirtualList a raising bind aborts draw, skips syncBar, leaves stale slots. CONFIRMED (nit).
+   FIXED 3f158f6d: each bind under pcall, error to geterrorhandler; the bar still syncs.
+
+Gate at both commits: 6751 passed / 0 failed / 4 skipped (retail and KA0S_KIT_CLIENT=forever),
+luacheck 0/0 in 540 files, tests/perf.lua exit 0, complexity 0 over CCN 15, no file over 1500.
+Not pushed.
