@@ -11,7 +11,7 @@
 --   * Enter, the clear mark and a host's SetText (userInput false) fire at once and drop a pending
 --     change, so nothing runs twice and nothing stale runs later;
 --   * `opts.debounce = 0` is immediate (minor 1's per-keystroke box); a number sets the delay;
---   * `W.SearchFlush(box)` runs a pending change now;
+--   * `W.SearchFlush(box)` runs a pending change now, and so does the box letting go of the keys;
 --   * no C_Timer in the client is immediate;
 --   * `opts.clear = true` keeps the mark on a `panel` box (a companion window over a settings page);
 --   * the Autocomplete under the box asks its provider once a burst, not once a key.
@@ -122,6 +122,22 @@ test("SearchBox debounce: Enter runs the pending change at once, before the box 
     box:__fire("OnEnterPressed")
     assertEqual(#order, 3, "Enter with nothing pending only lets go of the keys")
     assertEqual(order[3], "clear")
+  end)
+end)
+
+test("SearchBox debounce: letting go of the keys (Escape, a click away, a close) applies the pending change then", function()
+  recording(function()
+    local box, calls = recorded()
+    typeText(box, "lin"); typeText(box, "linen")
+    -- red under PL-LK-X2's box: the change waited out its timer, and ran on a window already closed
+    box:__fire("OnEscapePressed")      -- ClearFocus; the client fires OnEditFocusLost
+    box:__fire("OnEditFocusLost")
+    assertEqual(#calls, 1, "applied as the box lets go of the keys")
+    assertEqual(calls[1][1], "linen", "with every key typed")
+    flush()
+    assertEqual(#calls, 1, "the dropped timer runs nothing later")
+    box:__fire("OnEditFocusLost")
+    assertEqual(#calls, 1, "a focus loss with nothing pending runs nothing")
   end)
 end)
 

@@ -875,13 +875,14 @@ Total.
 - foreverdb step: an unloaded ForeverDB answers before a combat lockdown, and combat before work
 - foreverdb step: a packed entry gives back the item, the rate and its origin exactly
 
-### test_foreverdb_search_topk.lua (5)
+### test_foreverdb_search_topk.lua (6)
 
 - foreverdb search: SearchItems answers the reference's top rows at every limit, typing on and back
 - foreverdb search: SearchNPCs answers the reference's top rows, typing on and back
 - foreverdb search: math.huge as the limit answers every match, in order
 - foreverdb search: a query holding the last one scans only the last one's hits
 - foreverdb search: a swapped database forgets the last query's hits
+- foreverdb search: a kept hit whose row is gone is refilled from the next hits (PL-LK-R2)
 
 ### test_foreverdb_npc_rows.lua (14)
 
@@ -2404,16 +2405,18 @@ Total.
 - skin remap: the record keeps the caller's remap, so a repaint replays it
 - skin remap: under eui a remapped call is the library's, from EllesmereUI's colors
 
-### test_skin_repaint_shown.lua (8)
+### test_skin_repaint_shown.lua (10)
 
 - skin repaint shown: a shown frame repaints at once, a hidden one waits for its OnShow
 - skin repaint shown: Repaint counts only the calls it made now
-- skin repaint shown: one OnShow hook a frame, however many changes it misses
+- skin repaint shown: one watcher a frame, however many changes it misses
 - skin repaint shown: an OnShow with nothing pending paints nothing
 - skin repaint shown: the paint on show runs as a repaint, and a forgotten frame paints nothing
 - skin repaint shown: a target that cannot be hooked or answers no IsVisible paints at once
 - skin repaint shown: PaintPending paints the owner's pending frames, or one, at once
 - skin repaint shown: a pending frame another owner paints is no longer the first owner's
+- skin repaint shown: a host's SetScript("OnShow") after the mark still paints the frame on show
+- skin repaint shown: the watcher is the library's own, outside the host's scripts and fades
 
 ### test_skin_icon_border.lua (21)
 
@@ -3324,11 +3327,12 @@ Total.
 - SearchBox clear: an owned box draws the close art in icon.tint, icon.hot under the pointer, and follows the skin
 - SearchBox clear: an unregistered owner draws what no owner draws
 
-### test_widgets_searchbox_debounce.lua (11)
+### test_widgets_searchbox_debounce.lua (12)
 
 - SearchBox debounce: typing waits SEARCH_BOX.DEBOUNCE, then runs onChange once with the text then
 - SearchBox debounce: the hint and the clear mark follow each keystroke at once
 - SearchBox debounce: Enter runs the pending change at once, before the box lets go of the keys
+- SearchBox debounce: letting go of the keys (Escape, a click away, a close) applies the pending change then
 - SearchBox debounce: the clear mark fires "" at once and drops the typed change
 - SearchBox debounce: a host's SetText (userInput false) fires at once and drops a pending change
 - SearchBox debounce: opts.debounce = 0 runs onChange on every keystroke, no timer armed
@@ -3348,7 +3352,7 @@ Total.
 - LoadingState: it sits above its parent, a few levels up
 - LoadingState: an owned line wears the owner's text.muted and follows the skin
 
-### test_widgets_virtual_list.lua (15)
+### test_widgets_virtual_list.lua (16)
 
 - VirtualList: WidgetsVirtualList is at minor 1, paired on the shell
 - VirtualList: 10,000 rows build a pool the viewport's size, bound to rows 1 to 10
@@ -3365,6 +3369,7 @@ Total.
 - VirtualList: bar = false leaves the rows the whole width and builds no bar
 - VirtualList: rowHeight and bind are required
 - VirtualList: an owned list's bar is painted through the owner's ScrollBar
+- VirtualList: a raising bind costs its row alone, reaches the error handler, and the bar still syncs
 
 ### test_widgets_teststrip.lua (21)
 
@@ -5446,7 +5451,7 @@ Total.
 - skin picker rows: the EllesmereUI source keeps the rows, as the Skin tab does
 - skin picker rows: a Skin major without the seams draws the window as before
 
-### test_options_skin_picker_warm.lua (12)
+### test_options_skin_picker_warm.lua (13)
 
 - skin picker warm: the skin list's rows are made on the list's first open, not in the show
 - skin picker warm: a row made on the open wears the state the dropdown shows
@@ -5454,6 +5459,7 @@ Total.
 - skin picker warm: a skin registered after the list was built gains its row at the next open
 - skin picker warm: lib.__pickerFaces lists every skin's body face, kept until a skin registers
 - skin picker warm: a face LibSharedMedia cannot fetch yet is not kept
+- skin picker warm: with LSM's registrations watched, a list missing a face is kept until a font registers
 - skin picker warm: skinPickerWarm = "idle" queues the warm once a session; a host without it queues none
 - skin picker warm: the warm's step loads skin faces until its budget is spent, at least one a step
 - skin picker warm: a show before the warm ran starts it and loads no other skin's face in its frame
@@ -7792,7 +7798,7 @@ Total.
 | test_foreverdb_spots.lua | 21 |
 | test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_creatures_step.lua | 13 |
-| test_foreverdb_search_topk.lua | 5 |
+| test_foreverdb_search_topk.lua | 6 |
 | test_foreverdb_npc_rows.lua | 14 |
 | test_foreverdb_load.lua | 24 |
 | test_fdb_large_fixture.lua | 7 |
@@ -7857,7 +7863,7 @@ Total.
 | test_skin_owner_tokens.lua | 17 |
 | test_skin_escape.lua | 6 |
 | test_skin_remap.lua | 12 |
-| test_skin_repaint_shown.lua | 8 |
+| test_skin_repaint_shown.lua | 10 |
 | test_skin_icon_border.lua | 21 |
 | test_skin_stock_default.lua | 9 |
 | test_skin_defs.lua | 44 |
@@ -7892,9 +7898,9 @@ Total.
 | test_widgets_autocomplete.lua | 37 |
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_searchbox_clear.lua | 11 |
-| test_widgets_searchbox_debounce.lua | 11 |
+| test_widgets_searchbox_debounce.lua | 12 |
 | test_widgets_loading.lua | 7 |
-| test_widgets_virtual_list.lua | 15 |
+| test_widgets_virtual_list.lua | 16 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_footer.lua | 32 |
@@ -7979,7 +7985,7 @@ Total.
 | test_options_skin_picker_preview.lua | 23 |
 | test_options_skin_picker_faces.lua | 15 |
 | test_options_skin_picker_rows.lua | 53 |
-| test_options_skin_picker_warm.lua | 12 |
+| test_options_skin_picker_warm.lua | 13 |
 | test_options_skin_verb.lua | 7 |
 | test_options_skin_notice.lua | 6 |
 | test_options_skin_notice_arm.lua | 11 |
@@ -8092,4 +8098,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6746** |
+| **Total** | **6752** |

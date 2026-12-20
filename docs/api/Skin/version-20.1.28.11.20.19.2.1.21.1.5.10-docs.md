@@ -25,20 +25,26 @@ other file stays at its minor.
 
 - **`Skin:Repaint(owner)`** (**20**) replays only the recorded frames that are visible now
   (`IsVisible`). A recorded **frame** that is not visible is marked pending (`lib.__pending`, weak-keyed)
-  and paints on its next `OnShow`: one `HookScript("OnShow")` a frame, installed the first time it
-  waits and never again. The paint on show is the same replay, in the owner's skin at that moment,
+  and paints as it next comes into view, through its **watcher** (`lib.__showWatch[frame]`, weak-keyed):
+  one library-owned child `Frame`, made the first time the frame waits and never again, whose own
+  `OnShow` (set with `SetScript` on the child) fires when the frame comes into view, after the
+  frame's own `OnShow`. A host's later `frame:SetScript("OnShow", ...)` cannot drop it, where it
+  dropped the `HookScript` this version first used (`PL-LK-R2`, the independent review of the M2b
+  round). The watcher is marked in `lib.__ours`, so no fade or region walk takes it, and stays as the
+  frame's child for the session (one bare frame per frame that ever waited). The paint on show is the same replay, in the owner's skin at that moment,
   with `lib.__repainting` up. A later change while it still waits only keeps the mark, so a frame
   hidden through three changes paints once, in the last. `Repaint` answers the primitive calls made
   now. Order is kept among the frames painted together; a frame painted on its show paints after
   whatever showed before it.
 - **What paints at once, as before:** a target that is not a `Frame` (`IsObjectType("Frame")` false or
-  missing: a texture, a font string, a host's plain table), a frame with no `IsVisible` or `HookScript`,
-  and a frame whose `HookScript` raises (a forbidden frame).
+  missing: a texture, a font string, a host's plain table), a frame with no `IsVisible`, and a frame
+  that takes no child (`CreateFrame` raises over it: a forbidden frame).
 - **`Skin:PaintPending(owner[, frame])`** (new, **20**): paints now what a repaint left pending for
   the owner, `frame` alone when given, else every pending frame of the owner's, in first-paint order.
   Answers the calls made. For a host that reads a hidden frame's painted look before it shows (a
-  measured string width in an `OnLooksChanged` layout pass), or a suite that reads a hidden frame's
-  paint.
+  measured string width in an `OnLooksChanged` layout pass), **a host that measures in the frame's own
+  `OnShow`** (which runs before the watcher's, so it would read the old face), or a suite that reads a
+  hidden frame's paint.
 - **A pending frame leaves the mark** when it paints on its show, at `PaintPending`, at a repaint that
   finds it shown, at `Untrack`, and when another owner paints it (a pooled frame).
 - **Measured** (`tests/perf.lua`, twelve invented sections of 31 targets, real primitives on the kit's
@@ -46,19 +52,24 @@ other file stays at its minor.
   shown; minor 20 makes 75 calls (0.45 MB, 4.7-6 ms), and a hidden section painting on its show 27
   (0.18 MB, 1.8-1.9 ms).
 
-Cases: `tests/test_skin_repaint_shown.lua` (new, eight): a shown frame repaints at once and a hidden
-one on its `OnShow`, in the new skin; `Repaint` counts only the calls made now, in first-paint order;
-one hook a frame however many changes it misses; an `OnShow` with nothing pending paints nothing; the
-paint on show runs as a repaint, and an untracked frame paints nothing; a region, a plain table and a
-forbidden frame paint at once; `PaintPending` for one frame and for all; a frame another owner paints
-leaves the first owner's pending set. `tests/test_options_skin_picker.lua`'s close case reads the
+Cases: `tests/test_skin_repaint_shown.lua` (new, ten): a shown frame repaints at once and a hidden
+one as it comes into view, in the new skin; `Repaint` counts only the calls made now, in first-paint
+order; one watcher a frame however many changes it misses; a show with nothing pending paints nothing;
+the paint on show runs as a repaint, and an untracked frame paints nothing; a region, a plain table and
+a frame that takes no child paint at once; `PaintPending` for one frame and for all; a frame another
+owner paints leaves the first owner's pending set; a host's `SetScript("OnShow")` after the mark still
+paints the frame on show (`PL-LK-R2`); the watcher is a child marked in `lib.__ours`, the frame's own
+`OnShow` untouched. `tests/test_options_skin_picker_warm.lua`'s later-show case counts no row (a
+watcher is made once). `tests/test_options_skin_picker.lua`'s close case reads the
 picker's title after its next show.
 
 **What a consumer owes at its re-vendor:** re-pin a suite that pins `MODULES.Skin` 19. A suite that
-hides a frame, changes the skin and reads that frame's paint before showing it fires its `OnShow`
-(the mock's `Show` fires no script) or calls `Skin:PaintPending(owner)` first. A host that measures a
-hidden frame's text in an `OnLooksChanged` listener calls `Skin:PaintPending(owner, frame)` before it
-measures. Nothing else: a host that only shows what it built sees the same paint. Run over every
+hides a frame, changes the skin and reads that frame's paint before showing it fires its watcher's
+`OnShow`, `Skin.__showWatch[frame]:__fire("OnShow")` (the mock's `Show` fires no script, and the
+kit fires no child's), or calls `Skin:PaintPending(owner)` first. A suite that counts the frames a
+repaint makes sees one watcher per hidden recorded frame, once. A host that measures a hidden frame's
+text in an `OnLooksChanged` listener, or in the frame's own `OnShow`, calls
+`Skin:PaintPending(owner, frame)` before it measures. Nothing else: a host that only shows what it built sees the same paint. Run over every
 consumer's suite on this library (scratch copies), three cases read a hidden frame this way: the Skin
 Tester's `showroom scrollbar` and `a5` hover-tooltip cases and Loot History's `skin table` switch
 case. The kit's skin-switch check paints pending frames itself (kit revision 78).
@@ -508,8 +519,8 @@ still runs the engine: no skin is registered and every token resolves to nil.
 | `Skin:ResolveSkin(key)` | token table | Ka0s Default's tokens with the skin's own over them, cached. An unregistered key resolves as Ka0s Default. Shared: never write to it. Never carries an owner's overrides (Skin minor 6): a skin picker reads every skin's own faces through it. |
 | `Skin:Track(owner, frame, prim, ...)` | record | For the primitives: records that `prim` painted `frame` for `owner` with these arguments. One record per frame; a frame painted for a second owner (a pooled frame) moves to it; repeating a primitive replaces its arguments and keeps its replay position. The record's `regions` table is the primitive's own. |
 | `Skin:Untrack(frame)` | — | Forgets a frame (a pooled widget handed back). |
-| `Skin:Repaint(owner)` | calls | Replays every primitive recorded for the owner's frames **shown now**, each frame once: frames in the order they were first painted for the owner (a frame that moved to it counts from the move), and each frame's primitives in their first-paint order, each call under pcall; `lib.__repainting` is true while it runs. A recorded frame that is not visible is marked pending and paints the same way on its next `OnShow` (one hook a frame); a target that is no frame paints at once (minor 20). Answers the calls made now. `SetChoice` calls it. |
-| `Skin:PaintPending(owner[, frame])` | calls | Paints now what a repaint left pending for the owner: `frame` alone when given, else every pending frame of the owner's, in first-paint order (minor 20). For a host that reads a hidden frame's painted look before it shows. |
+| `Skin:Repaint(owner)` | calls | Replays every primitive recorded for the owner's frames **shown now**, each frame once: frames in the order they were first painted for the owner (a frame that moved to it counts from the move), and each frame's primitives in their first-paint order, each call under pcall; `lib.__repainting` is true while it runs. A recorded frame that is not visible is marked pending and paints the same way as it next comes into view (one watcher child a frame, whose `OnShow` a host's `SetScript` cannot drop); a target that is no frame paints at once (minor 20). Answers the calls made now. `SetChoice` calls it. |
+| `Skin:PaintPending(owner[, frame])` | calls | Paints now what a repaint left pending for the owner: `frame` alone when given, else every pending frame of the owner's, in first-paint order (minor 20). For a host that reads a hidden frame's painted look before it shows, or in the frame's own `OnShow` (which runs before the watcher's). |
 | `FROM_SKIN` | `"@skin"` | The stored value meaning "take this setting from the skin". |
 | `DEFAULT` | `"ka0s"` | Ka0s Default: the base every skin's tokens lay over, and the skin an unknown key resolves as. Since minor 18 it is not the default choice on every client; `DefaultSkin()` is. |
 | `CLIENT_DEFAULTS` | `{ retail = "ka0s", forever = "forever" }` | Each client's default skin, keyed by Compat's `ClientKey()` (minor 18). |

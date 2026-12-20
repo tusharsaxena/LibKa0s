@@ -45,6 +45,8 @@ Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (`PL-LK-X2`, X-2 of 
 - **At once.** Enter (the pending change runs **before** the box lets go of the keys, so a host's `OnEnterPressed` hook reads the applied search), the clear mark, and any change that is not typing: a host's `SetText` (the client fires `OnTextChanged` with `userInput` false) or a script call with no argument. Each drops a pending change first, so nothing runs twice and nothing stale runs later.
 - **`opts.debounce = 0`** (or negative) is immediate: `onChange` on every key, as before this. A value that is not a number is the default. A client with no `C_Timer` is immediate.
 - **`SearchFlush(box)`** (new member) runs a pending change now and answers `true`, else `false` (nothing waiting, or not a search box). A host that redraws the box from its own state, or switches what the box filters, calls it first (`LibKa0s-IconBrowser-1.0`'s browser does, on a tab switch and in `SetSearch`).
+- **Letting go of the keys applies it** (`PL-LK-R2`, the independent review of the M2b round): the box's own `OnEditFocusLost` runs `SearchFlush` before it paints the gray line, so Escape, or anything else that takes the keys, applies the last keys typed then, while the window they were typed into is still up, never on a timer after Escape closed it.
+- **A contract change under an unchanged signature.** Every host's `onChange` now waits the default 0.15 s after a typed key unless it passes `debounce = 0`; `W.SearchBox`'s signature did not move. The rollout re-checks each host's search box against it (see *What a consumer owes*, `docs/releasing.md` step 8).
 - **A host hook on `OnTextChanged`** still runs on every key: the debounce is `onChange`'s, not the script's.
 - **`opts.clear = true` with `opts.panel = true`** keeps the clear mark on a panel-scoped box (a companion window opened over a settings page, the icon browser); `panel` alone still draws none.
 - **The timer** is a generation stamp under `C_Timer.After`, read at call time: no handle to cancel on either client; a superseded timer finds its stamp moved and does nothing.
@@ -108,7 +110,7 @@ Builds a list over `parent` (all points) that draws any number of data rows thro
 | Field | Meaning |
 |---|---|
 | `rowHeight` | Required. A positive number, each row's height in px. A missing or non-positive one raises |
-| `bind` | Required. `bind(row, index, vl)`: dress `row` for data row `index`. Called for each shown row whenever the rows it shows change, and only for those. A missing one raises |
+| `bind` | Required. `bind(row, index, vl)`: dress `row` for data row `index`. Called for each shown row whenever the rows it shows change, and only for those, each call under pcall: a raising `bind` costs its own row, its error goes to `geterrorhandler()`, and every other row and the bar still draw (`PL-LK-R2`). A missing one raises |
 | `count` | The number of data rows, or a function `count(vl)` read on every `Refresh` (and so on `SetCount` and `Resize`). Default 0 |
 | `create` | `create(row, vl)`: called once per pooled row when it is made: the host's fonts, textures and scripts go here, painted through its own skin facade |
 | `owner` | A registered skin owner: the bar is painted through the owner's facade, `ScrollBar(bar, { track })`, and follows its skin. Owner-less, the track is black at 0.3 alpha under the stock knob |
@@ -1904,7 +1906,7 @@ defaults are filled into a copy.
 | `OnEscapePressed` | `ClearFocus`. |
 | `OnEnterPressed` | Runs a pending typed change (`SearchFlush`), then `ClearFocus`. |
 | `OnEditFocusGained` | Paints the border the **gold focus line**, 1, 0.82, 0, 0.9. |
-| `OnEditFocusLost` | Paints the border back to the line color. |
+| `OnEditFocusLost` | Runs a pending typed change (`SearchFlush`, `PL-LK-R2`), then paints the border back to the line color. |
 
 ### Behavior a host must know
 

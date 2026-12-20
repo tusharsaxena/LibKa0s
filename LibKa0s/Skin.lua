@@ -136,7 +136,7 @@ if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary
 -- review F-008): `Escape(token, text, owner)` and the facade's `S.Escape(token, text)`, a color
 -- token's inline escape around `text`, which TradeCraft built for itself as NS.SkinEscape.
 -- Minor 20 (PL-LK-X3, Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS X-3): Repaint paints shown
--- frames; a hidden one paints on its next OnShow (`__pending`), or at `PaintPending(owner[, frame])`.
+-- frames; a hidden one paints on its next show (`__pending`, a child watcher), or at `PaintPending(owner[, frame])`.
 local MAJOR, MINOR = "LibKa0s-Skin-1.0", 20
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
@@ -178,9 +178,9 @@ lib.skins    = lib.skins or {}
 lib.__order    = lib.__order or {}
 lib.owners   = lib.owners or {}
 lib.painted  = lib.painted or setmetatable({}, WEAK_KEYS)
--- Minor 20: the frames a repaint passed over while hidden, and those carrying the OnShow hook.
+-- Minor 20: the frames a repaint passed over while hidden, and each one's watcher (`waits`).
 lib.__pending = lib.__pending or setmetatable({}, WEAK_KEYS)
-lib.__showHooked = lib.__showHooked or setmetatable({}, WEAK_KEYS)
+lib.__showWatch = lib.__showWatch or setmetatable({}, WEAK_KEYS)
 lib.byOwner  = lib.byOwner or {}
 lib.facades  = lib.facades or {}
 lib.prim     = lib.prim or {}
@@ -1084,23 +1084,23 @@ end
 
 local function bySeq(a, b) return (a.seq or 0) < (b.seq or 0) end
 
---- The OnShow hook a waiting frame carries, installed once; a newer minor's `__paintOnShow` runs.
-local function onShowHook(frame) local fn = lib.__paintOnShow; if fn then fn(frame) end end
+local function onWatchShow(w) local fn = lib.__paintOnShow; if fn then fn(w.__lkSkinFrame) end end  -- watcher's OnShow
 
---- True when `frame` is not visible now and carries (or takes) the OnShow hook. A target that is no
---- Frame (a texture, a font string, a plain table) or whose hook raises paints at once.
+--- True when `frame` is not visible now and carries (or takes) its watcher: a library-owned child whose
+--- OnShow fires as `frame` comes into view, after `frame`'s own; a host's SetScript cannot drop it. A
+--- target that is no Frame (a region, a plain table) or takes no child (CreateFrame raises) paints now.
 local function waits(frame)
-  local isType = frame.IsObjectType
+  local isType, vis = frame.IsObjectType, frame.IsVisible
   local okType, isFrame = pcall(type(isType) == "function" and isType or error, frame, "Frame")
-  if not (okType and isFrame) then return false end
-  local vis, hook = frame.IsVisible, frame.HookScript
-  if type(vis) ~= "function" or type(hook) ~= "function" then return false end
+  if not (okType and isFrame) or type(vis) ~= "function" then return false end
   local ok, shown = pcall(vis, frame)
   if not ok or shown then return false end
-  if not lib.__showHooked[frame] then
-    if not pcall(hook, frame, "OnShow", onShowHook) then return false end
-    lib.__showHooked[frame] = true
-  end
+  if lib.__showWatch[frame] then return true end
+  local made, w = pcall(CreateFrame, "Frame", nil, frame)
+  if not (made and type(w) == "table") then return false end
+  w.__lkSkinFrame, lib.__showWatch[frame] = frame, w
+  w:SetScript("OnShow", onWatchShow)
+  if lib.__ours then lib.__ours[w] = true end   -- SkinPaint's set: no fade or region walk takes it
   return true
 end
 
@@ -1123,7 +1123,7 @@ end
 --- Re-run the primitives recorded for `owner`'s frames in its current skin, each frame once, in
 --- first-paint order (a frame moved to it counts from the move), its primitives in theirs, with
 --- `lib.__repainting` up. Minor 20: only frames shown now; one not visible is marked pending and
---- paints on its next OnShow (`waits`) or at `PaintPending`. Answers the primitive calls made now.
+--- paints as it next comes into view (`waits`) or at `PaintPending`. Answers the primitive calls made now.
 function lib:Repaint(owner)
   local set = self.byOwner[owner]
   if not set then return 0 end
@@ -1139,8 +1139,8 @@ function lib:Repaint(owner)
   return replayAll(recs)
 end
 
---- Paint now what a repaint left pending for `owner`: `frame` alone, else all of its pending frames,
---- for a host that reads a hidden frame's look (a measured width) before it shows. Answers the calls.
+--- Paint now what a repaint left pending for `owner` (`frame` alone, else all), for a host that reads
+--- a hidden frame's look before it shows or in its own OnShow, which runs first (`waits`). Answers the calls.
 function lib:PaintPending(owner, frame)
   local recs, pending = {}, self.__pending
   for f in pairs(frame ~= nil and { [frame] = true } or pending) do

@@ -566,9 +566,11 @@ end
 --                        minor 19 did on every change, shown or not (the before figure).
 --   skin.repaintShown    one section shown, eleven hidden (other tabs, closed windows): the shown
 --                        section's 31 targets and the hidden ones' Text strings (a region cannot
---                        wait for an OnShow, so it paints at once), 75 calls. The rest wait.
+--                        wait for an OnShow, so it paints at once), 75 calls. The rest wait, each
+--                        hidden frame taking its watcher, one child frame, made once (PL-LK-R2).
+--   skin.repaintAgain    a second change over the same bench: the same 75 calls, no watcher made.
 --   skin.showPending     after that change, a hidden section comes into view: its 27 frames paint
---                        on their OnShow (a transition).
+--                        on their watchers' OnShow (a transition).
 --   feed.previewRepaint  a Feed.PreviewRow painted again with its look unchanged, what a host's
 --                        OnLooksChanged does on a skin change: no new snapshot (FeedPreview minor 4).
 -- Measured at PL-LK-X3 (2026-12-20, one machine; the bytes and calls the same over three runs), and
@@ -578,12 +580,18 @@ end
 --                                                                method stubs: +15.6 KB)
 --   skin.repaintShown   75 calls     452,172 bytes   4.7-6 ms
 --   skin.showPending    27 calls     176,260 bytes   1.8-1.9 ms
+-- Re-measured at PL-LK-R2 (2026-12-20), the watcher a child frame (it was a HookScript): the first
+-- change makes 297 watchers, on the mock's paint recorder some 5.3 KB a frame, which the client's bare
+-- frame is not; a later change makes none (the same runs read skin.repaintAll at 24-29 ms, so the
+-- machine was slower than at PL-LK-X3):
+--   skin.repaintShown   75 calls   2,032,140 bytes   8-11 ms  (297 watchers made)
+--   skin.repaintAgain   75 calls     224,564 bytes   7-9.5 ms
 --   feed.previewRepaint  FeedPreview minor 3: 11,088 bytes; minor 4: 5,776 bytes
 -- The byte ceilings are those figures plus some 10%; the call counts are exact.
 
 local SKIN_SECTIONS = 12
-local SKIN_CEILINGS = { repaintAll = 2380000, repaintShown = 498000, showPending = 194000,
-  previewRepaint = 6400 }
+local SKIN_CEILINGS = { repaintAll = 2380000, repaintShown = 2240000, repaintAgain = 248000,
+  showPending = 194000, previewRepaint = 6400 }
 local SkinBench = dofile("tests/fixture_skin_paint.lua")
 
 --- A fresh owner with SKIN_SECTIONS painted sections, the first `shown` of them shown, and a
@@ -627,8 +635,15 @@ do
     counters = prims, exact = { prims = 372 }, ceilings = { bytes = SKIN_CEILINGS.repaintAll } })
   IBB:repaint("skin.repaintShown", change, { iters = 3, setup = function() sb = skinBench(1) end,
     counters = prims, exact = { prims = 75 }, ceilings = { bytes = SKIN_CEILINGS.repaintShown } })
+  IBB:repaint("skin.repaintAgain", function() sb.Skin:SetChoice("PerfSkin", "ka0s", "slate") end, { iters = 3,
+    setup = function() sb = skinBench(1); change() end,
+    counters = prims, exact = { prims = 75 }, ceilings = { bytes = SKIN_CEILINGS.repaintAgain } })
   IBB:transition("skin.showPending", function()
-    for _, f in ipairs(sb.secs[2]) do f:Show(); f:__fire("OnShow") end
+    for _, f in ipairs(sb.secs[2]) do   -- as the client fires them: the frame's OnShow, then its watcher's
+      f:Show(); f:__fire("OnShow")
+      local w = sb.Skin.__showWatch[f]
+      if w then w:__fire("OnShow") end
+    end
   end, { iters = 3, setup = function() sb = skinBench(1); change() end,
     counters = prims, exact = { prims = 27 }, ceilings = { bytes = SKIN_CEILINGS.showPending } })
   if not sb.Skin.painted[sb.secs[2][2]] or sb.Skin.__pending[sb.secs[2][2]] then

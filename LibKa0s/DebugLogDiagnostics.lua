@@ -584,6 +584,7 @@ end
 
 local REPORT_TAG = "Report"
 local REPORT_WRITTEN = "%s: %d lines written to the debug console. Use Copy to share it."
+local REPORT_QUEUED = "%s: %d lines going to the debug console, %d still to write. Use Copy to share it."
 
 --- The body, collected: `lines, ok, err`. `fn(out)`, `out(line)` one line through `safeToString`.
 local function collect(fn, str)
@@ -770,8 +771,12 @@ local function runReport(D, ctx, tag, title, fn)
   writeReport(ctx, tag, lines)
   ctx.repaint()
   if not D:IsShown() then D:Show() end
-  local n = #lines
-  ctx.emit((D:Text("REPORT_WRITTEN") or REPORT_WRITTEN):format(title, n))
+  local n, left = #lines, ctx.fill.pending()
+  if left > 0 then   -- PL-LK-R2: say what is written now, not what will be
+    ctx.emit((D:Text("REPORT_QUEUED") or REPORT_QUEUED):format(title, n, left))
+  else
+    ctx.emit((D:Text("REPORT_WRITTEN") or REPORT_WRITTEN):format(title, n))
+  end
   return n
 end
 

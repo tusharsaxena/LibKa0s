@@ -128,7 +128,8 @@ test("report step: a long report writes its header now and the rest a step a fra
     assertEqual(D.__reportPending(), 393)
     assertTrue(D:IsShown(), "revealed at once")
     assertEqual(#rec.chat, 1)
-    assertEqual(rec.chat[1], debuglog.STRINGS.REPORT_WRITTEN:format("test", 394), "pointed at once")
+    -- red under PL-LK-X9's pointer, REPORT_WRITTEN's "394 lines written" while 393 were still queued
+    assertEqual(rec.chat[1], debuglog.STRINGS.REPORT_QUEUED:format("test", 394, 393), "pointed at once, truthfully")
     frame()
     assertEqual(D:BufferSize(), 1 + debuglog.REPORT_STEP_LINES, "one step's lines")
     local steps = 1 + drain(D)

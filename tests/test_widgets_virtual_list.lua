@@ -237,3 +237,27 @@ T.test("VirtualList: an owned list's bar is painted through the owner's ScrollBa
   assertTrue(rec ~= nil, "the bar is recorded for its owner")
   assertEqual(rec.owner, OWNER)
 end)
+
+test("VirtualList: a raising bind costs its row alone, reaches the error handler, and the bar still syncs", function()
+  local errors, saved = {}, mocks.geterrorhandler
+  mocks.geterrorhandler = function() return function(e) errors[#errors + 1] = tostring(e) end end
+  local ok, err = pcall(function()
+    -- red under minor 1 as built: the raise left draw at row 3, so rows 4 to 10 kept no binding,
+    -- the bar was never synced, and the error escaped VirtualList itself
+    local vl = build(200, 50, 20, { bind = function(row, index)
+      if index == 3 then error("host bind boom") end
+      row.label:SetText("row " .. index)
+    end })
+    assertEqual(#errors, 1, "one report")
+    assertTrue(errors[1]:find("host bind boom", 1, true) ~= nil)
+    assertEqual(shown(vl), range(1, 10), "every slot still holds its row")
+    assertEqual(vl.rows[4].label:GetText(), "row 4", "the rows after it are bound")
+    local mm
+    vl.bar.SetMinMaxValues = function(self, lo, hi) mm = { lo, hi }; return self end
+    vl:Refresh()
+    assertEqual(mm and mm[2], 40, "the bar synced after the draw")
+    assertEqual(#errors, 2, "the raising row reports again on the next draw")
+  end)
+  mocks.geterrorhandler = saved
+  if not ok then error(err, 0) end
+end)

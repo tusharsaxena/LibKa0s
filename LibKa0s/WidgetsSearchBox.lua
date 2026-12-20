@@ -63,7 +63,10 @@
 --                SetText (`userInput` false in the client) or a script call with no argument. Each
 --                drops a pending change first, so nothing runs twice and nothing stale runs later.
 --   FLUSH        `lib.SearchFlush(box)` runs a pending change now (a host that redraws the box
---                from its own state, or switches what the box filters, calls it first).
+--                from its own state, or switches what the box filters, calls it first). The box
+--                runs it itself when it lets go of the keys (OnEditFocusLost: Escape, or anything
+--                else that takes them), so the last keys apply then, while the window they were
+--                typed into is still up, and not on a timer after Escape closed it (PL-LK-R2).
 --   IMMEDIATE    `opts.debounce = 0` (or negative) is minor 1's box before this: onChange on every
 --                key. So is a client with no C_Timer.
 --
@@ -315,8 +318,8 @@ end
 --- Build the flat filter-bar search box. A host EXTENDS it with HookScript and never SetScripts the
 --- five scripts below, which this constructor sets: OnTextChanged (the hint, the clear mark, then
 --- `opts.onChange`, debounced while typed), OnEscapePressed (ClearFocus) and OnEnterPressed (a
---- pending change, then ClearFocus), OnEditFocusGained (the gold line) and OnEditFocusLost (the gray
---- line); nor the clear mark's three (THE CLEAR MARK above).
+--- pending change, then ClearFocus), OnEditFocusGained (the gold line) and OnEditFocusLost (a
+--- pending change, then the gray line); nor the clear mark's three (THE CLEAR MARK above).
 --- There are no setters: the host rewrites `box.hint:SetText` directly, and
 --- `lib.Autocomplete(box, ...)` composes after construction. The magnifier's art is HOST-PASSED, a
 --- resolved path or a fileID, because the shell cannot call Media; a host that passes one declares
@@ -379,7 +382,10 @@ function lib.SearchBox(parent, width, opts)
   wireChange(box, opts)
   box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
   box:SetScript("OnEditFocusGained", function(self) paintSearchBorder(self, SKIN.focus) end)
-  box:SetScript("OnEditFocusLost", function(self) paintSearchBorder(self, SKIN.line) end)
+  box:SetScript("OnEditFocusLost", function(self)
+    lib.SearchFlush(self)   -- PL-LK-R2: the keys typed apply as the box lets them go, never later
+    paintSearchBorder(self, SKIN.line)
+  end)
   hint:SetShown(searchText(box) == "")
   -- Widgets minor 16: after the scripts, so the facade's focus hooks run after the gold / gray line.
   -- Minor 17: `opts.panel`, the primitive given back and the icon its own gray while ignored.

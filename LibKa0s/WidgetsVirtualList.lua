@@ -121,7 +121,14 @@ local function makeRow(vl, slot)
   return row
 end
 
---- Bind every slot to the row the offset puts there; hide the rest.
+--- The host's `bind` raised: its row alone pays, the error goes to the client's error handler.
+local function bindFailed(err)
+  local h = type(geterrorhandler) == "function" and geterrorhandler()
+  if type(h) == "function" then h(err) end
+end
+
+--- Bind every slot to the row the offset puts there; hide the rest. Each bind runs under pcall
+--- (PL-LK-R2), so a raising one costs its own row and every other slot and the bar still draw.
 local function draw(vl)
   local rows, bind = vl.rows, vl.bind
   for slot = 1, #rows do
@@ -130,7 +137,8 @@ local function draw(vl)
       row.index = index
       row:Show()
       vl.binds = vl.binds + 1
-      bind(row, index, vl)
+      local ok, err = pcall(bind, row, index, vl)
+      if not ok then bindFailed(err) end
     else
       row.index = nil
       row:Hide()

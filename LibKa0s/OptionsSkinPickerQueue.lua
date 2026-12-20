@@ -364,7 +364,9 @@ end
 --   * lib.__pickerFaces(Skin): every skin's body face in Skin:Skins() order, `{ key, path, size }`
 --     (path nil while LibSharedMedia cannot fetch it) with `byKey`, cached on `lib` and keyed on the
 --     Skin major's resolved table, which RegisterSkin (and a newer Skin minor's load) replaces. A list
---     holding a face LibSharedMedia could not fetch is not kept, so the next read fetches again.
+--     holding a face LibSharedMedia could not fetch is kept only while LSM's registrations are
+--     watched (one LibSharedMedia_Registered callback a session, PL-LK-R2): a font registered drops
+--     it, so the next read fetches again. With no RegisterCallback on LSM it is not kept.
 --   * THE WARM loads those faces a step at a time (lib.__pickerWarmStep, through OptionsScroll.lua's
 --     lib.__LoadFace, LibKa0s-Stepper-1.0's budget a frame), once a session, on the idle queue after
 --     login, for every host once one host's descriptor says `skinPickerWarm = "idle"` (Options.lua).
@@ -384,6 +386,21 @@ local function fontPath(key)
   return key and LSM and type(LSM.Fetch) == "function" and LSM:Fetch("font", key, true) or nil
 end
 
+--- Watch LibSharedMedia's registrations, once for the session: a font registered drops the face
+--- list (looked up on `lib` at fire time). True while watched.
+local function watchFonts()
+  local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
+  if not LSM then return false end
+  if lib.__pickerFontWatch == LSM then return true end
+  if type(LSM.RegisterCallback) ~= "function" then return false end
+  lib.__pickerFontKey = lib.__pickerFontKey or {}   -- the registration's own target, no one else's
+  local ok = pcall(LSM.RegisterCallback, lib.__pickerFontKey, "LibSharedMedia_Registered", function(_, kind)
+    if kind == "font" then lib.__pickerFaceCache = nil end
+  end)
+  if ok then lib.__pickerFontWatch = LSM end
+  return ok
+end
+
 --- Every skin's body face (see above). Shared: never write to it.
 function lib.__pickerFaces(Skin)
   local c, resolved = lib.__pickerFaceCache, Skin.__resolved
@@ -395,7 +412,8 @@ function lib.__pickerFaces(Skin)
     faces[i], faces.byKey[def.key] = face, face
     whole = whole and face.path ~= nil
   end
-  lib.__pickerFaceCache = whole and { Skin = Skin, resolved = resolved, faces = faces } or nil
+  local keep = whole or watchFonts()
+  lib.__pickerFaceCache = keep and { Skin = Skin, resolved = resolved, faces = faces } or nil
   return faces
 end
 

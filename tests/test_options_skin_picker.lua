@@ -359,7 +359,8 @@ test("skin picker: the close control and Escape put the preview back and write n
   -- Skin minor 20 (PL-LK-X3): the closed window is hidden, so the revert's repaint waits for its next show.
   assertTrue(Skin.__pending[f] == true, "the hidden window waits for its next show")
   O.SkinPicker(specFor(store))
-  f:__fire("OnShow")   -- the client fires it as the window comes back into view
+  -- The client fires the window's OnShow, then its watcher's, as the window comes back into view.
+  f:__fire("OnShow"); Skin.__showWatch[f]:__fire("OnShow")
   assertEqual(F.rgba(m.__paint(f.title).textColor), F.tok(Skin, "obsidian", "title.text"), "repainted back")
   pickRow(f, "glass")
   f:Hide(); f:__fire("OnHide")   -- Escape: UISpecialFrames hides it

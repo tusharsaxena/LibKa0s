@@ -148,3 +148,27 @@ test("foreverdb search: a swapped database forgets the last query's hits", funct
     assertEqual(ids(fdbLib.SearchItems("ronk", 20)), (reference(B.item, "ronk", 20)), "B's answer, not a filter of A's hits")
   end)
 end)
+
+--- Remove the rows of the first `n` ids of `rows`' top answer for `q` (the table the index was built
+--- over keeps the index, so the removed ids stay in it and answer no row).
+local function dropTop(rows, q, n)
+  local top = reference(rows, q, n)
+  for idText in top:gmatch("%d+") do rows[tonumber(idText)] = nil end
+end
+
+test("foreverdb search: a kept hit whose row is gone is refilled from the next hits (PL-LK-R2)", function()
+  local D = dataOf(900)
+  with(D, function()
+    fdbLib.SearchItems("ro", 5)                       -- the name index built over D.item
+    dropTop(D.item, "ro", 3)
+    -- red under PL-LK-X5's top-K alone: the 5 kept hits held the 3 gone rows, so it answered 2
+    local got = fdbLib.SearchItems("ro", 5)
+    assertEqual(#got, 5, "five rows, though three of the five best are gone")
+    assertEqual(ids(got), (reference(D.item, "ro", 5)))
+    fdbLib.SearchNPCs("ro", 5)
+    dropTop(D.npc, "ro", 3)
+    got = fdbLib.SearchNPCs("ro", 5)
+    assertEqual(#got, 5, "SearchNPCs refills too")
+    assertEqual(ids(got), (reference(D.npc, "ro", 5)))
+  end)
+end)

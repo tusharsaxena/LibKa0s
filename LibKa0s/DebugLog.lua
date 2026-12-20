@@ -162,6 +162,9 @@ lib.STRINGS = {
   -- The one chat line `D:Report` prints (minor 23, DebugLogDiagnostics.lua minor 11): the report's
   -- title, then the lines written, its header included. The same shape as DIAG_WRITTEN's.
   REPORT_WRITTEN   = "%s: %d lines written to the debug console. Use Copy to share it.",
+  -- The same pointer while a long report still fills a step at a time (PL-LK-R2): the title, the
+  -- report's lines, and how many are still to come. Copy writes the rest first, so it shares all.
+  REPORT_QUEUED    = "%s: %d lines going to the debug console, %d still to write. Use Copy to share it.",
   -- Beside the line count while a long report is still being written, a step a frame (minor 26,
   -- PL-LK-X9): the lines still to come.
   REPORT_FILLING   = "writing %d more...",

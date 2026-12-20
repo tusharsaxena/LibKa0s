@@ -105,8 +105,10 @@ every skin's body face, all in one frame. `OptionsSkinPicker.lua` 14 -> **15** a
 - **The faces are cached** (**OptionsSkinPickerQueue 4**, internal `lib.__pickerFaces(Skin)`): every
   skin's body face in `Skin:Skins()` order, `{ key, path, size }` with `byKey`, kept on the library
   table for every host and keyed on the Skin major's resolved table, which `Skin:RegisterSkin` (and a
-  newer Skin minor's load) replaces. A list holding a face LibSharedMedia could not fetch is not kept,
-  so the next read fetches again. A row's name reads its face there.
+  newer Skin minor's load) replaces. A list holding a face LibSharedMedia could not fetch is kept only
+  while LibSharedMedia's registrations are watched (one `LibSharedMedia_Registered` callback a
+  session, `PL-LK-R2`): a font registered drops it, so the next read fetches again; with no
+  `RegisterCallback` on LibSharedMedia it is not kept. A row's name reads its face there.
 - **The warm** (**OptionsSkinPickerQueue 4**): those faces loaded a step at a time
   (`lib.__pickerWarmStep`, through `OptionsScroll.lua`'s `lib.__LoadFace`, about
   `Stepper.BUDGET_MS` (5) a frame, at least one face a step, four with no `debugprofilestop`), once a

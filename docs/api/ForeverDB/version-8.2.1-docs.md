@@ -489,7 +489,11 @@ object to draw. What a host does with the answers is its own:
   hit most of the names). And the index keeps its last query's hits: a query that **holds** the last
   one (typing on: `"ro"`, then `"ron"`) scans only those hits, since no other name can hold it; any
   other query (a backspace, a new word) scans every name again. The kept hits are a list of index
-  positions, replaced by each call and dropped with the index when the `item` table changes.
+  positions, replaced by each call and dropped with the index when the `item` table changes. A kept
+  hit whose row is gone since the index was built (removed from the same `item` table) answers no
+  row; when that leaves the answer short of `limit` and the top-K came back full, the call orders
+  every hit once more, so an answer is short only when the matches are (`PL-LK-R2`; `SearchNPCs` and
+  `SearchQuests` share it through the shell's `fillRows`).
   Offline, over 40,000 invented names: a fresh two-letter query 4.9-5.1 ms and 678 KB (32-36 ms and
   1.4 MB before), the next key 3.6-3.9 ms and 285 KB, scanning 23,279 names rather than 40,000.
   Answers are unchanged.

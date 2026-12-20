@@ -49,10 +49,18 @@ local function rowsOf(f)
 end
 
 --- Count the frames CreateFrame makes from here on.
+--- Counts the frames made from now: `made()` those that are not Skin's show watchers (a hidden
+--- painted frame's one child, made the first time a repaint passes it over), `made(true)` all.
 local function frameCounter(m)
-  local n, create = 0, m.CreateFrame
-  m.CreateFrame = function(...) n = n + 1; return create(...) end
-  return function() return n end
+  local list, create = {}, m.CreateFrame
+  m.CreateFrame = function(...) local f = create(...); list[#list + 1] = f; return f end
+  return function(all)
+    local n = 0
+    for _, f in ipairs(list) do
+      if all or rawget(f, "__lkSkinFrame") == nil then n = n + 1 end
+    end
+    return n
+  end
 end
 
 local function loaded(lib, path) return lib.__fontPreload.paths[path] == true end
@@ -105,7 +113,10 @@ test("skin picker warm: a later show makes no row, and a pick from a kept row st
   assertEqual(made(), 0, "a second show builds nothing")
   Bench.pickRow(f, "obsidian")
   assertEqual(Bench.applied(Skin, OWNER), "obsidian")
-  assertEqual(made(), 0)
+  assertEqual(made(), 0, "no row either")
+  local watchers = made(true)
+  Bench.pickRow(f, "slate")
+  assertEqual(made(true), watchers, "a hidden frame's watcher is made once, never again")
   assertTrue(lib.__pickerFaces ~= nil)
 end)
 
@@ -150,6 +161,35 @@ test("skin picker warm: a face LibSharedMedia cannot fetch yet is not kept", fun
   LSM.Fetch = function(_, _, key) return faceOf(key) end
   assertEqual(lib.__pickerFaces(Skin)[1].path, faceOf(Skin:ResolveSkin(faces[1].key)["font.body"]),
     "the next read fetches again")
+end)
+
+test("skin picker warm: with LSM's registrations watched, a list missing a face is kept until a font registers", function()
+  local m, Skin, lib = bench()
+  local LSM = m.LibStub("LibSharedMedia-3.0", true)
+  local subs = {}
+  LSM.RegisterCallback = function(target, event, fn) subs[#subs + 1] = { target = target, event = event, fn = fn } end
+  LSM.Fetch = function() return nil end
+  lib.__pickerFaceCache, lib.__pickerFontWatch = nil, nil
+  local resolves, resolve = 0, Skin.ResolveSkin
+  Skin.ResolveSkin = function(...) resolves = resolves + 1; return resolve(...) end
+  local faces = lib.__pickerFaces(Skin)
+  local n = resolves
+  -- red under minor 4 as built: a list with a face LSM could not fetch was rebuilt on every read
+  assertTrue(lib.__pickerFaces(Skin) == faces, "kept")
+  assertEqual(resolves, n, "no skin resolved again")
+  assertEqual(#subs, 1, "one watch on LSM's registrations")
+  assertEqual(subs[1].event, "LibSharedMedia_Registered")
+  lib.__pickerFaces(Skin)
+  assertEqual(#subs, 1, "watched once")
+  subs[1].fn("LibSharedMedia_Registered", "statusbar", "Bar")
+  assertTrue(lib.__pickerFaces(Skin) == faces, "a texture registered keeps it")
+  LSM.Fetch = function(_, _, key) return faceOf(key) end
+  subs[1].fn("LibSharedMedia_Registered", "font", "Late Face")
+  local again = lib.__pickerFaces(Skin)
+  assertTrue(again ~= faces, "a font registered drops it")
+  assertEqual(again[1].path, faceOf(Skin:ResolveSkin(again[1].key)["font.body"]), "and the next read fetches again")
+  Skin.ResolveSkin = resolve
+  lib.__pickerFaceCache, lib.__pickerFontWatch = nil, nil
 end)
 
 -- ── the warm ─────────────────────────────────────────────────────────────────────────────────

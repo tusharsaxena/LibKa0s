@@ -981,12 +981,7 @@ local function search(query, limit, indexName, rowOf)
   if first then out[1] = first end
   local index = indexFor(indexName)
   if not index then return out end
-  for _, i in ipairs(kit.matches(index, query:lower(), exact and limit + 1 or limit)) do
-    if #out >= limit then break end
-    local k = index.ids[i]
-    if k ~= exact then out[#out + 1] = rowOf(k) end
-  end
-  return out
+  return kit.fillRows(index, query:lower(), limit, exact, out, rowOf)
 end
 
 local function npcSearchRow(npcID)

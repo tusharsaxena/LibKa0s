@@ -1051,6 +1051,25 @@ local function matches(index, needle, k)
   return out
 end
 
+--- Fill `out` (the digits query's id row, or nothing) with `rowOf(id)` of `index`'s matches for
+--- `needle`, up to `limit`, `exact` skipped. The bounded top-K first; when a kept hit answers no row
+--- (gone since the index was built) and the top-K came back full, once more over every hit, so an
+--- answer is short only when the matches are (PL-LK-R2). Answers `out`.
+local function fillRows(index, needle, limit, exact, out, rowOf)
+  local base, k = #out, exact and limit + 1 or limit
+  for pass = 1, 2 do
+    local hits = matches(index, needle, pass == 1 and k or nil)
+    for n = #out, base + 1, -1 do out[n] = nil end
+    for _, i in ipairs(hits) do
+      if #out >= limit then break end
+      local key = index.ids[i]
+      if key ~= exact then out[#out + 1] = rowOf(key) end
+    end
+    if #out >= limit or #hits < k then break end
+  end
+  return out
+end
+
 --- Items whose name contains `query`: a new array of at most `limit` (default 50) new rows
 --- `{ id, name, quality, icon, requiredLevel }`, `{}` when nothing matches or ForeverDB is
 --- unavailable.
@@ -1060,7 +1079,8 @@ end
 --- matches the item with that id, first. The first call builds a lower-cased name index over
 --- `item`, kept for the session; later calls only scan it, and only the `limit` best hits are
 --- ordered. A query that holds the last one scans only the last one's hits (PL-LK-X5). A `limit`
---- of `math.huge` answers every match.
+--- of `math.huge` answers every match. A hit whose row is gone since the index was built is passed
+--- over and the next hit takes its place (PL-LK-R2).
 ---
 --- @param query string
 --- @param limit number|nil
@@ -1076,12 +1096,7 @@ function lib.SearchItems(query, limit)
   local exact = query:find("^%d+$") and id(tonumber(query)) or nil
   local first = exact and searchRow(exact)
   if first then out[1] = first end
-  for _, i in ipairs(matches(index, query:lower(), exact and limit + 1 or limit)) do
-    if #out >= limit then break end
-    local itemID = index.ids[i]
-    if itemID ~= exact then out[#out + 1] = searchRow(itemID) end
-  end
-  return out
+  return fillRows(index, query:lower(), limit, exact, out, searchRow)
 end
 
 --- File `questID` under `itemID`, or each id of a table, in `map` (item -> quest ids), once a row.
@@ -1348,7 +1363,7 @@ lib.__fdbKit = {
   tbl = tbl, row = row, fullTbl = fullTbl, fullRow = fullRow, fullLoaded = fullLoaded,
   sourceRow = sourceRow, vendorEntry = vendorEntry, priceFrom = priceFrom, eachPair = eachPair,
   byChance = byChance, actors = actors, preQuests = preQuests, questIndexFor = questIndexFor,
-  matches = matches, searchLimit = searchLimit, SEARCH_MIN = SEARCH_MIN, availableNow = availableNow,
+  matches = matches, fillRows = fillRows, searchLimit = searchLimit, SEARCH_MIN = SEARCH_MIN, availableNow = availableNow,
   CHANCE_SCALE = CHANCE_SCALE, loadCosts = function() return baseCost, fullCost end,
   QX = { RACES = 1, CLASSES = 2, CREATURES = 8, OBJECTS = 9, ITEMS = OBJECTIVES },
 }
