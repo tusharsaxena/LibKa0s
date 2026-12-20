@@ -107,6 +107,32 @@ test("keep: a structural refresh of a page on screen lets its kept bodies go", f
   assertTrue(creates(function() click(ctx, "Alpha") end) > 0, "and Alpha builds afresh")
 end)
 
+test("keep: a hidden page a sweep flags keeps its bodies until its next show, which lets them go",
+function()
+  -- PL-LK-X13: RefreshAllPanels does no work on a hidden page, kept bodies included; the render
+  -- its next show owes is a ClearScroll outside a view switch, so nothing kept outlives the sweep.
+  local O, _, ctx = bench()
+  local drew = 0
+  O.SetRenderer(ctx, function(c)
+    drew = drew + 1
+    O.ClearScroll(c); O.RenderTabbedSchema(c, "tabbed", nil, nil, KEEP)
+  end)
+  ctx.panel:Show()
+  ctx.panel:GetScript("OnShow")()
+  local alpha = line(ctx, "Alpha one")
+  click(ctx, "Beta")
+  ctx.panel:Hide()
+  O.RefreshAllPanels()
+  assertEqual(drew, 1, "the hidden page was not rendered")
+  assertFalse(alpha.__released and true or false, "nor its kept body released by the sweep")
+  assertTrue(ctx._dirty, "it is flagged")
+  ctx.panel:Show()
+  ctx.panel:GetScript("OnShow")()
+  assertEqual(drew, 2, "its next show renders it once")
+  assertTrue(alpha.__released, "and that render let the kept body go")
+  assertTrue(creates(function() click(ctx, "Alpha") end) > 0, "so Alpha builds afresh")
+end)
+
 test("keep: O.ForgetTabs releases the kept bodies of one page", function()
   local O, _, ctx = bench()
   O.RenderTabbedSchema(ctx, "tabbed", nil, nil, KEEP)

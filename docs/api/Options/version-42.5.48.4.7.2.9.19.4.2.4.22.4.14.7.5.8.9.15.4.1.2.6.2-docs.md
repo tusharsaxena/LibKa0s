@@ -150,6 +150,37 @@ against the branch before it) move no other case. **To adopt** (the M4 rollout):
 adds `skinPickerWarm = "idle"` to the descriptor beside `fontPreload = "idle"`, and lets a suite that
 shows the picker or fires `PLAYER_ENTERING_WORLD` and counts armed timers expect the warm's.
 
+## Also at this version: what a refresh does to a page that is not on screen (`PL-LK-X13`)
+
+Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (`PL-LK-X13`, the audit's X-13). PartyFrameEnhanced's audit found that hidden pages were only marked dirty, and RangeMaster's audit asked for exactly that. The finding is **confirmed**: this is what the library does, and what it has done since Options 3 split the tiers. No code, member, field or minor changes. This section states the contract so hosts can stop working around it.
+
+**The contract.** It applies to every page that declared a renderer with `O.SetRenderer`:
+
+| Call | Page on screen | Page not on screen |
+|---|---|---|
+| `O.RefreshAllPanels()` | Re-renders now, keeping its scroll offset | Flagged dirty. Nothing of it runs, its refreshers included |
+| `O.RefreshScalars()` | Runs its refreshers in place | Flagged dirty. Nothing of it runs |
+| `O.RefreshPanel(ctx, true)` / `(ctx, false)` | As the two rows above, for this page only | Flagged dirty. Nothing of it runs |
+| Any of them in combat | Structural: flagged, drawn at `PLAYER_REGEN_ENABLED`. Scalar: refreshers run | Flagged dirty. Nothing of it runs |
+
+- **A dirty page renders once, on its next show,** however many sweeps it missed. A scalar refresh missed while hidden is paid as that one render too, since the next show cannot tell which values moved. A page that was never shown renders on its first show, as always. A show with nothing owed draws nothing.
+- **"On screen" is the panel's own `IsShown()`.** A page whose category is not selected is hidden, so it is not on screen. Host suites drive this probe by overriding `ctx.panel.IsShown` (ConsumableMaster's do), which is why it was not widened to `IsVisible`. A trial with `IsVisible` failed 104 of ConsumableMaster's cases. **Open, for an in-client probe:** whether Blizzard's settings window hides the selected canvas when it closes. If it does not, that one page still reads as shown with the window closed, and a sweep re-renders it. Check with `/dump <canvas>:IsShown()` after closing the window. If it reads `true`, fix it with a parent-aware probe that host overrides still win, not a bare `IsVisible`.
+- **Kept tabs** (`PL-LK-X1`, above). A sweep never touches a hidden page's kept bodies. The render that its next show owes calls `ClearScroll` outside a view switch, which lets them go, so nothing kept outlives a structural change.
+- **A page with no renderer** (the migration seam) is not gated: both tiers run its refreshers whether it is shown or not.
+
+**What a host can delete.** None of these is needed:
+- a "shown pages only" branch of its own around `RefreshAllPanels` or `RefreshScalars`;
+- a dirty flag of its own beside the library's;
+- a check of `ctx.panel:IsShown()` before a refresh.
+
+The sweep's cost is the page on screen, never the registry. Coalescing several writes in one frame into one sweep (RangeMaster's `RequestPanelRefresh`, ConsumableMaster's debounce) still pays when a page is open, because each sweep re-renders that page. Use the scalar tier when only values moved (the audit's PFE row 6 and ConsumableMaster row 2).
+
+**Measured** (`tests/perf.lua`, `options.sweepShown` and `options.sweepHidden`; the invented page of `PL-LK-X1` on its 190-row Bar tab, drawn through a renderer; mock AceGUI; one machine, under load). With the page on screen, a sweep re-renders it: 428 widgets, 4,814,608 bytes, 7.5-11.3 ms. With the page hidden, the same sweep builds 0 widgets and 0 bytes in 0.01-0.02 ms, and the page is flagged dirty.
+
+Cases: `tests/test_options_render.lua` gains one case: the sweep re-renders the page on screen only, five sweeps and a scalar refresh cost a hidden page one render on its next show, and a page never shown is untouched. `tests/test_options_tabbed_keep.lua` gains one case: a hidden page's kept bodies survive a sweep and are let go by its next show.
+
+**What a consumer owes at its re-vendor:** nothing.
+
 ## What changed at version 41.5.48.4.7.2.9.19.3.2.4.22.4.13.7.5.8.9.14.3.1.2.5.2: *Lock frame* names resizing (`R8B-LK1`)
 
 Ka0sAddonsCommonTasks `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/` (`R8B-LK1`), the owner's ruling of 2026-12-16 that a locked window shows no resize handle (`LibKa0s-Core-1.0` minor 22's `isLocked`). `OptionsComposeMaster.lua` 3 -> **4**; every other file stays at its minor.
@@ -3017,8 +3048,8 @@ Everything `lib:New(descriptor)` returns on the instance.
 | `RestoreDefaults(pageKey, ctx)` | O1 | The per-page Defaults button. Refreshes only the ctx it was given. **From O16** the page walk runs inside the descriptor's optional `bulkBegin` / `bulkEnd` bracket (act `"reset"`, scope `pageKey`); the refresh runs after it closes. **From O22** refused in combat (nothing is reset); `RestoreAllDefaults` is not, because a slash reset verb calls it. |
 | `RestoreAllDefaults()` | O1 | Without `resetProfile`: every non-vetoed row, then `afterRestoreAll`, then a full refresh — unchanged. **With `resetProfile` (O9):** only the `sessionOnly` rows, then `resetProfile()`, then `afterRestoreAll`, then a full refresh. **From O16** everything before the refresh — the row walk, `resetProfile` and `afterRestoreAll` — runs inside the descriptor's optional `bulkBegin` / `bulkEnd` bracket (act `"reset"`, scope `"all"`). |
 | `SetRenderer(ctx, fn)` | O1 (combat lock: **O22**) | Declare how a page draws itself. The library owns *when*: first show, again after a refresh marked it dirty while hidden, and — from O22 — at `PLAYER_REGEN_ENABLED` for a page on screen that combat left owed a render. Also builds the Defaults button. Under combat it **covers** the page and draws nothing; through O21 it closed the settings window instead (anti-pattern #88). |
-| `RefreshAllPanels()` | O1 (two tiers: O3) | **Structural.** Re-run each page's renderer, so rows that appeared or disappeared are drawn. Hidden pages are flagged dirty and re-render on their next show. |
-| `RefreshScalars()` | O3 | **In place.** Refreshers only, no rebuild — what every widget maker's own `set()` calls, since writing a value does not change which rows exist. Each is pcall'd, so one dead widget cannot take the UI with it. |
+| `RefreshAllPanels()` | O1 (two tiers: O3) | **Structural.** Re-run each page's renderer, so rows that appeared or disappeared are drawn. A page not on screen is flagged dirty, nothing of it runs, and it re-renders once on its next show. See [what a refresh does to a page that is not on screen](#also-at-this-version-what-a-refresh-does-to-a-page-that-is-not-on-screen-pl-lk-x13). |
+| `RefreshScalars()` | O3 | **In place.** Refreshers only, no rebuild — what every widget maker's own `set()` calls, since writing a value does not change which rows exist. Each is pcall'd, so one dead widget cannot take the UI with it. A page with a renderer that is not on screen is flagged dirty instead, and its next show renders it, as `RefreshAllPanels` does. |
 | `RefreshPanel(ctx, structural)` | O8 (a drawer's body ctx: **O29**) | **One page, either tier.** From O29 a drawer's body ctx is refreshed as the page it is drawn on. `structural` true re-runs that ctx's renderer (from O29 keeping the page's scroll offset, re-fixed and clamped to the new end); false runs its refreshers in place. A hidden page is flagged dirty and repaints on its next show, so the caller never has to ask whether it is on screen. For a host whose page repaints off its own message bus rather than off a widget's `set()`. |
 | `SelectTab(pageKey, tabKey)` | **O19** | Move an already-rendered page to one tab and refresh **only** that page, through `RefreshPanel(ctx, true)`. Returns `false`, storing no intent, for a page that has not been rendered — the caller opens the page. See [What changed at version 41.5.48.4.7.2.9.19.3.2.4.22.3.13.7.5.8.9.14.3.1.2.5.2](#previously-at-24314774). **From O22** answers `false` in combat and moves nothing. |
 | `__pages()` | O1 | The pages that actually built. A raising builder is reported by key and costs only itself. |

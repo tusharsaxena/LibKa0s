@@ -1077,8 +1077,10 @@ function lib.New(_, d)
   ---                     widget maker's own `set()` calls.
   ---
   --- A page that is not on screen is not refreshed either way — it is flagged dirty and re-renders
-  --- on its next OnShow. Rebuilding fifteen hidden pages on every keystroke is the cost that
-  --- motivated the split.
+  --- on its next OnShow, once however many refreshes it missed. Rebuilding fifteen hidden pages on
+  --- every keystroke is the cost that motivated the split. A host owes no shown-pages-only branch
+  --- of its own around either sweep (PL-LK-X13). "On screen" is the panel's own IsShown: host
+  --- suites drive it by overriding IsShown, so a probe that asked IsVisible would read past them.
   ---
   --- A ctx that never went through SetRenderer has no renderer to re-run, so BOTH tiers fall back
   --- to running its refreshers ungated. That is the migration seam: a host adopting the registry

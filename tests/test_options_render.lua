@@ -200,6 +200,37 @@ test("options: a dirty hidden page re-renders on its next show", function()
   assertEqual(drew, 2, "and the deferred rebuild lands on the next show")
 end)
 
+test("options: RefreshAllPanels re-renders the page on screen only, a hidden one once on its next show",
+  function()
+  -- PL-LK-X13 (X-13 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS): the sweep's
+  -- cost is the page on screen, never the registry. Hosts that coalesce or hand-roll a "shown
+  -- pages only" branch around it (RangeMaster's audit asked for one) owe none.
+  local O = Fixture.new()
+  local onScreen = O.CreatePanel("SweepA", "A", { pageKey = "sweepA" })
+  local away     = O.CreatePanel("SweepB", "B", { pageKey = "sweepB" })
+  local never    = O.CreatePanel("SweepC", "C", { pageKey = "sweepC" })
+  local drew = { [onScreen] = 0, [away] = 0, [never] = 0 }
+  for ctx in pairs(drew) do O.SetRenderer(ctx, function(c) drew[c] = drew[c] + 1 end) end
+  away.panel:Show(); away.panel:__fire("OnShow"); away.panel:Hide()
+  never.panel:Hide()
+  onScreen.panel:Show(); onScreen.panel:__fire("OnShow")
+  assertEqual(drew[onScreen], 1); assertEqual(drew[away], 1); assertEqual(drew[never], 0)
+
+  for _ = 1, 5 do O.RefreshAllPanels() end
+  O.RefreshScalars()
+  assertEqual(drew[onScreen], 6, "the page on screen re-renders on every sweep")
+  assertEqual(drew[away], 1, "a hidden page is never rendered by a sweep")
+  assertEqual(drew[never], 0, "nor is one never shown")
+  assertTrue(away._dirty, "it is flagged instead")
+
+  away.panel:Show(); away.panel:__fire("OnShow")
+  assertEqual(drew[away], 2, "five sweeps and a scalar refresh cost it one render, on its next show")
+  away.panel:Hide(); away.panel:Show(); away.panel:__fire("OnShow")
+  assertEqual(drew[away], 2, "and a show with nothing owed renders nothing")
+  never.panel:Show(); never.panel:__fire("OnShow")
+  assertEqual(drew[never], 1, "a page first shown after the sweeps renders once, as it always would")
+end)
+
 test("options: the two tiers differ — one re-renders, the other only re-syncs", function()
   local O = Fixture.new()
   local ctx = O.CreatePanel("TiersP", "Tiers", { pageKey = "tiers" })

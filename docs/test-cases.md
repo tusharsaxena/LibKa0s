@@ -4533,7 +4533,7 @@ Total.
 - options: ClearScroll leaves the reserved band alone
 - options: ClearScroll resets BOTH heading trackers
 
-### test_options_render.lua (27)
+### test_options_render.lua (28)
 
 - options: RefreshAllPanels runs every registered panel's refreshers, isolating a thrower
 - options: registered page builders run in registration order, once, at CreateOptionsPanel
@@ -4548,6 +4548,7 @@ Total.
 - options: a raising renderer is reported, not propagated
 - options: RefreshScalars re-syncs a shown page and flags a hidden one dirty
 - options: a dirty hidden page re-renders on its next show
+- options: RefreshAllPanels re-renders the page on screen only, a hidden one once on its next show
 - options: the two tiers differ — one re-renders, the other only re-syncs
 - options: RefreshPanel touches ONE page, on both tiers
 - options: a structural refresh of a page on screen keeps its scroll offset
@@ -4981,12 +4982,13 @@ Total.
 - widgets: PageBanner's action re-rendering from its own click never hands itself back
 - widgets: PageBanner's action is refused in combat, like its picker
 
-### test_options_tabbed_keep.lua (12)
+### test_options_tabbed_keep.lua (13)
 
 - keep: a schema tab clicked away and back is re-shown, not rebuilt, its values re-read
 - keep: the refreshers a re-shown tab brings are the page's again, once
 - keep: a ClearScroll outside a tab click releases every kept body
 - keep: a structural refresh of a page on screen lets its kept bodies go
+- keep: a hidden page a sweep flags keeps its bodies until its next show, which lets them go
 - keep: O.ForgetTabs releases the kept bodies of one page
 - keep: off by default, and with opts.keep = false: a click rebuilds, as at minor 3
 - keep: a host tab is not kept unless it, or the render, says keep
@@ -7942,7 +7944,7 @@ Total.
 | test_launcher_extras.lua | 16 |
 | test_atenable.lua | 21 |
 | test_options.lua | 57 |
-| test_options_render.lua | 27 |
+| test_options_render.lua | 28 |
 | test_options_bulk.lua | 11 |
 | test_options_fontpreload.lua | 20 |
 | test_options_widgets.lua | 55 |
@@ -7957,7 +7959,7 @@ Total.
 | test_options_tabs.lua | 41 |
 | test_options_tabs_muted.lua | 5 |
 | test_options_tabbed.lua | 20 |
-| test_options_tabbed_keep.lua | 12 |
+| test_options_tabbed_keep.lua | 13 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
 | test_options_banner_acts.lua | 11 |
@@ -8090,4 +8092,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6744** |
+| **Total** | **6746** |

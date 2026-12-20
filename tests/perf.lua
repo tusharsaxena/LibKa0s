@@ -21,6 +21,7 @@
 -- LibKa0s-Options-1.0's font preload, a first show and the stepped pass (PL-LK-X7, X-7), the same.
 -- And the skin picker's first open, its warm, its list's first open and a later show (PL-LK-X8, X-8).
 -- And LibKa0s-DebugLog-1.0's long report, its call and its stepped fill (PL-LK-X9, X-9).
+-- And LibKa0s-Options-1.0's structural sweep, a page on screen and a hidden one (PL-LK-X13).
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -492,7 +493,8 @@ local function optionsBench()
     end
     fail("the settings bench drew no tab " .. key)
   end
-  return { page = page, click = click, created = function() return #ace.__created end }
+  return { O = O, page = page, click = click, created = function() return #ace.__created end,
+    next = function() seq = seq + 1; return seq end }
 end
 
 do
@@ -508,6 +510,47 @@ do
   IBB:transition("options.tabReshow", function() ob.click(ctx, "Bar") end, {
     iters = 5, setup = function() ctx = ob.page(true); ob.click(ctx, "Bar"); ob.click(ctx, "Size") end,
     counters = widgets, exact = { widgets = 0 }, ceilings = { bytes = OPT_CEILINGS.tabReshow } })
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Options-1.0's structural sweep and the page that is not on screen (PL-LK-X13, X-13)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines (repaints, 16 ms), over the same invented page on its Bar
+-- tab, drawn through a renderer (ClearScroll + RenderTabbedSchema), one O.RefreshAllPanels():
+--   options.sweepShown    the page on screen: it re-renders, the whole Bar tab built again.
+--   options.sweepHidden   the page hidden (another page selected): flagged dirty, nothing built
+--                         (exactly 0 widgets). This holds the contract the audit asked about: a
+--                         sweep costs the page on screen, never the registry.
+-- Measured at PL-LK-X13 (2026-12-20, one machine, under load; the bytes and widgets the same each run):
+--   sweepShown    7.5-11.3 ms   4,814,608 bytes   428 widgets
+--   sweepHidden   0.01-0.02 ms          0 bytes     0 widgets
+-- The byte ceilings are those figures plus some 10%; the widget counts are exact.
+
+local SWEEP_CEILINGS = { sweepShown = 5300000, sweepHidden = 2000 }
+
+do
+  local ob = optionsBench()
+  local O = ob.O
+  local ctx, last
+  local function page()
+    if last then last.panel:Hide() end   -- one page on screen at a time, as the settings window has
+    ctx = O.CreatePanel("PerfSweepPage" .. ob.next(), "Sweep", {})
+    O.SetRenderer(ctx, function(c)
+      O.ClearScroll(c); O.RenderTabbedSchema(c, "big", nil, nil, {})
+    end)
+    ctx.panel:Show(); ctx.panel:GetScript("OnShow")()
+    ob.click(ctx, "Bar")
+    last = ctx
+  end
+  local widgets = { widgets = ob.created }
+  IBB:repaint("options.sweepShown", function() O.RefreshAllPanels() end, {
+    iters = 5, setup = page, counters = widgets,
+    exact = { widgets = OPT_WIDGETS }, ceilings = { bytes = SWEEP_CEILINGS.sweepShown } })
+  IBB:repaint("options.sweepHidden", function() O.RefreshAllPanels() end, {
+    iters = 5, setup = function() page(); ctx.panel:Hide() end,
+    counters = widgets, exact = { widgets = 0 }, ceilings = { bytes = SWEEP_CEILINGS.sweepHidden } })
+  if not ctx._dirty then fail("options.sweepHidden: the hidden page was not flagged dirty") end
 end
 
 -- ---------------------------------------------------------------------------------------------
