@@ -166,11 +166,11 @@ An independent review of `3503778e..5b84770d` (the M2b library round) found thre
 - Tests: `tests/test_skin_repaint_shown.lua` (ten cases: the host-`SetScript` case and the watcher's own case new, the hook cases now the watcher's), `tests/test_options_skin_picker.lua` and `tests/test_options_skin_picker_warm.lua` (watchers fired and not counted as rows; the kept-while-watched face list), `tests/test_foreverdb_search_topk.lua` (the refill, items and creatures), `tests/test_widgets_searchbox_debounce.lua` (the focus-loss flush), `tests/test_debuglog_report_step.lua` (`REPORT_QUEUED`), `tests/test_widgets_virtual_list.lua` (the raising bind).
 - **What a consumer owes:** a suite that reads a hidden frame's paint after a skin change fires that frame's watcher, `Skin.__showWatch[frame]:__fire("OnShow")` (the kit fires no child's `OnShow`), or calls `Skin:PaintPending`; a suite that counts frames made across a skin change sees one watcher per hidden recorded frame, once; a suite that pins a long stepped report's chat line expects `REPORT_QUEUED`; a suite that fires `OnEditFocusLost` on a search box with a typed change pending sees `onChange` run then.
 
-Release gate (`docs/automated-tests/20261220-053750/`, re-run for the M2b library round, PL-LK-REL2; the earlier records, `20261219-222452` and `20261219-232740`, stay frozen): lint pass, 0/0 in 540 files;
-tests pass, 6749 tests, 0 failed; perf pass, 10 scenarios; complexity pass,
+Release gate (`docs/automated-tests/20261220-113806/`, re-run for the independent review of the M2b round, PL-LK-R2; the earlier records, `20261219-222452`, `20261219-232740` and `20261220-053750`, stay frozen): lint pass, 0/0 in 540 files;
+tests pass, 6755 tests, 0 failed; perf pass, 10 scenarios; complexity pass,
 0 over CCN 15.
 
-Preview and simulation re-look: Current (re-read 2026-12-20 for PL-LK-REL2: the M2b round touched none of the files below) — `Widgets.lua` moved 33 -> 34 only because `W.SearchBox` peeled to `WidgetsSearchBox.lua` (`ebb73e1d`, PL-LK-148); no line of `W.TestStrip`, its flavors or its docking changed, `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` and `tests/test_widgets_teststrip*.lua` are unchanged and green, and no host's scenarios or test-mode strips are affected.
+Preview and simulation re-look: Current (re-read 2026-12-20 for PL-LK-REL2 and again for PL-LK-R2: neither the M2b round nor the review's fixes touched any of the files below) — `Widgets.lua` moved 33 -> 34 only because `W.SearchBox` peeled to `WidgetsSearchBox.lua` (`ebb73e1d`, PL-LK-148); no line of `W.TestStrip`, its flavors or its docking changed, `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` and `tests/test_widgets_teststrip*.lua` are unchanged and green, and no host's scenarios or test-mode strips are affected.
 
 ## v1.136.0 — 2026-12-18
 
