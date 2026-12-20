@@ -152,11 +152,11 @@ Versions in this block: `LibKa0s-ForeverDB-1.0` key **8.2.1** (ForeverDB minor 8
 - Tests: `tests/test_options_render.lua` gains one case (the sweep renders the page on screen only, and a hidden one once on its next show however many sweeps it missed). `tests/test_options_tabbed_keep.lua` gains one (a hidden page's kept bodies survive a sweep and its next show lets them go).
 - **What a consumer owes:** nothing. **To adopt** (the M4 rollout): delete any "shown pages only" branch, private dirty flag or `IsShown` check that a host wraps around the sweeps (RangeMaster's audit row 3). Use `RefreshScalars` or `RefreshPanel(ctx, false)` where only values moved (PFE row 6, ConsumableMaster row 2).
 
-Release gate (`docs/automated-tests/20261219-232740/`, re-run for PL-LK-R; the first record, `20261219-222452`, stays frozen): lint pass, 0/0 in 531 files;
-tests pass, 6638 tests, 0 failed; perf pass, 10 scenarios; complexity pass,
+Release gate (`docs/automated-tests/20261220-053750/`, re-run for the M2b library round, PL-LK-REL2; the earlier records, `20261219-222452` and `20261219-232740`, stay frozen): lint pass, 0/0 in 540 files;
+tests pass, 6749 tests, 0 failed; perf pass, 10 scenarios; complexity pass,
 0 over CCN 15.
 
-Preview and simulation re-look: Current — `Widgets.lua` moved 33 -> 34 only because `W.SearchBox` peeled to `WidgetsSearchBox.lua` (`ebb73e1d`, PL-LK-148); no line of `W.TestStrip`, its flavors or its docking changed, `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` and `tests/test_widgets_teststrip*.lua` are unchanged and green, and no host's scenarios or test-mode strips are affected.
+Preview and simulation re-look: Current (re-read 2026-12-20 for PL-LK-REL2: the M2b round touched none of the files below) — `Widgets.lua` moved 33 -> 34 only because `W.SearchBox` peeled to `WidgetsSearchBox.lua` (`ebb73e1d`, PL-LK-148); no line of `W.TestStrip`, its flavors or its docking changed, `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` and `tests/test_widgets_teststrip*.lua` are unchanged and green, and no host's scenarios or test-mode strips are affected.
 
 ## v1.136.0 — 2026-12-18
 
