@@ -10,9 +10,9 @@
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **9**, `ForeverDBCreatures.lua` minor **3**, `ForeverDBLoad.lua` minor **2** |
 | Shipped in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 9.2.2](./version-9.2.2-docs.md) (v1.138.0, unreleased) — `SearchItems` built its item-name index in one frame of its own, some 45 ms offline, with no stepped build and no way for a host to tell whether an index was ready (LibKa0s#156) |
-| Superseded by | — |
+| Superseded by | [version 10.3.2](./version-10.3.2-docs.md) — `ItemSources(id, { kinds })` builds only the kinds asked, and `ItemSourceCounts(id)` counts each kind without building or sorting a row (LibKa0s#157) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor (absent, nothing is held or skipped) |
 | Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>` = `9.3.2` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 9, ForeverDBCreatures = 3, ForeverDBLoad = 2 }` |

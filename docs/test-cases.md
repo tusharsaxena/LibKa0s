@@ -768,7 +768,7 @@ Total.
 
 ### test_foreverdb.lua (35)
 
-- foreverdb: registers minor 9 with exactly its public members
+- foreverdb: registers minor 10 with exactly its public members
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
 - foreverdb: loading the library loads nothing; the first lookup is the load
@@ -804,7 +804,7 @@ Total.
 - foreverdb: a client read that raises costs the report only the ForeverDB line
 - foreverdb: Status reads no Version for an addon the client does not know
 
-### test_foreverdb_lookups.lua (34)
+### test_foreverdb_lookups.lua (42)
 
 - foreverdb lookups: minor 2 and later register the five Item Search members
 - foreverdb lookups: missing, loadfails, reshaped and Retail answer {} or nil
@@ -840,6 +840,14 @@ Total.
 - foreverdb lookups: ItemVendors is nil with no vendor, a bad id or no database
 - foreverdb lookups: ItemVendors never reads drop, odrop, idrop or world
 - foreverdb lookups: ItemVendors answers a fresh table each call
+- foreverdb lookups: ItemSources builds only the asked kinds, each as the whole answer's
+- foreverdb lookups: ItemSources with no kinds is the whole answer, unchanged
+- foreverdb lookups: ItemSources' kinds take a set, skip unknown names, and an empty list builds none
+- foreverdb lookups: ItemSources' origin reads the asked kinds alone
+- foreverdb lookups: ItemSources reads only the tables its asked kinds need
+- foreverdb lookups: ItemSourceCounts counts each kind as ItemSources builds it
+- foreverdb lookups: ItemSourceCounts is nil with no source, a bad id or no database
+- foreverdb lookups: ItemSourceCounts builds no row, sorts nothing and reads no vendor entry
 
 ### test_foreverdb_spots.lua (22)
 
@@ -7931,7 +7939,7 @@ Total.
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
 | test_foreverdb.lua | 35 |
-| test_foreverdb_lookups.lua | 34 |
+| test_foreverdb_lookups.lua | 42 |
 | test_foreverdb_spots.lua | 22 |
 | test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_creatures_step.lua | 19 |
@@ -8239,4 +8247,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6869** |
+| **Total** | **6877** |

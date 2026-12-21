@@ -23,6 +23,8 @@
 -- And the skin picker's first open, its warm, its list's first open and a later show (PL-LK-X8, X-8).
 -- And LibKa0s-DebugLog-1.0's long report, its call and its stepped fill (PL-LK-X9, X-9).
 -- And LibKa0s-Options-1.0's structural sweep, a page on screen and a hidden one (PL-LK-X13).
+-- And LibKa0s-ForeverDB-1.0's ItemSources of a 300-source item, whole, one kind and counted
+-- (LibKa0s#157, IR-LK-157), as `budget:` lines.
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -42,7 +44,7 @@
 --   * STEP: a stepped build whose largest step ran past twice the 5 ms step budget (the owner's frame
 --     budget of 2026-12-19; the factor is Item Search's, `npcIndexStep`). Wall clock varies by
 --     machine, so the factor is the slack; the ms is printed for orientation.
---   * BUDGET: an IconBrowser, Options, skin picker, Skin, Feed, virtual list or report `budget:` check over its ms (at the
+--   * BUDGET: an IconBrowser, Options, skin picker, Skin, Feed, virtual list, item sources or report `budget:` check over its ms (at the
 --     kit's factor), its bytes, or its exact search, widget, primitive, row, bind, frame, face or line count
 --     (perf_budget.lua's lines, below the table).
 -- Raise a ceiling only with its reason in a comment beside it, never bare.
@@ -792,6 +794,72 @@ do
     setup = after(lib.SearchItems, "ro"), counters = counters, exact = { rows = 50, finds = hitsRo + 2 },
     ceilings = { bytes = FDB_SEARCH_CEILINGS.itemsTyping } })
   data.item = saved
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-ForeverDB-1.0's item sources, whole, one kind and counted (LibKa0s#157, IR-LK-157)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines (frames, 16 ms): one call for an INVENTED item with 300
+-- sources (SRC_CREATURES creatures in `drop`, SRC_OTHERS objects in `odrop`, SRC_OTHERS containers in
+-- `idrop` and SRC_OTHERS vendors in `vend`, each vendor with a `vp` price), the way Item Search shows
+-- an item. ItemSources keeps nothing between calls, so every call is a cold one.
+--   fdbSources.whole    ItemSources(id): every kind built and sorted, as before LibKa0s#157.
+--   fdbSources.oneKind  ItemSources(id, { kinds = { "creatures" } }): the open tab's rows alone.
+--   fdbSources.counts   ItemSourceCounts(id): every tab's count, no row built and nothing sorted.
+-- `rows` counts the row tables in the answer (a source's `{ id, chance }` and a vendorInfo entry; a
+-- vendor id is not a table), exact: 300 whole, SRC_CREATURES for one kind, 0 for the counts.
+-- Measured at IR-LK-157 (2026-12-21, one machine, Lua 5.1, three runs; bytes the same in all three):
+--                 ms          bytes
+--   whole         0.89-1.04   64,360
+--   oneKind       0.21-0.24   26,360
+--   counts        0.07           384
+-- The byte ceilings are those figures plus some 10%. The library's share of Item Search's cold show
+-- (13 to 22 ms there, ItemSearch's `itemShowColdMany`) is the whole call's millisecond; the rest is
+-- the host's rows, which #157's kinds and counts let it build for the open tab alone.
+
+local SRC_ITEM, SRC_CREATURES, SRC_OTHERS = 9890000, 150, 50
+local FDB_SOURCE_CEILINGS = { whole = 70800, oneKind = 29000, counts = 430 }
+
+do
+  lib.__reset()
+  local drop, odrop, idrop, vend = {}, {}, {}, {}
+  for n = 0, SRC_CREATURES - 1 do
+    drop[#drop + 1], drop[#drop + 2] = 9100000 + n * 3, (n * 37) % 10001
+  end
+  local saved = { drop = data.drop[SRC_ITEM], odrop = data.odrop[SRC_ITEM], idrop = data.idrop[SRC_ITEM],
+    vend = data.vend[SRC_ITEM] }
+  for n = 0, SRC_OTHERS - 1 do
+    odrop[#odrop + 1], odrop[#odrop + 2] = 9400000 + n, (n * 53) % 10001
+    idrop[#idrop + 1], idrop[#idrop + 2] = 9200000 + n, (n * 71) % 10001
+    local npc = 9100000 + n * 5
+    vend[#vend + 1] = npc
+    data.vp[npc] = data.vp[npc] or {}
+    data.vp[npc][SRC_ITEM] = { 100 + n, 1 + n % 5 }
+  end
+  data.drop[SRC_ITEM], data.odrop[SRC_ITEM], data.idrop[SRC_ITEM], data.vend[SRC_ITEM] = drop, odrop, idrop, vend
+  local function rowsIn(t)
+    local n = 0
+    for _, v in pairs(t or {}) do
+      if type(v) == "table" then
+        for _, r in ipairs(v) do if type(r) == "table" then n = n + 1 end end
+      end
+    end
+    return n
+  end
+  local srcTotal = SRC_CREATURES + SRC_OTHERS * 3
+  local n = lib.ItemSourceCounts(SRC_ITEM)
+  if n.creatures + n.objects + n.items + n.vendors ~= srcTotal then
+    fail(("fdbSources: the invented item has %d sources, not %d"):format(
+      n.creatures + n.objects + n.items + n.vendors, srcTotal))
+  end
+  IBB:frame("fdbSources.whole", function() return rowsIn(lib.ItemSources(SRC_ITEM)) end,
+    { iters = 5, exact = { rows = srcTotal }, ceilings = { bytes = FDB_SOURCE_CEILINGS.whole } })
+  IBB:frame("fdbSources.oneKind", function() return rowsIn(lib.ItemSources(SRC_ITEM, { kinds = { "creatures" } })) end,
+    { iters = 5, exact = { rows = SRC_CREATURES }, ceilings = { bytes = FDB_SOURCE_CEILINGS.oneKind } })
+  IBB:frame("fdbSources.counts", function() return rowsIn(lib.ItemSourceCounts(SRC_ITEM)) end,
+    { iters = 5, exact = { rows = 0 }, ceilings = { bytes = FDB_SOURCE_CEILINGS.counts } })
+  for name, v in pairs(saved) do data[name][SRC_ITEM] = v end
 end
 
 -- ---------------------------------------------------------------------------------------------

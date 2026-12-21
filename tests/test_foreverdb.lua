@@ -80,10 +80,11 @@ end
 -- LoadLine, LoadMoment, LoadStats, RequestLoad, ScheduleLoad, and from its minor 2 WithdrawLoad) are
 -- ForeverDBLoad.lua's (LibKa0s#150, #155), in tests/test_foreverdb_load.lua. IndexReady is
 -- ForeverDBCreatures.lua's minor 3 (LibKa0s#156), in tests/test_foreverdb_creatures_step.lua.
-test("foreverdb: registers minor 9 with exactly its public members", function()
+-- ItemSourceCounts is minor 10's (LibKa0s#157), in tests/test_foreverdb_lookups.lua.
+test("foreverdb: registers minor 10 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
-  assertEqual(fdbLib.MINOR, 9)
-  assertEqual(fdbLib.MODULES.ForeverDB, 9)
+  assertEqual(fdbLib.MINOR, 10)
+  assertEqual(fdbLib.MODULES.ForeverDB, 10)
   assertEqual(fdbLib.MODULES.ForeverDBCreatures, 3)
   local names = {}
   for _, member in ipairs(T.publicMembers(fdbLib)) do
@@ -91,7 +92,7 @@ test("foreverdb: registers minor 9 with exactly its public members", function()
   end
   assertEqual(table.concat(names, ","), "Available:function,DropsOf:function,FullCost:function,"
     .. "FullStatus:function,IndexReady:function,IndexStatus:function,IsLoaded:function,Item:function,ItemPrice:function,"
-    .. "ItemSources:function,ItemVendors:function,LOAD_DELAY:number,LoadFull:function,LoadLine:function,"
+    .. "ItemSourceCounts:function,ItemSources:function,ItemVendors:function,LOAD_DELAY:number,LoadFull:function,LoadLine:function,"
     .. "LoadMoment:function,LoadStats:function,Meta:function,Money:function,NPC:function,"
     .. "Object:function,PrepareIndexes:function,PrepareIndexesStep:function,Quest:function,QuestInfo:function,QuestsForItem:function,"
     .. "QuestsOf:function,QuestsSourcingItem:function,Rare:function,RequestLoad:function,RewardFrom:function,"
@@ -558,7 +559,7 @@ test("foreverdb: the diagnostics report prints the ForeverDB line and never load
     local line = lineWith(reportLines(), "ForeverDB: ")
     assertEqual(line, "ForeverDB: present=yes loaded=no version=" .. FDB.VERSION, "not loaded")
     assertEqual(fake.loads, 0, "the report loads nothing")
-    assertTrue(lineWith(reportLines(), "ForeverDB 9") ~= nil, "the major among the running minors")
+    assertTrue(lineWith(reportLines(), "ForeverDB 10") ~= nil, "the major among the running minors")
     assertTrue(lineWith(reportLines(), "ForeverDBCreatures 3") ~= nil, "its creature lookups too")
   end)
   with({ loaded = true }, function(fake)

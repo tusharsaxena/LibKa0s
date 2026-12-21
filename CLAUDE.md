@@ -246,7 +246,8 @@ skin change over a large recorded set, shown and hidden, with the Feed preview r
 40,000 invented items (PL-LK-X5), and the virtual list over 10,000 invented rows, opened, scrolled and
 resized (PL-LK-X6), and the settings panel's font preload, a first show and the stepped pass over
 invented faces (PL-LK-X7), and the skin picker's first open, its face warm, its list's first open and a
-later show (PL-LK-X8), and a long debug-console report's call and its stepped fill (PL-LK-X9; all the
+later show (PL-LK-X8), and a long debug-console report's call and its stepped fill (PL-LK-X9), and the ForeverDB item sources of an invented 300-source item, whole,
+one kind and counted (LibKa0s#157; all the
 kit's `budget:` lines), and exits 1 on a row, byte-ceiling,
 step-budget, worn-item-call, widget-count, primitive-count, names-scanned, row/bind/frame/face/line-count or
 frame-budget breach. A
