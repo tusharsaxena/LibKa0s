@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Skin-1.0` |
 | Files and minors | `Skin.lua` **20** · `SkinOwnerTokens.lua` **1** · `SkinDefs.lua` **28** · `SkinDefsOthers.lua` **11** · `SkinPaint.lua` **20** · `SkinPaintExtras.lua` **20** · `SkinPaintTitle.lua` **1** · `SkinPaintHud.lua` **2** · `SkinAceConfirm.lua` **1** · `SkinPaintControls.lua` **22** · `SkinPaintNav.lua` **1** · `SkinEUI.lua` **5** · `SkinAce.lua` **10** |
 | Shipped in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 20.1.28.11.20.19.2.1.22.1.5.10](./version-20.1.28.11.20.19.2.1.22.1.5.10-docs.md) (v1.138.0, unreleased) — a header title had one point and no width, so a long one ran under the far side's controls |
-| Superseded by | — |
+| Superseded by | [version 20.1.28.11.20.20.1.2.1.22.1.6.10](./version-20.1.28.11.20.20.1.2.1.22.1.6.10-docs.md) (v1.138.0, unreleased) — `S.Font(fs, role[, r, g, b])`, the title's face and size without its color (`SkinEUI` 6 routes an `eui` owner's role call to the library) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (`NEEDS_CORE = 1`). Core members are used optionally, resolved at call time: `SkinEUI.lua`'s `SafeRegisterEvent` (with a Core that lacks it no `ADDON_LOADED` / `PLAYER_LOGIN` retry frame is made, and owners register with EllesmereUI only at `RegisterOwner`), and from `SkinPaintExtras.lua` 18 Core 16's pixel edges (with a Core that lacks them `P.px` answers its `n` and no edge is re-sized on a scale change) |
 | Confirm in-game | `LibStub("LibKa0s-Skin-1.0").MODULES` → `{ Skin = 20, SkinOwnerTokens = 1, SkinDefs = 28, SkinDefsOthers = 11, SkinPaint = 20, SkinPaintExtras = 20, SkinPaintTitle = 1, SkinPaintHud = 2, SkinAceConfirm = 1, SkinPaintControls = 22, SkinPaintNav = 1, SkinEUI = 5, SkinAce = 10 }` |
 
@@ -2310,3 +2310,8 @@ the LibStub race later keeps every owner, record and facade; the resolve cache a
 - `addonName`: no consumer as of v1.83.0, kept because the scan counts a read of the Options descriptor inside a Skin file; it is `lib:New`'s `addonName`, which is passed there.
 - `thirdPartySkinAddons`: no consumer as of v1.83.0, kept because the `d` read here is EllesmereUI's saved table in `SkinEUI.lua`, not a host descriptor, so no host can pass it.
 - `thirdPartySkinsOff`: no consumer as of v1.83.0, kept because the `d` read here is EllesmereUI's saved table in `SkinEUI.lua`, not a host descriptor, so no host can pass it.
+
+## Moving to version 20.1.28.11.20.20.1.2.1.22.1.6.10
+
+**Take it; nothing to change.** `S.Font` takes a role in the color's place, `S.Font(fs, "title")` the title's face and size without its color, and `SkinEUI.lua` 6 paints an `eui` owner's role call with the library's technique. A suite pinning `SkinEUI` 5 re-pins it. See [version 20.1.28.11.20.20.1.2.1.22.1.6.10](./version-20.1.28.11.20.20.1.2.1.22.1.6.10-docs.md).
+

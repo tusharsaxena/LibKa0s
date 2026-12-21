@@ -44,7 +44,9 @@ if lib.__paintShellMinor ~= lib.MINOR or not lib.__P then return end   -- no hel
 -- Minor 20 (IR-LK-140 of Ka0sAddonsCommonTasks docs/2026-12-21-IS_REDESIGN_LK140, LibKa0s#140): the
 -- header title and a placed title bar's text are laid by SkinPaintTitle.lua's P.layTitle, bounded
 -- against the controls on both sides, one line, a CENTER title sliding LEFT when it does not fit;
--- without that file, the one point they always had.
+-- without that file, the one point they always had. Then (IR-LK-143, LibKa0s#143 item 2, the same
+-- unreleased minor): S.Font takes a role in the color's place, `S.Font(fs, "title")`, the title's
+-- face and size without its color.
 local EXTRAS_MINOR = 20
 if lib.__extrasMinor and lib.__extrasMinor >= EXTRAS_MINOR
   and lib.__extrasShellMinor == lib.MINOR then return end
@@ -743,11 +745,21 @@ prim.Text = function(owner, fs, role, opts)
   P.font(owner, rec, fs, TEXT_FONT[role] or "body")
 end
 
+-- The roles S.Font names (minor 20, LibKa0s#143 item 2): a face and a size, never a color.
+local FONT_ROLES = { body = "body", title = "title" }
+
 --- S.Font(fs, r, g, b): the skin's body font on `fs`, and the color when one is given.
-prim.Font = function(owner, fs, r, g, b)
+--- S.Font(fs, role[, r, g, b]) (minor 20, LibKa0s#143 item 2): a string in the color's place is a
+--- role, "title" or "body" (any other string draws as "body"): that role's face and size, scaled
+--- from the string's own size as every skinned string is, and the color after it only when one is
+--- given. So "title" is the title's face and size without the title color, which S.Text(fs, "title")
+--- would paint. Recorded, so a skin switch replays the role; Ignore fonts reaches it through P.font.
+prim.Font = function(owner, fs, r, g, b, x)
   if type(fs) ~= "table" then return end
-  local rec = P.track(owner, fs, "Font", r, g, b)
-  P.font(owner, rec, fs, "body")
+  local rec = P.track(owner, fs, "Font", r, g, b, x)
+  local role = "body"
+  if type(r) == "string" then role, r, g, b = FONT_ROLES[r] or "body", g, b, x end
+  P.font(owner, rec, fs, role)
   if type(r) == "number" and type(fs.SetTextColor) == "function" then fs:SetTextColor(r, g, b) end
 end
 

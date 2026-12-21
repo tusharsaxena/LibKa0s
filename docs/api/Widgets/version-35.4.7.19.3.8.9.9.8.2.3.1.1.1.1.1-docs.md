@@ -26,6 +26,14 @@ From `LibKa0s-Skin-1.0`'s `SkinPaintTitle` 1, `S.Header` bounds its title betwee
 
 **What a consumer owes at its re-vendor:** nothing in code; a suite pinning `WidgetsHeader` 7 re-pins it. A title on a band that `S.Header` lays no longer needs a `place` or an anchor at the text's end for its word (*Adopting it* under the marker, below, still holds for a title the host lays itself).
 
+### Also at this version: the mode word wears the title role under a skin (`IR-LK-143`, LibKa0s#143 item 2)
+
+IR-LK-143 of the same bundle, the owner's ruling on #143; `WidgetsHeader.lua` changes inside its unreleased minor 8, so it does not move again, and no member moves. Under a registered skin owner (`marker.owner`, else `spec.owner`) the fold's mode word no longer copies the anchor's font once at build, which a skin switch then left behind: it is built in `marker.font`, else `GameFontNormal`, and painted with `LibKa0s-Skin-1.0`'s `S.Font(fs, "title")` (SkinPaintExtras 20, [its document](../Skin/version-20.1.28.11.20.20.1.2.1.22.1.6.10-docs.md)), the title role's face and size without its color. The paint is recorded, so a skin switch and *Ignore fonts* move the word with the title; the color is still the strip's, from the existing switch callback. Without a skin owner the word copies the anchor's font as before.
+
+`tests/test_header_fold_marker.lua`'s new skin-switch case is red before this change.
+
+**What a consumer owes at its re-vendor:** nothing in code. A host whose header title is built from a template other than `GameFontNormal` (its anchor) and wants the word at the title's size names that template in `marker.font`.
+
 ## What changed at version 35.4.7.19.3.8.9.9.7.2.3.1.1.1.1.1: the icon crop is 0.08 (`IR-LK-ICON`)
 
 IR-LK-ICON of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, the owner's ruling of 2026-12-21 (R10: every game icon cropped 0.08 a side through LibKa0s; R11: a player's zoom floored at 0.08 at draw time), which supersedes the 0.07 of the lead's call 9 in `docs/2026-11-03-SMOKE_ROUND5/`. `Widgets.lua` 34 -> **35**, `WidgetsAutocomplete.lua` 8 -> **9**; no other file moves.
@@ -218,7 +226,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/` (`LK-FOLD`, the 
 | `gap` | number | default 8 |
 | `place` | `fn(fs, host)` | optional: anchors the word itself, replacing the default point |
 | `parent` | frame | the FontString's parent; default the anchor's parent, else the frame |
-| `font` | template name | optional; default the anchor's own font (`GetFont`), else `GameFontNormal` |
+| `font` | template name | optional; default the anchor's own font (`GetFont`), else `GameFontNormal`. Under a registered skin owner (from IR-LK-143) the anchor's font is not copied: the word is built in `font`, else `GameFontNormal`, and wears the owner's title role over it (`S.Font(fs, "title")`), so a host whose title is built from another template names that template here |
 | `owner` | string | the skin owner the color follows; default `spec.owner` (a new `Fold` field, minor 6) |
 
 - **Folded and live:** the word shows after the anchor, `TEST MODE` (`HEADER_STRINGS.MODE_TEST`) or `SIM` (`MODE_SIM`), or the host's word, in the mode's color: the owner's `strip.test` / `strip.sim` token at full strength (the strip's own wash color at alpha 1) when the owner is a registered skin owner, else the library's amber `1, 0.65, 0.15` or cyan `0.35, 0.8, 1`. A skin switch repaints it. While folded the fold also hides `strips`, on every lay-out and every `RefreshMarker`, so a host's strip logic that shows one while folded is undone.

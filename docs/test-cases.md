@@ -2808,7 +2808,7 @@ Total.
 - skin controls: an EditBox hint and a sort header's texts take the skin's face
 - skin controls: a slider's track is a thin bar centered in it
 
-### test_skin_eui.lua (32)
+### test_skin_eui.lua (33)
 
 - skin eui: SkinEUI attaches to the shell and makes no frame until an owner registers
 - skin eui: without SkinEUI the engine keeps eui a stored choice on the owner's Ka0s skin
@@ -2842,6 +2842,7 @@ Total.
 - skin eui: every token a Ka0s skin follows from a driven token follows it here too
 - skin eui: EllesmereUI's live looks change repaints the Ka0s extras
 - skin eui: EllesmereUIDB is read in LibKa0s/SkinEUI.lua and no other payload file
+- skin eui: a Font call naming a role takes the library's technique; a bare Font is still EllesmereUI's
 
 ### test_skin_ace.lua (28)
 
@@ -3622,7 +3623,7 @@ Total.
 - header minimize: a secret height is never stored
 - header minimize: WidgetsHeader is at minor 8
 
-### test_header_fold_marker.lua (11)
+### test_header_fold_marker.lua (12)
 
 - fold marker: folded in test mode the title bar says TEST MODE after the anchor, and expanded it hides
 - fold marker: no live mode, no word; a fold without spec.marker builds none
@@ -3635,6 +3636,7 @@ Total.
 - fold marker: a host place(fs, host) replaces the default anchoring
 - fold marker: HEADER_STRINGS carries the two default words
 - fold marker: WidgetsHeader is at minor 8
+- fold marker: a registered owner's word wears the skin's title face and size, through a skin switch
 
 ### test_widgets_fade.lua (17)
 
@@ -5698,6 +5700,13 @@ Total.
 - title bound: before the bar has a width the title keeps its one point; an unknown title is nil
 - title bound: S.TitleBar's opts.place bounds its title by the reserve on both sides
 - title bound: a folded window's mode word follows the title text, clear of the marks
+
+### test_skin_font_role.lua (4)
+
+- skin font role: S.Font(fs, "title") draws the title role's face and size, and keeps the color
+- skin font role: a color after the role is painted, and an unknown role draws the body
+- skin font role: a skin switch replays the role, and the color stays the host's
+- skin font role: Font is still in the facade's vocabulary, and a nil string draws nothing
 
 ### test_options_header_layout.lua (10)
 
@@ -7907,7 +7916,7 @@ Total.
 | test_skin_primary_disabled.lua | 19 |
 | test_skin_paint.lua | 46 |
 | test_skin_paint_controls.lua | 35 |
-| test_skin_eui.lua | 32 |
+| test_skin_eui.lua | 33 |
 | test_skin_ace.lua | 28 |
 | test_skin_ace_tree.lua | 14 |
 | test_widgets.lua | 58 |
@@ -7941,7 +7950,7 @@ Total.
 | test_header_buttons.lua | 27 |
 | test_header_buttons_state.lua | 19 |
 | test_header_minimize.lua | 14 |
-| test_header_fold_marker.lua | 11 |
+| test_header_fold_marker.lua | 12 |
 | test_widgets_fade.lua | 17 |
 | test_fade_windows.lua | 9 |
 | test_widgets_framepick.lua | 15 |
@@ -8031,6 +8040,7 @@ Total.
 | test_shell_band.lua | 8 |
 | test_header_band.lua | 11 |
 | test_header_title_bound.lua | 8 |
+| test_skin_font_role.lua | 4 |
 | test_options_header_layout.lua | 10 |
 | test_options_switched.lua | 25 |
 | test_options_media.lua | 43 |
@@ -8129,4 +8139,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6775** |
+| **Total** | **6781** |
