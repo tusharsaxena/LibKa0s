@@ -219,7 +219,7 @@ end)
 
 test("media: CreateMediaPicker makes the picker for a kind, its LSM30_* or its own type name", function()
   local _, _, lib = env()
-  assertEqual(lib.MODULES.OptionsMedia, 5)
+  assertEqual(lib.MODULES.OptionsMedia, 6)
   for name, want in pairs({ font = "Ka0sMedia_Font", LSM30_Statusbar = "Ka0sMedia_Statusbar",
                             Ka0sMedia_Sound = "Ka0sMedia_Sound", border = "Ka0sMedia_Border" }) do
     local w = lib.CreateMediaPicker(name)
@@ -311,6 +311,34 @@ test("media: a picker drawn in the tick that preloaded its face dresses again ne
   assertEqual(font(dd.text), FACE["Ka0s Fira Sans"], "the face again")
   assertTrue(sets > 0, "and the text")
   assertEqual(dd.text:GetText(), "Ka0s Fira Sans", "the same text")
+end)
+
+test("media: acquired while the stepped preload runs, a font picker loads only its own face", function()
+  -- PL-LK-X7 (OptionsMedia minor 6): the panel's show no longer loads every face in its frame, it
+  -- starts the stepped preload (OptionsScroll minor 14). A picker built in that frame must not load
+  -- them all either: its closed row's face alone, and the open still loads every face.
+  local m, _, lib, ace = env()
+  local walks, own = 0, {}
+  lib.__PreloadFonts = function() walks = walks + 1; return 0 end
+  lib.__FontPreloadPending = function() return true end
+  lib.__LoadFace = function(path) own[#own + 1] = path; return true end
+  m.__timers = {}
+  local dd = picker(lib, ace, "font")
+  assertEqual(walks, 0, "no walk over every face on acquiring")
+  assertTrue(#m.__timers > 0, "the closed row dresses again next frame")
+  dd:SetList({ ["Ka0s Fira Sans"] = "Ka0s Fira Sans" }, { "Ka0s Fira Sans" })
+  dd:SetValue("Ka0s Fira Sans")
+  assertEqual(own[#own], FACE["Ka0s Fira Sans"], "the face the closed row wears is loaded on its own")
+  dd.pullout:Open()
+  assertEqual(walks, 1, "the open loads every face, as it always did")
+
+  lib.__FontPreloadPending = function() return false end
+  local n = #own
+  local dd2 = picker(lib, ace, "font")
+  assertEqual(walks, 2, "once the pass is done an acquire walks in one go again")
+  dd2:SetList({ ["Ka0s Fira Sans"] = "Ka0s Fira Sans" }, { "Ka0s Fira Sans" })
+  dd2:SetValue("Ka0s Fira Sans")
+  assertEqual(#own, n, "and loads no face on its own")
 end)
 
 test("media: a swatch picker on an acquire asks for no next frame", function()

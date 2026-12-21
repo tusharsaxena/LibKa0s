@@ -10,9 +10,9 @@
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **7**, `ForeverDBCreatures.lua` minor **1** (new) |
 | Shipped in | v1.136.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 6](./version-6-docs.md) (v1.129.0 to v1.135.0) — every lookup was keyed by item, so "what does this creature drop, sell, train or give" had no answer short of scanning the database in the host |
-| Superseded by | — |
+| Superseded by | [version 8.2.1](./version-8.2.1-docs.md) (v1.137.0) — `vendorInfo`'s limit from `vlim`, and its `restock` and `stack` (LibKa0s#146) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()` |
 | Version key | `<ForeverDB>.<ForeverDBCreatures>` = `7.1` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 7, ForeverDBCreatures = 1 }` |
@@ -333,7 +333,9 @@ this library made (a reshaped one included), and nil before one or when another 
   **Known limitation:** ForeverDB's `vendx` `s` is the purchase stack, not a stock limit (the
   limit is `vlim`'s count, which `VendorItems` reads), so `vendorInfo` reports an item sold in stacks
   as limited to its stack size (arrows as `stock = 200`). The answer is unchanged in version 7.1;
-  `VendorItems` is the reading to trust for `stack` and `stock`.
+  `VendorItems` is the reading to trust for `stack` and `stock`. Fixed in
+  [version 8.2.1](./version-8.2.1-docs.md) (LibKa0s#146), where `vendorInfo` reads its limit from `vlim`
+  and exposes the stack as `stack`.
 - `worldMinLevel`: the minimum level of a world drop, or nil.
 - `origin` (version 5): `"full"` when any of `drop`, `odrop`, `idrop` or `vend` was read from
   ForeverDB_Full's row, else `"base"`. Full not loaded is always `"base"`, and so is Full loaded
@@ -822,3 +824,18 @@ a table:
 - **Events and timers.** ForeverDB is static data; nothing here watches anything, and nothing here
   schedules a frame. A host that loads ForeverDB_Full steps (or calls `PrepareIndexes()`) again
   itself; the library does not notice the load until the next call.
+
+## Moving to version 8.2.1
+
+**Take it; check what reads `vendorInfo`.** `ForeverDB.lua` moves to 8 with no member added or
+removed; `ForeverDBCreatures.lua` moves to 2 (the stepped build's sort and item -> quests index split
+across steps, every answer unchanged), and the new `ForeverDBLoad.lua` arrives at 1, so the key is
+8.2.1. `ItemSources`' and `ItemVendors`'
+`vendorInfo` now take `limited`, `stock` and the new `restock` from `vlim[npc][item] = { count,
+restockSeconds }` alone, and expose the purchase stack (`vendx`'s `s`, else `vp`'s second field) as
+the new `stack` (LibKa0s#146). The known limitation above is gone: a vendor that sells an item in
+stacks with no `vlim` row answers `limited = false`. A host that read `limited` or `stock` (Ka0s
+TradeCraft's `unlimitedVendor`) re-checks its expectations against the corrected answer; a suite
+pinning `ForeverDB` 7 re-pins it at 8. The new file adds the load scheduler (`ScheduleLoad`,
+`RequestLoad`, `LoadMoment`, `LoadStats`, `LoadLine`, `LOAD_DELAY`; LibKa0s#150), which a host adopts
+in place of loading on first use. See [version 8.2.1](./version-8.2.1-docs.md).

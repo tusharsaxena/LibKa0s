@@ -1,6 +1,7 @@
 -- tests/test_foreverdb_lookups.lua -- LibKa0s-ForeverDB-1.0 minor 2, the lookups Drop Watcher's
 -- Item Search makes: SearchItems, QuestsForItem, RewardFrom, StartsQuest and SkinnedFrom; and minor
--- 5's Full-aware ItemSources, SkinnedFrom and VendorPrice with vendor stock (TradeCraft).
+-- 5's Full-aware ItemSources, SkinnedFrom and VendorPrice with vendor stock (TradeCraft), its limit
+-- read from `vlim` and its purchase stack exposed from minor 8 (LibKa0s#146).
 --
 -- The same conventions as tests/test_foreverdb.lua: every case installs the kit's fake
 -- (tests/_kit/mock_foreverdb.lua, kit revision 69, whose ore and Full rows the minor 5 cases read) with the client it means, so a case reads the
@@ -382,7 +383,7 @@ end)
 -- -- minor 5: Full-aware lookups and vendor stock (TradeCraft) ----------------------------------
 --
 -- Kit revision 69 gives the fixture an ore (base: one creature drops it, one vendor sells it) and
--- Full rows for it (three creatures, an object, two vendors, one with a vendx stock), and a Full
+-- Full rows for it (three creatures, an object, two vendors, one with a vendx stack), and a Full
 -- skin row for the leather with a third creature. Every row is invented.
 
 --- Run `fn(fake)` with ForeverDB_Full loaded through LoadFull().
@@ -439,27 +440,62 @@ test("foreverdb lookups: Full loaded with no row for the item answers base, orig
   end)
 end)
 
-test("foreverdb lookups: vendor limited flag from vendx stock", function()
+-- LibKa0s#146 (ForeverDB minor 8): `vendx[npc][item].s` and `vp[npc][item][2]` are the purchase
+-- stack, how many one purchase gives, and only `vlim[npc][item] = { count, restockSeconds }` limits
+-- an item. vendorInfo reads the limit from vlim and exposes the stack as `stack`.
+
+test("foreverdb lookups: vendorInfo's limit comes from vlim alone", function()
   with({}, function()
     local s = fdbLib.ItemSources(I.blade)
     assertEqual(table.concat(s.vendors, ","), list(I.vendor, I.trainer), "vendors stays an id array")
     assertEqual(#s.vendorInfo, 2, "vendorInfo alongside, in vendors' order")
     local v, t = s.vendorInfo[1], s.vendorInfo[2]
-    assertEqual(v.id, I.vendor); assertEqual(v.limited, true); assertEqual(v.stock, 5)
+    assertEqual(v.id, I.vendor); assertEqual(v.limited, true, "the vendor has a vlim row")
+    assertEqual(v.stock, 2, "vlim's count, not vendx's stack"); assertEqual(v.restock, 3600)
     assertEqual(v.price, 1400, "VendorPriceAt's price")
-    assertEqual(t.id, I.trainer); assertEqual(t.limited, false); assertNil(t.stock)
+    assertEqual(t.id, I.trainer); assertEqual(t.limited, false); assertNil(t.stock); assertNil(t.restock)
     assertEqual(t.price, 1200)
   end)
   withFull({}, function()
-    local t = fdbLib.ItemSources(I.ore).vendorInfo[2]
-    assertEqual(t.id, I.trainer); assertEqual(t.limited, true); assertEqual(t.stock, 3, "Full's vendx")
+    local v = fdbLib.ItemSources(I.blade).vendorInfo[1]
+    assertEqual(v.stock, 4, "Full's vlim row first"); assertEqual(v.restock, 1800)
+  end)
+  local D = FDB.fixture()
+  D.vlim[I.vendor][I.blade] = { 0, 60 }
+  with({ data = D }, function()
+    local v = fdbLib.ItemSources(I.blade).vendorInfo[1]
+    assertEqual(v.limited, false, "a count under 1 is no limit"); assertNil(v.stock); assertNil(v.restock)
+  end)
+  D = FDB.fixture()
+  D.vlim = "reshaped"
+  with({ data = D }, function()
+    local v = fdbLib.ItemSources(I.blade).vendorInfo[1]
+    assertEqual(v.limited, false, "a reshaped vlim reads as no limit"); assertNil(v.stock)
+    assertEqual(v.stack, 5, "the stack still reads")
+  end)
+end)
+
+test("foreverdb lookups: a stacked vendor row is not limited", function()
+  withFull({}, function()
+    local s = fdbLib.ItemSources(I.ore)
+    local v, t = s.vendorInfo[1], s.vendorInfo[2]
+    assertEqual(t.id, I.trainer); assertEqual(t.stack, 3, "Full's vendx s is the stack")
+    assertEqual(t.limited, false, "a stack is no limit"); assertNil(t.stock); assertNil(t.restock)
     assertEqual(t.price, 45)
+    assertEqual(v.id, I.vendor); assertEqual(v.stack, 2, "no vendx entry: vp's second field")
+    assertEqual(v.limited, false); assertNil(v.stock)
+  end)
+  with({}, function()
+    local s = fdbLib.ItemSources(I.blade)
+    assertEqual(s.vendorInfo[1].stack, 5, "vendx s before vp's second field")
+    assertEqual(s.vendorInfo[2].stack, 1, "vp's second field")
   end)
   local D = FDB.fixture()
   D.vendx[I.vendor][I.blade].s = 0
+  D.vp[I.vendor][I.blade] = { 1500, 0 }
   with({ data = D }, function()
     local v = fdbLib.ItemSources(I.blade).vendorInfo[1]
-    assertEqual(v.limited, false, "a stock under 1 is no limit"); assertNil(v.stock)
+    assertNil(v.stack, "a stack under 1 is no stack"); assertEqual(v.limited, true, "vlim still limits")
   end)
 end)
 
@@ -521,7 +557,7 @@ local function vendorText(t)
   local out = { table.concat(t.vendors, ",") }
   for _, v in ipairs(t.vendorInfo) do
     out[#out + 1] = table.concat({ tostring(v.id), tostring(v.limited), tostring(v.stock),
-      tostring(v.price) }, "/")
+      tostring(v.restock), tostring(v.stack), tostring(v.price) }, "/")
   end
   return table.concat(out, ";")
 end
@@ -545,7 +581,8 @@ test("foreverdb lookups: ItemVendors answers ItemSources' vendors and vendorInfo
       assertEqual(v.origin, "base")
     end
     assertEqual(vendorText(fdbLib.ItemVendors(I.blade)), list(I.vendor, I.trainer)
-      .. ";" .. I.vendor .. "/true/5/1400;" .. I.trainer .. "/false/nil/1200", "the blade's two vendors")
+      .. ";" .. I.vendor .. "/true/2/3600/5/1400;" .. I.trainer .. "/false/nil/nil/1/1200",
+      "the blade's two vendors")
   end)
   withFull({}, function()
     local v, s = fdbLib.ItemVendors(I.ore), fdbLib.ItemSources(I.ore)

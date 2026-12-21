@@ -212,6 +212,7 @@ From the repo root, with the development set installed:
 ```sh
 lua5.1 tests/run.lua                                # the headless suite — 0 failed
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # 0 warnings / 0 errors (file count: RESULTS.md)
+lua5.1 tests/perf.lua                               # offline perf scenarios; exits 1 on a breach (not the green gate)
 tests/_kit/run-automated-tests.sh --no-bundle --suite complexity   # sighted lizard; 0 functions above CCN 15
 tests/_kit/run-automated-tests.sh                   # all of the above, frozen into a bundle
 ```
@@ -221,8 +222,11 @@ The first two are the **green gate**: no commit without both clean. The `luachec
 and would report every finding twice (`.luacheckrc:4`). 0/0 only means something if what you changed
 is inside that set.
 
-There is **no `tests/perf.lua`** here, so the runner's `perf` suite is a standing `skip`. A skip is
-never a pass — see [`docs/automated-tests/README.md`](docs/automated-tests/README.md).
+`tests/perf.lua` (from v1.137.0, LibKa0s#147) measures the creature index builds over a large
+invented database generated in code (`tests/fixture_fdb_large.lua`); it needs nothing beyond Lua 5.1
+and holds some 120 MB of heap at its peak, which the bounded runner allows. Its timings are for
+orientation within one run; its row counts and byte ceilings are what fail it — see
+[`docs/automated-tests/README.md`](docs/automated-tests/README.md).
 
 ## Keeping this file honest
 

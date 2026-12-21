@@ -275,3 +275,55 @@ test("feed preview: a preview row never touches a feed's machinery", function()
   local feed = F.feed()
   assertEqual(feed:Stats().live, 0)
 end)
+
+-- == the snapshot (FeedPreview minor 4, PL-LK-X3) ===========================================
+
+--- Count FeedModel's Snapshot calls on `Feed`'s model.
+local function countSnapshots(Feed)
+  local M = Feed.__model
+  local real, n = M.Snapshot, { 0 }
+  M.Snapshot = function(...) n[1] = n[1] + 1; return real(...) end
+  return n, function() M.Snapshot = real end
+end
+
+test("feed preview: a repaint with the look unchanged takes no new snapshot, and a change takes one", function()
+  -- red under: FeedPreview minor 3, where every Paint took a fresh snapshot of its descriptor.
+  local m, Feed = F.env()
+  local n, restore = countSnapshots(Feed)
+  local style = { fontSize = 12, bgColor = { 0.1, 0.2, 0.3, 1 } }
+  local h = Feed.PreviewRow(m.CreateFrame("Frame", nil, m.UIParent), { layout = { width = 260 }, style = style })
+  local h1 = h:Paint(SPEC, 0.5)
+  assertEqual(h:Paint(SPEC, 0.5), h1, "the same row")
+  h:Paint({ title = "other" })
+  assertEqual(n[1], 1, "one snapshot for three paints of one look")
+  style.fontSize = 14
+  h:Paint(SPEC)
+  assertEqual(n[1], 2, "a changed field re-snapshots")
+  style.bgColor[2] = 0.9
+  h:Paint(SPEC)
+  assertEqual(n[1], 3, "a color changed in place re-snapshots")
+  style.fontShadow = false
+  h:Paint(SPEC)
+  assertEqual(n[1], 4, "a field added re-snapshots")
+  style.fontShadow = nil
+  h:Paint(SPEC)
+  assertEqual(n[1], 5, "a field removed re-snapshots")
+  restore()
+  assertEqual(#m.__errors, 0)
+end)
+
+test("feed preview: a getter is read at every paint, and only a new answer re-snapshots", function()
+  local m, Feed = F.env()
+  local n, restore = countSnapshots(Feed)
+  local width, reads = 240, 0
+  local h = Feed.PreviewRow(m.CreateFrame("Frame", nil, m.UIParent), {
+    layout = function() reads = reads + 1; return { width = width } end })
+  h:Paint(SPEC); h:Paint(SPEC)
+  assertEqual(reads, 2, "the getter is read at each paint")
+  assertEqual(n[1], 1, "an equal answer reuses the snapshot")
+  width = 300
+  h:Paint(SPEC)
+  assertEqual(n[1], 2, "a new answer re-snapshots")
+  assertEqual(rawget(h:Frame(), "__w"), 300, "and draws at it")
+  restore()
+end)

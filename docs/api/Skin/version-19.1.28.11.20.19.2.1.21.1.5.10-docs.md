@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Skin-1.0` |
 | Files and minors | `Skin.lua` **19** · `SkinOwnerTokens.lua` **1** · `SkinDefs.lua` **28** · `SkinDefsOthers.lua` **11** · `SkinPaint.lua` **20** · `SkinPaintExtras.lua` **19** · `SkinPaintHud.lua` **2** · `SkinAceConfirm.lua` **1** · `SkinPaintControls.lua` **21** · `SkinPaintNav.lua` **1** · `SkinEUI.lua` **5** · `SkinAce.lua` **10** |
 | Shipped in | v1.132.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 19.1.28.11.20.19.2.1.21.1.4.10](./version-19.1.28.11.20.19.2.1.21.1.4.10-docs.md) (v1.129.0) — the same surface, with an `eui` Checkbox handed EllesmereUI only `stockCheck` |
-| Superseded by | — |
+| Superseded by | [version 20.1.28.11.20.19.2.1.21.1.5.10](./version-20.1.28.11.20.19.2.1.21.1.5.10-docs.md) (v1.137.0) — a repaint paints the frames shown now, a hidden one on its next OnShow, and `Skin:PaintPending` |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (`NEEDS_CORE = 1`). Core members are used optionally, resolved at call time: `SkinEUI.lua`'s `SafeRegisterEvent` (with a Core that lacks it no `ADDON_LOADED` / `PLAYER_LOGIN` retry frame is made, and owners register with EllesmereUI only at `RegisterOwner`), and from `SkinPaintExtras.lua` 18 Core 16's pixel edges (with a Core that lacks them `P.px` answers its `n` and no edge is re-sized on a scale change) |
 | Confirm in-game | `LibStub("LibKa0s-Skin-1.0").MODULES` → `{ Skin = 19, SkinOwnerTokens = 1, SkinDefs = 28, SkinDefsOthers = 11, SkinPaint = 20, SkinPaintExtras = 19, SkinPaintHud = 2, SkinAceConfirm = 1, SkinPaintControls = 21, SkinPaintNav = 1, SkinEUI = 5, SkinAce = 10 }` |
 

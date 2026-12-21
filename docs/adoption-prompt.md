@@ -831,6 +831,7 @@ step 3).
 | `LibKa0s-Compat-1.0` | v1.55.0 | [`api/Compat/`](api/Compat/) | a client API differs by version or client, a value may be secret, or a character or bag key is needed | a spell or spec ladder, an `IsForever` test, a character or realm key, a container-group walk | both; the client helpers answer per client |
 | `LibKa0s-Role-1.0` | v1.95.0 | [`api/Role/`](api/Role/) | the addon needs the player's specialization and the role it plays | a spec-to-role map, a talent-group count | both: the spec API on Retail, the talent groups on Forever |
 | `LibKa0s-Lifecycle-1.0` | v1.40.0 | [`api/Lifecycle/`](api/Lifecycle/) | the addon stands down (disabled, a perf hold) and must come back cleanly | a stand-down latch or hold set | both |
+| `LibKa0s-Stepper-1.0` | v1.137.0 | [`api/Stepper/`](api/Stepper/) | a build (an index, a sorted list, a SavedVariables walk) can run past 5 ms in one frame | a `C_Timer` step chain, its combat pause and stand-down cancel, a "never in a load's frame" check | both |
 | `LibKa0s-Bus-1.0` | v1.55.0 | [`api/Bus/`](api/Bus/) | stand-down must take every event and message down and put back what is wanted | a hand-kept list of AceEvent registrations | both |
 | `LibKa0s-Schema-1.0` | v1.55.0 | [`api/Schema/`](api/Schema/) | settings live in a dotted-path schema with one write seam | dotted-path read and write, a path index, a batch write | both |
 | `LibKa0s-Pool-1.0` | v1.15.0 | [`api/Pool/`](api/Pool/) | frames or rows are reused across redraws | a free and active widget pool | both |
@@ -929,8 +930,9 @@ data addon, which a host lists under `## OptionalDeps`, never `## Dependencies`.
 answers `ok, reason`: `"client"` off Forever, `"missing"`, the client's load reason, `"reshaped"`,
 and from v1.129.0 `"combat"`, which means "ask again after combat", never "absent for the session".
 The first call it does not refuse is the one `LoadAddOn` of the session. Lookups never call `LoadFull`, and
-`Status().sources` says whether the base or the full data answered. Delete any private copy of the
-Forever data.
+`Status().sources` says whether the base or the full data answered. From v1.137.0 a host asks the
+load scheduler for the moment (`ScheduleLoad`, idle by default; `RequestLoad` from a hover, key or
+window) rather than loading on first use. Delete any private copy of the Forever data.
 
 **`LibKa0s-Verdict-1.0` (v1.119.0).** The upgrade verdict engine. The kernel is pure and names the
 client per call: `Evaluate(facts, candidate, opts)`, beside `Equippability`, `ItemVerdict`, the
@@ -970,6 +972,19 @@ and `win:Open(view)` shows the Data set and Format dropdowns and one `Export to 
 ending in `Widgets.CopyWindow`. It refuses with `false, "widgets"` without the Widgets major. Delete
 the host's own quoter, serializer and export modal. Declare `close` for the window.
 
+**`LibKa0s-Stepper-1.0` (v1.137.0).** A host's long build, one budgeted step a frame (5 ms, the
+owner's budget). `Stepper:New{ name, step = function(budgetMs) ... return done end, lifecycle,
+onDone, debug }` answers a stepper; `st:Start()` arms it for a later frame, never the caller's, and
+`st:Cancel()` goes in the host's `standDown`. It waits out combat on one shared frame, and takes no
+step under `Stepper.Hold(key)` or in a frame `Stepper.SkipFrame()` marked (a large load's).
+`st:Stats()` and the `debug` lines give steps, ms and the largest step. Make the build resumable
+first; show a Widgets `LoadingState` meanwhile and hide it in `onDone`'s repaint. Delete a host
+stepper (Ka0s Item Search's `modules/NPCSearch.lua` chain) for it. Work wanted soon after login but
+in no frame the player caused (a warm cache, a pre-built list) goes on the idle queue:
+`Stepper.WhenIdle(key, fn)` runs it once a session, `IDLE_DELAY` (5) seconds after
+`PLAYER_ENTERING_WORLD`, out of combat, one job a frame, and `Stepper.RunIdle(key)` runs it at once
+where a window needs it first; never a host's own login timer for it.
+
 ### Members since v1.78.0 in majors you already wired
 
 A host that took a major before v1.79.0 has new members it can wire without a new major. Each row
@@ -998,6 +1013,17 @@ index above.
 | Options | `O.FadeRows{ base = "<path>" }`: the three General > Window rows for the fade (`fade`, `fadeIn`, `fadeOut`), with `lib.FadeDefaults()` for `defaults/` | v1.134.0 | host-built fade rows, or no fade setting at all |
 | Core | `Core.PixelSize(frame[, n])`: read the public name, not `__PixelSize` | v1.123.0 | a host one-pixel computation |
 | Core | `Core.PixelStop(root)` and `RefreshPixels()`: the pixel watch stops at a frame the host owns | v1.129.0 | a host-built edge beside a Blizzard frame |
+| Widgets | `W.SearchBox`'s clear mark (`box.clear`, `WidgetsSearchBox` 1): an "x" inside the right edge while the box holds text, a click clears it through the box's own `OnTextChanged` and gives it the keys; none with `panel = true`; `clear = false` opts out | v1.137.0 | a host clear button or "x" beside or inside its search box (the owner's ruling: the mark replaces it) |
+| Widgets | `W.SearchBox`'s typing debounce (`opts.debounce`, default `SEARCH_BOX.DEBOUNCE` 0.15 s; `0` for every key) and `W.SearchFlush(box)` (`WidgetsSearchBox` 1): typed text reaches `onChange` once a burst, Enter, the mark and `SetText` at once | v1.137.0 | a host timer behind its search box's `onChange` (BankLedger's `ScheduleApplyFilter`), or a list repainted on every key |
+| Widgets | `W.LoadingState(parent, { owner, text, anchor })` with `ls:Show(text)` / `ls:Hide()`: a pane's or a list's "Loading..." line over the parent while the host waits on a load or a stepped build, hidden by the repaint that has the data | v1.137.0 | a host "Loading..." or "Reading ..." note, or an empty view while a load runs |
+| Widgets | `W.VirtualList(parent, { rowHeight, bind = fn(row, index), count, create = fn(row), owner })` with `vl:SetCount(n)` / `vl:Refresh()` (`WidgetsVirtualList` 1): a list of any length drawn through a fixed pool of rows sized to its viewport, bound on scroll, the pool grown on a resize, the bar in the owner's `ScrollBar` | v1.137.0 | a host list that builds a frame per data row, or a hand-rolled offset-and-pool list |
+| DebugLog | `D:OpenTimer(label, "open" \| "transition")` with `t:Mark(part)` and `t:Done()`, `D:WatchLongFrames(true)`, and `{ "timing", D.TimingSection }` among the diagnostics sections: one TIMING line per open or transition with its parts, heap and budget, the long frames with the host's last work, and the per-label counts in the report | v1.137.0 | a host timing module (Ka0s Item Search's `core/DebugTiming.lua`) or hand-written `debugprofilestop` brackets around a window open |
+| DebugLog | `stepReports = true` in the `lib:New` descriptor and `D:CancelReport()` in the host's standDown (`DebugLogDiagnostics` 18): a `D:Report` longer than 100 lines writes its header at once and the rest about 5 ms a frame through `LibKa0s-Stepper-1.0`, in order; without it every report writes in one frame, as before | v1.137.0 | a host's own report split across timers, or a long report in the click's frame |
+| ForeverDB | The load scheduler (`ForeverDBLoad.lua` 1): `F.ScheduleLoad{ host, moment = "idle" \| "use" \| "never", full, delay }` at `OnEnable` from the host's setting (idle, the default: a few seconds after login, out of combat, once a session across every host), `F.RequestLoad{ host, full, onDone }` where a hover, key or window finds the base (or Full) not loaded, and `F.LoadLine()` in the diagnostics (the library's report prints it already) | v1.137.0 | a host `C_AddOns.LoadAddOn` of ForeverDB or ForeverDB_Full, a host combat deferral or next-frame load, a load on a hover's or a window's first open, a host-measured load cost |
+| Options | `fontPreload = "idle"` in the `lib:New` descriptor (`OptionsScroll` 14): the LibSharedMedia font preload runs on `LibKa0s-Stepper-1.0`'s idle queue a few seconds after login, once a session for every host, stepped; without it a page's first show starts the stepped pass | v1.137.0 | a host's own font preload, or a login timer that loads faces |
+| Options | `skinPickerWarm = "idle"` in the `lib:New` descriptor (`OptionsSkinPickerQueue` 4), for a host that shows the first-run skin picker: every skin's body face loads on `LibKa0s-Stepper-1.0`'s idle queue a few seconds after login, once a session for every host, stepped, and a picker shown before then starts it; without it the picker's first show loads the faces itself, as before | v1.137.0 | a host's own pre-load of the skin faces, or a login timer that opens or builds the picker early |
+| Options | `O.RenderTabbedSchema(ctx, pageKey, afterGroup, pairWith, { keep = true })` (or a host tab's `keep`), `O.ViewSwitch(ctx, fn)` around a host's own rail or section switch, and `O.ForgetTabs(ctx)` (`OptionsTabbed` 4): a tab click keeps the body it leaves and re-shows it on the click back, values refreshed and no widget made; any other `ClearScroll` lets them go | v1.137.0 | a tab or section switch that releases and rebuilds every widget of the tab, or a host cache of built tabs |
+| Skin | `Skin:PaintPending(owner[, frame])` (`Skin` 20): a skin change paints only the frames shown now and a hidden one on its next `OnShow`; a host that measures a hidden frame's painted text in `OnLooksChanged`, or a suite that reads a hidden frame's paint, paints it first | v1.137.0 | a host layout pass reading a hidden frame's stale font, or a host repaint of its hidden windows |
 | Core | `MakeResizable(frame, { isLocked = fn })` (or in `W.Footer`'s `opts.resize`), with `grip:Sync()` or `Core.SyncResizeGrips(owner)` from the lock's reaction: a locked window hides its resize grip and refuses a press; `W.Fold` keeps it hidden on expand and `W.Footer` closes its corner | v1.135.0 | host `SetShown` writers on the grip, a `gripShown` that mirrors the lock, a `canResize` used as the only lock |
 | Core | A host `skin` table with `skinBands` in `ApplySkin` | v1.108.0 | a host repaint of a window's bands |
 | Options | `O.IconChooser`, its lease and its stored pick | v1.123.0 | a host icon row and its browser wiring |

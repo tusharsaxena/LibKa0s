@@ -345,6 +345,50 @@ test("sources: Search narrows its last results, and stays correct when the query
   assertEqual(table.concat(Src.Search(list, gameTab, "1320"), ","), "132092,51320,13209,1320", "a grown list")
 end)
 
+-- IconBrowserSources minor 2 (PL-LK-X2 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS):
+-- a list's search text is built a budget at a time ahead of the first search, so the first search
+-- over the game icons does not build some 30,000 texts in the frame of a key.
+test("sources: WarmSearch builds a list's search text a step at a time, and a search then builds none", function()
+  local m, IB = env()
+  local Src = IB.Sources
+  local gameTab = tabNamed(tabsOf(IB), "game")
+  local read, search = 0, gameTab.search
+  local tab = setmetatable({ search = function(i) read = read + 1; return search(i) end }, { __index = gameTab })
+  local list = {}
+  for i = 1, 5000 do list[i] = 7000000 + i end
+  -- red under minor 1: no WarmSearch
+  assertEqual(type(Src.WarmSearch), "function")
+  m.debugprofilestop = nil   -- no clock: a fixed share an ask
+  local asks = 0
+  repeat asks = asks + 1 until Src.WarmSearch(list, tab, 5) or asks > 100
+  assertTrue(asks > 1, "more than one ask for 5,000 icons")
+  assertEqual(read, 5000, "every icon's text once")
+  assertTrue(Src.WarmSearch(list, tab, 5), "a warm list answers done at once")
+  local hits = Src.Search(list, tab, "70001")
+  assertEqual(read, 5000, "the search built no text")
+  local _, cold = env()
+  local plain = cold.Sources.Search(list, tabNamed(tabsOf(cold), "game"), "70001")
+  assertEqual(#plain, 100, "7000100 to 7000199")
+  assertEqual(table.concat(hits, ","), table.concat(plain, ","), "what a cold search finds")
+end)
+
+test("sources: WarmSearch with a clock stops near its budget and goes on from there", function()
+  local m, IB = env()
+  local Src = IB.Sources
+  local gameTab = tabNamed(tabsOf(IB), "game")
+  local list = {}
+  for i = 1, 4000 do list[i] = 7000000 + i end
+  local t = 0
+  m.debugprofilestop = function() t = t + 1; return t end   -- a ms a read
+  assertFalse(Src.WarmSearch(list, gameTab, 5), "a 5 ms budget does not finish 4,000 icons at a ms a read")
+  local asks = 1
+  while not Src.WarmSearch(list, gameTab, 5) do asks = asks + 1; assertTrue(asks < 100) end
+  assertTrue(asks >= 2)
+  assertEqual(#Src.Search(list, gameTab, "7000001"), 1)
+  assertTrue(Src.WarmSearch({}, gameTab, 5), "an empty list is done")
+  assertTrue(Src.WarmSearch(nil, gameTab, 5), "no list is done")
+end)
+
 test("sources: a host tab is searched by its search text, else its names, else the ids", function()
   local _, IB = env()
   local Src = IB.Sources

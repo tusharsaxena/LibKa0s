@@ -33,10 +33,10 @@ end
 
 -- ── the minor ───────────────────────────────────────────────────────────────────────────────
 
-test("icon browser lease: IconBrowser.lua is at minor 5 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease", function()
+test("icon browser lease: IconBrowser.lua is at minor 6 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease", function()
   local _, IB = env()
   -- red under: the v1.128.0 tree (IconBrowser minor 3, the lease inside it, no IconBrowserLease)
-  assertEqual(IB.MODULES.IconBrowser, 5)
+  assertEqual(IB.MODULES.IconBrowser, 6)
   assertEqual(IB.MODULES.IconBrowserLease, 1)
   assertEqual(IB.__leaseMinor, 1)
   assertEqual(IB.__leaseShellMinor, IB.MINOR, "paired on the shell's minor")

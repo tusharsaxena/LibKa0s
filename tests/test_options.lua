@@ -415,12 +415,18 @@ test("options: OptionsScroll.lua owns the font preload; without it a show still 
   -- partial copy missing that file leaves lib.__PreloadFonts nil, and both callers -- the shell's
   -- show trigger and the late-registration callback -- look it up on `lib` at call time, so the
   -- only acceptable outcome is no preload, never an error and never a blank page.
+  -- From OptionsScroll minor 14 (PL-LK-X7) the idle and stepped halves live there too, and the
+  -- shell looks each up the same way.
+  local MEMBERS = { "__PreloadFonts", "__PreloadFontsStep", "__fontPreloadStep", "__StartFontPreload",
+    "__QueueFontPreload", "__KickFontPreload", "__FontPreloadPending", "__LoadFace" }
   local saved = {
-    preload = lib.__PreloadFonts, scrollMinor = lib.__scrollMinor,
-    scrollShell = lib.__scrollShellMinor, state = lib.__fontPreload,
+    scrollMinor = lib.__scrollMinor, scrollShell = lib.__scrollShellMinor, state = lib.__fontPreload,
+    members = {},
   }
+  for _, k in ipairs(MEMBERS) do saved.members[k] = lib[k] end
   local ok, err = pcall(function()
-    lib.__PreloadFonts, lib.__fontPreload = nil, nil
+    for _, k in ipairs(MEMBERS) do lib[k] = nil end
+    lib.__fontPreload = nil
     local O, rec = Fixture.new()
     rec.lsm = { HashTable = function() return { Face = "Fonts\\FRIZQT__.TTF" } end }
     local ctx = O.CreatePanel("TestPanelNoPreload", "No Preload", { pageKey = "nopreload" })
@@ -435,8 +441,10 @@ test("options: OptionsScroll.lua owns the font preload; without it a show still 
     lib.__scrollMinor = nil
     Loader.load("LibKa0s/OptionsScroll.lua", nil, mocks)
     assertTrue(type(lib.__PreloadFonts) == "function", "OptionsScroll.lua defines the preload")
+    assertTrue(type(lib.__KickFontPreload) == "function", "and its idle and stepped halves")
   end)
-  lib.__PreloadFonts, lib.__scrollMinor = saved.preload, saved.scrollMinor
+  for _, k in ipairs(MEMBERS) do lib[k] = saved.members[k] end
+  lib.__scrollMinor = saved.scrollMinor
   lib.__scrollShellMinor, lib.__fontPreload = saved.scrollShell, saved.state
   if not ok then error(err, 0) end
 end)

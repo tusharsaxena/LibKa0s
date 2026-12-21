@@ -501,6 +501,43 @@ Total.
 - lc debug: a sink that raises does not strand the latch half down
 - lc debug: PrintHolds' chat line is unchanged by the sink
 
+### test_stepper.lua (19)
+
+- stepper: Stepper is at minor 1, with the owner's 5 ms budget
+- stepper: New refuses a descriptor with no name or no step
+- stepper: Start never steps in the caller's frame, then one step a frame until done
+- stepper: a second Start while armed keeps the one run
+- stepper: the descriptor's budget reaches the step
+- stepper: Stats counts steps, ms, the largest step and the steps over twice the budget
+- stepper: the debug sink gets one line for a step over budget and one when the run ends
+- stepper: with no debugprofilestop it still steps and counts, the ms fields nil
+- stepper: a new Start after a finished run counts afresh, and runs adds up
+- stepper: a step that raises arms nothing, and Start arms it again
+- stepper: a step landing in a skipped frame takes no step and goes on the next frame
+- stepper: a hold keeps every stepper off until its release, and the release's frame is skipped
+- stepper: FrameFree answers false under a hold or in a skipped frame
+- stepper: in combat it takes no step and waits for PLAYER_REGEN_ENABLED, then goes on
+- stepper: combat = run steps in combat
+- stepper: Cancel leaves nothing armed and a later Start goes on
+- stepper: Cancel ends a combat wait, so combat's end arms nothing
+- stepper: a latch that is down stops a step and refuses Start
+- stepper: with no C_Timer.NewTimer, Start arms nothing and answers false
+
+### test_stepper_idle.lua (12)
+
+- stepper idle: the idle delay is a few seconds, the members are there
+- stepper idle: a job runs IDLE_DELAY after PLAYER_ENTERING_WORLD, never before, once
+- stepper idle: a key queued twice is one job; the first fn is the one kept
+- stepper idle: one job a frame, in the order queued
+- stepper idle: a job queued after the idle moment runs on the next free frame
+- stepper idle: a later loading screen arms nothing again
+- stepper idle: only PLAYER_ENTERING_WORLD anchors the moment, IsLoggedIn arms nothing
+- stepper idle: in combat it waits for PLAYER_REGEN_ENABLED, then runs on a later frame
+- stepper idle: a skipped frame or a hold puts the job off a frame
+- stepper idle: RunIdle runs a queued job now and the idle moment skips it
+- stepper idle: a job that raises reaches the error handler and costs no other job
+- stepper idle: WhenIdle refuses an empty key or a missing fn
+
 ### test_bus.lua (30)
 
 - bus: the major is registered and reports its file minor
@@ -694,7 +731,7 @@ Total.
 
 ### test_foreverdb.lua (35)
 
-- foreverdb: registers minor 7 with exactly its public members
+- foreverdb: registers minor 8 with exactly its public members
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
 - foreverdb: loading the library loads nothing; the first lookup is the load
@@ -730,7 +767,7 @@ Total.
 - foreverdb: a client read that raises costs the report only the ForeverDB line
 - foreverdb: Status reads no Version for an addon the client does not know
 
-### test_foreverdb_lookups.lua (33)
+### test_foreverdb_lookups.lua (34)
 
 - foreverdb lookups: minor 2 and later register the five Item Search members
 - foreverdb lookups: missing, loadfails, reshaped and Retail answer {} or nil
@@ -756,7 +793,8 @@ Total.
 - foreverdb lookups: ItemSources prefers Full rows when Full loaded
 - foreverdb lookups: ItemSources falls back to base when Full not loaded
 - foreverdb lookups: Full loaded with no row for the item answers base, origin base
-- foreverdb lookups: vendor limited flag from vendx stock
+- foreverdb lookups: vendorInfo's limit comes from vlim alone
+- foreverdb lookups: a stacked vendor row is not limited
 - foreverdb lookups: SkinnedFrom reads Full
 - foreverdb lookups: VendorPrice and VendorPriceAt read Full
 - foreverdb lookups: Full never answers while Available() is false
@@ -792,7 +830,7 @@ Total.
 
 ### test_foreverdb_creatures.lua (28)
 
-- foreverdb creatures: minor 1 pairs on the shell's minor and registers its members
+- foreverdb creatures: minor 2 pairs on the shell's minor and registers its members
 - foreverdb creatures: a shell without the seam gets no creature members
 - foreverdb creatures: the file reads no ForeverDB global and never loads an addon
 - foreverdb creatures: missing, loadfails, reshaped and Retail answer empty
@@ -837,6 +875,15 @@ Total.
 - foreverdb step: an unloaded ForeverDB answers before a combat lockdown, and combat before work
 - foreverdb step: a packed entry gives back the item, the rate and its origin exactly
 
+### test_foreverdb_search_topk.lua (6)
+
+- foreverdb search: SearchItems answers the reference's top rows at every limit, typing on and back
+- foreverdb search: SearchNPCs answers the reference's top rows, typing on and back
+- foreverdb search: math.huge as the limit answers every match, in order
+- foreverdb search: a query holding the last one scans only the last one's hits
+- foreverdb search: a swapped database forgets the last query's hits
+- foreverdb search: a kept hit whose row is gone is refilled from the next hits (PL-LK-R2)
+
 ### test_foreverdb_npc_rows.lua (14)
 
 - foreverdb npc rows: missing, loadfails, reshaped and Retail answer nil
@@ -853,6 +900,43 @@ Total.
 - foreverdb npc rows: Trains falls back to trn when trainer has no row
 - foreverdb npc rows: QuestInfo reads the quest, its qx objectives and its qrw rewards
 - foreverdb npc rows: QuestInfo names creature and object objectives and skips bad entries
+
+### test_foreverdb_load.lua (24)
+
+- foreverdb load: ForeverDBLoad is minor 1, paired on the shell's minor, and loads nothing itself
+- foreverdb load: file load arms no timer and loads nothing; its frame hears only the world
+- foreverdb load: without the load file the shell's members are unchanged
+- foreverdb load: ScheduleLoad and RequestLoad refuse a descriptor with no host or a bad moment
+- foreverdb load: idle loads once, the delay after PLAYER_ENTERING_WORLD, never in the timer's frame
+- foreverdb load: a host's delay is used, and the shortest of several hosts' wins
+- foreverdb load: a host asking after the world is entered arms the idle load from then
+- foreverdb load: idle waits out combat, then loads on a frame after combat's end
+- foreverdb load: combat starting between the arm and the load frame waits too
+- foreverdb load: a second host never loads twice; the strongest moment wins
+- foreverdb load: a host asking again replaces its own moment
+- foreverdb load: an idle timer already armed is canceled when no host wants idle any more
+- foreverdb load: never fires for a host set to never, and its own requests refuse
+- foreverdb load: use arms nothing at login; a lookup still loads in its own call
+- foreverdb load: RequestLoad loads on the next safe frame and answers a frame after the load
+- foreverdb load: RequestLoad in combat waits for combat's end
+- foreverdb load: a raising callback costs neither the load nor the other callbacks
+- foreverdb load: off Forever, or with ForeverDB missing, nothing is armed
+- foreverdb load: Full through the same gate, the base in one frame and Full in a later one
+- foreverdb load: a base and a Full asked in one frame still load in two frames
+- foreverdb load: a host's Full moment of idle loads Full on a frame after the idle base
+- foreverdb load: each load's ms and MB are kept, and the diagnostics line says them
+- foreverdb load: a base another addon loaded reads as such, with no cost
+- foreverdb load: the diagnostics report prints the load line once a host asked
+
+### test_fdb_large_fixture.lua (7)
+
+- fdb large fixture: the full size is ForeverDB's order, 185,000 drop pairs
+- fdb large fixture: the same scale generates the same tables
+- fdb large fixture: PrepareIndexes reports exactly the rows the generator emitted
+- fdb large fixture: the stepped build reports the same rows
+- fdb large fixture: a stepped build sorts no long list in one call
+- fdb large fixture: the shell's item -> quests index is built over several steps
+- fdb large fixture: a generated creature answers its drops from the index
 
 ### test_recipes.lua (11)
 
@@ -1078,6 +1162,21 @@ Total.
 - verdict score retry: a link Pawn still has no data on is not judged again
 - verdict score retry: a link given up on is not queued again until your gear moves
 
+### test_verdict_judge_cache.lua (12)
+
+- verdict judge cache: a second judgment on the same snapshot does not value your worn items again
+- verdict judge cache: a gear change values your worn items again
+- verdict judge cache: a config change starts the scorer afresh
+- verdict judge cache: Pawn becoming ready starts the scorer afresh
+- verdict judge cache: a pending value is never kept as final
+- verdict judge cache: your candidate is built once a snapshot; the undesired list is read each call
+- verdict judge cache: another player's candidate is judged on the same kept scorer
+- verdict judge cache: on Forever a talent tree change values your worn items on the new scale
+- verdict judge cache: the evaluate perf note is split into drop, worn and kernel
+- verdict judge cache: a Pawn scale edited in Pawn's window is read once the cache's lifetime ends
+- verdict judge cache: a stand-down drops the cache
+- verdict judge cache: the Pawn scorer's memo starts afresh past MEMO_CAP and still answers
+
 ### test_verdict_gear.lua (25)
 
 - verdict gear: each worn slot is a copy of its facts at the current level; an empty slot is false
@@ -1098,7 +1197,7 @@ Total.
 - verdict gear: Retail rebuilds on your spec change alone; Forever on talents and levels
 - verdict gear: the first lazy read announces nothing; an item still loading is unknown, then rebuilt
 - verdict gear: stand-down drops pending refresh, and nothing fires until the stand-up
-- verdict gear: VerdictGear is at minor 3 and VerdictScore at 2 (the bounded score retry), the shell at 4
+- verdict gear: VerdictGear is at minor 4 and VerdictScore at 3 (the judge keeps its scorer, LibKa0s#152), the shell at 4
 - verdict gear: StandUp{ lazy = true } keeps the handlers and reads and announces nothing
 - verdict gear: after a lazy stand-up the first Judge reads your gear, quietly, once
 - verdict gear: after a lazy stand-up each first gear ask (Snapshot, Candidate, Signature) reads quietly
@@ -1555,7 +1654,7 @@ Total.
 - feed close: a slide exit closes once with its reason, when the exit ends (FeedModel 5)
 - feed close: exit none closes with "fade" at the hold's end, and a capped drop with "drop" at once
 
-### test_feed_preview.lua (13)
+### test_feed_preview.lua (15)
 
 - feed preview: PreviewRow answers a handle whose frame sits under the parent, hidden until painted
 - feed preview: PreviewRow raises without a parent frame, and a descriptor is optional
@@ -1570,6 +1669,8 @@ Total.
 - feed preview: a filled part whose width cannot be measured takes its slot
 - feed preview: Release hides the row, retires the handle, and the parent's next preview reuses it
 - feed preview: a preview row never touches a feed's machinery
+- feed preview: a repaint with the look unchanged takes no new snapshot, and a change takes one
+- feed preview: a getter is read at every paint, and only a new answer re-snapshots
 
 ### test_secret_first.lua (2)
 
@@ -2054,7 +2155,7 @@ Total.
 - media: RegisterLSM('X') registers 'Ka0s Nunito' under X's own libs folder, each face with its mask
 - media: a ruRU client keeps every Cyrillic face and is refused the western-only ones
 
-### test_icon_browser_sources.lua (26)
+### test_icon_browser_sources.lua (28)
 
 - sources: the major registers with the three built-in tabs, in order
 - sources: the module is absent without the Media major
@@ -2078,6 +2179,8 @@ Total.
 - sources: MacroIcons reads the loose lists first, as the macro icon selector does
 - sources: Search matches a marker by name, a glyph by key or label, a game icon by id
 - sources: Search narrows its last results, and stays correct when the query widens or the list grows
+- sources: WarmSearch builds a list's search text a step at a time, and a search then builds none
+- sources: WarmSearch with a clock stops near its budget and goes on from there
 - sources: a host tab is searched by its search text, else its names, else the ids
 - sources: IsGlyph names a catalog glyph by its path, for any owner, and nothing else
 - sources: ColorFrom gives false for white and lowercase hex otherwise
@@ -2119,10 +2222,14 @@ Total.
 - icon browser: the window is a companion of the settings row that opened it
 - icon browser: its close shows a tooltip on enter and hides it on leave
 
-### test_icon_browser_search.lua (14)
+### test_icon_browser_search.lua (18)
 
 - browser: the search box filters the tab as you type; the count says N of M
-- browser: the search box keeps its text inset clear of the magnifier after AceGUI resets it
+- browser: the search box is the library's, with one clear mark and no hand-rolled one
+- browser: typing is debounced: Sources.Search runs once a burst, Enter and the clear at once
+- browser: a tab switch while a search is pending keeps what was typed
+- browser: the Game icons tab warms its search text a step at a time; a close stops it
+- browser: a host's SetSearch while a typed search is pending wins, and nothing stale lands later
 - browser: the search is kept across tabs and the session's opens, and re-filters each tab
 - browser: Game icons carries the Wowhead hint; its button shows the address in a copy window
 - browser: a host's copy window is used when it passes one
@@ -2138,7 +2245,7 @@ Total.
 
 ### test_icon_browser_lease.lua (23)
 
-- icon browser lease: IconBrowser.lua is at minor 5 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
+- icon browser lease: IconBrowser.lua is at minor 6 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
 - icon browser lease: the stored pick and the lease live in IconBrowserLease.lua, read at call time
 - icon browser lease: ValidFileId takes a positive whole number and nothing else
 - icon browser lease: Resolve answers a usable pick as it is, untinted
@@ -2297,6 +2404,19 @@ Total.
 - skin remap: a button's hooks reuse its remapped view until the tokens move
 - skin remap: the record keeps the caller's remap, so a repaint replays it
 - skin remap: under eui a remapped call is the library's, from EllesmereUI's colors
+
+### test_skin_repaint_shown.lua (10)
+
+- skin repaint shown: a shown frame repaints at once, a hidden one waits for its OnShow
+- skin repaint shown: Repaint counts only the calls it made now
+- skin repaint shown: one watcher a frame, however many changes it misses
+- skin repaint shown: an OnShow with nothing pending paints nothing
+- skin repaint shown: the paint on show runs as a repaint, and a forgotten frame paints nothing
+- skin repaint shown: a target that cannot be hooked or answers no IsVisible paints at once
+- skin repaint shown: PaintPending paints the owner's pending frames, or one, at once
+- skin repaint shown: a pending frame another owner paints is no longer the first owner's
+- skin repaint shown: a host's SetScript("OnShow") after the mark still paints the frame on show
+- skin repaint shown: the watcher is the library's own, outside the host's scripts and fades
 
 ### test_skin_icon_border.lua (21)
 
@@ -3025,7 +3145,7 @@ Total.
 
 ### test_widgets_draghandle_anchor.lua (59)
 
-- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 33
+- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 34
 - anchor: AnchorSide puts the anchor under a display growing up and on top of every other
 - anchor: a compound direction decides by its vertical part
 - anchor: an explicit side wins, and a getter growth is read
@@ -3192,6 +3312,64 @@ Total.
 - SearchBox: host hooks on OnTextChanged and OnEditFocusGained survive and run
 - SearchBox: W.Autocomplete composes on it, and the hint still toggles
 - SearchBox: the host rewrites the hint through box.hint:SetText
+
+### test_widgets_searchbox_clear.lua (11)
+
+- SearchBox clear: built hidden, shown while the box holds text, hidden again when empty
+- SearchBox clear: sits inside the right edge, and the text inset grows only while it shows
+- SearchBox clear: a host's SetText shows and hides it too
+- SearchBox clear: a click empties the box, runs onChange once with "", and gives it the keys
+- SearchBox clear: where SetText fires OnTextChanged (the client), onChange still runs once
+- SearchBox clear: a host hook on OnTextChanged hears the clear
+- SearchBox clear: its tooltip says Clear, and opts.clearTip says something else
+- SearchBox clear: absent on a settings box (panel = true) and with clear = false
+- SearchBox clear: an owner-less box draws an ASCII x in the magnifier's gray
+- SearchBox clear: an owned box draws the close art in icon.tint, icon.hot under the pointer, and follows the skin
+- SearchBox clear: an unregistered owner draws what no owner draws
+
+### test_widgets_searchbox_debounce.lua (12)
+
+- SearchBox debounce: typing waits SEARCH_BOX.DEBOUNCE, then runs onChange once with the text then
+- SearchBox debounce: the hint and the clear mark follow each keystroke at once
+- SearchBox debounce: Enter runs the pending change at once, before the box lets go of the keys
+- SearchBox debounce: letting go of the keys (Escape, a click away, a close) applies the pending change then
+- SearchBox debounce: the clear mark fires "" at once and drops the typed change
+- SearchBox debounce: a host's SetText (userInput false) fires at once and drops a pending change
+- SearchBox debounce: opts.debounce = 0 runs onChange on every keystroke, no timer armed
+- SearchBox debounce: a number sets the delay; a negative or non-number one reads as its rule
+- SearchBox debounce: W.SearchFlush runs a pending change now and answers whether one ran
+- SearchBox debounce: a client with no C_Timer runs onChange at once
+- SearchBox debounce: clear = true keeps the mark on a panel-scoped box
+- SearchBox debounce: the Autocomplete under the box asks its provider once a burst
+
+### test_widgets_loading.lua (7)
+
+- LoadingState: WidgetsLoading is at minor 1, paired on the shell
+- LoadingState: built hidden over its parent, its line saying Loading...
+- LoadingState: Show with the default words, the host's words, SetText and Hide
+- LoadingState: anchor TOP puts a list's line under the top edge
+- LoadingState: an owner-less line is the gray, ASCII words
+- LoadingState: it sits above its parent, a few levels up
+- LoadingState: an owned line wears the owner's text.muted and follows the skin
+
+### test_widgets_virtual_list.lua (16)
+
+- VirtualList: WidgetsVirtualList is at minor 1, paired on the shell
+- VirtualList: 10,000 rows build a pool the viewport's size, bound to rows 1 to 10
+- VirtualList: rows sit one pitch apart under the top of the list
+- VirtualList: a scroll binds the rows it brings into view, and clamps at both ends
+- VirtualList: the wheel moves WHEEL_ROWS rows a notch, the bar sets the offset
+- VirtualList: ScrollTo brings a row into view with the least move
+- VirtualList: a taller viewport grows the pool, a shorter one hides the spare rows
+- VirtualList: a list shorter than its viewport hides the rows it has no data for
+- VirtualList: the same offset binds nothing, Refresh binds the visible rows again
+- VirtualList: a shrinking count keeps the offset on the list
+- VirtualList: a count function is read again on every Refresh
+- VirtualList: the bar reads the range and the offset, and is idle with nothing to scroll
+- VirtualList: bar = false leaves the rows the whole width and builds no bar
+- VirtualList: rowHeight and bind are required
+- VirtualList: an owned list's bar is painted through the owner's ScrollBar
+- VirtualList: a raising bind costs its row alone, reaches the error handler, and the bar still syncs
 
 ### test_widgets_teststrip.lua (21)
 
@@ -3856,6 +4034,24 @@ Total.
 - serialize: the instance's stringifier renders the values, the library's renders them bare
 - serialize: composes with a report's out
 
+### test_debuglog_report_step.lua (15)
+
+- report step: the sync and step line counts, and the fill's members
+- report step: without stepReports a long report writes in the caller's frame
+- report step: a report of REPORT_SYNC_LINES lines writes in the caller's frame
+- report step: a long report writes its header now and the rest a step a frame, in order
+- report step: a step stops at its budget of clock
+- report step: the status line says how many lines are still to come
+- report step: a step that lands in combat still writes
+- report step: a step under a hold waits for the next frame
+- report step: a report made while another fills waits behind it, even a short one
+- report step: CancelReport (the stand-down) stops the fill and says so in one line
+- report step: Clear drops the fill silently
+- report step: Copy writes the rest first, so it carries the whole report
+- report step: the diagnostics report lands after a report that is filling
+- report step: with no timer to step on, a long report writes in the caller's frame
+- report step: a refused report (no body) still writes nothing and queues nothing
+
 ### test_debuglog_footer.lua (7)
 
 - debuglog footer: the status line is one W.Footer on the console, with no owner and no left text
@@ -3880,6 +4076,20 @@ Total.
 - console fold: with no readable position the click still folds and anchors nothing
 - console fold: it folds in combat, since the console has no secure children
 - console fold: without Widgets' Fold the console is today's window, with no mark
+
+### test_debuglog_timing.lua (11)
+
+- timing: the file registers under the major, paired on the live shell, with the owner's budgets
+- timing: one line with the parts, the heap and (first) on the label's first open
+- timing: an open or a transition over its budget says so
+- timing: a second Done writes nothing and answers nil
+- timing: logging off writes no line but the counts are kept
+- timing: with no debugprofilestop the line says no clock and only the count is kept
+- timing: Timings keeps first, last, largest and the count per label, sorted by label
+- timing: TimingSection writes one report line per label, or says there were none
+- timing: the watch runs only while wanted and logging is on, following SetEnabled
+- timing: a long frame names the host's last work and a collector run
+- timing: a Done is noted as the host's last work
 
 ### test_resize_windows.lua (23)
 
@@ -4328,7 +4538,7 @@ Total.
 - options: ClearScroll leaves the reserved band alone
 - options: ClearScroll resets BOTH heading trackers
 
-### test_options_render.lua (27)
+### test_options_render.lua (28)
 
 - options: RefreshAllPanels runs every registered panel's refreshers, isolating a thrower
 - options: registered page builders run in registration order, once, at CreateOptionsPanel
@@ -4343,6 +4553,7 @@ Total.
 - options: a raising renderer is reported, not propagated
 - options: RefreshScalars re-syncs a shown page and flags a hidden one dirty
 - options: a dirty hidden page re-renders on its next show
+- options: RefreshAllPanels re-renders the page on screen only, a hidden one once on its next show
 - options: the two tiers differ — one re-renders, the other only re-syncs
 - options: RefreshPanel touches ONE page, on both tiers
 - options: a structural refresh of a page on screen keeps its scroll offset
@@ -4372,19 +4583,28 @@ Total.
 - options: a resetProfile that raises leaves info.profileReset false and hands bulkEnd the error
 - options: with NO bracket the walk is exactly minor 15's — same calls, same order, and an error escapes with its own stack
 
-### test_options_fontpreload.lua (11)
+### test_options_fontpreload.lua (20)
 
-- fontpreload: the first panel OnShow loads each LSM font path exactly once
+- fontpreload: a host that does not opt in queues nothing; its first show starts the pass
+- fontpreload: lib:New queues the preload on the idle queue and loads nothing
+- fontpreload: the idle moment loads every face, stepped, with no panel shown
+- fontpreload: a step spends about the stepper's budget, at least one face
+- fontpreload: a step with no clock tries four faces
+- fontpreload: in combat the stepped preload waits for combat's end
+- fontpreload: a show before the idle moment loads nothing in its frame, then each path once
+- fontpreload: a show while the idle pass runs starts nothing new and loads nothing
+- fontpreload: once the pass is done a show walks in one go and loads only what is new
 - fontpreload: the strings live on one shown, full-alpha frame parented to UIParent
 - fontpreload: a second show, and a second host's panel, load nothing new
 - fontpreload: a font registered after the preload is loaded when it registers
-- fontpreload: no registration callback before the first show
 - fontpreload: no LibSharedMedia is no error and creates nothing
 - fontpreload: no CreateFrame is no error, and the next show can still load
 - fontpreload: a SetFont that raises costs that face and nothing else
-- fontpreload: a show locked for combat loads nothing; the next show does
-- fontpreload: a page with no renderer loads on its show too
-- fontpreload: the main page loads on its first show, with a buildMain and without
+- fontpreload: a show locked for combat starts nothing; the next show does
+- fontpreload: a page with no renderer starts the preload on its show too
+- fontpreload: the main page starts it on its first show, with a buildMain and without
+- fontpreload: with no stepper the show loads in one go, as minor 13 did
+- fontpreload: __LoadFace loads one face once, and the pass then skips it
 
 ### test_options_widgets.lua (55)
 
@@ -4767,6 +4987,22 @@ Total.
 - widgets: PageBanner's action re-rendering from its own click never hands itself back
 - widgets: PageBanner's action is refused in combat, like its picker
 
+### test_options_tabbed_keep.lua (13)
+
+- keep: a schema tab clicked away and back is re-shown, not rebuilt, its values re-read
+- keep: the refreshers a re-shown tab brings are the page's again, once
+- keep: a ClearScroll outside a tab click releases every kept body
+- keep: a structural refresh of a page on screen lets its kept bodies go
+- keep: a hidden page a sweep flags keeps its bodies until its next show, which lets them go
+- keep: O.ForgetTabs releases the kept bodies of one page
+- keep: off by default, and with opts.keep = false: a click rebuilds, as at minor 3
+- keep: a host tab is not kept unless it, or the render, says keep
+- keep: with keep, a group's host hooks are drawn once and re-shown with it
+- keep: a body is rebuilt when the unit, the disable or the width moved
+- keep: a host rerender on a tab click keeps too, and O.ViewSwitch keeps a host's own switch
+- keep: a body that drew a secondary strip is not kept
+- keep: minors
+
 ### test_options_clients.lua (9)
 
 - options clients: a page declared retail registers no builder on Forever, and does on Retail
@@ -5024,7 +5260,7 @@ Total.
 
 ### test_options_skin_picker.lua (43)
 
-- skin picker: OptionsSkinPicker is minor 14, paired on the shell, and attaches three members
+- skin picker: OptionsSkinPicker is minor 15, paired on the shell, and attaches three members
 - skin picker: a newer attach of the file adopts the queue already on the library table
 - skin picker: shows one small DIALOG, toplevel, clamped window naming the addon and the skin worn now
 - skin picker: the window's center sits 75% of the way up UIParent, re-anchored on every show
@@ -5078,7 +5314,7 @@ Total.
 - skin picker: one instance's second owner queues behind its first, each refreshed only by its own
 - skin picker: with the client's own OnHide, one instance's first owner closing leaves the second up
 - skin picker: with the client's own OnHide, onClose still runs once per showing, by every route
-- skin picker: a skin registered after the first show gains its row on the next
+- skin picker: a skin registered after the list was built gains its row at the next show's open
 - skin picker: onClose runs once per showing, by every route
 
 ### test_options_skin_picker_close.lua (13)
@@ -5117,7 +5353,7 @@ Total.
 
 ### test_options_skin_picker_preview.lua (23)
 
-- skin picker preview: OptionsSkinPicker is minor 14, with the eye's per-mode words
+- skin picker preview: OptionsSkinPicker is minor 15, with the eye's per-mode words
 - skin picker preview: a fresh show with the surface hidden and the mode off enters it, then raises
 - skin picker preview: a host with no isShown counts as hidden
 - skin picker preview: a shown surface, or a mode already on, is not entered and not undone
@@ -5215,6 +5451,22 @@ Total.
 - skin picker rows: the EllesmereUI source keeps the rows, as the Skin tab does
 - skin picker rows: a Skin major without the seams draws the window as before
 
+### test_options_skin_picker_warm.lua (13)
+
+- skin picker warm: the skin list's rows are made on the list's first open, not in the show
+- skin picker warm: a row made on the open wears the state the dropdown shows
+- skin picker warm: a later show makes no row, and a pick from a kept row still previews
+- skin picker warm: a skin registered after the list was built gains its row at the next open
+- skin picker warm: lib.__pickerFaces lists every skin's body face, kept until a skin registers
+- skin picker warm: a face LibSharedMedia cannot fetch yet is not kept
+- skin picker warm: with LSM's registrations watched, a list missing a face is kept until a font registers
+- skin picker warm: skinPickerWarm = "idle" queues the warm once a session; a host without it queues none
+- skin picker warm: the warm's step loads skin faces until its budget is spent, at least one a step
+- skin picker warm: a show before the warm ran starts it and loads no other skin's face in its frame
+- skin picker warm: with no host opted in a show loads the faces itself, as minor 14 did, and arms nothing
+- skin picker warm: a show after the warm finished loads nothing new and starts nothing
+- skin picker warm: without a stepper the show loads every skin's face itself
+
 ### test_options_skin_verb.lua (7)
 
 - skin verb: SkinVerb is a member, and its four words are ASCII
@@ -5236,7 +5488,7 @@ Total.
 
 ### test_options_skin_notice_arm.lua (11)
 
-- skin notice arm: OptionsSkinPickerQueue is at minor 3 and every instance carries SkinNoticeArm
+- skin notice arm: OptionsSkinPickerQueue is at minor 4 and every instance carries SkinNoticeArm
 - skin notice arm: out of combat Ask shows the notice exactly as SkinNotice does, and arms nothing
 - skin notice arm: in combat Ask arms ONE retry, and the retry after combat shows it
 - skin notice arm: Cancel puts the retry out, so nothing fires on a stood-down addon
@@ -5464,7 +5716,7 @@ Total.
 - switched all: with both any and all on one node, both must hold
 - switched all: OptionsSwitch minor 2 carries the AND form
 
-### test_options_media.lua (42)
+### test_options_media.lua (43)
 
 - media: lib.__MediaWidgetType maps a kind, its LSM30_* and its own type name to one type
 - media: no stock Dropdown registered, so no picker, and the caller draws a plain Dropdown
@@ -5485,6 +5737,7 @@ Total.
 - media: CreateMediaPicker takes the host's AceGUI handle when given one
 - media: faces are preloaded before the rows draw, and a load dresses them again next frame
 - media: a picker drawn in the tick that preloaded its face dresses again next frame
+- media: acquired while the stepped preload runs, a font picker loads only its own face
 - media: a swatch picker on an acquire asks for no next frame
 - media: a picker released before that next frame does nothing
 - media: release puts the face, the previews and the rows back, into this type's own pool
@@ -7113,7 +7366,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 77
+- the kit is revision 78
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -7189,7 +7442,7 @@ Total.
 - prose scan-back: a restated kit folder in skipDirs that .pkgmeta ignores passes the refusal
 - prose lists: PUBLISHED_BRITISH == #BRITISH == 92 and PUBLISHED_ALLOWED == #ALLOWED == 33
 
-### test_kit_runner.lua (24)
+### test_kit_runner.lua (26)
 
 - runner perf: a performance-§12 register row records skip reason (2), in the manifest and RESULTS.md
 - runner perf: a library's root CLAUDE.md register is read when there is no docs/ARCHITECTURE.md
@@ -7201,6 +7454,8 @@ Total.
 - runner perf: five-column scenario rows are counted and tabled exactly as before
 - runner perf: a sixth numeric column is counted, and tabled under its own header
 - runner perf: a wide row with a word past the iteration count is not a scenario
+- runner perf: budget lines are counted, tabled and summed into the Perf cell
+- runner perf: a host that prints no budget line records the bare status, as before
 - runner complexity: empty watch-list tables print their header rows, then 'None.'
 - runner complexity: a table with rows does not also say 'None.'
 - runner complexity: the band table leaves out what Kit.layoutCap.exempt names, and says so
@@ -7306,7 +7561,7 @@ Total.
 - skin values suite: a causeless row fails
 - skin values suite: no git fails
 
-### test_kit_skin_switch.lua (54)
+### test_kit_skin_switch.lua (55)
 
 - skin switch: the probe gives every token a value of its kind
 - skin switch: every probe color is its own, and none is Ka0s Default's
@@ -7321,6 +7576,7 @@ Total.
 - skin switch: a surface that redraws its literal fails, naming the setter
 - skin switch: a surface that draws nothing on a switch fails
 - skin switch: a surface built before the switch repaints with no host call
+- skin switch: a hidden surface is read as it paints when it shows, and nothing is left pending
 - skin switch: a region made on the first repaint is compared on the later two
 - skin switch: only one surface's own draws count
 - skin switch: a table argument is compared by contents
@@ -7393,6 +7649,31 @@ Total.
 - toc paths: only the root TOCs are read
 - toc paths: the disk probe and the reader see this checkout
 - toc paths: this repository is tracked and has no root TOC, so the live gate is a skip here
+
+### test_kit_perf_budget.lua (12)
+
+- perf budget: the budgets are the owner's, and the default factor is 2
+- perf budget: an open within budget times the factor is ok, and prints one line
+- perf budget: past the budget times the factor is OVER, and the line says which figure
+- perf budget: ms is the largest iteration, never the mean
+- perf budget: a host's budget overrides the kind's
+- perf budget: bytes are gross with the collector stopped, judged strictly against a ceiling
+- perf budget: countCalls counts the client's functions and C_ members, and restores them
+- perf budget: rows come from a rows counter, else from the scenario's answer, and exact is exact
+- perf budget: a ceiling on a figure the check did not measure raises
+- perf budget: stepped work judges its largest step and counts its steps
+- perf budget: stepped work that never finishes raises, and finish counts the breaches
+- perf budget: finish exits 1 on a breach and 0 without one
+
+### test_kit_foreverdb_loads.lua (7)
+
+- foreverdb loads: the large addons are ForeverDB and every ForeverDB_<Part>
+- foreverdb loads: every spelling of a load with a literal name is found
+- foreverdb loads: a computed name counts only in a file that names ForeverDB
+- foreverdb loads: comments, other addons, definitions and mentions are not loads
+- foreverdb loads: a finding prints its file, line, call and reason
+- foreverdb loads: the allowlist excuses by path and reports bad and stale rows
+- foreverdb loads: this repo's only loads are the gate's own, recorded in the allowlist
 
 ### test_eol.lua (2)
 
@@ -7475,6 +7756,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -7498,6 +7785,8 @@ Total.
 | test_role.lua | 29 |
 | test_lifecycle.lua | 22 |
 | test_lifecycle_debug.lua | 14 |
+| test_stepper.lua | 19 |
+| test_stepper_idle.lua | 12 |
 | test_bus.lua | 30 |
 | test_schema.lua | 34 |
 | test_schema_write.lua | 41 |
@@ -7505,11 +7794,14 @@ Total.
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
 | test_foreverdb.lua | 35 |
-| test_foreverdb_lookups.lua | 33 |
+| test_foreverdb_lookups.lua | 34 |
 | test_foreverdb_spots.lua | 21 |
 | test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_creatures_step.lua | 13 |
+| test_foreverdb_search_topk.lua | 6 |
 | test_foreverdb_npc_rows.lua | 14 |
+| test_foreverdb_load.lua | 24 |
+| test_fdb_large_fixture.lua | 7 |
 | test_recipes.lua | 11 |
 | test_verdict.lua | 8 |
 | test_verdict_classdata.lua | 18 |
@@ -7522,6 +7814,7 @@ Total.
 | test_verdict_facts.lua | 21 |
 | test_verdict_score.lua | 19 |
 | test_verdict_score_retry.lua | 10 |
+| test_verdict_judge_cache.lua | 12 |
 | test_verdict_gear.lua | 25 |
 | test_verdict_instances.lua | 20 |
 | test_verdict_settings.lua | 25 |
@@ -7538,7 +7831,7 @@ Total.
 | test_feed_motion.lua | 17 |
 | test_feed_input.lua | 23 |
 | test_feed_close.lua | 11 |
-| test_feed_preview.lua | 13 |
+| test_feed_preview.lua | 15 |
 | test_secret_first.lua | 2 |
 | test_secret_readers.lua | 4 |
 | test_callout.lua | 52 |
@@ -7560,9 +7853,9 @@ Total.
 | test_charts_host.lua | 15 |
 | test_media.lua | 38 |
 | test_media_fonts.lua | 11 |
-| test_icon_browser_sources.lua | 26 |
+| test_icon_browser_sources.lua | 28 |
 | test_icon_browser.lua | 33 |
-| test_icon_browser_search.lua | 14 |
+| test_icon_browser_search.lua | 18 |
 | test_icon_browser_lease.lua | 23 |
 | test_skin.lua | 36 |
 | test_skin_override.lua | 28 |
@@ -7570,6 +7863,7 @@ Total.
 | test_skin_owner_tokens.lua | 17 |
 | test_skin_escape.lua | 6 |
 | test_skin_remap.lua | 12 |
+| test_skin_repaint_shown.lua | 10 |
 | test_skin_icon_border.lua | 21 |
 | test_skin_stock_default.lua | 9 |
 | test_skin_defs.lua | 44 |
@@ -7603,6 +7897,10 @@ Total.
 | test_widgets_linechart.lua | 22 |
 | test_widgets_autocomplete.lua | 37 |
 | test_widgets_searchbox.lua | 16 |
+| test_widgets_searchbox_clear.lua | 11 |
+| test_widgets_searchbox_debounce.lua | 12 |
+| test_widgets_loading.lua | 7 |
+| test_widgets_virtual_list.lua | 16 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_footer.lua | 32 |
@@ -7632,8 +7930,10 @@ Total.
 | test_debuglog_descriptor.lua | 7 |
 | test_debuglog_plain.lua | 10 |
 | test_debuglog_report.lua | 31 |
+| test_debuglog_report_step.lua | 15 |
 | test_debuglog_footer.lua | 7 |
 | test_debuglog_fold.lua | 12 |
+| test_debuglog_timing.lua | 11 |
 | test_resize_windows.lua | 23 |
 | test_tool_windows_layering.lua | 8 |
 | test_tool_windows_skin.lua | 20 |
@@ -7650,9 +7950,9 @@ Total.
 | test_launcher_extras.lua | 16 |
 | test_atenable.lua | 21 |
 | test_options.lua | 57 |
-| test_options_render.lua | 27 |
+| test_options_render.lua | 28 |
 | test_options_bulk.lua | 11 |
-| test_options_fontpreload.lua | 11 |
+| test_options_fontpreload.lua | 20 |
 | test_options_widgets.lua | 55 |
 | test_options_choicegrid.lua | 22 |
 | test_options_flow.lua | 54 |
@@ -7665,6 +7965,7 @@ Total.
 | test_options_tabs.lua | 41 |
 | test_options_tabs_muted.lua | 5 |
 | test_options_tabbed.lua | 20 |
+| test_options_tabbed_keep.lua | 13 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
 | test_options_banner_acts.lua | 11 |
@@ -7684,6 +7985,7 @@ Total.
 | test_options_skin_picker_preview.lua | 23 |
 | test_options_skin_picker_faces.lua | 15 |
 | test_options_skin_picker_rows.lua | 53 |
+| test_options_skin_picker_warm.lua | 13 |
 | test_options_skin_verb.lua | 7 |
 | test_options_skin_notice.lua | 6 |
 | test_options_skin_notice_arm.lua | 11 |
@@ -7700,7 +8002,7 @@ Total.
 | test_header_band.lua | 11 |
 | test_options_header_layout.lua | 10 |
 | test_options_switched.lua | 25 |
-| test_options_media.lua | 42 |
+| test_options_media.lua | 43 |
 | test_options_icon_chooser.lua | 22 |
 | test_options_combat.lua | 33 |
 | test_options_combat_debug.lua | 16 |
@@ -7779,12 +8081,14 @@ Total.
 | test_kit_inventory.lua | 42 |
 | test_kit_eol.lua | 26 |
 | test_kit_prose.lua | 20 |
-| test_kit_runner.lua | 24 |
+| test_kit_runner.lua | 26 |
 | test_kit_vendor_sync.lua | 45 |
 | test_kit_skin_values.lua | 39 |
-| test_kit_skin_switch.lua | 54 |
+| test_kit_skin_switch.lua | 55 |
 | test_kit_client_globals.lua | 16 |
 | test_kit_toc_paths.lua | 9 |
+| test_kit_perf_budget.lua | 12 |
+| test_kit_foreverdb_loads.lua | 7 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
@@ -7792,5 +8096,6 @@ Total.
 | test_skin_switch.lua | 19 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6519** |
+| **Total** | **6752** |

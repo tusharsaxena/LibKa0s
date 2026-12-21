@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Verdict-1.0` |
 | Files and minors | `Verdict.lua` minor **4** · `VerdictConstants.lua` minor **1** · `VerdictClassData.lua` minor **1** · `VerdictTierTokens.lua` minor **1** · `VerdictEvaluate.lua` minor **1** · `VerdictReads.lua` minor **1** · `VerdictCollect.lua` minor **1** · `VerdictFacts.lua` minor **1** · `VerdictScore.lua` minor **2** · `VerdictGear.lua` minor **3** · `VerdictSettings.lua` minor **3** (the ten secondaries paired on `Verdict.lua`'s minor) |
 | Shipped in | v1.136.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 4.1.1.1.1.1.1.1.1.2.3](./version-4.1.1.1.1.1.1.1.1.2.3-docs.md) (v1.129.0) — the same surface, with a Pawn answer that never comes retried as pending, and every pending link judged in one retry pass |
-| Superseded by | — |
+| Superseded by | [version 4.1.1.1.1.1.1.1.3.4.3](./version-4.1.1.1.1.1.1.1.3.4.3-docs.md) (v1.137.0) — the judge keeps its scorer and your candidate per gear snapshot and config, so your worn items are valued once a snapshot (LibKa0s#152) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `LibKa0s-Compat-1.0`, `LibKa0s-Item-1.0` and `LibKa0s-Role-1.0` read at call time by the reads, each optional |
 | Confirm in-game | `LibStub("LibKa0s-Verdict-1.0").MODULES` → `{ Verdict = 4, VerdictConstants = 1, VerdictClassData = 1, VerdictTierTokens = 1, VerdictEvaluate = 1, VerdictReads = 1, VerdictCollect = 1, VerdictFacts = 1, VerdictScore = 2, VerdictGear = 3, VerdictSettings = 3 }` |
 

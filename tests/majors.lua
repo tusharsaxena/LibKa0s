@@ -53,6 +53,11 @@ local MAJORS = {
     primary = "Lifecycle",
   },
   {
+    major = "LibKa0s-Stepper-1.0",
+    files = { "Stepper" },
+    primary = "Stepper",
+  },
+  {
     major = "LibKa0s-Bus-1.0",
     files = { "Bus" },
     primary = "Bus",
@@ -74,10 +79,11 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-ForeverDB-1.0",
-    files = { "ForeverDB", "ForeverDBCreatures" },
+    files = { "ForeverDB", "ForeverDBCreatures", "ForeverDBLoad" },
     primary = "ForeverDB",
     paired = {
       { file = "ForeverDBCreatures", minorField = "__creaturesMinor", probeField = "__creaturesShellMinor" },
+      { file = "ForeverDBLoad", minorField = "__loadMinor", probeField = "__loadShellMinor" },
     },
   },
   {
@@ -184,7 +190,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Widgets-1.0",
-    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade" },
+    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade", "WidgetsSearchBox", "WidgetsLoading", "WidgetsVirtualList" },
     primary = "Widgets",
     paired = {
       { file = "WidgetsDropdown",   minorField = "__dropdownMinor", probeField = "__dropdownShellMinor" },
@@ -199,6 +205,9 @@ local MAJORS = {
       { file = "WidgetsDragPlace", minorField = "__placeMinor", probeField = "__placeShellMinor" },
       { file = "WidgetsFramePick", minorField = "__framePickMinor", probeField = "__framePickShellMinor" },
       { file = "WidgetsFade", minorField = "__fadeMinor", probeField = "__fadeShellMinor" },
+      { file = "WidgetsSearchBox", minorField = "__searchMinor", probeField = "__searchShellMinor" },
+      { file = "WidgetsLoading", minorField = "__loadingMinor", probeField = "__loadingShellMinor" },
+      { file = "WidgetsVirtualList", minorField = "__vlistMinor", probeField = "__vlistShellMinor" },
     },
   },
   {
@@ -211,12 +220,13 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-DebugLog-1.0",
-    files = { "DebugLog", "DebugLogDiagnostics", "DebugLogGates", "DebugLogWindow" },
+    files = { "DebugLog", "DebugLogDiagnostics", "DebugLogGates", "DebugLogWindow", "DebugLogTiming" },
     primary = "DebugLog",
     paired = {
       { file = "DebugLogDiagnostics", minorField = "__diagMinor",  probeField = "__diagShellMinor" },
       { file = "DebugLogGates",       minorField = "__gatesMinor", probeField = "__gatesShellMinor" },
       { file = "DebugLogWindow",      minorField = "__windowMinor", probeField = "__windowShellMinor" },
+      { file = "DebugLogTiming",      minorField = "__timingMinor", probeField = "__timingShellMinor" },
     },
   },
   {

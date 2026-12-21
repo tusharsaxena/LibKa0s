@@ -33,7 +33,9 @@ local OPTIONS = { "Options", "OptionsRegistry", "OptionsWidgets", "OptionsFlow",
 
 -- The client's SettingsFrameTemplate as the window reads it (wow-ui-source@297d7aa:Interface/AddOns/
 -- Blizzard_Settings_Shared/Mainline/Blizzard_SettingsPanelTemplates.xml:4-29): a Bg frame, a
--- NineSlice with its Text, and the ClosePanelButton. And every frame's anchors, recorded.
+-- NineSlice with its Text, and the ClosePanelButton. And every frame's anchors, recorded. And an
+-- EditBox's text, as the client keeps it (the search box, IconBrowser minor 6): SetText stores it and
+-- fires OnTextChanged with userInput false, as the client does.
 local function armFrames(m)
   m.__named = {}
   local create = m.CreateFrame
@@ -47,6 +49,14 @@ local function armFrames(m)
     end)
     rawset(f, "ClearAllPoints", function(self) rawset(self, "__pts", {}) end)
     rawset(f, "GetPoint", function(self, i) return unpack((rawget(self, "__pts") or {})[i or 1] or {}) end)
+    if frameType == "EditBox" then
+      rawset(f, "GetText", function(self) return rawget(self, "__text") or "" end)
+      rawset(f, "SetText", function(self, t)
+        rawset(self, "__text", t)
+        local fn = self:GetScript("OnTextChanged")
+        if fn then fn(self, false) end
+      end)
+    end
     if template == "SettingsFrameTemplate" then
       f.Bg = m.CreateFrame("Frame", nil, f)
       f.NineSlice = m.CreateFrame("Frame", nil, f)
@@ -67,12 +77,14 @@ local function env(opts)
   installLayers(m)
   armFrames(m)
   m.prints, m.timers = {}, {}
-  local files = { "Core", "Tooltip", "Compat", "Media" }
+  -- Stepper: the search text warm (IconBrowser minor 6).
+  local files = { "Core", "Tooltip", "Compat", "Media", "Stepper" }
   if opts.catalog then files[#files + 1] = "MediaIcons" end
   for _, f in ipairs(SKIN) do files[#files + 1] = f end
   files[#files + 1] = "Pool"
   files[#files + 1] = "Widgets"
   files[#files + 1] = "WidgetsDropdown"
+  files[#files + 1] = "WidgetsSearchBox"   -- the browser's search box (IconBrowser minor 6)
   files[#files + 1] = "WidgetsCopyWindow"; files[#files + 1] = "WidgetsHeader"
   for _, f in ipairs(OPTIONS) do files[#files + 1] = f end
   for _, f in ipairs(opts.files or { "IconBrowserSources", "IconBrowserWindow", "IconBrowser", "IconBrowserLease" }) do
@@ -111,6 +123,12 @@ end
 local function boot(opts, extra)
   local m, IB, helpers = env(opts)
   return m, browserOf(m, IB, helpers, extra), IB, helpers
+end
+
+--- The player typing `t` into the browser's search box: the text, then OnTextChanged(true).
+local function typeIn(box, t)
+  rawset(box, "__text", t)
+  box:__fire("OnTextChanged", true)
 end
 
 local function flush(m)
@@ -193,6 +211,7 @@ end
 
 F.MAJOR, F.OWNER, F.SKULL, F.OPENER = MAJOR, OWNER, SKULL, OPENER
 F.env, F.browserOf, F.boot, F.flush, F.openOn = env, browserOf, boot, flush, openOn
+F.typeIn = typeIn
 F.cellFor, F.shownCells, F.listed, F.glyph, F.vertex = cellFor, shownCells, listed, glyph, vertex
 F.spells, F.range, F.tabButton, F.colorPickerType = spells, range, tabButton, colorPickerType
 

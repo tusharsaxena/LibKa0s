@@ -60,10 +60,10 @@ local pickRow = Bench.pickRow
 
 -- ── the attach ───────────────────────────────────────────────────────────────────────────────
 
-test("skin picker: OptionsSkinPicker is minor 14, paired on the shell, and attaches three members", function()
+test("skin picker: OptionsSkinPicker is minor 15, paired on the shell, and attaches three members", function()
   local _, _, lib = env()
-  assertEqual(lib.MODULES.OptionsSkinPicker, 14)
-  assertEqual(lib.__pickerMinor, 14)
+  assertEqual(lib.MODULES.OptionsSkinPicker, 15)
+  assertEqual(lib.__pickerMinor, 15)
   assertTrue(lib.SKIN_PICKER_STRINGS.APPLY_ALL_TIP:find("skin source, skin, scope, font, texture and font outline", 1, true) ~= nil,
     "the tooltip words it as the Skin tab's copy does")
   assertEqual(lib.__pickerShellMinor, lib.MINOR, "paired on the shell's minor")
@@ -75,8 +75,8 @@ test("skin picker: OptionsSkinPicker is minor 14, paired on the shell, and attac
   assertEqual(lib.SKIN_PICKER_STRINGS.APPLY_ALL, "Apply to all Ka0s addons")
   assertEqual(type(lib.__pickerQueue), "table", "the library-level queue")
   assertEqual(type(lib.__pickerQueue.waiting), "table")
-  assertEqual(lib.MODULES.OptionsSkinPickerQueue, 3, "the queue, peeled at picker minor 12 (LK-P1), SkinNoticeArm at its minor 2, settleDefault at 3")
-  assertEqual(lib.__pickerQueueMinor, 3)
+  assertEqual(lib.MODULES.OptionsSkinPickerQueue, 4, "the queue, peeled at picker minor 12 (LK-P1), SkinNoticeArm at its minor 2, settleDefault at 3, the warm at 4")
+  assertEqual(lib.__pickerQueueMinor, 4)
   assertEqual(lib.__pickerQueueShellMinor, lib.MINOR, "the queue paired on the shell's minor")
   local O = instance(lib, OWNER)
   assertEqual(type(O.SkinPicker), "function")
@@ -356,8 +356,12 @@ test("skin picker: the close control and Escape put the preview back and write n
   assertEqual(applied(Skin, OWNER), "obsidian", "back to the choice the window opened with")
   assertNil(store.calls, "no write")
   assertEqual(store.closed, 1, "onClose ran: the dismissal still counts as seen")
-  assertEqual(F.rgba(m.__paint(f.title).textColor), F.tok(Skin, "obsidian", "title.text"), "repainted back")
+  -- Skin minor 20 (PL-LK-X3): the closed window is hidden, so the revert's repaint waits for its next show.
+  assertTrue(Skin.__pending[f] == true, "the hidden window waits for its next show")
   O.SkinPicker(specFor(store))
+  -- The client fires the window's OnShow, then its watcher's, as the window comes back into view.
+  f:__fire("OnShow"); Skin.__showWatch[f]:__fire("OnShow")
+  assertEqual(F.rgba(m.__paint(f.title).textColor), F.tok(Skin, "obsidian", "title.text"), "repainted back")
   pickRow(f, "glass")
   f:Hide(); f:__fire("OnHide")   -- Escape: UISpecialFrames hides it
   assertEqual(applied(Skin, OWNER), "obsidian", "Escape puts it back too")

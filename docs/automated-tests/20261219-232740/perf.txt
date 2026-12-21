@@ -1,0 +1,20 @@
+LibKa0s — offline perf  (label 'offline'; fixture 185000 drop pairs, 268000 index rows)
+
+scenario                    iters      ms/iter  rows/iter     bytes/iter steps/iter  maxstep_ms
+prepareIndexes                  3      196.697     268000     26192480.0        1.0     178.140
+index.drops                     1       83.571     185000      7638824.0        1.0      83.571
+index.skins                     1        6.654      12000      1596968.0        1.0       6.654
+index.vendors                   1       11.970      18000      4630808.0        1.0      11.970
+index.quests                    1       40.323      24000      7897648.0        1.0      40.323
+index.npcNames                  1       15.697      20000      2533280.0        1.0      15.697
+index.questTitles               1        6.824       9000      1200848.0        1.0       6.824
+prepareIndexesStep              3      244.625     268000     25710896.0       42.7       5.476
+verdict.judgeGear             200        0.381          1         7853.3        2.6       1.027
+verdict.judgeGear.noTree      200        0.967          1         8840.1        7.6       1.270
+
+step budget 5 ms; largest step 5.476 ms (fails past 10 ms)
+verdict.judgeGear: ms per judged item by perf note: evaluate 0.372, evaluate.kernel 0.014, evaluate.scorer.drop 0.281, evaluate.scorer.worn 0.077, gear.rebuild 0.008
+verdict.judgeGear.noTree: ms per judged item by perf note: evaluate 0.958, evaluate.kernel 0.014, evaluate.scorer.drop 0.871, evaluate.scorer.worn 0.072, gear.rebuild 0.008
+verdict.judgeGear: baseline Pawn calls per judged item after the first 0.531 (fails past 0.750)
+verdict.judgeGear.noTree: baseline Pawn calls per judged item after the first 0.531 (fails past 0.750)
+timings are for orientation only — compare scenarios within a run, never across machines

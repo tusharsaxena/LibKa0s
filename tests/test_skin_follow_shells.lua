@@ -24,7 +24,7 @@ local function bench()
   local files = {}
   for _, f in ipairs(F.FILES) do files[#files + 1] = f end
   for _, f in ipairs({ "Pool", "Widgets", "WidgetsDropdown", "WidgetsDragHandle", "WidgetsDragHandleTip",
-                       "WidgetsLineChart", "WidgetsBar", "Charts", "ChartsRender" }) do
+                       "WidgetsLineChart", "WidgetsBar", "WidgetsSearchBox", "Charts", "ChartsRender" }) do
     files[#files + 1] = f
   end
   local m, Skin = F.env({ files = files })

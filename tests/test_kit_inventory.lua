@@ -229,6 +229,7 @@ test("the rule each kit gate serves is written down", function()
   assertEqual(Kit.__kitGateRule.test_layout_cap, "layout-§1")
   assertEqual(Kit.__kitGateRule.test_lizard_sighted, "automated-tests-§3")
   assertEqual(Kit.__kitGateRule.test_toc_paths, "toc-file-§5")
+  assertEqual(Kit.__kitGateRule.test_foreverdb_loads, "performance-§14")
 end)
 
 -- documentation-§6 spells a citation `<section-file>-§<N>`, and a kit string is printed into a
@@ -338,9 +339,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 77", function()
-  assertEqual(Kit.VERSION, 77, "v1.136.0 ships revision 77: the ForeverDB fake carries the creature lookups' rows (NPC Search, ItemSearch#10)")
-  assertEqual(T.KIT_VERSION, 77, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 78", function()
+  assertEqual(Kit.VERSION, 78, "v1.137.0 ships revision 78: the ForeverDB fake's comments call vendx's s the purchase stack (LibKa0s#146)")
+  assertEqual(T.KIT_VERSION, 78, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────

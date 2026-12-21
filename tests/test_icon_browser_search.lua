@@ -10,6 +10,7 @@ local test, assertEqual, assertTrue, assertFalse, assertNil =
 local F = dofile("tests/fixture_icon_browser.lua")
 local OWNER, SKULL, OPENER = F.OWNER, F.SKULL, F.OPENER
 local env, browserOf, boot, flush, openOn = F.env, F.browserOf, F.boot, F.flush, F.openOn
+local typeIn = F.typeIn
 local cellFor, shownCells, listed, glyph = F.cellFor, F.shownCells, F.listed, F.glyph
 local spells = F.spells
 
@@ -26,12 +27,12 @@ test("browser: the search box filters the tab as you type; the count says N of M
   B:SetTab("game")
   local w = B:Widgets()
   -- red under: no search box on the toolbar
-  assertTrue(w.search ~= nil and w.search.frame:IsShown(), "the search box")
-  assertTrue(w.search.buttonDisabled, "no Okay button: it filters as you type")
+  assertTrue(w.search ~= nil and w.search:IsShown(), "the search box")
   assertEqual(w.count:GetText(), #list .. " icons", "unfiltered, the count is the tab's")
   assertFalse(w.clear:IsShown(), "no clear mark while empty")
   B:ScrollTo(10)
-  w.search:__fire("OnTextChanged", "132")
+  typeIn(w.search, "132")
+  m.__fireTimers()
   assertEqual(B:State().search, "132")
   assertEqual(B:State().count, 2)
   assertEqual(B:State().total, #list)
@@ -42,8 +43,8 @@ test("browser: the search box filters the tab as you type; the count says N of M
   assertNil(cellFor(B, 99))
   assertTrue(w.clear:IsShown())
   w.clear:__fire("OnClick")
-  assertEqual(B:State().search, "")
-  assertEqual(w.search.text, "", "the box is emptied")
+  assertEqual(B:State().search, "", "the clear applies at once")
+  assertEqual(w.search:GetText(), "", "the box is emptied")
   assertFalse(w.clear:IsShown())
   assertEqual(B:State().count, #list)
   B:SetSearch("zzz")
@@ -52,29 +53,99 @@ test("browser: the search box filters the tab as you type; the count says N of M
   assertEqual(w.status:GetText(), "No icon matches your search.")
 end)
 
-test("browser: the search box keeps its text inset clear of the magnifier after AceGUI resets it", function()
-  local _, B = boot()
+-- X-10 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md (PL-LK-X2): the box is
+-- LibKa0s-Widgets-1.0's search box, so the browser has one clear mark (the box's own) and typing is
+-- debounced: Sources.Search runs once a burst, not once a key, over the tens of thousands of ids.
+test("browser: the search box is the library's, with one clear mark and no hand-rolled one", function()
+  local m, B = boot()
   openOn(B, nil)
-  B:SetTab("glyphs")
   local w = B:Widgets()
-  local input = w.search.editbox or w.search.frame
-  local left
-  rawset(input, "SetTextInsets", function(_, l) left = l end)
-  -- AceGUI's EditBox runs HideButton (insets 0, 0, 3, 3) from SetText, Enter and a drop
-  local setText = w.search.SetText
-  w.search.SetText = function(self, ...)
-    setText(self, ...)
-    input:SetTextInsets(0, 0, 3, 3)
-  end
-  B:SetSearch("x")
-  B:SetSearch("")
-  -- red under: set the insets once in buildSearch
-  assertEqual(left, 14 + 4, "after the clear mark's SetText")
-  for _, script in ipairs({ "OnEnterPressed", "OnReceiveDrag" }) do
-    input:SetTextInsets(0, 0, 3, 3)
-    input:__fire(script)
-    assertEqual(left, 14 + 4, "after " .. script)
-  end
+  -- red under minor 5: an AceGUI EditBox with its own clear button beside the box
+  assertEqual(w.search.__frameType, "EditBox", "a lib.SearchBox, not an AceGUI widget")
+  assertTrue(w.search.clear ~= nil, "the box draws its own mark, though its scope is the settings page")
+  assertTrue(w.clear == w.search.clear, "and that mark is the only one")
+  assertTrue(w.search.icon ~= nil, "the magnifier is the box's")
+  assertEqual(w.search.icon.__texture, glyph(m, "search"), "in the library's search art")
+  assertEqual(w.search.hint:GetText(), "Search", "the box's hint names it")
+end)
+
+test("browser: typing is debounced: Sources.Search runs once a burst, Enter and the clear at once", function()
+  local m, B, IB = boot()
+  spells(m, F.range(700000, 3000))
+  openOn(B, nil)
+  B:SetTab("game")
+  local Src = IB.Sources
+  local searches, search = 0, Src.Search
+  Src.Search = function(...) searches = searches + 1; return search(...) end
+  local w = B:Widgets()
+  typeIn(w.search, "7"); typeIn(w.search, "70"); typeIn(w.search, "700")
+  -- red under minor 5: one Search a key
+  assertEqual(searches, 0, "nothing while the player types")
+  assertEqual(B:State().search, "")
+  m.__fireTimers()
+  assertEqual(searches, 1, "one Search for the burst")
+  assertEqual(B:State().search, "700")
+  typeIn(w.search, "7001")
+  w.search:__fire("OnEnterPressed")
+  assertEqual(searches, 2, "Enter applies the pending text at once")
+  assertEqual(B:State().search, "7001")
+  m.__fireTimers()
+  assertEqual(searches, 2, "and the timer it dropped runs nothing")
+  Src.Search = search
+end)
+
+test("browser: a tab switch while a search is pending keeps what was typed", function()
+  local m, B = boot()
+  openOn(B, nil)
+  local w = B:Widgets()
+  typeIn(w.search, "star")
+  B:SetTab("glyphs")
+  -- red under a drawSearch that wrote the box back from the browser's old search
+  assertEqual(w.search:GetText(), "star", "the typed text is not wiped")
+  assertEqual(B:State().search, "star", "and it is applied to the new tab")
+  m.__fireTimers()
+  assertEqual(B:State().search, "star")
+end)
+
+-- The Game icons tab's search text is built a step at a time once the tab shows (Sources.WarmSearch
+-- through LibKa0s-Stepper-1.0), so the first key typed builds none in its frame.
+test("browser: the Game icons tab warms its search text a step at a time; a close stops it", function()
+  local m, B, IB = boot()
+  -- Both kinds answer, as in the client: a kind that answers none leaves the merged list unkept.
+  spells(m, F.range(7000000, 4000), F.range(8000000, 1000))
+  m.debugprofilestop = nil   -- no clock: Sources.WarmSearch's fixed share a step
+  local reads, search = 0, B.byKey.game.search
+  B.byKey.game.search = function(i) reads = reads + 1; return search(i) end
+  openOn(B, nil)
+  B:SetTab("game")
+  -- red under a browser that warms nothing (or warms in the tab's own frame)
+  assertEqual(reads, 0, "nothing in the tab's frame")
+  m.__fireTimers()
+  assertEqual(reads, 2048, "one step's share")
+  B:Cancel()
+  assertEqual(m.__fireTimers(), 0, "a close cancels the next step")
+  openOn(B, nil)
+  B:SetTab("game")
+  for _ = 1, 10 do m.__fireTimers() end
+  assertEqual(reads, 5000, "reopened, it goes on to the end, each icon once")
+  local w = B:Widgets()
+  typeIn(w.search, "7000")
+  m.__fireTimers()
+  assertTrue(B:State().count > 0)
+  assertEqual(reads, 5000, "the first search builds no text")
+  assertEqual(IB.MODULES.IconBrowser, 6)
+end)
+
+test("browser: a host's SetSearch while a typed search is pending wins, and nothing stale lands later", function()
+  local m, B = boot()
+  openOn(B, nil)
+  local w = B:Widgets()
+  typeIn(w.search, "sk")
+  B:SetSearch("star")
+  assertEqual(B:State().search, "star", "the host's call is the newer one")
+  assertEqual(w.search:GetText(), "star", "and the box shows it")
+  m.__fireTimers()
+  assertEqual(B:State().search, "star", "the typed \"sk\" never arrives after it")
 end)
 
 test("browser: the search is kept across tabs and the session's opens, and re-filters each tab", function()
@@ -91,7 +162,7 @@ test("browser: the search is kept across tabs and the session's opens, and re-fi
   openOn(B, nil)
   -- red under: reset the search in Open
   assertEqual(B:State().search, "star", "kept for the session")
-  assertEqual(B:Widgets().search.text, "star", "and shown in the box")
+  assertEqual(B:Widgets().search:GetText(), "star", "and shown in the box")
   assertEqual(B:State().count, 1)
 end)
 

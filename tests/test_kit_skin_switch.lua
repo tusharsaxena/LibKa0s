@@ -180,6 +180,17 @@ test("skin switch: a surface built before the switch repaints with no host call"
   assertEqual(problem, nil)
 end)
 
+test("skin switch: a hidden surface is read as it paints when it shows, and nothing is left pending", function()
+  -- red under: kit revision 78 before PL-LK-X3, whose flip read a hidden frame Skin minor 20 left pending.
+  local m, Skin, S = env()
+  local frame = m.CreateFrame("Frame")
+  local problem = W.runSurface(facts(Skin), {
+    name = "hidden panel", build = function() S.Panel(frame); frame:Hide(); return frame end,
+  }, "clear")
+  assertEqual(problem, nil)
+  assertEqual(next(Skin.__pending), nil, "the restore paints what it left pending")
+end)
+
 test("skin switch: a region made on the first repaint is compared on the later two", function()
   local m, Skin = env()
   local frame = m.CreateFrame("Frame")

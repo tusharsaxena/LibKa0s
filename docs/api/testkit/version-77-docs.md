@@ -10,9 +10,9 @@
 | Version | **77** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.136.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 76](version-76-docs.md) — the ForeverDB fake carried no row for a creature's services, money, rare row, trainer table, recipes, quest flags, quest rewards, vendor limits or item prices, and no creature or object quest objective, so LibKa0s-ForeverDB-1.0's creature lookups had nothing to read headless |
-| Superseded by | — |
+| Superseded by | [version 78](version-78-docs.md) — the ForeverDB fake's comments call `vendx`'s `s` and `vp`'s second field a stock (and a sighting count), where ForeverDB means the purchase stack (LibKa0s#146) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `77` |
 
@@ -63,3 +63,11 @@ no earlier row changes, and no new item is named with a word earlier cases searc
 The whole-folder copy of `tests/_kit/`, as at every revision. A suite that pins `KIT_VERSION` at 76
 re-pins it at 77. A suite that iterates a whole fixture table (`npc`, `item`, `quest`, `drop`, `skin`,
 `qx`) and pins its size moves with the new rows. Nothing else is owed. No `NEEDS_*` floor rises.
+
+## Moving to revision 78
+
+Copy the whole folder again. Revision 78 changes one file, `mock_foreverdb.lua`, and only its
+comments: `vendx`'s `s` and `vp`'s second field are named the purchase stack, as ForeverDB means
+them, never a stock limit (LibKa0s#146; only `vlim` limits an item). No row changes, so every answer
+a host suite pinned is unchanged. A suite pinning `KIT_VERSION` at 77 re-pins it at 78; nothing else
+moves. See [version 78](version-78-docs.md).

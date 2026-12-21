@@ -10,9 +10,9 @@
 | Major | `LibKa0s-DebugLog-1.0` |
 | Files and minors | `DebugLog.lua` minor **25** · `DebugLogDiagnostics.lua` minor **17** · `DebugLogGates.lua` minor **2** · `DebugLogWindow.lua` minor **6** |
 | Shipped in | v1.134.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 24.17.2.6](./version-24.17.2.6-docs.md) (v1.133.0) — the console showed and hid at once |
-| Superseded by | — |
+| Superseded by | [version 26.18.2.6.1](./version-26.18.2.6.1-docs.md) — the open and transition timer and the long-frame watch (`DebugLogTiming.lua`, LibKa0s#149) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Widgets-1.0` minor ≥ 7 (`NEEDS_WIDGETS = 7`) |
 | Confirm in-game | `LibStub("LibKa0s-DebugLog-1.0").MODULES` → `{ DebugLog = 25, DebugLogDiagnostics = 17, DebugLogGates = 2, DebugLogWindow = 6 }` |
 

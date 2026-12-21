@@ -182,11 +182,12 @@ Measured 2026-12-08, the band holds twelve payload files and no suite: `LibKa0s/
 
 **Out of the band, with a standing trigger.** Four payload files left the band on a named seam and
 carry a trigger should they grow back: `LibKa0s/Perf.lua` (999; trigger 1000 lines; next seam the
-report sections, `addFpsLines` through `lib.__budgetOver`), `LibKa0s/Widgets.lua` (999; trigger 1000
-lines; next seam the search box), `LibKa0s/Slash.lua` (970; trigger 1000 lines; next seam the profile
+report sections, `addFpsLines` through `lib.__budgetOver`), `LibKa0s/Widgets.lua` (893 since
+the search box peeled to `WidgetsSearchBox.lua` at minor 34, LibKa0s#148; trigger 1000 lines; next seam the mode
+strip, `STRIP_FILL` through `lib.TestStrip`), `LibKa0s/Slash.lua` (970; trigger 1000 lines; next seam the profile
 verb, `lib.ProfileNames`, `Sl:ProfileSwitch` and `Sl:CliProfile`) and `LibKa0s/DebugLog.lua` (732;
-trigger 1000 lines; next seam the logging half, `append` through `CopyText`). `Perf.lua` and
-`Widgets.lua` are one line under theirs.
+trigger 1000 lines; next seam the logging half, `append` through `CopyText`). `Perf.lua` is one
+line under its.
 
 ## Documentation map
 
@@ -203,7 +204,7 @@ never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests
 | Doc | Covers |
 |---|---|
 | [`README.md`](README.md) | What each module is, how to install and re-vendor, the repo layout |
-| [`docs/api/`](docs/api/) | **The source of truth for every public contract** — one document per shipped version, per major (`Core`, `Tooltip`, `TooltipBlock`, `Env`, `Compat`, `Role`, `Lifecycle`, `Bus`, `Schema`, `Pool`, `Item`, `ForeverDB`, `Recipes`, `Verdict`, `Glow`, `Toast`, `Feed`, `Callout`, `WaypointArrow`, `Charts`, `Media`, `Skin`, `Widgets`, `Export`, `DebugLog`, `Slash`, `Launcher`, `Options`, `IconBrowser`, `Perf`, `Sim`, and `testkit`), and beside each one a generated `members-<version-key>.json` naming that version's public surface as data. A superseded document is never edited to describe new behavior; a manifest is never hand-edited at all — regenerate with `lua tools/gen-api-members.lua` |
+| [`docs/api/`](docs/api/) | **The source of truth for every public contract** — one document per shipped version, per major (`Core`, `Tooltip`, `TooltipBlock`, `Env`, `Compat`, `Role`, `Lifecycle`, `Stepper`, `Bus`, `Schema`, `Pool`, `Item`, `ForeverDB`, `Recipes`, `Verdict`, `Glow`, `Toast`, `Feed`, `Callout`, `WaypointArrow`, `Charts`, `Media`, `Skin`, `Widgets`, `Export`, `DebugLog`, `Slash`, `Launcher`, `Options`, `IconBrowser`, `Perf`, `Sim`, and `testkit`), and beside each one a generated `members-<version-key>.json` naming that version's public surface as data. A superseded document is never edited to describe new behavior; a manifest is never hand-edited at all — regenerate with `lua tools/gen-api-members.lua` |
 | [`docs/api/CONSUMERS.md`](docs/api/CONSUMERS.md) | The consumer census: for every public export, which hosts call it (file:line), each textual hit classified as call / host duplicate / degradation stub, and a verdict on every zero-consumer export. Stamped with the version it measured; re-run with the tool it names after a release that adds a surface |
 | [`docs/releasing.md`](docs/releasing.md) | The two version numbers (repo semver and the load-bearing per-file LibStub minor), the numbered release order, and the re-vendor rule |
 | [`docs/validate-seeds.md`](docs/validate-seeds.md) | The seed-validation contract `/dev-copilot:validate-seeds LibKa0s <retail\|forever\|retail-classes\|forever-classes\|forever-recipes>` runs: the kit's client name sets and the payload's client assumptions re-checked against Ketho/BlizzardInterfaceResources (`tools/seeds/libseeds.py`), LibKa0s-Verdict-1.0's class lists (`VerdictClassData.lua`) against a pinned wago.tools build (`tools/seeds/classseeds.py`), and LibKa0s-Recipes-1.0's WoW Forever recipe table (`RecipesForever.lua`, generated whole by `tools/seeds/recipes.py`) and hand-curated gathering nodes (`GatherNodes.lua`), with its frozen bundles under `docs/seed-research/` |
@@ -235,6 +236,26 @@ python3 -m pytest -q tools/seeds   # the seed tool's cases; without pytest: pyth
 
 The third line is the seed contract's own gate ([`docs/validate-seeds.md`](docs/validate-seeds.md)
 `## Gate`, LibKa0s#93), which also runs the suite under `KA0S_KIT_CLIENT=forever`.
+
+Beside the gate, not in it: `lua tests/perf.lua` (from v1.137.0, LibKa0s#147) measures the creature
+index builds over a large invented database, the Verdict gear judge through the Pawn adapter
+(LibKa0s#152), the icon browser's first open, Game icons tab, search text warm and search
+typing (PL-LK-X2), a settings tab click built and re-shown over a large page (PL-LK-X1), and a
+skin change over a large recorded set, shown and hidden, with the Feed preview row's repaint
+(PL-LK-X3), and the ForeverDB name searches, a fresh query and typing on, over 20,000 creatures and
+40,000 invented items (PL-LK-X5), and the virtual list over 10,000 invented rows, opened, scrolled and
+resized (PL-LK-X6), and the settings panel's font preload, a first show and the stepped pass over
+invented faces (PL-LK-X7), and the skin picker's first open, its face warm, its list's first open and a
+later show (PL-LK-X8), and a long debug-console report's call and its stepped fill (PL-LK-X9; all the
+kit's `budget:` lines), and exits 1 on a row, byte-ceiling,
+step-budget, worn-item-call, widget-count, primitive-count, names-scanned, row/bind/frame/face/line-count or
+frame-budget breach. A
+change to `LibKa0s/ForeverDBCreatures.lua`, the shell's readers and name search, `VerdictScore.lua`, `VerdictGear.lua`, the
+`IconBrowser*.lua` files, `WidgetsSearchBox.lua`, `OptionsTabbed.lua`, the flow engine
+(`OptionsFlow.lua`), `Skin.lua`'s repaint, `FeedPreview.lua`, `WidgetsVirtualList.lua`, the font preload
+(`OptionsScroll.lua`), the skin picker (`OptionsSkinPicker.lua`, `OptionsSkinPickerQueue.lua`), the
+report's fill (`DebugLogDiagnostics.lua`) or `Stepper.lua`'s idle queue runs it before its commit, and a
+ceiling moves only with its reason beside it in that file.
 
 That `luacheck` figure is **scoped by `.luacheckrc`'s `exclude_files`**, not repo-wide: everything
 but `tests/_kit/` (the same scope `docs/releasing.md` step 1 gives). How many files that is, no
