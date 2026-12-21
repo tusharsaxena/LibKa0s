@@ -59,7 +59,7 @@ so a relative path that resolved from one would be broken in the others.
 | `prose_coverage.lua` | The prose gate's narrowing machinery: the validators for the three lists a repository narrows the gate by, the one resolved coverage set, the TOC and `.pkgmeta` readers, the two refusals and the disclosure line. `test_prose.lua` loads it from its own folder; nothing else does (kit revision 29) |
 | `prose_selftests.lua` | The prose gate's fixture-driven self-tests. Not a suite of its own: `test_prose.lua` loads it from its own folder and its cases register under `test_prose`, so a consumer wires nothing new (kit revision 29) |
 | `test_layout_cap.lua` | The 1500-line cap gate, a kit suite |
-| `test_diagnostics_contract.lua` | The diagnostics dump's dispatcher contract (`debug-logging-§14`), a kit suite run against the consumer's own dispatcher (kit revision 27) |
+| `test_diagnostics_contract.lua` | The diagnostics dump's dispatcher contract (`debug-logging-§14`), a kit suite run against the consumer's own dispatcher (kit revision 27). It drains a stepped report (`D.__flushReport()`) after every dispatch, so it holds for a `stepReports` console (kit revision 81) |
 | `lizard_sighted.lua` | The sanitized shadow `run-automated-tests.sh`'s complexity suite measures, and the function-count parity check over it (`automated-tests-§3`, kit revision 35) |
 | `test_lizard_sighted.lua` | The sighted complexity gate's own cases, a kit suite (kit revision 35) |
 | `test_skin_values.lua` | The typed-value gate (`skinning-§1`), a kit suite run over the consumer's tracked source (kit revision 50) |

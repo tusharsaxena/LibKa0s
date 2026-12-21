@@ -4110,7 +4110,7 @@ Total.
 - serialize: the instance's stringifier renders the values, the library's renders them bare
 - serialize: composes with a report's out
 
-### test_debuglog_report_step.lua (15)
+### test_debuglog_report_step.lua (21)
 
 - report step: the sync and step line counts, and the fill's members
 - report step: without stepReports a long report writes in the caller's frame
@@ -4124,7 +4124,13 @@ Total.
 - report step: CancelReport (the stand-down) stops the fill and says so in one line
 - report step: Clear drops the fill silently
 - report step: Copy writes the rest first, so it carries the whole report
-- report step: the diagnostics report lands after a report that is filling
+- report step: the diagnostics report queues behind a report that is filling
+- report step: without stepReports the diagnostics report flushes a filling one first, as before
+- report step: a long diagnostics report writes its first line now and the rest over several frames
+- report step: without stepReports a long diagnostics report writes in the verb's frame
+- report step: a short diagnostics report writes in the verb's frame even when opted in
+- report step: a diagnostics run that turns logging on writes the enable line before the report
+- report step: Copy during a diagnostics fill carries the whole report
 - report step: with no timer to step on, a long report writes in the caller's frame
 - report step: a refused report (no body) still writes nothing and queues nothing
 
@@ -7465,7 +7471,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 80
+- the kit is revision 81
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -8047,7 +8053,7 @@ Total.
 | test_debuglog_descriptor.lua | 7 |
 | test_debuglog_plain.lua | 10 |
 | test_debuglog_report.lua | 31 |
-| test_debuglog_report_step.lua | 15 |
+| test_debuglog_report_step.lua | 21 |
 | test_debuglog_footer.lua | 7 |
 | test_debuglog_fold.lua | 12 |
 | test_debuglog_timing.lua | 11 |
@@ -8217,4 +8223,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6847** |
+| **Total** | **6853** |

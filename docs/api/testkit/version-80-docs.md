@@ -10,9 +10,9 @@
 | Version | **80** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 79](version-79-docs.md) — the vendor-sync gate compared every LibKa0s file but the icon and sound art whole, so an addon could not leave the WoW Forever data out, and the kit loader read one aggregate |
-| Superseded by | — |
+| Superseded by | [version 81](version-81-docs.md) — the diagnostics contract drains a stepped report before it reads the buffer (LibKa0s#154) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `80` |
 
@@ -113,3 +113,10 @@ commit carries it and its consequence:
   any of the six files drops them.
 
 No `NEEDS_*` floor moves.
+
+## Moving to revision 81
+
+Copy the whole folder again. Revision 81 changes two files: `test_diagnostics_contract.lua` drains a
+stepped report (`D.__flushReport()`) after every dispatch before it reads the buffer, and
+`framework.lua`'s `Kit.VERSION` is 81 (LibKa0s#154). A suite pinning `KIT_VERSION` at 80 re-pins it
+at 81. See [version 81](version-81-docs.md).
