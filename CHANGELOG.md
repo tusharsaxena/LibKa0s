@@ -162,6 +162,12 @@ An independent review of the branch; each fix inside a minor this release alread
 - Tests: a case each in `tests/test_foreverdb_load.lua`, `tests/test_widgets_virtual_band.lua`, `tests/test_export_window_step.lua` and `tests/test_options_tabbed_switch.lua`, each red before its fix.
 - **What a consumer owes:** nothing at the re-vendor.
 
+Release gate (`docs/automated-tests/20261222-041223/`; two earlier runs, `20261222-035235` and `20261222-040323`, were not kept: five functions over CCN 15 and then one blind file, fixed in `IR-LK-REL`): lint pass, 0/0 in 563 files;
+tests pass, 6983 tests, 0 failed; perf pass, 12 scenarios; complexity pass,
+0 over CCN 15.
+
+Preview and simulation re-look: Current — `Widgets.lua` moved 34 -> 35 only for `lib.IconText`'s crop (`6aa840ec`, IR-LK-ICON), `WidgetsHeader.lua` 7 -> 8 for the fold's mode-word room and `SkinPaintExtras.lua` 19 -> 20 for the header title bound and `S.Font`'s role (IR-LK-140, IR-LK-143); no line of `W.TestStrip`, its flavors or its docking changed, `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` and `tests/test_widgets_teststrip*.lua` are unchanged and green, and no host's scenarios or test-mode strips are affected.
+
 ## v1.137.0 — 2026-12-19
 
 Opened 2026-12-19 on `feat/2026-12-19-perf-loads-windows`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (LibKa0s#146-#150, #152, ItemSearch#14). This block is written ahead of the release (`docs/releasing.md` step 4); `PL-LK-REL` dates it and adds the release gate and the re-look.

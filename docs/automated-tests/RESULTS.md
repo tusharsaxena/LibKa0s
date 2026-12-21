@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261222-041223`](20261222-041223/) | `8cde6a0b` | clean | 1.137.0 → 1.138.0 | 0/0 | 563 | 6979/4/6983 | pass (budgets 50/50) | 162872 | 23199 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261220-113806`](20261220-113806/) | `3f158f6d` | clean | 1.137.0 → 1.137.0 | 0/0 | 540 | 6751/4/6755 | pass (budgets 30/30) | 156161 | 22254 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261220-053750`](20261220-053750/) | `49776973` | clean | 1.137.0 → 1.137.0 | 0/0 | 540 | 6745/4/6749 | pass (budgets 29/29) | 156001 | 22228 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261219-232740`](20261219-232740/) | `e31e4032` | clean | 1.137.0 → 1.137.0 | 0/0 | 531 | 6634/4/6638 | pass | 152771 | 21663 | 6.9 | 2.2 | 15 | 0 | **green** |
@@ -273,18 +274,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**6755 cases** — 6751 passed, 0 failed, 4 skipped. The generated inventory
-[`20261220-113806/test-cases.md`](20261220-113806/test-cases.md) is the authority on which cases existed at this run;
+**6983 cases** — 6979 passed, 0 failed, 4 skipped. The generated inventory
+[`20261222-041223/test-cases.md`](20261222-041223/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **6749 → 6755** since the previous run.
+Moved **6755 → 6983** since the previous run.
 
 **4 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 540 files** (`luacheck .`).
+**0 warnings / 0 errors over 563 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 1 path(s) from it — `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -293,66 +294,88 @@ to whoever thinks to open `.luacheckrc`.
 
 ## Perf
 
-**10 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261220-113806/perf.json`](20261220-113806/perf.json).
+**12 scenarios** from `tests/perf.lua`; the measurements are in
+[`20261222-041223/perf.json`](20261222-041223/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `rows/iter` | `bytes/iter` | `steps/iter` | `maxstep_ms` |
 |---|---|---|---|---|---|---|
-| `prepareIndexes` | 3 | 218.613 | 268000 | 26192480.0 | 1.0 | 191.973 |
-| `index.drops` | 1 | 114.339 | 185000 | 7638824.0 | 1.0 | 114.339 |
-| `index.skins` | 1 | 6.861 | 12000 | 1596968.0 | 1.0 | 6.861 |
-| `index.vendors` | 1 | 14.462 | 18000 | 4630808.0 | 1.0 | 14.462 |
-| `index.quests` | 1 | 44.229 | 24000 | 7897648.0 | 1.0 | 44.229 |
-| `index.npcNames` | 1 | 17.212 | 20000 | 2533280.0 | 1.0 | 17.212 |
-| `index.questTitles` | 1 | 8.053 | 9000 | 1200848.0 | 1.0 | 8.053 |
-| `prepareIndexesStep` | 3 | 274.379 | 268000 | 25710896.0 | 46.3 | 6.832 |
-| `verdict.judgeGear` | 200 | 0.377 | 1 | 7781.9 | 2.6 | 0.729 |
-| `verdict.judgeGear.noTree` | 200 | 1.037 | 1 | 8840.1 | 7.6 | 1.672 |
+| `prepareIndexes` | 3 | 251.118 | 308000 | 32150368.0 | 1.0 | 216.359 |
+| `index.itemNames` | 1 | 34.707 | 40000 | 5954720.0 | 1.0 | 34.707 |
+| `index.drops` | 1 | 89.908 | 185000 | 7638824.0 | 1.0 | 89.908 |
+| `index.skins` | 1 | 6.806 | 12000 | 1596968.0 | 1.0 | 6.806 |
+| `index.vendors` | 1 | 12.902 | 18000 | 4630808.0 | 1.0 | 12.902 |
+| `index.quests` | 1 | 43.426 | 24000 | 7897648.0 | 1.0 | 43.426 |
+| `index.npcNames` | 1 | 17.720 | 20000 | 2533280.0 | 1.0 | 17.720 |
+| `index.questTitles` | 1 | 7.739 | 9000 | 1200848.0 | 1.0 | 7.739 |
+| `prepareIndexesStep` | 3 | 323.653 | 308000 | 29937984.0 | 55.0 | 6.241 |
+| `itemNamesStep` | 3 | 57.008 | 40000 | 4220360.0 | 12.0 | 5.578 |
+| `verdict.judgeGear` | 200 | 0.381 | 1 | 7781.9 | 2.6 | 0.679 |
+| `verdict.judgeGear.noTree` | 200 | 1.048 | 1 | 8840.1 | 7.6 | 4.249 |
 
-**Frame budgets: 30 of 30 checks within budget** (`performance-§13`; the kit's
+**Frame budgets: 50 of 50 checks within budget** (`performance-§13`; the kit's
 `perf_budget.lua`: ms against the budget times the machine factor, the other figures against
 their ceilings).
 
 | Check | Kind | Result | Figures |
 |---|---|---|---|
-| `iconBrowser.firstOpen` | open | ok | `ms=4.420/100 bytes=1517157/1670000 frames=107` |
-| `iconBrowser.gameTab` | transition | ok | `ms=22.705/32 bytes=7517228/8270000` |
-| `iconBrowser.searchWarm` | step | ok | `ms=5.131/10 bytes=3901768/4300000 steps=7/12` |
-| `iconBrowser.searchBurst` | repaint | ok | `ms=4.761/32 bytes=16417/18100 searches=1/=1` |
-| `iconBrowser.searchPerKey` | repaint | ok | `ms=14.278/32 bytes=1791252/1970000 searches=4/=4` |
-| `options.tabBuild` | transition | ok | `ms=5.080/32 bytes=4094551/4510000 widgets=428/=428` |
-| `options.tabBuildKeep` | transition | ok | `ms=7.233/32 bytes=4267480/4700000 widgets=428/=428` |
-| `options.tabReshow` | transition | ok | `ms=2.068/32 bytes=100624/111000 widgets=0/=0` |
-| `options.sweepShown` | repaint | ok | `ms=8.418/32 bytes=4814608/5300000 widgets=428/=428` |
-| `options.sweepHidden` | repaint | ok | `ms=0.025/32 bytes=0/2000 widgets=0/=0` |
-| `skin.repaintAll` | repaint | ok | `ms=22.924/32 bytes=2160148/2380000 prims=372/=372` |
-| `skin.repaintShown` | repaint | ok | `ms=6.922/32 bytes=2032140/2240000 prims=75/=75` |
-| `skin.repaintAgain` | repaint | ok | `ms=6.363/32 bytes=224564/248000 prims=75/=75` |
-| `skin.showPending` | transition | ok | `ms=1.988/32 bytes=176260/194000 prims=27/=27` |
-| `feed.previewRepaint` | repaint | ok | `ms=0.188/32 bytes=5776/6400` |
-| `fdbSearch.npcsFirst` | repaint | ok | `ms=8.722/32 bytes=547328/602000 rows=50/=50 finds=20002/=20002` |
-| `fdbSearch.npcsTyping` | repaint | ok | `ms=3.977/32 bytes=547344/602000 rows=50/=50 finds=20002/=20002` |
-| `fdbSearch.itemsFirst` | repaint | ok | `ms=6.114/32 bytes=678256/746000 rows=50/=50 finds=40002/=40002` |
-| `fdbSearch.itemsTyping` | repaint | ok | `ms=4.218/32 bytes=285120/314000 rows=50/=50 finds=23279/=23279` |
-| `virtualList.open` | open | ok | `ms=0.602/100 bytes=119072/131000 rows=20/=20 binds=20/=20 frames=23/=23` |
-| `virtualList.scroll` | repaint | ok | `ms=0.063/32 bytes=1056/1170 rows=0/=0 binds=20/=20 frames=0/=0` |
-| `virtualList.resize` | transition | ok | `ms=0.577/32 bytes=102208/112500 rows=20/=20 binds=40/=40 frames=20/=20` |
-| `options.fontShow` | transition | ok | `ms=0.062/32 bytes=4008/4600 faces=0/=0` |
-| `options.fontPreload` | step | ok | `ms=5.074/10 bytes=32480/36000 steps=6/9 faces=60/=60` |
-| `skinPicker.firstOpen` | open | ok | `ms=4.509/100 bytes=362297/400000 faces=1/=1 frames=14/=14` |
-| `skinPicker.warm` | step | ok | `ms=5.049/10 bytes=180668/199000 steps=2/3 faces=8/=8 frames=0` |
-| `skinPicker.listOpen` | transition | ok | `ms=1.995/32 bytes=153894/172000 faces=0/=0 frames=9/=9` |
-| `skinPicker.reopen` | open | ok | `ms=1.920/100 bytes=64706/71500 faces=0/=0 frames=0/=0` |
-| `debuglog.reportLong` | frame | ok | `ms=0.912/32 bytes=98096/108000 rows=394 lines=1/=1` |
-| `debuglog.reportFill` | step | ok | `ms=3.209/10 bytes=113208/125000 steps=8/8 lines=393/=393` |
+| `iconBrowser.firstOpen` | open | ok | `ms=3.525/100 bytes=1523149/1670000 frames=107` |
+| `iconBrowser.gameTab` | transition | ok | `ms=19.669/32 bytes=7526692/8270000` |
+| `iconBrowser.searchWarm` | step | ok | `ms=5.202/10 bytes=3901768/4300000 steps=6/12` |
+| `iconBrowser.searchBurst` | repaint | ok | `ms=3.507/32 bytes=16417/18100 searches=1/=1` |
+| `iconBrowser.searchPerKey` | repaint | ok | `ms=11.924/32 bytes=1791252/1970000 searches=4/=4` |
+| `options.tabBuild` | transition | ok | `ms=4.803/32 bytes=4095755/4510000 widgets=428/=428` |
+| `options.tabBuildKeep` | transition | ok | `ms=4.408/32 bytes=4287360/4700000 widgets=428/=428` |
+| `options.tabReshow` | transition | ok | `ms=0.884/32 bytes=100640/111000 widgets=0/=0` |
+| `options.sweepShown` | repaint | ok | `ms=8.212/32 bytes=4815808/5300000 widgets=428/=428` |
+| `options.sweepHidden` | repaint | ok | `ms=0.022/32 bytes=0/2000 widgets=0/=0` |
+| `options.tabFirstFold` | transition | ok | `ms=1.341/32 bytes=465712/512000 widgets=46/=46` |
+| `options.tabFirstSteps` | step | ok | `ms=5.017/10 bytes=3569568/3930000 steps=2 widgets=382/=382` |
+| `options.profileSwitch` | repaint | ok | `ms=1.110/32 bytes=103864/115000 widgets=0/=0` |
+| `options.railBack` | transition | ok | `ms=1.008/32 bytes=99664/110000 widgets=0/=0` |
+| `skin.repaintAll` | repaint | ok | `ms=19.647/32 bytes=2160148/2380000 prims=372/=372` |
+| `skin.repaintShown` | repaint | ok | `ms=7.421/32 bytes=2048772/2240000 prims=75/=75` |
+| `skin.repaintAgain` | repaint | ok | `ms=6.384/32 bytes=224564/248000 prims=75/=75` |
+| `skin.showPending` | transition | ok | `ms=2.079/32 bytes=176260/194000 prims=27/=27` |
+| `feed.previewRepaint` | repaint | ok | `ms=0.209/32 bytes=5776/6400` |
+| `fdbSearch.npcsFirst` | repaint | ok | `ms=7.139/32 bytes=547328/602000 rows=50/=50 finds=20002/=20002` |
+| `fdbSearch.npcsTyping` | repaint | ok | `ms=3.409/32 bytes=547344/602000 rows=50/=50 finds=20002/=20002` |
+| `fdbSearch.itemsFirst` | repaint | ok | `ms=5.327/32 bytes=678256/746000 rows=50/=50 finds=40002/=40002` |
+| `fdbSearch.itemsTyping` | repaint | ok | `ms=4.110/32 bytes=285120/314000 rows=50/=50 finds=23279/=23279` |
+| `fdbSources.whole` | frame | ok | `ms=1.143/32 bytes=64360/70800 rows=300/=300` |
+| `fdbSources.oneKind` | frame | ok | `ms=0.185/32 bytes=26360/29000 rows=150/=150` |
+| `fdbSources.counts` | frame | ok | `ms=0.056/32 bytes=384/430 rows=0/=0` |
+| `recipes.rows` | step | ok | `ms=4.633/10 bytes=2354632/2600000 rows=2494/=2494` |
+| `recipes.rows2x` | frame | ok | `ms=8.661/32 bytes=4719608/5200000 rows=5000/=5000` |
+| `recipes.indexOneGo` | frame | ok | `ms=16.237/32 bytes=6015688/6620000 rows=5000/=5000` |
+| `recipes.indexStep` | step | ok | `ms=5.184/10 bytes=6016840/6620000 rows=5000/=5000 steps=3/8` |
+| `export.start` | frame | ok | `ms=1.129/32 bytes=6985/7700 rows=0/=0 calls=0/=0` |
+| `export.csvStep` | step | ok | `ms=5.368/10 bytes=37862565/41700000 rows=20000/=20000 steps=72/160` |
+| `export.textStep` | step | ok | `ms=5.319/10 bytes=30057400/33100000 rows=20000/=20000 steps=87/180` |
+| `virtualList.open` | open | ok | `ms=5.955/100 bytes=119072/131000 rows=20/=20 binds=20/=20 frames=23/=23` |
+| `virtualList.scroll` | repaint | ok | `ms=0.048/32 bytes=1056/1170 rows=0/=0 binds=20/=20 frames=0/=0` |
+| `virtualList.resize` | transition | ok | `ms=0.569/32 bytes=102208/112500 rows=20/=20 binds=40/=40 frames=20/=20` |
+| `reorderPool.open` | open | ok | `ms=14.896/100 bytes=2416472/2660000 rows=25/=25 binds=25/=25 frames=76/=76` |
+| `reorderPool.repaint` | repaint | ok | `ms=0.162/32 bytes=3848/4250 rows=0/=0 binds=25/=25 frames=0/=0` |
+| `reorderPool.move` | repaint | ok | `ms=0.165/32 bytes=5032/5550 rows=0/=0 binds=25/=25 frames=0/=0` |
+| `virtualBand.open` | open | ok | `ms=3.660/100 bytes=513264/565000 rows=22/=22 binds=22/=22 frames=22/=22 measures=1/=1` |
+| `virtualBand.scroll` | repaint | ok | `ms=0.170/32 bytes=8640/9500 rows=0/=0 binds=36/=36 frames=0/=0 measures=0/=0` |
+| `virtualBand.refresh` | repaint | ok | `ms=2.781/32 bytes=5976/6600 rows=0/=0 binds=22/=22 frames=0/=0 measures=1/=1` |
+| `options.fontShow` | transition | ok | `ms=0.055/32 bytes=4104/4600 faces=0/=0` |
+| `options.fontPreload` | step | ok | `ms=5.068/10 bytes=32480/36000 steps=6/9 faces=60/=60` |
+| `skinPicker.firstOpen` | open | ok | `ms=6.253/100 bytes=364081/400000 faces=1/=1 frames=14/=14` |
+| `skinPicker.warm` | step | ok | `ms=5.027/10 bytes=180668/199000 steps=2/3 faces=8/=8 frames=0` |
+| `skinPicker.listOpen` | transition | ok | `ms=1.363/32 bytes=154398/172000 faces=0/=0 frames=9/=9` |
+| `skinPicker.reopen` | open | ok | `ms=1.251/100 bytes=64706/71500 faces=0/=0 frames=0/=0` |
+| `debuglog.reportLong` | frame | ok | `ms=0.831/32 bytes=98216/108000 rows=394 lines=1/=1` |
+| `debuglog.reportFill` | step | ok | `ms=3.123/10 bytes=113208/125000 steps=8/8 lines=393/=393` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261220-113806`](20261220-113806/) — **this run's measurement, not its diff.** Max CCN **15** across 22254
-functions, **0** of them warned on; 16 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261222-041223`](20261222-041223/) — **this run's measurement, not its diff.** Max CCN **15** across 23199
+functions, **0** of them warned on; 19 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -387,9 +410,9 @@ None.
 | 1000–1500 (on notice) | `LibKa0s/Skin.lua` | 1199 | **Tracked as `FX-LK-SIZE`, the `automated-tests-§4` register row of `CLAUDE.md` § *Documented deviations* (re-ruled 2026-12-08); that row names the file and defers its seam and trigger to this cell.** Re-ruled 2026-12-08 (`LKA-2` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): its 1100-line trigger fired on 2026-11-08 (b1702bb9, W1-LK-01, 1098 -> 1121, minor 18's per-client default skin) and that change neither peeled nor re-ruled. Measured 1121, under the 1300 the ruling set for a peel, so it is re-ruled rather than peeled. The owner-token block peeled to `LibKa0s/SkinOwnerTokens.lua` at minor 11. Seam now: the frame registry and the repaint, to a secondary paired on the Skin shell. **Re-check trigger: 1200 lines.** 1144 -> 1199 at minor 20 (v1.137.0, `PL-LK-X3` of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`): the deferred repaint (`waits`, `replayAll`, the `OnShow` hook, `lib.__paintOnShow`) and the public `Skin:PaintPending`, which sit in the seam the cell already names. One line under the trigger, so it has not fired (re-read 2026-12-20, `PL-LK-REL2`); the next change that adds a line to this file peels the frame registry and the repaint first. 1199 -> 1199 with `PL-LK-R2` of the same bundle: the deferred repaint's watcher became a library-owned child frame in place of the `OnShow` hook, written in the lines the hook held (no line added), so the trigger has not fired (re-read 2026-12-20, `PL-LK-R2`); the standing note holds. |
 | 1000–1500 (on notice) | `LibKa0s/SkinPaint.lua` | 1048 | **Tracked as `FX-LK-SIZE`, the `automated-tests-§4` register row of `CLAUDE.md` § *Documented deviations* (re-ruled 2026-12-08); that row names the file and defers its seam and trigger to this cell.** The next-minor trigger fired at minors 14, 15 and 16, and the peel waits, ruled in that row (2026-11-01). Seam: the window block, to `LibKa0s/SkinPaintExtras.lua`. **Re-check trigger: 1050 lines, or the next SkinPaint minor that adds a function, and that change peels first.** |
 | 1000–1500 (on notice) | `LibKa0s/WaypointArrow.lua` | 1320 | **Accepted 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): the arrow, its text, position and menu, one consumer-facing widget; a peel is a release.** New to the band at minor 2 (2026-11-14, Skill Master round 9): 778 -> 1204 with the text, position and menu, 1253 with the review's fixes, 1273 at minor 3 (2026-11-20), which fired the old trigger's minor half. Seam: the right-click menu section (`word` through `lib.__mouseUp`) or the font section (`skinFacade` through `applyFont`), to a secondary paired on the WaypointArrow shell. Both halves fired 2026-12-09 at minor 4 (`LG-11` of Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`: the sample's TestStrip, a `sampleStrip` builder and `SampleStrip()`, 1273 -> 1307) and are **re-ruled 2026-12-09**: the strip is the sample's lifecycle (shown by `ShowSample`, hidden by `HideSample`, `Suspend` and the take-down), which reads the sample and frame state those methods own, so it sits beside them rather than on either seam, and a peel is a release of its own. Seam unchanged. **Re-check trigger: 1350 lines, or the next WaypointArrow minor that adds a function.** |
+| 1000–1500 (on notice) | `testkit/vendor_sync.lua` | 1163 | **Accepted 2026-12-22 (`IR-LK-REV` of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`): the kit's vendor-sync gate, shipped byte-identical as `tests/_kit/vendor_sync.lua`, so this row rules both copies.** New to the band at kit revision 80 (v1.138.0, unreleased, `IR-LK-153`, LibKa0s#153): 917 -> 1145 with the Forever declaration (`parseForeverLine` through `tocForeverProblems`), and no band row was written in that change; this is its first ruling. Seam: the declarations, icons, sounds and Forever (`cappedList` through `tocForeverProblems`), to a kit file of their own that this one loads, a kit revision with its re-vendor. **Re-check trigger: 1250 lines, or the next declaration added.** 1145 -> 1163, still kit revision 81 (unreleased), with `IR-LK-REL` of the same bundle: `tocForeverProblems` split under CCN 15 for the release run (`foreverNorm`, `foreverEntries`, `foreverTocProblem`, no change in behavior); no declaration added and under 1250, so the trigger has not fired (re-read 2026-12-22, `IR-LK-REL`). |
 | 1000–1500 (on notice) | `tests/perf.lua` | 1287 | **Accepted 2026-12-20 (`PL-LK-REL2` of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`): the suite, not the payload, so the 1500-line cap's band reads it as a file to watch rather than a release to cut.** New to the band in v1.137.0: the creature-index scenarios of `PL-LK-147` grew with a frame-budget check per M2b item (`PL-LK-X1` to `PL-LK-X13`: the icon browser, kept tabs, the sweeps, the skin repaint, the feed preview, the name searches, the virtual list, the font preload, the skin picker and the stepped report), 29 checks beside the 10 scenarios. Seam: one file per surface (`tests/perf_<surface>.lua`), each returning its checks to the runner, which keeps the fixture and the table print. **Re-check trigger: 1200 lines, or the next surface's checks, which go in a file of their own.** 1094 -> 1109 with `PL-LK-R2` of the same bundle: the skin surface's checks gain `skin.repaintAgain` and the watcher firing in `skin.showPending`, and `skin.repaintShown`'s ceiling is re-baselined for the watchers its first change makes; no new surface and under 1200, so the trigger has not fired (re-read 2026-12-20). 1109 -> 1435 in v1.138.0 (unreleased, Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`): `IR-LK-156` (`itemNamesStep`), `IR-LK-157` (`fdbSources.*`), `IR-LK-158` (`recipes.*`), `IR-LK-159` (`export.*`) and `IR-LK-160` (the kept bodies and the stepped first visit) put their checks here, and only `IR-LK-161` and `IR-LK-162` went to a file of their own (`tests/perf_widgets.lua`), which fired both halves of the trigger and was not acted on. **Acted on 2026-12-22 (`IR-LK-REV` of the same bundle): peeled and re-ruled.** The two surfaces that read nothing of this file's own fixture peeled to files of their own, the Recipes index build to `tests/perf_recipes.lua` and the export job to `tests/perf_export.lua` (figures and ceilings as they were but `export.start`'s, re-based with its reason), 1435 -> 1287. The rest stay: `itemNamesStep` and `fdbSources.*` read the large ForeverDB fixture and its `fail`, and the kept-body checks read `optionsBench`, which a move would have to hand across. Seam unchanged (one file per surface). **Re-check trigger: 1350 lines, or the next surface's checks written here rather than in a file of their own.** |
 | 1000–1500 (on notice) | `tests/test_kit_vendor_sync.lua` | 1034 | **Accepted 2026-12-22 (`IR-LK-REV` of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`): a suite, not the payload.** New to the band in v1.138.0 (unreleased): 792 -> 1034 with kit revision 80's Forever declaration cases (`IR-LK-153`, LibKa0s#153), and no band row was written in that change; this is its first ruling. Seam: one suite per declaration, the sound subset (`the sound declaration` and `the sound subset` sections) to `tests/test_kit_vendor_sync_sounds.lua`, registered beside this one (a suite peel is not a release). **Re-check trigger: 1150 lines, or the next kit revision that adds a declaration's cases here.** |
-| 1000–1500 (on notice) | `testkit/vendor_sync.lua` | 1145 | **Accepted 2026-12-22 (`IR-LK-REV` of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`): the kit's vendor-sync gate, shipped byte-identical as `tests/_kit/vendor_sync.lua`, so this row rules both copies.** New to the band at kit revision 80 (v1.138.0, unreleased, `IR-LK-153`, LibKa0s#153): 917 -> 1145 with the Forever declaration (`parseForeverLine` through `tocForeverProblems`), and no band row was written in that change; this is its first ruling. Seam: the declarations, icons, sounds and Forever (`cappedList` through `tocForeverProblems`), to a kit file of their own that this one loads, a kit revision with its re-vendor. **Re-check trigger: 1250 lines, or the next declaration added.** |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN
