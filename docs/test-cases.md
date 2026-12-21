@@ -7260,7 +7260,7 @@ Total.
 - layer mock: UIParent carries the recorder too
 - layer mock: restore() puts CreateFrame back, and later frames are plain
 
-### test_mock_paint.lua (16)
+### test_mock_paint.lua (19)
 
 - paint mock: CreateTexture and CreateFontString answer distinct regions the frame owns
 - paint mock: texture paint calls are recorded and answered back
@@ -7278,6 +7278,9 @@ Total.
 - paint mock: composes with the layer recorder in either order
 - paint mock: a StatusBar records its fill texture and color, and answers them back
 - paint mock: only a StatusBar answers the StatusBar family
+- paint mock: CreateMaskTexture answers a MaskTexture region the frame owns (revision 79)
+- paint mock: a texture adds and removes mask textures, and the survey names them (revision 79)
+- paint mock: restore() puts back CreateMaskTexture on a frame decorated in place (revision 79)
 
 ### test_mock_screen.lua (4)
 
@@ -7392,7 +7395,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 78
+- the kit is revision 79
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -8096,7 +8099,7 @@ Total.
 | test_mock_lines.lua | 5 |
 | test_mock_bindings.lua | 17 |
 | test_mock_layers.lua | 7 |
-| test_mock_paint.lua | 16 |
+| test_mock_paint.lua | 19 |
 | test_mock_screen.lua | 4 |
 | test_mock_foreverdb.lua | 9 |
 | test_surface_parity.lua | 7 |
@@ -8126,4 +8129,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6772** |
+| **Total** | **6775** |

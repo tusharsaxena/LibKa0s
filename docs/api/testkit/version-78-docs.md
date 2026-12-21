@@ -10,9 +10,9 @@
 | Version | **78** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.137.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 77](version-77-docs.md) — the ForeverDB fake's comments called `vendx`'s `s` a stock and `vp`'s second field a sighting count, where ForeverDB means the purchase stack, the misreading LibKa0s-ForeverDB-1.0's `vendorInfo` shipped with until version 8.1 |
-| Superseded by | — |
+| Superseded by | [version 79](version-79-docs.md) — the paint recorder models mask textures (`CreateMaskTexture`, `AddMaskTexture`, `RemoveMaskTexture`; LibKa0s#143) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `78` |
 
@@ -113,3 +113,11 @@ ForeverDB itself moves the load to LibKa0s-ForeverDB-1.0 or records it in
 `tests/foreverdb_loads_allow.lua`. `perf_budget.lua` is opt-in: an addon's `tests/perf.lua` adopts it
 in the rollout (a scenario per window). No member or `NEEDS_*` floor moves. A suite of the addon's own that reads a hidden frame's paint right after a skin
 change fires its `OnShow` first or calls `Skin:PaintPending(owner)` (Skin minor 20).
+
+## Moving to revision 79
+
+Copy the whole folder again. Revision 79 changes one file, `mock_paint.lua`: a recorded frame answers
+`CreateMaskTexture`, and a recorded Texture `AddMaskTexture`, `RemoveMaskTexture`,
+`GetNumMaskTextures` and `GetMaskTexture` (LibKa0s#143 item 3). Where those calls raised before
+("a region has no AddMaskTexture"), they now record. A suite pinning `KIT_VERSION` at 78 re-pins it at
+79; nothing else moves. See [version 79](version-79-docs.md).
