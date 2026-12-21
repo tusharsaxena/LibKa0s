@@ -152,10 +152,11 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-WaypointArrow-1.0",
-    files = { "WaypointArrow", "WaypointArrowSettings" },
+    files = { "WaypointArrow", "WaypointArrowSettings", "WaypointArrowProvider" },
     primary = "WaypointArrow",
     paired = {
       { file = "WaypointArrowSettings", minorField = "__settingsMinor", probeField = "__settingsShellMinor" },
+      { file = "WaypointArrowProvider", minorField = "__providerMinor", probeField = "__providerShellMinor" },
     },
   },
   {

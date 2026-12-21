@@ -142,6 +142,13 @@ files["LibKa0s/SkinEUI.lua"] = {
   read_globals = { "EllesmereUI", "EllesmereUIDB" },
 }
 
+-- TomTom's global (WaypointArrowProvider.lua, IR-LK-141, LibKa0s#141): read at call time only after
+-- C_AddOns says the TomTom folder is loaded, guarded for a table with an AddWaypoint, and called
+-- under pcall. Scoped to the one file, so no other payload file may reach for it unchallenged.
+files["LibKa0s/WaypointArrowProvider.lua"] = {
+  read_globals = { "TomTom" },
+}
+
 -- The fade's headless switch (WidgetsFade.lua, LK-FADE): the test kit's mock sets it to "instant";
 -- the client never defines it, so the fade runs live there. Scoped to the one file that reads it.
 files["LibKa0s/WidgetsFade.lua"] = {

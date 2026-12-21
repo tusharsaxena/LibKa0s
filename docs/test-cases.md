@@ -2084,6 +2084,34 @@ Total.
 - arrow strip: Suspend hides the strip, and a later sample shows it again
 - arrow strip: no Widgets major is no strip and no error; ShowSample still answers true
 
+### test_waypoint_arrow_provider.lua (25)
+
+- provider: the file is on the major at minor 1, paired on the arrow's minor
+- provider: the shared list is auto, tomtom, arrow, chat with auto the default
+- provider: TomTomLoaded asks for the TomTom folder by name and wants its AddWaypoint
+- provider: another addon answering TomTom's API without the folder is not TomTom
+- provider: the folder loaded with no usable global is not TomTom
+- provider: TomTomLoaded is false with no C_AddOns reader, or one that raises
+- provider: AddTomTomWaypoint hands TomTom the map point, the title and the source
+- provider: AddTomTomWaypoint reads label when there is no title, and passes the three flags
+- provider: AddTomTomWaypoint is false without TomTom, without a plain point, or when TomTom raises
+- provider: Resolve over every choice and every (TomTom, arrow) pair
+- provider: Resolve reads an unknown or missing choice as auto, and only true as present
+- provider: ProviderValues names the four choices in order, the arrow's word the host's
+- provider: ProviderValues keeps a host's subset in the shared order
+- provider: ProviderLabel names a provider, Resolve's answers and auto alike
+- provider: ProviderRow is one path row on the host's path with the four choices
+- provider: ProviderRow takes a host's default and subset, and no path is no row
+- provider: SetLine is the shared chat line, the point in map percent
+- provider: SetLine reads the zone from the map, else Map N, and the label when there is no title
+- provider: SetLine takes the host's own format, and a broken one falls back to the shared
+- provider: SetLine is nil without a plain map point or a provider's name
+- provider: MigrateProvider maps Item Search's saved auto / tomtom / arrow one to one
+- provider: MigrateProvider maps Trade Craft's saved tomtom / arrow / chat one to one
+- provider: MigrateProvider folds Character Ledger's provider and method into one value
+- provider: MigrateProvider takes a host's own map table or function, and checks its answer
+- provider: the named maps are published for the three addons
+
 ### test_charts.lua (15)
 
 - charts: the major loads and reports its two files
@@ -7913,6 +7941,7 @@ Total.
 | test_waypoint_arrow_position.lua | 11 |
 | test_waypoint_arrow_menu.lua | 14 |
 | test_waypoint_arrow_sample_strip.lua | 9 |
+| test_waypoint_arrow_provider.lua | 25 |
 | test_charts.lua | 15 |
 | test_charts_draw.lua | 15 |
 | test_charts_host.lua | 15 |
@@ -8165,4 +8194,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6803** |
+| **Total** | **6828** |

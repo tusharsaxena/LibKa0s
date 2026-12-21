@@ -82,6 +82,7 @@ function F.env(before)
   Loader.load("LibKa0s/Core.lua", nil, m)
   Loader.load("LibKa0s/WaypointArrow.lua", nil, m)
   Loader.load("LibKa0s/WaypointArrowSettings.lua", nil, m)
+  Loader.load("LibKa0s/WaypointArrowProvider.lua", nil, m)
   return m, m.LibStub(F.MAJOR, true)
 end
 

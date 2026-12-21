@@ -45,6 +45,7 @@
 	<Script file="CalloutSettings.lua"/>
 	<Script file="WaypointArrow.lua"/>
 	<Script file="WaypointArrowSettings.lua"/>
+	<Script file="WaypointArrowProvider.lua"/>
 	<Script file="Charts.lua"/>
 	<Script file="ChartsRender.lua"/>
 	<Script file="Media.lua"/>
