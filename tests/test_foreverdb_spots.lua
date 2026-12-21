@@ -334,6 +334,41 @@ test("foreverdb spots: a dependency the client reports missing reads as base", f
   end)
 end)
 
+test("foreverdb spots: after a failed Full load FullStatus answers failed (LibKa0s#155)", function()
+  -- red under minor 8: FullStatus still answered "available" after LoadFull kept { false, reason }
+  with({ full = "loadfails" }, function(fake)
+    assertEqual(fdbLib.FullStatus(), "available", "nothing tried yet")
+    local ok, reason = fdbLib.LoadFull()
+    assertFalse(ok); assertEqual(reason, "CORRUPT")
+    assertEqual(fake.fullLoads, 1)
+    assertEqual(fdbLib.FullStatus(), "failed")
+    assertEqual(fdbLib.Status().full, "failed", "the diagnostics read it too")
+    assertEqual(fdbLib.Status().sources, "base")
+    ok, reason = fdbLib.LoadFull()
+    assertFalse(ok); assertEqual(reason, "CORRUPT", "LoadFull still answers its kept reason")
+    assertEqual(fake.fullLoads, 1, "and tries once a session")
+  end)
+  with({ full = "reshaped" }, function()
+    local ok, reason = fdbLib.LoadFull()
+    assertFalse(ok); assertEqual(reason, "reshaped")
+    assertEqual(fdbLib.FullStatus(), "failed", "a reshaped load is a failed one")
+  end)
+  with({ full = "loadfails" }, function()
+    local savedCombat = mocks.InCombatLockdown
+    mocks.InCombatLockdown = function() return true end
+    local ok, reason = fdbLib.LoadFull()
+    mocks.InCombatLockdown = savedCombat
+    assertFalse(ok); assertEqual(reason, "combat")
+    assertEqual(fdbLib.FullStatus(), "available", "a combat refusal is not kept, so not failed")
+  end)
+  with({ full = "present" }, function()
+    assertTrue(fdbLib.LoadFull())
+    assertEqual(fdbLib.FullStatus(), "loaded", "a load that worked reads loaded")
+    fdbLib.__reset()
+    assertEqual(fdbLib.FullStatus(), "loaded", "__reset forgets the kept answer, not the client's state")
+  end)
+end)
+
 --- Run `fn` with the mock's heap reading and clock under the case's control: `ctl.heap` (KB) is
 --- what collectgarbage("count") answers, and `mocks.__profileMs` what debugprofilestop answers.
 local function measured(fn)

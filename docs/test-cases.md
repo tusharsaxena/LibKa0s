@@ -768,7 +768,7 @@ Total.
 
 ### test_foreverdb.lua (35)
 
-- foreverdb: registers minor 8 with exactly its public members
+- foreverdb: registers minor 9 with exactly its public members
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
 - foreverdb: loading the library loads nothing; the first lookup is the load
@@ -841,7 +841,7 @@ Total.
 - foreverdb lookups: ItemVendors never reads drop, odrop, idrop or world
 - foreverdb lookups: ItemVendors answers a fresh table each call
 
-### test_foreverdb_spots.lua (21)
+### test_foreverdb_spots.lua (22)
 
 - foreverdb spots: WorldToMap converts by the region's max edges, per zone
 - foreverdb spots: in the overlap, the zone whose polygon holds the point wins over the smaller one
@@ -859,6 +859,7 @@ Total.
 - foreverdb spots: VendorPrice takes the lowest across vendx and vp, the first vendor on a tie
 - foreverdb spots: FullStatus reads the client's state and never loads anything
 - foreverdb spots: a dependency the client reports missing reads as base
+- foreverdb spots: after a failed Full load FullStatus answers failed (LibKa0s#155)
 - foreverdb spots: LoadFull refuses in combat without caching, then loads once and measures it
 - foreverdb spots: LoadFull without debugprofilestop keeps the KB alone
 - foreverdb spots: LoadFull's refusals and failures
@@ -938,9 +939,9 @@ Total.
 - foreverdb npc rows: QuestInfo reads the quest, its qx objectives and its qrw rewards
 - foreverdb npc rows: QuestInfo names creature and object objectives and skips bad entries
 
-### test_foreverdb_load.lua (24)
+### test_foreverdb_load.lua (33)
 
-- foreverdb load: ForeverDBLoad is minor 1, paired on the shell's minor, and loads nothing itself
+- foreverdb load: ForeverDBLoad is minor 2, paired on the shell's minor, and loads nothing itself
 - foreverdb load: file load arms no timer and loads nothing; its frame hears only the world
 - foreverdb load: without the load file the shell's members are unchanged
 - foreverdb load: ScheduleLoad and RequestLoad refuse a descriptor with no host or a bad moment
@@ -957,6 +958,15 @@ Total.
 - foreverdb load: RequestLoad loads on the next safe frame and answers a frame after the load
 - foreverdb load: RequestLoad in combat waits for combat's end
 - foreverdb load: a raising callback costs neither the load nor the other callbacks
+- foreverdb load: WithdrawLoad refuses a host that is not a name
+- foreverdb load: the one host withdrawing its ask cancels the armed load
+- foreverdb load: an ask with no onDone is withdrawn too, keyed by its host
+- foreverdb load: another host's waiter keeps the load, and only it is told
+- foreverdb load: an idle wish keeps the armed load after the last waiter withdraws
+- foreverdb load: a host with no pending ask withdraws nothing
+- foreverdb load: a withdrawn ask waiting for combat's end never loads
+- foreverdb load: withdrawing a Full ask cancels Full and leaves the base's own ask
+- foreverdb load: a Full request after a failed Full load is refused with failed
 - foreverdb load: off Forever, or with ForeverDB missing, nothing is armed
 - foreverdb load: Full through the same gate, the base in one frame and Full in a later one
 - foreverdb load: a base and a Full asked in one frame still load in two frames
@@ -7916,12 +7926,12 @@ Total.
 | test_item.lua | 23 |
 | test_foreverdb.lua | 35 |
 | test_foreverdb_lookups.lua | 34 |
-| test_foreverdb_spots.lua | 21 |
+| test_foreverdb_spots.lua | 22 |
 | test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_creatures_step.lua | 13 |
 | test_foreverdb_search_topk.lua | 6 |
 | test_foreverdb_npc_rows.lua | 14 |
-| test_foreverdb_load.lua | 24 |
+| test_foreverdb_load.lua | 33 |
 | test_fdb_large_fixture.lua | 7 |
 | test_recipes.lua | 11 |
 | test_forever_aggregate.lua | 5 |
@@ -8223,4 +8233,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6853** |
+| **Total** | **6863** |

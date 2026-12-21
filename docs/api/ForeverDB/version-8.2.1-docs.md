@@ -10,9 +10,9 @@
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **8**, `ForeverDBCreatures.lua` minor **2**, `ForeverDBLoad.lua` minor **1** (new) |
 | Shipped in | v1.137.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 7.1](./version-7.1-docs.md) (v1.136.0) — `ItemSources`' and `ItemVendors`' `vendorInfo` read `vendx`'s `s`, the purchase stack, as a stock limit, so a vendor that sells an item in stacks came back `limited` with its stack size as `stock` (LibKa0s#146) |
-| Superseded by | — |
+| Superseded by | [version 9.2.2](./version-9.2.2-docs.md) — `WithdrawLoad(host)` withdraws a host's pending asks, and `FullStatus()` answers `"failed"` after a failed Full load (LibKa0s#155) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor (absent, nothing is held or skipped) |
 | Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>` = `8.2.1` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 8, ForeverDBCreatures = 2, ForeverDBLoad = 1 }` |

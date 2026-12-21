@@ -32,7 +32,8 @@
 -- 5 to 7 took `vendx`'s `s`, the purchase stack, for a stock limit. Minor 8 also (LibKa0s#150) measures
 -- the base load as LoadFull measures Full's, raises LibKa0s-Stepper-1.0's frame skip after either
 -- load, and publishes both costs to ForeverDBLoad.lua, the load scheduler, a secondary file on this
--- major: when the load happens is that file's, how it happens stays here.
+-- major: when the load happens is that file's, how it happens stays here. Minor 9 (LibKa0s#155):
+-- FullStatus() answers "failed" once LoadFull() kept a failed load, where it answered "available".
 --
 -- ForeverDB is an OPTIONAL runtime dependency. A host lists it in `## OptionalDeps` (and MAY list it
 -- under `.pkgmeta`'s `optional-dependencies`), never in `## Dependencies`: no player needs it
@@ -74,7 +75,7 @@ local core = LibStub and LibStub("LibKa0s-Core-1.0", true)
 local NEEDS_CORE = 1
 if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary; module absent
 
-local MAJOR, MINOR = "LibKa0s-ForeverDB-1.0", 8
+local MAJOR, MINOR = "LibKa0s-ForeverDB-1.0", 9
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -1273,13 +1274,16 @@ end
 --- global is a table), `"available"` (installed and loadable), `"missing"`, `"disabled"`,
 --- `"client"` (not WoW Forever) or `"base"` (the base ForeverDB is not available: not installed,
 --- a dependency the client reports missing or disabled, or an Available() that already answered
---- false). Never loads anything, never calls Available().
+--- false); from minor 9 `"failed"` once LoadFull() tried and kept a failure (the client's load
+--- reason, or `"reshaped"`; a combat refusal is never kept, so never "failed"). Never loads
+--- anything, never calls Available().
 ---
 --- @return string
 function lib.FullStatus()
   if not isForever() then return "client" end
   local A = addons()
   if loadedNow(A, FULL) and type(ForeverDBFull) == "table" then return "loaded" end
+  if fullCached and not fullCached[1] then return "failed" end
   local refusal = fullRefusal(A)
   if refusal == "missing" then return "missing" end
   if refusal == "base" or not exists(A) or (cached and not cached[1]) then return "base" end
