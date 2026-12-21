@@ -3487,6 +3487,24 @@ Total.
 - VirtualList: an owned list's bar is painted through the owner's ScrollBar
 - VirtualList: a raising bind costs its row alone, reaches the error handler, and the bar still syncs
 
+### test_widgets_virtual_band.lua (15)
+
+- VirtualBand: WidgetsVirtualBand is at minor 1, paired on the shell
+- VirtualBand: refuses a missing scroll, no kinds, a kind with no bind or no height
+- VirtualBand: 5,000 mixed entries lay out whole and paint only the band, a pool a kind
+- VirtualBand: with no viewport height every entry paints (a frame not laid out yet)
+- VirtualBand: a scroll inside the band paints nothing; past it, the new band from the pools
+- VirtualBand: a measured entry is painted where it sits, its height kept until Refresh
+- VirtualBand: a measured height that moved in a band draw lays the entries under it again
+- VirtualBand: a measured entry with no answer is read from its frame; Remeasure drops one
+- VirtualBand: a spacer takes its height and paints nothing
+- VirtualBand: the host's top, a height function, make, place, indent and hostOf
+- VirtualBand: the overscan as a function of the view (Character Ledger's half a view)
+- VirtualBand: a raising bind costs its own entry; the others paint
+- VirtualBand: frames go back to their pool hidden, release told; Release hides them all
+- VirtualBand: ScrollTo moves the least, IndexAt finds the entry at a pixel
+- VirtualBand: a taller view paints the band it shows; watch = false hooks nothing
+
 ### test_widgets_reorder_pool.lua (18)
 
 - ReorderPool: WidgetsReorderPool is at minor 1 and WidgetsReorder at 8, both paired on the shell
@@ -8151,6 +8169,7 @@ Total.
 | test_widgets_searchbox_debounce.lua | 12 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
+| test_widgets_virtual_band.lua | 15 |
 | test_widgets_reorder_pool.lua | 18 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
@@ -8355,4 +8374,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6961** |
+| **Total** | **6976** |

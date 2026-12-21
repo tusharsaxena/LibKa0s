@@ -1110,7 +1110,8 @@ do
 end
 
 -- ---------------------------------------------------------------------------------------------
--- LibKa0s-Widgets-1.0's lists: the virtual list (PL-LK-X6) and the pooled reorder list (IR-LK-161)
+-- LibKa0s-Widgets-1.0's lists: the virtual list (PL-LK-X6), the pooled reorder list (IR-LK-161) and
+-- the virtual band (IR-LK-162)
 -- ---------------------------------------------------------------------------------------------
 --
 -- In tests/perf_widgets.lua, which says what each measures, since IR-LK-161: the reorder pool's block

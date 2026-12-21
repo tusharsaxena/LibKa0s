@@ -2,7 +2,7 @@
 -- chunk with its budget table and its mocks: `dofile("tests/perf_widgets.lua")(IBB, mocks)`. Peeled out
 -- of tests/perf.lua at IR-LK-161 (Ka0sAddonsCommonTasks docs/2026-12-21-IS_REDESIGN_LK140, LibKa0s#161),
 -- when the pooled reorder list's block took that file past `layout-§1`'s 1500-line cap; the virtual
--- list's block moved unchanged. Not a suite: the runner never loads it, perf.lua does. What fails the run
+-- list's block moved unchanged; the virtual band's block joined at IR-LK-162 (LibKa0s#162). Not a suite: the runner never loads it, perf.lua does. What fails the run
 -- is perf.lua's header (BUDGET).
 
 return function(IBB, mocks)
@@ -148,6 +148,83 @@ do
   IBB:repaint("reorderPool.move", moveOnce, { iters = 5,
     setup = function() newParent(); build() end, counters = counters,
     exact = { rows = 0, binds = RP_COUNT, frames = 0 }, ceilings = { bytes = RP_CEILINGS.move } })
+  mocks.CreateFrame = create
+end
+
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Widgets-1.0's virtual band (IR-LK-162, LibKa0s#162)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines, over VB_COUNT invented entries in a VB_HEIGHT px viewport of
+-- the host's own scroll frame: a header (VB_HEAD px) every tenth entry, rows (VB_ROW px) between, and
+-- one open detail card (measured: its bind answers VB_CARD px) under the first row, Drop Watcher's
+-- table at a long feed; a host's binds set one text an entry:
+--   virtualBand.open     the band built and SetItems' first pass (an `open`, 50 ms): every entry laid
+--                        out, `rows` the frames made (the band's, the card's), `binds` the entries
+--                        painted, `frames` CreateFrame's calls, the same; `measures` the card, once.
+--   virtualBand.scroll   a scroll of twenty ten-entry periods from the middle of the list (a
+--                        `repaint`, 16 ms): the hooked OnVerticalScroll draws the new band from the
+--                        pools, no frame made, no layout.
+--   virtualBand.refresh  Refresh(), the host's repaint after its data changed (a `repaint`): the
+--                        whole layout again and the band painted, the card measured afresh, no frame.
+-- Measured at IR-LK-162 (2026-12-22, one machine; bytes the same over three runs), and for the before
+-- figure the same entries painted whole, a frame an entry, as Drop Watcher's tables drew before its
+-- WindowSpan (scratch, not kept as a scenario: it is what no host should ship):
+--   every entry painted      5,001 frames, 5,023 binds  35.3-38.6 ms  26,082,488 bytes
+--   virtualBand.open            22 frames,    22 binds   4.5-5.8 ms     513,328 bytes
+--   virtualBand.scroll           0 frames,    36 binds   0.8-1.2 ms      11,264 bytes
+--   virtualBand.refresh          0 frames,    22 binds   2.9-3.4 ms       6,552 bytes
+-- The open and the refresh lay all 5,001 entries out (arithmetic, about 0.5 microseconds an entry on
+-- the mock); the scroll lays nothing out and finds the band's first entry by a binary search. The byte
+-- ceilings are the after figures plus some 10%; the row, bind, measure and frame counts are exact.
+
+local VB_COUNT, VB_HEIGHT, VB_HEAD, VB_ROW, VB_CARD = 5000, 400, 24, 18, 140
+local VB_PERIOD = VB_HEAD + 9 * VB_ROW   -- one header and its nine rows, px
+local VB_CEILINGS = { open = 565000, scroll = 12400, refresh = 7200 }
+
+do
+  local W = mocks.LibStub("LibKa0s-Widgets-1.0")
+  local vb, scroll, items
+  local made, create = 0, mocks.CreateFrame
+  mocks.CreateFrame = function(...) made = made + 1; return create(...) end
+  local function newScroll()
+    scroll = create("ScrollFrame", nil, mocks.UIParent)
+    scroll:__setGeom(300, VB_HEIGHT)
+    local child = create("Frame", nil, scroll)
+    local offset = 0
+    rawset(scroll, "GetScrollChild", function() return child end)
+    rawset(scroll, "GetVerticalScroll", function() return offset end)
+    rawset(scroll, "SetVerticalScroll", function(self, v) offset = v; self:__fire("OnVerticalScroll", v) end)
+    vb = nil
+    items = {}
+    for i = 1, VB_COUNT do items[i] = { kind = (i % 10 == 1) and "header" or "row", id = i } end
+    table.insert(items, 3, { kind = "card", id = "card" })
+  end
+  local text = function(f) f.label = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight") end
+  local function build()
+    vb = W.VirtualBand(scroll, { kinds = {
+      header = { height = VB_HEAD, create = text, bind = function(f, item) f.label:SetText(item.id) end },
+      row = { height = VB_ROW, create = text, bind = function(f, item) f.label:SetText(item.id) end },
+      card = { measured = true, create = text, bind = function(f) f.label:SetText("card"); return VB_CARD end },
+    } })
+    vb:SetItems(items)
+  end
+  local counters = {
+    rows = function() return vb and vb.built or 0 end,
+    binds = function() return vb and vb.binds or 0 end,
+    measures = function() return vb and vb.measures or 0 end,
+    frames = function() return made end,
+  }
+  local MID = VB_PERIOD * 200
+  IBB:open("virtualBand.open", build, { iters = 5, setup = newScroll, counters = counters,
+    exact = { rows = 22, binds = 22, measures = 1, frames = 22 }, ceilings = { bytes = VB_CEILINGS.open } })
+  IBB:repaint("virtualBand.scroll", function() scroll:SetVerticalScroll(MID + VB_PERIOD * 20) end, { iters = 5,
+    setup = function() newScroll(); build(); scroll:SetVerticalScroll(MID) end, counters = counters,
+    exact = { rows = 0, binds = 36, measures = 0, frames = 0 }, ceilings = { bytes = VB_CEILINGS.scroll } })
+  IBB:repaint("virtualBand.refresh", function() vb:Refresh() end, { iters = 5,
+    setup = function() newScroll(); build() end, counters = counters,
+    exact = { rows = 0, binds = 22, measures = 1, frames = 0 }, ceilings = { bytes = VB_CEILINGS.refresh } })
   mocks.CreateFrame = create
 end
 
