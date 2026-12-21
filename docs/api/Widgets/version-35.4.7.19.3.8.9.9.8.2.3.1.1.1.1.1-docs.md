@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **35** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **9** · `WidgetsCopyWindow.lua` **9** · `WidgetsHeader.lua` **8** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **1** · `WidgetsLoading.lua` **1** · `WidgetsVirtualList.lua` **1** |
 | Shipped in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 35.4.7.19.3.8.9.9.7.2.3.1.1.1.1.1](./version-35.4.7.19.3.8.9.9.7.2.3.1.1.1.1.1-docs.md) (v1.138.0, unreleased) — the fold's mode word took no room after a title the Skin lays |
-| Superseded by | — |
+| Superseded by | [version 35.4.8.19.3.8.9.9.8.2.3.1.1.1.1.1.1](./version-35.4.8.19.3.8.9.9.8.2.3.1.1.1.1.1.1-docs.md) (v1.138.0, unreleased) — the pooled reorder list (`WidgetsReorderPool` 1) and `IsDragging()` on both reorder lists (`WidgetsReorder` 8) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); a locked grip needs Core minor 22 (`isLocked`), resolved through the grip itself; the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 35, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 9, WidgetsCopyWindow = 9, WidgetsHeader = 8, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 1, WidgetsLoading = 1, WidgetsVirtualList = 1 }` |
 
@@ -2990,3 +2990,7 @@ visual fidelity as unverified.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws `CopyWindow` its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to version 35.4.8.19.3.8.9.9.8.2.3.1.1.1.1.1.1
+
+**Take it; nothing to change.** `WidgetsReorder.lua` 8 adds `IsDragging()` to the `ReorderList` controller (`list.dragging` stays, now an internal alias) and publishes the drag for the new `WidgetsReorderPool.lua` 1, `ReorderPool(parent, opts)`, a reorder list that owns its rows. A suite pinning `WidgetsReorder` 7 re-pins it; to adopt the pool, follow that document's migration guide. See [version 35.4.8.19.3.8.9.9.8.2.3.1.1.1.1.1.1](./version-35.4.8.19.3.8.9.9.8.2.3.1.1.1.1.1.1-docs.md).

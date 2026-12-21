@@ -3487,6 +3487,27 @@ Total.
 - VirtualList: an owned list's bar is painted through the owner's ScrollBar
 - VirtualList: a raising bind costs its row alone, reaches the error handler, and the bar still syncs
 
+### test_widgets_reorder_pool.lua (18)
+
+- ReorderPool: WidgetsReorderPool is at minor 1 and WidgetsReorder at 8, both paired on the shell
+- ReorderList: IsDragging answers false, then true and the row while a drag is in flight, then false
+- ReorderList: Cancel ends a drag in flight, and IsDragging says so
+- ReorderPool: a row, a handle and a box per data row, each made once, bound in order
+- ReorderPool: a repaint binds every row again and makes no frame, handle or box
+- ReorderPool: a longer count grows the pool; a shorter one hides the spare rows and keeps them
+- ReorderPool: a count function is read on every Refresh
+- ReorderPool: rows sit a stride apart, rowHeight tall
+- ReorderPool: a drag reports where it landed, and IsDragging covers it
+- ReorderPool: a drag that lands where it started says nothing; a flat list clamps at its ends
+- ReorderPool: a boundary (a number or a function) keeps a drag inside its group
+- ReorderPool: onMove may rewrite the data and repaint the list in place
+- ReorderPool: a repaint during a drag ends it with no move
+- ReorderPool: hiding the list during a drag ends it; Cancel is safe and keeps the rows
+- ReorderPool: bind's spec hides a row's handle (draggable = false) and dims its box
+- ReorderPool: rowBox = false draws no box
+- ReorderPool: a raising bind costs its own row; the others still bind
+- ReorderPool: bind is required, and a stride must be a positive number
+
 ### test_widgets_teststrip.lua (21)
 
 - TestStrip: born hidden, unanchored and 18 tall, with its regions
@@ -3874,7 +3895,7 @@ Total.
 - reorder: ReorderList lives in WidgetsReorder.lua at minor 1, paired on the live shell
 - reorder: a payload without WidgetsReorder.lua loads whole, with no ReorderList
 
-### test_widgets_skin.lua (29)
+### test_widgets_skin.lua (30)
 
 - skin owner: Core.ApplySkin and MakeCloseButton without a registered owner are minor 12's
 - skin owner: Core.ApplySkin paints a registered owner's window from its skin and repaints it
@@ -3897,6 +3918,7 @@ Total.
 - skin owner: ReorderList without a registered owner is minor 1's, ghost included
 - skin owner: an owned ReorderList draws boxes, handle, line and ghost from the skin
 - skin owner: Ka0s Default draws the reorder list exactly as minor 1 did
+- skin owner: an owned ReorderPool paints its boxes and handles from the skin, again on Refresh
 - skin owner: a ReorderList is minor 1's while its owner ignores the settings panel
 - skin owner: a ReorderList with panel = false keeps the skin while the panel is ignored
 - skin owner: a ReorderList's handle tooltip takes gtip.value only while the list is skinned
@@ -8129,6 +8151,7 @@ Total.
 | test_widgets_searchbox_debounce.lua | 12 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
+| test_widgets_reorder_pool.lua | 18 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_footer.lua | 32 |
@@ -8148,7 +8171,7 @@ Total.
 | test_export_window.lua | 14 |
 | test_export_window_step.lua | 12 |
 | test_widgets_reorder.lua | 7 |
-| test_widgets_skin.lua | 29 |
+| test_widgets_skin.lua | 30 |
 | test_widgets_skin_scope.lua | 20 |
 | test_widgets_pixel_edges.lua | 15 |
 | test_debuglog.lua | 73 |
@@ -8332,4 +8355,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6942** |
+| **Total** | **6961** |
