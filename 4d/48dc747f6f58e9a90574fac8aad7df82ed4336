@@ -1,0 +1,41 @@
+IR-LK-REV review of feat/2026-12-21-is-redesign-lk140 (LibKa0s). Lenses: correctness, resource
+bounds and perf, test coverage, docs and band-table compliance (CLAUDE.md band rule). 12 findings,
+each verified adversarially; 12 confirmed (two describe one defect), 0 rejected.
+
+1. ForeverDBLoad.lua:462 WithdrawLoad cancels a base load the idle moment armed for a Full idle wish
+   (base "use", Full "idle"). CONFIRMED: reproduced (idle timer in combat, B asks and withdraws,
+   base canceled, Full never loads). FIX: idleWants(which): the armed/waiting via "idle", or for the
+   base wantsIdle(), else LoadMoment(true). Red case in test_foreverdb_load.
+2. WidgetsVirtualBand.lua:236 measured entries painted in layOut stay active and shown; pool grows
+   to the data. CONFIRMED (51 card frames for 51 cards). FIX: layOut takes the band; a measured entry
+   outside it is released to its pool once its height is read. Red case in test_widgets_virtual_band.
+3. ExportWindow.lua:456 stand-down freezes the build at "Preparing..." CONFIRMED (Stepper tick sets
+   "down" with no onDone). FIX: lifecycle no longer handed to the Stepper; buildStep reads the latch
+   and drops the build (job canceled, button restored); a Start while down writes at once as before.
+   Red case in test_export_window_step. Export 2.3 page updated.
+4. README.md:226 Core row lacks CoreIcon.lua, links 21.3; Feed/Options/IconBrowser links stale.
+   CONFIRMED. FIX: row, links, secondaries list and layout tree updated; every Current page now
+   linked.
+5. RESULTS.md:373 tests/perf.lua's fired trigger (1109 -> 1435, new surfaces inline) unacted.
+   CONFIRMED. FIX: Recipes and export peeled to tests/perf_recipes.lua and tests/perf_export.lua
+   (1435 -> 1287), cell re-ruled 2026-12-22, trigger 1350 lines or the next inline surface.
+6. testkit/vendor_sync.lua:1 (1145) in the band with no row. CONFIRMED. FIX: row added (rules both
+   kit copies). Also found unruled and added: LibKa0s/FeedRow.lua (999 -> 1012, IR-LK-ICON) and
+   tests/test_kit_vendor_sync.lua (792 -> 1034, IR-LK-153).
+7. RESULTS.md:379 OptionsIdList.lua recorded 1339, is 1344. CONFIRMED. FIX: restated, 6 lines left.
+8. docs/api/README.md:123 Core 22.3.1 below 22.3; Export 2.3 lacks "(unreleased)". CONFIRMED. FIX.
+9. OptionsTabbed.lua:301 kept bodies unbounded (keepKey/unit/profile ids). CONFIRMED (no cap, keys
+   never revisited stay kept). FIX: KEPT_MAX 24 per page, LRU via ctx.__keptOrder, oldest released;
+   within R17 (bodies still survive every switch). Red case in test_options_tabbed_switch; Options 43
+   page notes the bound.
+10. WidgetsVirtualBand.lua:235 same defect as 2. CONFIRMED, same fix.
+11. WidgetsVirtualBand.lua:163 releaseAll allocates frameAt each draw. CONFIRMED (11,264 B/scroll).
+    FIX: frameAt emptied in place via a shared release(); scroll 8,640 B, refresh 5,976 B; ceilings
+    tightened to 9,500 / 6,600 so a table per draw fails the run.
+12. tests/perf.lua:1098 export.start held bytes only. CONFIRMED. FIX: exact rows (job.info.rows) and
+    calls (column export/raw calls) at 0; start ceiling 7000 -> 7700 with its reason (the peel moved
+    the figure 6,345 -> 6,985, the same with or without the wrappers).
+
+Gate: lua tests/run.lua 6979 passed / 0 failed / 4 skipped on both kit profiles; luacheck 0/0 in
+563 files; tools/seeds 65 passed; tests/perf.lua exit 0, 50 checks 0 over. All four new cases
+shown red on the pre-fix code. No minor moved (every fix inside a minor this release already moves).
