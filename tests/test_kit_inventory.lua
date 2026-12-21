@@ -339,9 +339,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 79", function()
-  assertEqual(Kit.VERSION, 79, "v1.138.0 ships revision 79: the paint recorder models mask textures (LibKa0s#143)")
-  assertEqual(T.KIT_VERSION, 79, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 80", function()
+  assertEqual(Kit.VERSION, 80, "v1.138.0 ships revision 80: vendor_sync holds the payload and the TOC to `LibKa0s forever:` (LibKa0s#153)")
+  assertEqual(T.KIT_VERSION, 80, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────

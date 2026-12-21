@@ -192,7 +192,22 @@ modules and points you there. It does not restate them.
    `prune-icons.lua` run prunes it, and the vendor-sync gate (kit revision 55 and later) holds the copy to the
    line. A pack whose license makes attribution a condition is credited in the addon's README as
    its `CREDITS.md` states.
-2. Add `libs\LibKa0s\LibKa0s.xml` to the TOC's lib block, after Ace3.
+   **The third exception is the WoW Forever data** (`library-stack-§7`, *The Forever data opt-in*,
+   standard v2.137.0; LibKa0s#153), and the first of code: from v1.138.0 `ForeverDB.lua`,
+   `ForeverDBCreatures.lua`, `ForeverDBLoad.lua`, `Recipes.lua`, `RecipesForever.lua` and
+   `GatherNodes.lua` (about 0.4 MB of Lua, the recipe table most of it) load from a second
+   aggregate, `LibKa0sForever.xml`, which `LibKa0s.xml` does not list. An addon that reads
+   `LibKa0s-ForeverDB-1.0` or `LibKa0s-Recipes-1.0` puts `LibKa0s forever: yes.` on the line
+   directly under its sounds line (under its icons line where it has no sounds line), keeps the
+   files and lists `libs\LibKa0s\LibKa0sForever.xml` in its TOC on the line directly after
+   `libs\LibKa0s\LibKa0s.xml`. Every other addon writes `LibKa0s forever: no.` or nothing, since
+   **no line means no**: the same `prune-icons.lua` run deletes the aggregate and every file it
+   lists, and the TOC does not list it. The vendor-sync gate (kit revision 80) holds both the copy
+   and the root TOCs to the line; a Retail-only addon never declares `yes`. A test runner reads the
+   payload through the kit's `Loader.libKa0sFiles()`, which takes the second aggregate exactly
+   when it is there.
+2. Add `libs\LibKa0s\LibKa0s.xml` to the TOC's lib block, after Ace3 (and, under
+   `LibKa0s forever: yes.`, `libs\LibKa0s\LibKa0sForever.xml` on the next line).
 3. If you adopt Perf, declare `## SavedVariables: <Addon>PerfDB` in the TOC. That is the global name
    you'll pass as the descriptor's `sv`. Core and DebugLog persist nothing.
 
@@ -392,8 +407,9 @@ not released until its API document exists; see [`docs/api/README.md`](docs/api/
 then **re-vendor every consumer**. That last step is the one that gets forgotten. It has been
 forgotten once already, with both repos' suites green the whole time.
 
-Re-vendoring is **whole-folder**, never file by file, with two carve-outs: `media/icons/` and
-`media/sounds/` ship only the icons and voice packs the consumer declares (see *Installing* above). Every major except Core, Tooltip and TooltipBlock (Env, Compat, Role, Lifecycle, Stepper,
+Re-vendoring is **whole-folder**, never file by file, with three carve-outs: `media/icons/` and
+`media/sounds/` ship only the icons and voice packs the consumer declares, and the WoW Forever data
+files `LibKa0sForever.xml` lists ship only under `LibKa0s forever: yes.` (see *Installing* above). Every major except Core, Tooltip and TooltipBlock (Env, Compat, Role, Lifecycle, Stepper,
 Bus, Schema, Pool, Item, ForeverDB, Verdict, Glow, Toast, Feed, Callout, Charts, Media, Skin, Widgets, DebugLog, Slash, Launcher, Options, IconBrowser, Perf and Sim) resolves
 `LibKa0s-Core-1.0` before it calls `NewLibrary`, and returns outright if Core is missing or below the
 minor it needs. A consumer that copied a new `Perf.lua` over an old `Core.lua` gets no probe at all,
@@ -406,6 +422,9 @@ same way for their modules.
 ```
 LibKa0s/            -- the only folder that ships; vendor this into <Addon>/libs/LibKa0s/
   LibKa0s.xml        -- lib load list, referenced from the host addon's TOC lib block; Core first
+  LibKa0sForever.xml -- the WoW Forever data's load list (ForeverDB and Recipes, six files), listed in
+                        the TOC directly after LibKa0s.xml only by a `LibKa0s forever: yes.` addon
+                        and pruned from every other (LibKa0s#153)
   Core.lua           -- LibKa0s-Core-1.0, MINOR at the top of the file
   CorePixel.lua      -- pixel edges, shared by Widgets and the Skin major, and the public PixelSize, same module,
                         PIXEL_MINOR of its own
@@ -432,6 +451,7 @@ LibKa0s/            -- the only folder that ships; vendor this into <Addon>/libs
   RecipesForever.lua -- the WoW Forever recipe table, same module, DATA_MINOR of its own; GENERATED
                         by tools/seeds/recipes.py (Compat at load)
   GatherNodes.lua    -- the gathering nodes, same module, GATHER_MINOR of its own (Compat at load)
+                        -- these six load from LibKa0sForever.xml, not LibKa0s.xml (v1.138.0)
   Verdict.lua        -- LibKa0s-Verdict-1.0, MINOR at the top of the file; needs Core (Compat, Item
                         and Role at call time, each optional)
   VerdictConstants.lua -- the item, slot and quality numbers, same module, CONSTANTS_MINOR of its own
@@ -577,8 +597,10 @@ tools/seeds/classseeds.py -- the class lists' seed tool (docs/validate-seeds.md,
 tools/prune-icons.lua -- after the cp -r re-vendor, deletes every icon under <Addon>/libs/LibKa0s/
                         media/icons/ that the addon's `LibKa0s icons:` line does not declare, and
                         every voice pack under media/sounds/ its `LibKa0s sounds:` line does not
-                        (no line: none), with the kit's own parser (testkit/vendor_sync.lua); it
-                        resolves both lines before it removes anything. Pure Lua 5.1
+                        (no line: none), and LibKa0sForever.xml with every file it lists unless
+                        its `LibKa0s forever:` line says yes (no line: no), with the kit's own
+                        parser (testkit/vendor_sync.lua); it resolves all three lines before it
+                        removes anything, and only reports the TOC. Pure Lua 5.1
 tools/glyph_safe_set.py -- regenerates the kit's display-glyph safe set (testkit/glyphs.lua, kit
                         revision 45) from the cmap of every face in LibKa0s/media/fonts; `--check`
                         reports a stale block. Needs fontTools; tests/test_glyph_guard.lua is red

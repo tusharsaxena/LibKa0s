@@ -388,7 +388,8 @@ to land once the other four are green.
 2. **Vendor the test kit** the same way: `cp -r ../LibKa0s/testkit/. tests/_kit/`. Confirm the
    packaging metadata already excludes `tests/` before assuming it does.
 3. **TOC.** Add `libs\LibKa0s\LibKa0s.xml` to the `# Libraries` block **after** LibStub and after
-   Ace3. Then place each setup file against the load-order facts you established, not against
+   Ace3 (and, from v1.138.0, only for an addon that declares `LibKa0s forever: yes.` because it reads
+   ForeverDB or Recipes, `libs\LibKa0s\LibKa0sForever.xml` on the line directly after it). Then place each setup file against the load-order facts you established, not against
    AbsorbTracker's positions. The constraints that actually bind: the Core seam must sit after the
    file defining the prefix (or use the function form), after the AceConsole embed if the printer is
    published on the addon table, and before every file taking the printer as a load-time upvalue;

@@ -10,6 +10,11 @@
 -- credits and license included, a pack the tag lacks fails, and the tool refuses an unknown pack
 -- before it removes anything from either folder.
 --
+-- And `LibKa0s forever:` (kit revision 80, LibKa0s#153): the WoW Forever data files the tag's
+-- `LibKa0sForever.xml` lists, and that file, ship only under `yes.`, where every root TOC lists the
+-- aggregate directly after `LibKa0s.xml`; under `no.` or no line they are absent and no TOC lists it;
+-- a tag without the aggregate changes nothing; the tool prunes them in the same run.
+--
 -- And testing-§11's precondition (kit revision 67, LibKa0s#110): a provenance tag the sibling cannot
 -- resolve is a skip carrying its reason, as an absent sibling is, while a tag that resolves still
 -- fails a copy that differs from it, lacks a file or carries an extra one.
@@ -297,13 +302,26 @@ local LIB_SOUNDS = {
   ["LibKa0s/media/sounds/callout/male-b/CREDITS.md"] = "# male-b\n",
 }
 
-local function fixture(iconsLine, withSounds)
+--- The WoW Forever data a v1.138.0-shaped fixture library adds (kit revision 80): a second
+--- aggregate naming two files, one listed with a backslash path as a hand-edited XML might.
+local LIB_FOREVER = {
+  ["LibKa0s/LibKa0sForever.xml"] = '<Ui xmlns="http://www.blizzard.com/wow/ui/">\n'
+    .. '\t<!-- <Script file="Gone.lua"/> -->\n\t<Script file="ForeverDB.lua"/>\n'
+    .. '\t<Script file="Recipes.lua"/>\n</Ui>\n',
+  ["LibKa0s/ForeverDB.lua"] = "-- foreverdb\n",
+  ["LibKa0s/Recipes.lua"] = "-- recipes\n",
+}
+
+local function fixture(iconsLine, withSounds, withForever)
   local tmp = tempRoot()
   local lib, addon = tmp .. "/LibKa0s", tmp .. "/Addon"
   local files = {}
   for path, body in pairs(LIB_FILES) do files[path] = body end
   if withSounds then
     for path, body in pairs(LIB_SOUNDS) do files[path] = body end
+  end
+  if withForever then
+    for path, body in pairs(LIB_FOREVER) do files[path] = body end
   end
   for path in pairs(files) do
     sh(('mkdir -p "%s/%s"'):format(lib, path:match("^(.*)/")))
@@ -318,8 +336,8 @@ local function fixture(iconsLine, withSounds)
   return tmp, addon
 end
 
-local function withFixture(iconsLine, body, withSounds)
-  local tmp, addon = fixture(iconsLine, withSounds)
+local function withFixture(iconsLine, body, withSounds, withForever)
+  local tmp, addon = fixture(iconsLine, withSounds, withForever)
   local ok, err = pcall(body, addon)
   sh(('rm -rf "%s"'):format(tmp))
   if not ok then error(err, 0) end
@@ -789,4 +807,228 @@ test("prune-icons: an unknown pack is refused and nothing is removed from either
     assertTrue(out:find("exit=1", 1, true) ~= nil and out:find("declared twice", 1, true) ~= nil, out)
     assertEqual(#VendorSync.localNames(addon .. SOUNDS_DIR), 6)
   end, true)
+end)
+
+-- ── the Forever data opt-in (kit revision 80, LibKa0s#153) ──────────────────────────────────
+
+test("parseForeverLine: yes and no, with a period; everything else refused, naming why", function()
+  assertEqual(VendorSync.parseForeverLine(" yes. ").mode, "yes")
+  assertEqual(VendorSync.parseForeverLine("no.").mode, "no")
+  local cases = {
+    { "yes", "end with a period" }, { "", "end with a period" }, { "maybe.", "says `maybe`" },
+    { "Yes.", "says `Yes`" }, { "yes, please.", "says `yes, please`" }, { ".", "says ``" },
+  }
+  for _, c in ipairs(cases) do
+    local decl, err = VendorSync.parseForeverLine(c[1])
+    assertNil(decl, c[1])
+    assertTrue(err:find(c[2], 1, true) ~= nil, c[1] .. ": " .. tostring(err))
+  end
+end)
+
+test("foreverDeclaration: no line is no; under sounds, or under icons with no sounds line", function()
+  local decl = VendorSync.foreverDeclaration(PROVENANCE .. "\n" .. ICONS_NONE .. "\n")
+  assertEqual(decl.mode, "no")
+  assertTrue(decl.implicit, "no line means no, and says it was implicit")
+  decl = VendorSync.foreverDeclaration(PROVENANCE .. "\r\n" .. ICONS_NONE .. "\r\nLibKa0s sounds: none.\r\n"
+    .. "LibKa0s forever: yes.\r\n")
+  assertEqual(decl.mode, "yes", "under the sounds line, CRLF")
+  assertNil(decl.implicit)
+  decl = VendorSync.foreverDeclaration(PROVENANCE .. "\n" .. ICONS_NONE .. "\n\n- LibKa0s forever: no.\n")
+  assertEqual(decl.mode, "no", "under the icons line where there is no sounds line, a list marker allowed")
+  assertNil(decl.implicit)
+end)
+
+test("foreverDeclaration: misplaced, doubled, malformed and prose mentions", function()
+  local decl, err = VendorSync.foreverDeclaration(PROVENANCE .. "\n" .. ICONS_NONE
+    .. "\nLibKa0s forever: yes.\nLibKa0s sounds: none.\n")
+  assertTrue(decl == nil and err:find("directly under the `LibKa0s sounds:` line", 1, true) ~= nil,
+    "above the sounds line is misplaced: " .. tostring(err))
+  decl, err = VendorSync.foreverDeclaration(PROVENANCE .. "\nLibKa0s forever: yes.\n")
+  assertTrue(decl == nil and err:find("`LibKa0s icons:` line", 1, true) ~= nil, "no icons line: " .. tostring(err))
+  decl, err = VendorSync.foreverDeclaration(PROVENANCE .. "\n" .. ICONS_NONE
+    .. "\nLibKa0s forever: yes.\nLibKa0s forever: no.\n")
+  assertTrue(decl == nil and err:find("appears 2 times", 1, true) ~= nil, tostring(err))
+  decl, err = VendorSync.foreverDeclaration(PROVENANCE .. "\n" .. ICONS_NONE .. "\nLibKa0s forever: yes\n")
+  assertTrue(decl == nil and err:find("period", 1, true) ~= nil, tostring(err))
+  decl = VendorSync.foreverDeclaration(PROVENANCE .. "\n" .. ICONS_NONE
+    .. "\nLibKa0s forever: yes.\n\nSee the `LibKa0s forever:` line above.\n")
+  assertEqual(decl.mode, "yes", "prose naming the line is not a second declaration")
+end)
+
+test("xmlScripts and foreverFiles: listed .lua in order, comments skipped, the aggregate included", function()
+  local xml = '<Ui>\r\n\t<!-- <Script file="Old.lua"/> -->\r\n\t<Script file="B.lua"/>\r\n'
+    .. "\t<Script file='sub\\A.lua'/>\r\n\t<Include file=\"x.xml\"/>\r\n</Ui>\r\n"
+  assertEqual(table.concat(VendorSync.xmlScripts(xml), ","), "B.lua,sub/A.lua")
+  assertEqual(table.concat(VendorSync.foreverFiles(xml, "LibKa0sForever.xml"), ","),
+    "B.lua,LibKa0sForever.xml,sub/A.lua", "sorted, the aggregate itself among them")
+end)
+
+local TOC_HEAD = "## Interface: 16001\r\n## Title: Fixture\r\n\r\n# Libraries\r\nlibs\\LibStub\\LibStub.lua\r\n"
+local TOC_MAIN = "libs\\LibKa0s\\LibKa0s.xml\r\n"
+local TOC_FOREVER = "libs\\LibKa0s\\LibKa0sForever.xml\r\n"
+local TOC_TAIL = "\r\n# Core\r\ncore\\Init.lua\r\n"
+
+local function tocProblems(text, mode, implicit)
+  local tocs = text and { { path = "Addon.toc", text = text } } or {}
+  return table.concat(VendorSync.tocForeverProblems(tocs, { mode = mode, implicit = implicit },
+    "libs/LibKa0s", "LibKa0sForever.xml"), "; ")
+end
+
+test("tocForeverProblems: yes lists it once directly after LibKa0s.xml; no never lists it", function()
+  assertEqual(tocProblems(TOC_HEAD .. TOC_MAIN .. TOC_FOREVER .. TOC_TAIL, "yes"), "")
+  assertEqual(tocProblems(TOC_HEAD .. TOC_MAIN .. "\r\n" .. TOC_FOREVER:lower():gsub("\\", "/") .. TOC_TAIL, "yes"), "",
+    "a blank line between, either slash and any case still read as the entry")
+  assertEqual(tocProblems(TOC_HEAD .. TOC_MAIN .. TOC_TAIL, "no"), "")
+  assertEqual(tocProblems(TOC_HEAD .. TOC_MAIN .. "# " .. TOC_FOREVER .. TOC_TAIL, "no"), "",
+    "a commented-out line is not an entry")
+  local p = tocProblems(TOC_HEAD .. TOC_MAIN .. TOC_TAIL, "yes")
+  assertTrue(p:find("Addon.toc lists libs\\LibKa0s\\LibKa0sForever.xml 0 time(s)", 1, true) ~= nil, p)
+  p = tocProblems(TOC_HEAD .. TOC_FOREVER .. TOC_MAIN .. TOC_TAIL, "yes")
+  assertTrue(p:find("not on the entry line directly after libs\\LibKa0s\\LibKa0s.xml", 1, true) ~= nil, p)
+  p = tocProblems(TOC_HEAD .. TOC_MAIN .. TOC_FOREVER .. TOC_FOREVER .. TOC_TAIL, "yes")
+  assertTrue(p:find("2 time(s)", 1, true) ~= nil, p)
+  p = tocProblems(TOC_HEAD .. TOC_MAIN .. TOC_FOREVER .. TOC_TAIL, "no", true)
+  assertTrue(p:find("there is no `LibKa0s forever:` line (no line means no)", 1, true) ~= nil, p)
+  p = tocProblems(TOC_HEAD .. TOC_MAIN .. TOC_FOREVER .. TOC_TAIL, "no")
+  assertTrue(p:find("the line says `no.`", 1, true) ~= nil, p)
+  p = tocProblems(nil, "yes")
+  assertTrue(p:find("no root .toc lists", 1, true) ~= nil, p)
+  assertEqual(tocProblems(nil, "no"), "", "no TOC and no is nothing to say")
+end)
+
+local FOREVER_FILES = { "LibKa0sForever.xml", "ForeverDB.lua", "Recipes.lua" }
+
+local function rmForever(addon)
+  for _, f in ipairs(FOREVER_FILES) do os.remove(addon .. "/libs/LibKa0s/" .. f) end
+end
+
+local function hasForever(addon)
+  local n = 0
+  for _, f in ipairs(FOREVER_FILES) do
+    local fh = io.open(addon .. "/libs/LibKa0s/" .. f, "rb")
+    if fh then fh:close(); n = n + 1 end
+  end
+  return n
+end
+
+local function writeToc(addon, body) write(addon .. "/Addon.toc", body) end
+
+test("vendor sync: no `LibKa0s forever:` line is no, so the copied Forever files fail until pruned", function()
+  withFixture(ICONS_NONE, function(addon)
+    prune(addon, {})
+    writeToc(addon, TOC_HEAD .. TOC_MAIN .. TOC_TAIL)
+    local ok, err = gate(addon)
+    assertTrue(not ok, "the Forever files the cp -r brought fail with no line")
+    assertTrue(err:find("3 undeclared file(s) ship under", 1, true) ~= nil, err)
+    assertTrue(err:find("ForeverDB.lua, LibKa0sForever.xml, Recipes.lua", 1, true) ~= nil, "names them: " .. err)
+    assertTrue(err:find("no line means no", 1, true) ~= nil, "says why: " .. err)
+    rmForever(addon)
+    ok, err = gate(addon)
+    assertTrue(ok, "a pruned copy is the conforming state: " .. err)
+  end, false, true)
+end)
+
+test("vendor sync: under no, a TOC that lists LibKa0sForever.xml fails", function()
+  withFixture(ICONS_NONE .. "\nLibKa0s forever: no.", function(addon)
+    prune(addon, {})
+    rmForever(addon)
+    writeToc(addon, TOC_HEAD .. TOC_MAIN .. TOC_FOREVER .. TOC_TAIL)
+    local ok, err = gate(addon)
+    assertTrue(not ok and err:find("Addon.toc lists libs\\LibKa0s\\LibKa0sForever.xml", 1, true) ~= nil, err)
+    writeToc(addon, TOC_HEAD .. TOC_MAIN .. TOC_TAIL)
+    ok, err = gate(addon)
+    assertTrue(ok, err)
+  end, false, true)
+end)
+
+test("vendor sync: under yes the files ship whole and the TOC lists the aggregate after LibKa0s.xml", function()
+  withFixture(ICONS_NONE .. "\nLibKa0s forever: yes.", function(addon)
+    prune(addon, {})
+    writeToc(addon, TOC_HEAD .. TOC_MAIN .. TOC_FOREVER .. TOC_TAIL)
+    local ok, err = gate(addon)
+    assertTrue(ok, err)
+    writeToc(addon, TOC_HEAD .. TOC_MAIN .. TOC_TAIL)
+    ok, err = gate(addon)
+    assertTrue(not ok and err:find("0 time(s)", 1, true) ~= nil, "the TOC must list it: " .. err)
+    writeToc(addon, TOC_HEAD .. TOC_MAIN .. TOC_FOREVER .. TOC_TAIL)
+    os.remove(addon .. "/libs/LibKa0s/Recipes.lua")
+    ok, err = gate(addon)
+    assertTrue(not ok and err:find("holds the same files", 1, true) ~= nil, "a kept file missing fails: " .. err)
+    write(addon .. "/libs/LibKa0s/Recipes.lua", "-- edited\n")
+    ok, err = gate(addon)
+    assertTrue(not ok and err:find("Recipes.lua matches", 1, true) ~= nil, "and compared byte for byte: " .. err)
+  end, false, true)
+end)
+
+test("vendor sync: a tag without LibKa0sForever.xml ignores the line, as every tag before v1.138.0", function()
+  withFixture(ICONS_NONE .. "\nLibKa0s forever: yes.", function(addon)
+    prune(addon, {})
+    local ok, err = gate(addon)
+    assertTrue(ok, "no aggregate at the tag, so no TOC is asked for: " .. err)
+  end)
+  withFixture(ICONS_NONE, function(addon)
+    prune(addon, {})
+    writeToc(addon, TOC_HEAD .. TOC_MAIN .. TOC_FOREVER .. TOC_TAIL)
+    local ok, err = gate(addon)
+    assertTrue(ok, "nor refused: " .. err)
+  end)
+end)
+
+test("vendor sync: a malformed Forever line fails, at a tag that carries the aggregate", function()
+  withFixture(ICONS_NONE .. "\nLibKa0s forever: true.", function(addon)
+    prune(addon, {})
+    local ok, err = gate(addon)
+    assertTrue(not ok and err:find("says `true`", 1, true) ~= nil, err)
+  end, false, true)
+end)
+
+test("vendor sync: with icons and sounds whole, the Forever carve still holds", function()
+  withFixture("LibKa0s icons: all (icon picker).\nLibKa0s sounds: all.", function(addon)
+    local ok, err = gate(addon)
+    assertTrue(not ok and err:find("3 undeclared file(s)", 1, true) ~= nil, err)
+    rmForever(addon)
+    ok, err = gate(addon)
+    assertTrue(ok, err)
+  end, true, true)
+end)
+
+test("prune-icons: no Forever line removes the aggregate and its files, and the gate passes", function()
+  withFixture(ICONS_NONE, function(addon)
+    writeToc(addon, TOC_HEAD .. TOC_MAIN .. TOC_TAIL)
+    local out = tool(addon)
+    assertTrue(out:find("exit=0", 1, true) ~= nil, out)
+    assertTrue(out:find("removed libs/LibKa0s/ForeverDB.lua", 1, true) ~= nil, out)
+    assertTrue(out:find("removed libs/LibKa0s/LibKa0sForever.xml", 1, true) ~= nil, out)
+    assertTrue(out:find("forever no (no `LibKa0s forever:` line); kept 0 file(s), removed 3", 1, true) ~= nil, out)
+    assertEqual(hasForever(addon), 0)
+    assertTrue(io.open(addon .. "/libs/LibKa0s/Core.lua", "rb") ~= nil, "the rest of the payload stays")
+    local ok, err = gate(addon)
+    assertTrue(ok, err)
+    out = tool(addon)
+    assertTrue(out:find("is not there", 1, true) ~= nil and out:find("exit=0", 1, true) ~= nil,
+      "a second run has nothing to do: " .. out)
+  end, false, true)
+end)
+
+test("prune-icons: yes keeps the Forever files; a TOC at odds with the line is a NOTE", function()
+  withFixture(ICONS_NONE .. "\nLibKa0s forever: yes.", function(addon)
+    writeToc(addon, TOC_HEAD .. TOC_MAIN .. TOC_TAIL)
+    local out = tool(addon)
+    assertTrue(out:find("exit=0", 1, true) ~= nil, out)
+    assertTrue(out:find("the Forever data files stay", 1, true) ~= nil, out)
+    assertTrue(out:find("NOTE Addon.toc lists libs\\LibKa0s\\LibKa0sForever.xml 0 time(s)", 1, true) ~= nil, out)
+    assertEqual(hasForever(addon), 3)
+    writeToc(addon, TOC_HEAD .. TOC_MAIN .. TOC_FOREVER .. TOC_TAIL)
+    assertTrue(gate(addon), "the gate passes the kept copy with its TOC line")
+  end, false, true)
+end)
+
+test("prune-icons: a malformed Forever line is refused and nothing is removed anywhere", function()
+  withFixture(ICONS_NONE .. "\nLibKa0s forever: maybe.", function(addon)
+    local out = tool(addon)
+    assertTrue(out:find("exit=1", 1, true) ~= nil and out:find("says `maybe`", 1, true) ~= nil, out)
+    assertTrue(out:find("removed libs/", 1, true) == nil, "no file went: " .. out)
+    assertEqual(#VendorSync.localNames(addon .. "/libs/LibKa0s/media/icons"), 8, "icons none waited too")
+    assertEqual(hasForever(addon), 3)
+  end, false, true)
 end)

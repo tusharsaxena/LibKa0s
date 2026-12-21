@@ -234,6 +234,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 ### `LibKa0s-ForeverDB-1.0`
 
+From v1.138.0 this major's files load from the second aggregate, `LibKa0sForever.xml`, not `LibKa0s.xml`, and ship only to an addon whose root `CLAUDE.md` declares `LibKa0s forever: yes.` (`library-stack-§7`, *The Forever data opt-in*; LibKa0s#153). No file's minor moved for it; the gate and the prune are kit revision 80's ([docs](./testkit/version-80-docs.md)).
+
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
 | [8.2.1](./ForeverDB/version-8.2.1-docs.md) | **`ForeverDB.lua` 8** (`vendorInfo`'s `limited`, `stock` and the new `restock` from `vlim` alone; the purchase stack, `vendx`'s `s` else `vp`'s second field, as the new `stack`; LibKa0s#146; the base load measured and the stepper's frame skip after either load, LibKa0s#150) · **`ForeverDBCreatures.lua` 2** (no stepped build holds a step of its own: the name indexes' sort in merged runs, the item -> quests index stepped; every answer unchanged) · **`ForeverDBLoad.lua` 1** (new: the load scheduler `ScheduleLoad`, `RequestLoad`, `LoadMoment`, `LoadStats`, `LoadLine`, `LOAD_DELAY`; idle a few seconds after login, out of combat, once a session across hosts; LibKa0s#150) | v1.137.0 | **Current** |
@@ -246,6 +248,8 @@ answers both "what does this version have?" and "when did I get it?".
 | [1](./ForeverDB/version-1-docs.md) | **`ForeverDB.lua` 1** (the new major: `Available`, `IsLoaded`, `Status`, `Meta`, `NPC`, `Item`, `Quest`, `ItemSources`, `VendorPrice`, `Spots`, `TrainerSpells`; LibKa0s#105, `SF-LK-01`) | v1.114.0 | Superseded |
 
 ### `LibKa0s-Recipes-1.0`
+
+From v1.138.0 this major's files load from the second aggregate, `LibKa0sForever.xml`, not `LibKa0s.xml`, and ship only to an addon whose root `CLAUDE.md` declares `LibKa0s forever: yes.` (`library-stack-§7`, *The Forever data opt-in*; LibKa0s#153). No file's minor moved for it; the gate and the prune are kit revision 80's ([docs](./testkit/version-80-docs.md)).
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
@@ -745,7 +749,8 @@ are never adopted separately. It is indexed here because the question it answers
 
 | Version | Files | First released in | Status |
 |---|---|---|---|
-| [79](./testkit/version-79-docs.md) | same files; **`mock_paint.lua`**: a recorded frame answers `CreateMaskTexture` (a MaskTexture region), and a recorded Texture `AddMaskTexture`, `RemoveMaskTexture`, `GetNumMaskTextures` and `GetMaskTexture`, its masks in the survey's `masks` (LibKa0s#143) | v1.138.0 (unreleased) | **Current** |
+| [80](./testkit/version-80-docs.md) | same files; **`vendor_sync.lua`**: the `LibKa0s forever:` line (`yes.` or `no.`, under the sounds line, no line meaning no) holds the WoW Forever data `LibKa0sForever.xml` lists, and the root TOCs, to it where the tag carries that aggregate (`parseForeverLine`, `foreverDeclaration`, `xmlScripts`, `foreverFiles`, `tocForeverProblems`, `rootTocs`); **`loader.lua`**: `Loader.libKa0sFiles([dir])`, both aggregates in load order (LibKa0s#153) | v1.138.0 (unreleased) | **Current** |
+| [79](./testkit/version-79-docs.md) | same files; **`mock_paint.lua`**: a recorded frame answers `CreateMaskTexture` (a MaskTexture region), and a recorded Texture `AddMaskTexture`, `RemoveMaskTexture`, `GetNumMaskTextures` and `GetMaskTexture`, its masks in the survey's `masks` (LibKa0s#143) | v1.138.0 (unreleased) | Superseded |
 | [78](./testkit/version-78-docs.md) | **adds `perf_budget.lua`** (frame-budget checks for a host's `tests/perf.lua`: open 50, transition and repaint 16, frame 16, step 5 ms, wall clock x a machine factor of 2, bytes, API calls, rows and steps strictly; LibKa0s#149) **and `foreverdb_loads.lua` with `test_foreverdb_loads.lua`** (no addon code loads ForeverDB or its parts itself, performance-§14, LibKa0s#150); the runner records the `budget:` lines in the Perf cell, section and manifest; **`mock_foreverdb.lua`**: comments only, `vendx`'s `s` and `vp`'s second field named the purchase stack (LibKa0s#146) | v1.137.0 | Superseded |
 | [77](./testkit/version-77-docs.md) | same files; **`mock_foreverdb.lua`**: the fixture gains the rows LibKa0s-ForeverDB-1.0's creature lookups read (a rare stalker, a class mentor, a profession artisan, four items, two quests, `qx` positions 8 and 9, and the tables `nsvc`, `gold`, `iprice`, `rarenpc`, `trainer`, `recipe`, `qflag`, `qgone`, `qrw` and `vlim`), with Full `spell`, `iprice`, `gold`, `nsvc` and `vlim` rows; every earlier answer unchanged (NPC Search, ItemSearch#10, `NS-LK-01`) | v1.136.0 | Superseded |
 | [76](./testkit/version-76-docs.md) | same files; **`mock_base.lua`**: `M.LIBKA0S_FADE_MODE = "instant"`, the switch LibKa0s-Widgets-1.0's fader reads, so every fade completes inside its show or hide call headless; a suite tests the ramp with `W.FadeMode("live")`, `W.FadeStep` and `W.FadeFinish` (LK-FADE, LibKa0s#98) | v1.134.0 – v1.135.0 | Superseded |

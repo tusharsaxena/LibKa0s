@@ -98,7 +98,7 @@ end
 function M.writeAll()
   local Loader = dofile("tests/_kit/loader.lua")
   local mocks  = dofile("tests/wow_mock.lua")()
-  Loader.loadAll(Loader.xmlFiles("LibKa0s/LibKa0s.xml"), nil, mocks)
+  Loader.loadAll(Loader.libKa0sFiles("LibKa0s"), nil, mocks)
 
   local written = 0
   for _, m in ipairs(dofile("tests/majors.lua")) do

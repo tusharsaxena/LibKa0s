@@ -656,8 +656,9 @@ cp -r LibKa0s/. <Addon>/libs/LibKa0s/
 diff -r --strip-trailing-cr LibKa0s <Addon>/libs/LibKa0s   # content — MUST be empty
 diff -r LibKa0s <Addon>/libs/LibKa0s                       # bytes  — SHOULD be empty
 # now write or roll the CLAUDE.md lines (provenance + `LibKa0s icons:`, and `LibKa0s sounds:`
-# only for a bundled voice; below), THEN prune
-lua tools/prune-icons.lua <Addon>                          # media/icons/ and media/sounds/ down to them
+# only for a bundled voice, `LibKa0s forever: yes.` only for a ForeverDB or Recipes reader; below),
+# THEN prune
+lua tools/prune-icons.lua <Addon>                          # media/icons/, media/sounds/ and the Forever data down to them
 cd <Addon> && lua tests/run.lua && ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .
 ```
 
@@ -728,6 +729,27 @@ reads and resolves both lines before it removes anything, so a pack the copy doe
 malformed sounds line, refuses the whole run with both folders untouched. A pack that ships under a
 license that makes attribution a condition is credited in the consumer's README as its
 `CREDITS.md` states (documentation-§1 item 12).
+
+**And directly under that, the Forever declaration** (`library-stack-§7`, *The Forever data
+opt-in*, standard v2.137.0; kit revision 80, from v1.138.0, LibKa0s#153), one line in one of two
+forms, under the sounds line, or under the icons line where there is no sounds line:
+
+```text
+LibKa0s forever: yes.
+LibKa0s forever: no.
+```
+
+The WoW Forever data are the third carve-out and the first of code: `ForeverDB.lua`,
+`ForeverDBCreatures.lua`, `ForeverDBLoad.lua`, `Recipes.lua`, `RecipesForever.lua` and
+`GatherNodes.lua` load from `LibKa0sForever.xml`, which `LibKa0s.xml` does not list. **No line means
+no**: the same `prune-icons.lua` run deletes the aggregate and every file it lists, and the gate
+holds the copy to having none of them and every root TOC to not listing the aggregate. Under `yes`
+the files stay, and the consumer adds `libs\LibKa0s\LibKa0sForever.xml` to its TOC on the line
+directly after `libs\LibKa0s\LibKa0s.xml`, which the gate checks; the tool never edits a TOC and
+only prints a `NOTE` where one is at odds with the line. Only an addon that reads
+`LibKa0s-ForeverDB-1.0` or `LibKa0s-Recipes-1.0` declares `yes`, and a Retail-only addon never does.
+Its test runners load the library through the kit's `Loader.libKa0sFiles()`, which reads the second
+aggregate exactly when it is there.
 
 **Library-drawn icons are the host's to declare.** Some modules call `Media.Icon(<host>, ...)` on
 the host's behalf, so the art comes out of the host's copy and its name must be in the host's line:

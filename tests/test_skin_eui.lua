@@ -486,7 +486,7 @@ end)
 -- ── the standard's confinement ───────────────────────────────────────────────────────────────
 
 test("skin eui: EllesmereUIDB is read in LibKa0s/SkinEUI.lua and no other payload file", function()
-  local files = Loader.xmlFiles("LibKa0s/LibKa0s.xml")
+  local files = Loader.libKa0sFiles("LibKa0s")
   local seen = {}
   for _, path in ipairs(files) do
     if Loader.readFile(path):find("EllesmereUIDB", 1, true) then seen[#seen + 1] = path end

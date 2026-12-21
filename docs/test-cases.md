@@ -989,6 +989,14 @@ Total.
 - Recipes: the shipped table registers on WoW Forever and reads as recipes
 - Recipes: the shipped table does not register off WoW Forever
 
+### test_forever_aggregate.lua (5)
+
+- forever aggregate: LibKa0sForever.xml lists exactly the Forever majors' files, in order
+- forever aggregate: the two aggregates partition the payload's Lua
+- forever aggregate: LibKa0s.xml alone loads cleanly and registers no Forever major
+- forever aggregate: no file outside it asks LibStub for a Forever major without `silent`
+- forever aggregate: Loader.libKa0sFiles reads the second aggregate exactly when it is there
+
 ### test_verdict.lua (8)
 
 - verdict: the major loads and reports its five files, each paired on the shell
@@ -7457,7 +7465,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 79
+- the kit is revision 80
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -7562,7 +7570,7 @@ Total.
 - runner complexity: a raise no single file reproduces is a whole-tree crash
 - runner complexity: the real 1.24.0 for-header crash is crashed, not blind
 
-### test_kit_vendor_sync.lua (45)
+### test_kit_vendor_sync.lua (59)
 
 - parseIconLine: the three forms
 - parseIconLine: `all` without a parenthesized reason is refused
@@ -7609,6 +7617,20 @@ Total.
 - prune-icons: no sounds line removes every pack in the same run, and the gate passes
 - prune-icons: a sounds list keeps its packs whole; all keeps everything
 - prune-icons: an unknown pack is refused and nothing is removed from either folder
+- parseForeverLine: yes and no, with a period; everything else refused, naming why
+- foreverDeclaration: no line is no; under sounds, or under icons with no sounds line
+- foreverDeclaration: misplaced, doubled, malformed and prose mentions
+- xmlScripts and foreverFiles: listed .lua in order, comments skipped, the aggregate included
+- tocForeverProblems: yes lists it once directly after LibKa0s.xml; no never lists it
+- vendor sync: no `LibKa0s forever:` line is no, so the copied Forever files fail until pruned
+- vendor sync: under no, a TOC that lists LibKa0sForever.xml fails
+- vendor sync: under yes the files ship whole and the TOC lists the aggregate after LibKa0s.xml
+- vendor sync: a tag without LibKa0sForever.xml ignores the line, as every tag before v1.138.0
+- vendor sync: a malformed Forever line fails, at a tag that carries the aggregate
+- vendor sync: with icons and sounds whole, the Forever carve still holds
+- prune-icons: no Forever line removes the aggregate and its files, and the gate passes
+- prune-icons: yes keeps the Forever files; a TOC at odds with the line is a NOTE
+- prune-icons: a malformed Forever line is refused and nothing is removed anywhere
 
 ### test_kit_skin_values.lua (39)
 
@@ -7896,6 +7918,7 @@ Total.
 | test_foreverdb_load.lua | 24 |
 | test_fdb_large_fixture.lua | 7 |
 | test_recipes.lua | 11 |
+| test_forever_aggregate.lua | 5 |
 | test_verdict.lua | 8 |
 | test_verdict_classdata.lua | 18 |
 | test_verdict_tokens.lua | 19 |
@@ -8178,7 +8201,7 @@ Total.
 | test_kit_eol.lua | 26 |
 | test_kit_prose.lua | 20 |
 | test_kit_runner.lua | 26 |
-| test_kit_vendor_sync.lua | 45 |
+| test_kit_vendor_sync.lua | 59 |
 | test_kit_skin_values.lua | 39 |
 | test_kit_skin_switch.lua | 55 |
 | test_kit_client_globals.lua | 16 |
@@ -8194,4 +8217,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6828** |
+| **Total** | **6847** |

@@ -28,11 +28,11 @@ local ALLOW = {
     why = "the strip bar's legacy host anchor (Loot History branches on it); the library's default ignores it" },
 }
 
---- Every file the payload loads, by name, from LibKa0s.xml (what the client loads).
+--- Every file the payload loads, by name, from LibKa0s.xml and LibKa0sForever.xml (what the client loads).
 local function payload()
   local Loader = T.loader or dofile("tests/_kit/loader.lua")
   local out = {}
-  for _, path in ipairs(Loader.xmlFiles("LibKa0s/LibKa0s.xml")) do out[#out + 1] = path:match("([^/]+)$") end
+  for _, path in ipairs(Loader.libKa0sFiles("LibKa0s")) do out[#out + 1] = path:match("([^/]+)$") end
   return out
 end
 

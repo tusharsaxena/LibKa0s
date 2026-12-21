@@ -65,7 +65,7 @@ do
 end
 
 local mocks = buildMocks()
-Loader.loadAll(Loader.xmlFiles("LibKa0s/LibKa0s.xml"), nil, mocks)
+Loader.loadAll(Loader.libKa0sFiles("LibKa0s"), nil, mocks)
 local lib = mocks.LibStub("LibKa0s-ForeverDB-1.0")
 
 local STEP_BUDGET = 5      -- ms: one step of stepped work (owner's budgets, 2026-12-19)

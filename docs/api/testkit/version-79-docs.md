@@ -10,9 +10,9 @@
 | Version | **79** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 78](version-78-docs.md) — a recorded frame had no `CreateMaskTexture` and a recorded Texture raised on `AddMaskTexture`, so a masked texture could not be built under the paint recorder |
-| Superseded by | — |
+| Superseded by | [version 80](version-80-docs.md) — `vendor_sync.lua` holds the payload and the root TOCs to the `LibKa0s forever:` declaration, and `Loader.libKa0sFiles` reads both aggregates (LibKa0s#153) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `79` |
 
@@ -50,3 +50,11 @@ The whole-folder copy of `tests/_kit/`, as at every revision. A suite that pins 
 re-pins it at 79. A host suite that worked around the missing mask calls (Quick Comms' one test that
 builds a dial slice before installing the recorder, or stubs `AddMaskTexture`) may drop the
 workaround. No member or `NEEDS_*` floor moves.
+
+## Moving to revision 80
+
+Copy the whole folder again. Revision 80 changes three files: `vendor_sync.lua` reads the
+`LibKa0s forever:` line and holds `libs/LibKa0s/` and the root TOCs to it where the tag carries
+`LibKa0sForever.xml`, `loader.lua` gains `Loader.libKa0sFiles([dir])`, and `framework.lua`'s
+`Kit.VERSION` is 80 (LibKa0s#153). A suite pinning `KIT_VERSION` at 79 re-pins it at 80. See
+[version 80](version-80-docs.md).
