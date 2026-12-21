@@ -157,8 +157,10 @@ end
 local function planForever()
   local decl, err = VendorSync.foreverDeclaration(doc)
   if err then refuse(("%s/%s: %s"):format(root, DOC, err)) end
-  for _, problem in ipairs(VendorSync.tocForeverProblems(VendorSync.rootTocs(root), decl, PAYLOAD,
-      FOREVER_XML)) do
+  -- One line for the loop header: lizard's Lua reader loses the function over a `for` whose `do`
+  -- sits on a later line (the release run's blind file, IR-LK-REL).
+  local problems = VendorSync.tocForeverProblems(VendorSync.rootTocs(root), decl, PAYLOAD, FOREVER_XML)
+  for _, problem in ipairs(problems) do
     print("prune-icons: NOTE " .. problem)
   end
   if decl.mode == "yes" then
