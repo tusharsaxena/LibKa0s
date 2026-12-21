@@ -15,9 +15,10 @@
 --   local data, expect = Large.build(scale)   -- scale 1 (the default) is the full size
 --   FDB.install(mocks, { client = "forever", data = data })
 --
--- `data` is the kit fixture (FDB.fixture()) with the eight tables the indexes read replaced whole:
--- `drop`, `skin`, `vend`, `qg`, `qe`, `qx`, `npc` and `quest`. `expect` is `{ [index] = rows }`, the
--- `rows` IndexStatus() must report for each of the six indexes, counted here from what was emitted.
+-- `data` is the kit fixture (FDB.fixture()) with the nine tables the indexes read replaced whole:
+-- `drop`, `skin`, `vend`, `qg`, `qe`, `qx`, `npc`, `quest` and, from LibKa0s#156, `item`. `expect` is
+-- `{ [index] = rows }`, the `rows` IndexStatus() must report for each of the seven indexes, counted
+-- here from what was emitted.
 
 local Large = {}
 
@@ -30,6 +31,7 @@ Large.FULL = {
   skinItems = 3000, skinSources = 4,
   vendItems = 6000, vendSources = 3,
   quests = 9000,
+  items = 40000,   -- the item-name index's rows (LibKa0s#156); ids from ITEM_BASE, so every drop is named
 }
 
 -- Per-source strides: source j of item i is creature (i * 7 + j * STRIDE) mod npcs. Each stride
@@ -51,6 +53,7 @@ function Large.build(scale)
   local npcs = scaled(F.npcs, scale, MIN_NPCS)
   local dropItems, skinItems = scaled(F.dropItems, scale), scaled(F.skinItems, scale)
   local vendItems, quests = scaled(F.vendItems, scale), scaled(F.quests, scale)
+  local itemCount = scaled(F.items, scale)
 
   local FDB = dofile("tests/_kit/mock_foreverdb.lua")
   local D = FDB.fixture()
@@ -59,6 +62,12 @@ function Large.build(scale)
   D.npc = {}
   for n = 0, npcs - 1 do
     D.npc[NPC_BASE + n] = { ("Invented Creature %05d"):format(n), nil, 1 + n % 60, 1 + n % 60, n % 3 }
+  end
+
+  -- item: { name, quality, reqLevel, itemLevel, class, subclass, inventoryType, icon }.
+  D.item = {}
+  for n = 0, itemCount - 1 do
+    D.item[ITEM_BASE + n] = { ("Invented Item %05d"):format(n), n % 5, n % 60, 1 + n % 60, 15, 0, 0, 9990000 }
   end
 
   -- drop / skin: flat pairs { npc, chancePer10000, ... }; every 17th rate is 0 (unknown).
@@ -115,6 +124,7 @@ function Large.build(scale)
     quests = quests * 2 + kills,
     npcNames = npcs,
     questTitles = quests,
+    itemNames = itemCount,
   }
   return D, expect
 end

@@ -10,9 +10,9 @@
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **9**, `ForeverDBCreatures.lua` minor **2**, `ForeverDBLoad.lua` minor **2** |
 | Shipped in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 8.2.1](./version-8.2.1-docs.md) (v1.137.0) — a host could not withdraw a pending `RequestLoad`, so the load still fired for a host that had stood down, and `FullStatus()` answered `"available"` after a failed Full load (LibKa0s#155) |
-| Superseded by | — |
+| Superseded by | [version 9.3.2](./version-9.3.2-docs.md) — the item-name index joins the stepped builds as `itemNames`, `SearchItems` reads it once a host steps, and `IndexReady(name)` says whether an index is ready (LibKa0s#156) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor (absent, nothing is held or skipped) |
 | Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>` = `9.2.2` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 9, ForeverDBCreatures = 2, ForeverDBLoad = 2 }` |

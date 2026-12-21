@@ -1091,12 +1091,16 @@ function lib.SearchItems(query, limit)
   if type(query) ~= "string" then return out end
   query = query:match("^%s*(.-)%s*$")
   if #query < SEARCH_MIN then return out end
-  local index = nameIndexFor()
-  if not index then return out end
+  local stepped, index = false, nil
+  local hook = lib.__itemNamesIndex   -- ForeverDBCreatures.lua minor 3's `itemNames` (LibKa0s#156)
+  if hook then stepped, index = hook() end
+  if not stepped then index = nameIndexFor() end
+  if not (index or stepped) then return out end
   limit = searchLimit(limit)
   local exact = query:find("^%d+$") and id(tonumber(query)) or nil
   local first = exact and searchRow(exact)
   if first then out[1] = first end
+  if not index then return out end
   return fillRows(index, query:lower(), limit, exact, out, searchRow)
 end
 
@@ -1369,5 +1373,6 @@ lib.__fdbKit = {
   byChance = byChance, actors = actors, preQuests = preQuests, questIndexFor = questIndexFor,
   matches = matches, fillRows = fillRows, searchLimit = searchLimit, SEARCH_MIN = SEARCH_MIN, availableNow = availableNow,
   CHANCE_SCALE = CHANCE_SCALE, loadCosts = function() return baseCost, fullCost end,
+  nameIndexNow = function(items) return nameIndex and nameIndex.src == items and nameIndex or nil end,
   QX = { RACES = 1, CLASSES = 2, CREATURES = 8, OBJECTS = 9, ITEMS = OBJECTIVES },
 }

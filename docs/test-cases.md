@@ -868,7 +868,7 @@ Total.
 
 ### test_foreverdb_creatures.lua (28)
 
-- foreverdb creatures: minor 2 pairs on the shell's minor and registers its members
+- foreverdb creatures: minor 3 pairs on the shell's minor and registers its members
 - foreverdb creatures: a shell without the seam gets no creature members
 - foreverdb creatures: the file reads no ForeverDB global and never loads an addon
 - foreverdb creatures: missing, loadfails, reshaped and Retail answer empty
@@ -897,7 +897,7 @@ Total.
 - foreverdb creatures: SearchQuests searches quest titles
 - foreverdb creatures: a search too short to answer loads nothing
 
-### test_foreverdb_creatures_step.lua (13)
+### test_foreverdb_creatures_step.lua (19)
 
 - foreverdb step: PrepareIndexesStep is a member, and a step of one entry finishes over many calls
 - foreverdb step: the stepped answers are exactly the synchronous ones, base and Full
@@ -912,6 +912,12 @@ Total.
 - foreverdb step: PrepareIndexesStep never loads ForeverDB
 - foreverdb step: an unloaded ForeverDB answers before a combat lockdown, and combat before work
 - foreverdb step: a packed entry gives back the item, the rate and its origin exactly
+- foreverdb step: itemNames is a stepped index, and IndexReady is a member
+- foreverdb step: once a host steps, SearchItems waits for the stepped index; the id row answers
+- foreverdb step: a host that never steps keeps SearchItems' build on first use, in combat too
+- foreverdb step: PrepareIndexes builds itemNames, which SearchItems then reads, and the reverse
+- foreverdb step: once a host steps, a swapped item table answers from the last index until rebuilt
+- foreverdb step: IndexReady never loads, and names its reasons
 
 ### test_foreverdb_search_topk.lua (6)
 
@@ -7928,7 +7934,7 @@ Total.
 | test_foreverdb_lookups.lua | 34 |
 | test_foreverdb_spots.lua | 22 |
 | test_foreverdb_creatures.lua | 28 |
-| test_foreverdb_creatures_step.lua | 13 |
+| test_foreverdb_creatures_step.lua | 19 |
 | test_foreverdb_search_topk.lua | 6 |
 | test_foreverdb_npc_rows.lua | 14 |
 | test_foreverdb_load.lua | 33 |
@@ -8233,4 +8239,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6863** |
+| **Total** | **6869** |

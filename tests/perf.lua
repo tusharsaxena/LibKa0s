@@ -4,8 +4,9 @@
 -- Run: lua tests/perf.lua [--out path.json] [--label text]
 --
 -- WHAT IT MEASURES. LibKa0s-ForeverDB-1.0's creature reverse indexes (LibKa0s/ForeverDBCreatures.lua):
--- the six builds PrepareIndexes() makes in one go, and the same builds PrepareIndexesStep() makes a
--- budget at a time, over a LARGE invented database generated in code (tests/fixture_fdb_large.lua:
+-- the seven builds PrepareIndexes() makes in one go (the item-name index among them from LibKa0s#156),
+-- and the same builds PrepareIndexesStep() makes a budget at a time, and the item-name index alone
+-- rebuilt a step at a time (`itemNamesStep`, LibKa0s#156), over a LARGE invented database generated in code (tests/fixture_fdb_large.lua:
 -- 185,000 drop pairs, ForeverDB's base order of size; no row is ForeverDB's, which is GPL-3.0). These
 -- are the library's own hot path: no host can bracket the builds from outside, and every consumer that
 -- reads a creature lookup (Item Search's NPC Search, TradeCraft through LibKa0s#144) pays them once a
@@ -70,7 +71,7 @@ local lib = mocks.LibStub("LibKa0s-ForeverDB-1.0")
 
 local STEP_BUDGET = 5      -- ms: one step of stepped work (owner's budgets, 2026-12-19)
 local STEP_FACTOR = 2      -- a step past STEP_BUDGET * STEP_FACTOR fails the run
-local INDEXES = { "drops", "skins", "vendors", "quests", "npcNames", "questTitles" }
+local INDEXES = { "itemNames", "drops", "skins", "vendors", "quests", "npcNames", "questTitles" }
 
 local data, expect = Large.build(1)
 local total = 0
@@ -131,7 +132,7 @@ end
 
 local rows = {}
 
--- prepareIndexes: the six builds in one go.
+-- prepareIndexes: the seven builds in one go.
 do
   local iters = 3
   local bytes = grossOf(buildOnce)
@@ -170,6 +171,56 @@ do
   largestStep = largest
   rows[#rows + 1] = { name = "prepareIndexesStep", iters = iters, ms = ms, rows = builtRows(), bytes = bytes,
     steps = steps / iters, maxstep = largest }
+end
+
+-- itemNamesStep (LibKa0s#156): the item-name index alone, a STEP_BUDGET at a time, the way a host's
+-- stepper rebuilds it once the `item` table is swapped: every other index built first, then a fresh
+-- copy of `item` makes `itemNames` the only stale index. Item Search's own build of it was some 45 ms in
+-- one frame; its largest step joins the STEP check below.
+local itemNamesLargest
+do
+  local iters = 3
+  local function restep()
+    lib.__reset()
+    local ok, reason = lib.PrepareIndexes()
+    if not ok then fail("PrepareIndexes answered " .. tostring(reason)) end
+    local fresh = {}
+    for k, v in pairs(data.item) do fresh[k] = v end
+    data.item = fresh
+    if lib.IndexReady("itemNames") then fail("itemNames still reads as built after the swap") end
+  end
+  local function stepItems()
+    local steps, largest, done = 0, 0, false
+    while not done do
+      local t0 = os.clock()
+      local reason
+      done, reason = lib.PrepareIndexesStep(STEP_BUDGET)
+      local ms = (os.clock() - t0) * 1000
+      steps = steps + 1
+      if ms > largest then largest = ms end
+      if not done and reason ~= "pending" then fail("PrepareIndexesStep answered " .. tostring(reason)) end
+      if steps > 1000000 then fail("the stepped item-name build never finished") end
+    end
+    if not lib.IndexStatus().itemNames.current then fail("itemNames is not current after its steps") end
+    return steps, largest
+  end
+  restep()
+  local bytes = grossOf(function() stepItems() end)
+  local t0, steps, largest = 0, 0, 0
+  for _ = 1, iters do
+    restep()
+    collectgarbage("collect")
+    local t1 = os.clock()
+    local n, big = stepItems()
+    t0 = t0 + (os.clock() - t1)
+    steps = steps + n
+    if big > largest then largest = big end
+  end
+  itemNamesLargest = largest
+  if largest > largestStep then largestStep = largest end
+  rows[#rows + 1] = { name = "itemNamesStep", iters = iters, ms = t0 * 1000 / iters,
+    rows = lib.IndexStatus().itemNames.rows, bytes = bytes, steps = steps / iters, maxstep = largest,
+    expect = expect.itemNames }
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -709,6 +760,7 @@ local function searchItemName(n)
 end
 
 do
+  lib.__reset()   -- a host that never stepped: SearchItems builds and reads its own index (LibKa0s#156)
   local items, saved = {}, data.item
   for n = 0, SEARCH_ITEMS - 1 do items[9800000 + n] = { searchItemName(n), n % 5, n % 60, 1, 0, 0, 0, 9990000 } end
   data.item = items
@@ -1038,11 +1090,18 @@ end
 -- PL-LK-R (2026-12-19) moved the stepped build to 25,996,448 (the largest of five, 25,990,144 to
 -- 25,996,448): the name indexes' stepped sort keeps one run buffer and a merge buffer as long as the
 -- list, so no step holds a sort of every id, and the shell's item -> quests index runs as a coroutine.
+-- LibKa0s#156 (IR-LK-156, 2026-12-21) added the fixture's 40,000 invented item names and the
+-- `itemNames` index over them, so the two whole-set figures grew by that index: prepareIndexes
+-- 27,000,000 -> 32,800,000 (measured 32,147,808, the same to the byte over three runs) and
+-- prepareIndexesStep 26,520,000 -> 30,540,000 (measured 29,935,712 to 29,937,456). index.itemNames was
+-- measured at 5,954,720 and itemNamesStep, the item-name index alone rebuilt a step at a time, at
+-- 4,220,360 to 4,221,664; each ceiling is its figure plus some 2%, as above.
 local CEILINGS = {
-  prepareIndexes = 27000000,
+  prepareIndexes = 32800000,
   ["index.drops"] = 7800000, ["index.skins"] = 1630000, ["index.vendors"] = 4730000,
   ["index.quests"] = 8060000, ["index.npcNames"] = 2590000, ["index.questTitles"] = 1230000,
-  prepareIndexesStep = 26520000,
+  ["index.itemNames"] = 6080000,
+  prepareIndexesStep = 30540000, itemNamesStep = 4310000,
   -- Per judged item (LibKa0s#152, 2026-12-19, the same to the byte over five runs): 7,781.9 and
   -- 8,840.1 bytes. Before the judge kept its scorer they were 8,813.7 and 9,822.4.
   ["verdict.judgeGear"] = 7950, ["verdict.judgeGear.noTree"] = 9030,
@@ -1058,8 +1117,8 @@ for _, r in ipairs(rows) do
     r.name, r.iters, r.ms, r.rows, r.bytes, r.steps, r.maxstep))
 end
 print("")
-print(("step budget %d ms; largest step %.3f ms (fails past %d ms)"):format(
-  STEP_BUDGET, largestStep, STEP_BUDGET * STEP_FACTOR))
+print(("step budget %d ms; largest step %.3f ms, the item-name index's alone %.3f ms (fails past %d ms)"):format(
+  STEP_BUDGET, largestStep, itemNamesLargest, STEP_BUDGET * STEP_FACTOR))
 for _, v in ipairs(verdictSplit) do
   local parts = {}
   for _, e in ipairs(v.split) do parts[#parts + 1] = ("%s %.3f"):format(e[1], e[2]) end
