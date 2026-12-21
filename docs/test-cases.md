@@ -99,6 +99,18 @@ Total.
 - core pixel watch: a UI scale change (UIParent OnSizeChanged) still reaches the listeners under a stop
 - core pixel watch: RefreshPixels runs every listener once and routes a listener's error to geterrorhandler
 
+### test_core_icon.lua (9)
+
+- core icon: CoreIcon minor 1 is paired on the shell and publishes the crop at 0.08
+- core icon: without the shell the file loads to nothing
+- core icon: IsIconArt is a file id or an Interface\Icons path, and nothing else
+- core icon: IsIconArt answers false for a secret value, asking before it reads one
+- core icon: CropIcon insets ICON_CROP a side, or z, and leaves what is not a Texture
+- core icon: CropIcon with coords insets inside the sub-rect, a share of its own size
+- core icon: SetIcon sets the texture, crops icon art and draws anything else whole
+- core icon: IconFloor raises a zoom below the crop to it and keeps one above (R11)
+- core icon: the library's readers fall back to 0.08 under a Core without CoreIcon
+
 ### test_core_resize.lua (26)
 
 - resize: MakeResizable makes the frame resizable and answers the grip it built
@@ -1523,7 +1535,7 @@ Total.
 - feed style: the border color is tint, then class, then the skin's, then the custom color
 - feed style: every string goes through S.HudFont and none through a bare SetFont
 - feed style: the text color is the spec's, then the class's, then the skin's, then the custom
-- feed style: the icon is cropped at 0.07 through S.IconBorder with hud on
+- feed style: the icon is cropped at 0.08 through S.IconBorder with hud on
 - feed style: the glow is the highlight's color, then the skin's glow, then the custom, in ADD
 - feed style: the glow's strips are 2 UI units and its breath runs 0.35 + 0.35 sin, untouched (minor 7)
 - feed style: glowThickness sizes the strips and glowIntensity is the breath's peak, half its midline
@@ -1564,15 +1576,16 @@ Total.
 - feed style: the first piece is never dropped, and an overflowing one is bounded to ellipsize
 - feed style: a pooled string bounded by one payload is unbounded for the next
 
-### test_feed_style_43.lua (14)
+### test_feed_style_43.lua (15)
 
-- feed style: defaults draw as before: the count after the title, the 0.07 crop, the skin's icon edge
+- feed style: defaults draw as before: the count after the title, the 0.08 crop, the skin's icon edge
 - feed style: countEdge anchors the count at the right edge, the title ellipsizing before it
 - feed style: countEdge bounds a parted title before a plain count, at the same corner
 - feed style: countEdge keeps a parted count whole, a long parted title ellipsizing before it
 - feed style: countEdge keeps a parted count's first piece at full width before the title's
 - feed style: countEdge mirrors under right alignment: the count at the left text edge
 - feed style: iconZoom crops the texcoord, plain and skinned, loosening on a Refresh
+- feed style: the crop's floor is for game icon art only; other art takes its iconZoom
 - feed style: iconAlpha sets the icon texture's alpha
 - feed style: an icon border not from the skin draws the style's edge, the skin's hidden
 - feed style: an icon border off the skin takes an LSM style on a backdrop, and draws without a skin
@@ -2434,7 +2447,7 @@ Total.
 - skin icon border: opts.hud draws icon.border in every skin, black under Ka0s Default, never icon.outline
 - skin icon border: without opts.hud, or hud false, the edge is still icon.outline
 - skin icon border: opts.hud survives a replay and skin flips, and a skin with no icon.border falls past the outline
-- skin icon border: the icon is zoomed 0.07 by default, a frame's icon or a Texture itself
+- skin icon border: the icon is zoomed 0.08 by default, a frame's icon or a Texture itself
 - skin icon border: opts.zoom overrides the zoom, false leaves the coords alone, a frame with no icon is left
 - skin icon border: P.unpaint gives the icon its own coords back
 - skin icon border: the zoom only tightens, a host's tighter crop stands (SquareIcon crop, then IconBorder)
@@ -3145,7 +3158,7 @@ Total.
 
 ### test_widgets_draghandle_anchor.lua (59)
 
-- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 34
+- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 35
 - anchor: AnchorSide puts the anchor under a display growing up and on top of every other
 - anchor: a compound direction decides by its vertical part
 - anchor: an explicit side wins, and a getter growth is read
@@ -5764,7 +5777,7 @@ Total.
 
 ### test_options_icon_chooser.lua (22)
 
-- icon chooser: the Options major gains OptionsIconChooser (minor 2) and O.IconChooser
+- icon chooser: the Options major gains OptionsIconChooser (minor 3) and O.IconChooser
 - icon chooser: the label over one row of preview, gap, Choose icon..., clear and swatch
 - icon chooser: no pick draws the default, and there is nothing to clear
 - icon chooser: a glyph is drawn whole and its swatch is live in its color
@@ -6088,19 +6101,21 @@ Total.
 - chrome skin: an owner-less popup and an ignored panel draw the client's suggestion rows
 - chrome skin: list.hoverArt is the client's art in Ka0s Default and WoW Default, the accent elsewhere
 
-### test_icon_rule.lua (12)
+### test_icon_rule.lua (14)
 
 - icon rule: the minors move with the icon rule
-- icon rule: an id list entry's icon is cropped 0.07 a side through SetImage's own texcoords
+- icon rule: an id list entry's icon is cropped 0.08 a side through SetImage's own texcoords
 - icon rule: an owned id list entry's icon is edged 1 px in icon.outline, over the image
 - icon rule: a released id list label hands its edge back, so a pooled label shows none
 - icon rule: an owner-less id list entry is cropped and draws no edge
-- icon rule: an id suggestion row's icon is cropped 0.07 a side, owned or not
+- icon rule: an id suggestion row's icon is cropped 0.08 a side, owned or not
 - icon rule: an owned id suggestion row's icon is edged in icon.outline, an owner-less one is not
-- icon rule: an autocomplete row's icon is cropped 0.07 a side, owned or not
+- icon rule: an autocomplete row's icon is cropped 0.08 a side, owned or not
 - icon rule: an owned autocomplete row's icon is edged in icon.outline, live, and hidden with its icon
 - icon rule: an autocomplete row reused for an item with no icon keeps no visible edge
-- icon rule: W.IconText is inline markup cropped 5..59 of 64, at a size or the line's height
+- icon rule: W.IconText is inline markup cropped exactly 8..92 of 100, at a size or the line's height
+- icon rule: W.IconText takes an inset z, on the 100 grid, kept off the middle
+- icon rule: every private crop in the payload reads ICON_CROP, never a literal
 - icon rule: the inline crop is what MarkText's full-art markup is not
 
 ### test_options_compose_skin.lua (26)
@@ -7770,6 +7785,7 @@ Total.
 | test_core_follow_color.lua | 9 |
 | test_core_pixel_size.lua | 4 |
 | test_core_pixel_watch.lua | 10 |
+| test_core_icon.lua | 9 |
 | test_core_resize.lua | 26 |
 | test_core_resize_lock.lua | 14 |
 | test_tooltip.lua | 32 |
@@ -7825,7 +7841,7 @@ Total.
 | test_feed.lua | 29 |
 | test_feed_model.lua | 37 |
 | test_feed_style.lua | 49 |
-| test_feed_style_43.lua | 14 |
+| test_feed_style_43.lua | 15 |
 | test_feed_glow.lua | 4 |
 | test_feed_alloc.lua | 3 |
 | test_feed_motion.lua | 17 |
@@ -8019,7 +8035,7 @@ Total.
 | test_options_tooltip_skin.lua | 9 |
 | test_options_tooltip_fn.lua | 11 |
 | test_options_chrome_skin.lua | 15 |
-| test_icon_rule.lua | 12 |
+| test_icon_rule.lua | 14 |
 | test_options_compose_skin.lua | 26 |
 | test_options_compose_flags.lua | 6 |
 | test_options_compose_follow.lua | 13 |
@@ -8098,4 +8114,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6752** |
+| **Total** | **6764** |

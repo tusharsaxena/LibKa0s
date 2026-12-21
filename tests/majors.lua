@@ -16,10 +16,11 @@
 local MAJORS = {
   {
     major = "LibKa0s-Core-1.0",
-    files = { "Core", "CorePixel" },
+    files = { "Core", "CorePixel", "CoreIcon" },
     primary = "Core",
     paired = {
       { file = "CorePixel", minorField = "__pixelMinor", probeField = "__pixelShellMinor" },
+      { file = "CoreIcon", minorField = "__iconMinor", probeField = "__iconShellMinor" },
     },
   },
   {

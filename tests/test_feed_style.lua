@@ -226,7 +226,7 @@ end)
 
 -- == the icon and the glow ====================================================================
 
-test("feed style: the icon is cropped at 0.07 through S.IconBorder with hud on", function()
+test("feed style: the icon is cropped at 0.08 through S.IconBorder with hud on", function()
   local feed, _, _, S = skinned()
   local calls = spy(S, "IconBorder")
   feed:Push("a", { title = "A", icon = 134400 })
@@ -235,7 +235,7 @@ test("feed style: the icon is cropped at 0.07 through S.IconBorder with hud on",
   local icon = calls[1][2].icon
   assertEqual(icon.__texture, 134400)
   local c = { icon:GetTexCoord() }
-  assertTrue(math.abs(c[1] - 0.07) < 1e-9 and math.abs(c[7] - 0.93) < 1e-9, "cropped at 0.07")
+  assertTrue(math.abs(c[1] - 0.08) < 1e-9 and math.abs(c[7] - 0.92) < 1e-9, "cropped at 0.08")
 end)
 
 test("feed style: the glow is the highlight's color, then the skin's glow, then the custom, in ADD", function()
@@ -386,7 +386,7 @@ test("feed style: the degraded look draws without Skin, an unregistered owner or
   end
   assertTrue(icon ~= nil, "the icon drawn")
   local c = { icon:GetTexCoord() }
-  assertTrue(math.abs(c[1] - 0.07) < 1e-9, "cropped at 0.07 without the skin too")
+  assertTrue(math.abs(c[1] - 0.08) < 1e-9, "cropped at 0.08 without the skin too")
 end)
 
 test("feed style: the countdown bar follows the hold, flat white without a skin", function()

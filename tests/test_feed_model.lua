@@ -165,7 +165,7 @@ test("feed model: the corner count, the icon's look and the bar's opacity defaul
   local cfg = M.Snapshot({})
   local L, s = cfg.layout, cfg.style
   assertFalse(L.countEdge, "the count after the title, as before")
-  assertEqual(s.iconZoom, 0.07, "today's crop"); assertEqual(s.iconAlpha, 1); assertEqual(s.barAlpha, 1)
+  assertEqual(s.iconZoom, 0.08, "the icon crop, Core's ICON_CROP (FeedModel minor 9)"); assertEqual(s.iconAlpha, 1); assertEqual(s.barAlpha, 1)
   assertTrue(s.iconBorderFromSkin == true, "the skin's icon edge")
   assertNil(s.iconBorderStyle); assertEqual(s.iconBorderSize, 1)
   assertEqual(table.concat(s.iconBorderColor, ","), table.concat(M.ICON_BORDER_COLOR, ","))
@@ -175,7 +175,7 @@ test("feed model: the corner count, the icon's look and the bar's opacity defaul
     iconBorderColor = { "r" } } })
   assertFalse(g.layout.countEdge)
   local gs = g.style
-  assertEqual(gs.iconZoom, 0.07); assertEqual(gs.iconAlpha, 1); assertEqual(gs.barAlpha, 1)
+  assertEqual(gs.iconZoom, 0.08); assertEqual(gs.iconAlpha, 1); assertEqual(gs.barAlpha, 1)
   assertTrue(gs.iconBorderFromSkin); assertNil(gs.iconBorderStyle); assertEqual(gs.iconBorderSize, 1)
   assertEqual(table.concat(gs.iconBorderColor, ","), "0,0,0,1")
   local function st(k, v) return M.Snapshot({ style = { [k] = v } }).style[k] end

@@ -409,7 +409,7 @@ test("browser: game icon art is cropped and edged; a glyph and a marker are draw
   openOn(B, 136116)
   local cell = cellFor(B, 136116)
   -- red under: draw the art whole (its native rounded edge shows)
-  assertEqual(table.concat({ cell.icon:GetTexCoord() }, ",", 1, 2), "0.07,0.07")
+  assertEqual(table.concat({ cell.icon:GetTexCoord() }, ",", 1, 2), "0.08,0.08", "Core's ICON_CROP (IconBrowserWindow minor 4)")
   assertTrue(cell.ibIconEdge ~= nil, "edged")
   assertTrue(B:Widgets().previewEdge ~= nil, "and the footer's too")
   B:SetTab("markers")

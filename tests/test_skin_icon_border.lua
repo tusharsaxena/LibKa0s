@@ -9,7 +9,7 @@
 -- `fromSkin` paints exactly what it painted before (flat, `opts.size` or 1); WITH it, since the
 -- owner's third smoke round (R3-L3 of Ka0sAddonsCommonTasks docs/2026-11-02-SMOKE_ROUND3), a 1 px
 -- outline in `icon.border` in every skin whatever its style and size, one physical pixel; the icon
--- zoomed 0.07 by default; and under the eui source it is painted by the library from the
+-- zoomed 0.08 by default (Core's ICON_CROP; 0.07 until SkinPaintControls minor 22); and under the eui source it is painted by the library from the
 -- EllesmereUI-derived tokens, never handed to EllesmereUI. Since the owner's fourth smoke round
 -- (R4-L3 of Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND4, option 2) the outline is
 -- `icon.outline`, else `icon.border`: a window's icon outline that shows in every skin, while
@@ -335,25 +335,27 @@ local function texCoord(m, t) return table.concat(survey(m, t).texCoord or {}, "
 --- A square inset's coords as the client answers them, the corners UL, LL, UR, LR (mock_paint.lua).
 local function inset(z) return table.concat({ z, z, z, 1 - z, 1 - z, z, 1 - z, 1 - z }, ",") end
 
-test("skin icon border: the icon is zoomed 0.07 by default, a frame's icon or a Texture itself", function()
-  -- red under: no zoom, which leaves the art's built-in border inside the outline (img 90).
+test("skin icon border: the icon is zoomed 0.08 by default, a frame's icon or a Texture itself", function()
+  -- red under: no zoom, which leaves the art's built-in border inside the outline (img 90); and under
+  -- SkinPaintControls minor 21, whose default was 0.07 (the owner's R10 of 2026-12-21 made it 0.08).
   local m, Skin = F.env()
   local S = F.owner(Skin, OWNER)
   local f = m.CreateFrame("Frame", nil, m.UIParent)
   f.icon = f:CreateTexture()
   S.IconBorder(f, { fromSkin = true })
-  assertEqual(texCoord(m, f.icon), inset(0.07), "frame.icon")
+  assertEqual(texCoord(m, f.icon), inset(0.08), "frame.icon")
   local g = m.CreateFrame("Frame", nil, m.UIParent)
   g.Icon = g:CreateTexture()
   S.IconBorder(g)
-  assertEqual(texCoord(m, g.Icon), inset(0.07), "frame.Icon, without fromSkin too")
+  assertEqual(texCoord(m, g.Icon), inset(0.08), "frame.Icon, without fromSkin too")
   local tex = m.CreateFrame("Frame", nil, m.UIParent):CreateTexture()
   S.IconBorder(tex, { fromSkin = true })
-  assertEqual(texCoord(m, tex), inset(0.07), "a Texture handed in is the icon")
+  assertEqual(texCoord(m, tex), inset(0.08), "a Texture handed in is the icon")
   local h = m.CreateFrame("Frame", nil, m.UIParent)
   local other = h:CreateTexture()
   S.IconBorder(h, { fromSkin = true, icon = other })
-  assertEqual(texCoord(m, other), inset(0.07), "opts.icon")
+  assertEqual(texCoord(m, other), inset(0.08), "opts.icon")
+  assertEqual(m.LibStub("LibKa0s-Core-1.0").ICON_CROP, 0.08, "the default is Core's ICON_CROP")
 end)
 
 test("skin icon border: opts.zoom overrides the zoom, false leaves the coords alone, a frame with no icon is left", function()
@@ -386,36 +388,48 @@ test("skin icon border: P.unpaint gives the icon its own coords back", function(
   f.icon:SetTexCoord(0.02, 0.98, 0.02, 0.98)
   S.IconBorder(f, { fromSkin = true })
   S.IconBorder(f, { fromSkin = true })
-  assertEqual(texCoord(m, f.icon), inset(0.07))
+  assertEqual(texCoord(m, f.icon), inset(0.08))
   Skin.__P.unpaint(Skin.painted[f], f)
   assertEqual(texCoord(m, f.icon), inset(0.02), "the host's crop, not the first zoom's")
   assertTrue(not survey(m, F.region(Skin, f, "edgeTop")).shown, "and the outline hidden")
 end)
 
 test("skin icon border: the zoom only tightens, a host's tighter crop stands (SquareIcon crop, then IconBorder)", function()
-  -- red under: the zoom writing 0.07 over SquareIcon's 0.08, which loosened the host's crop and
-  -- showed the art's own edge (R3-FIX of Ka0sAddonsCommonTasks docs/2026-11-02-SMOKE_ROUND3; the
-  -- Skin Tester's ShowroomControls pairs the two).
+  -- red under: the zoom writing its default over a host's tighter crop, which loosened it and showed
+  -- the art's own edge (R3-FIX of Ka0sAddonsCommonTasks docs/2026-11-02-SMOKE_ROUND3; the Skin
+  -- Tester's ShowroomControls pairs the two). SquareIcon's crop is Core's ICON_CROP from
+  -- SkinPaintControls minor 22, so the tighter crop shown standing here is a player's 0.10.
   local m, Skin = F.env()
   local S = F.owner(Skin, OWNER)
   local sq = m.CreateFrame("Button", nil, m.UIParent)
   sq.icon = sq:CreateTexture()
   S.SquareIcon(sq, { crop = true })
+  assertEqual(texCoord(m, sq.icon), inset(0.08), "SquareIcon crops ICON_CROP")
   S.IconBorder(sq, { fromSkin = true })
-  assertEqual(texCoord(m, sq.icon), inset(0.08), "SquareIcon's 0.08 stands")
+  assertEqual(texCoord(m, sq.icon), inset(0.08), "and IconBorder agrees")
+  local tight = m.CreateFrame("Button", nil, m.UIParent)
+  tight.icon = tight:CreateTexture()
+  tight.icon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
+  S.IconBorder(tight, { fromSkin = true })
+  assertEqual(texCoord(m, tight.icon), inset(0.1), "a host's 0.10 stands")
   Skin:SetChoice(OWNER, "ka0s", "obsidian")
-  assertEqual(texCoord(m, sq.icon), inset(0.08), "and on every replay")
+  assertEqual(texCoord(m, tight.icon), inset(0.1), "and on every replay")
+  local old = m.CreateFrame("Button", nil, m.UIParent)
+  old.icon = old:CreateTexture()
+  old.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  S.IconBorder(old, { fromSkin = true })
+  assertEqual(texCoord(m, old.icon), inset(0.08), "a host's looser 0.07 rises to the crop")
   local loose = m.CreateFrame("Frame", nil, m.UIParent)
   loose.icon = loose:CreateTexture()
   loose.icon:SetTexCoord(0.02, 0.98, 0.1, 0.9)
   S.IconBorder(loose, { fromSkin = true })
-  assertEqual(texCoord(m, loose.icon), table.concat({ 0.07, 0.1, 0.07, 0.9, 0.93, 0.1, 0.93, 0.9 }, ","),
-    "each axis takes the larger inset: 0.07 over 0.02, the host's 0.1 kept")
+  assertEqual(texCoord(m, loose.icon), table.concat({ 0.08, 0.1, 0.08, 0.9, 0.92, 0.1, 0.92, 0.9 }, ","),
+    "each axis takes the larger inset: 0.08 over 0.02, the host's 0.1 kept")
   local stub = m.CreateFrame("Frame", nil, m.UIParent)
   stub.icon = stub:CreateTexture()
   rawset(stub.icon, "GetTexCoord", function(self) return self end)   -- a host's bare stub (WhatGroup's mock)
   S.IconBorder(stub, { fromSkin = true })
-  assertEqual(texCoord(m, stub.icon), inset(0.07), "coords that are not numbers read as the full texture")
+  assertEqual(texCoord(m, stub.icon), inset(0.08), "coords that are not numbers read as the full texture")
 end)
 
 -- ── one physical pixel after a scale change (R3-FIX: the size was taken once, at paint time) ──

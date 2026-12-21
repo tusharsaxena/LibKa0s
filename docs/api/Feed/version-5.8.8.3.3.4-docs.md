@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor 5 · `FeedModel.lua` minor 8 (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor 8 (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor **4** (paired on `Feed.lua`'s minor) |
 | Shipped in | v1.137.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 5.8.8.3.3.3](./version-5.8.8.3.3.3-docs.md) (v1.129.0) — every preview `Paint` took a fresh snapshot of its descriptor |
-| Superseded by | — |
+| Superseded by | [version 5.9.9.3.3.4](./version-5.9.9.3.3.4-docs.md) (v1.138.0, unreleased) — the icon crop is Core's `ICON_CROP` (0.08), and a looser `iconZoom` on game icon art draws at the crop |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 5, FeedModel = 8, FeedRow = 8, FeedRowFit = 3, FeedInput = 3, FeedPreview = 4 }` |
@@ -941,3 +941,7 @@ load-list change in the host. The five secondaries are paired on the shell's min
 shell's minor is not the one it attached to. A FeedRow without `FeedRowFit.lua` beside it still draws,
 its parts unjoined and unfitted. A host that vendors the six files alone ahead of a full re-vendor
 lists them in its TOC after `LibKa0s.xml` and records that as a temporary deviation.
+
+## Moving to version 5.9.9.3.3.4
+
+**Take it; nothing to change.** `FeedModel.lua` 9 and `FeedRow.lua` 9 crop the icon at Core's `ICON_CROP` (0.08) and floor a looser `iconZoom` on game icon art at draw time. A suite pinning the 0.07 crop or the two minors re-pins them. See [version 5.9.9.3.3.4](./version-5.9.9.3.3.4-docs.md).

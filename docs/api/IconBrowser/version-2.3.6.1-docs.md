@@ -10,9 +10,9 @@
 | Major | `LibKa0s-IconBrowser-1.0` |
 | Files and minors | `IconBrowserSources.lua` minor **2** · `IconBrowserWindow.lua` minor **3** · `IconBrowser.lua` minor **6** · `IconBrowserLease.lua` minor **1** |
 | Shipped in | v1.137.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 1.3.5.1](./version-1.3.5.1-docs.md) (v1.134.0) — the search box was an AceGUI EditBox with a hand-rolled clear button, searched on every key |
-| Superseded by | — |
+| Superseded by | [version 2.4.6.1](./version-2.4.6.1-docs.md) (v1.138.0, unreleased) — game icon art is cropped Core's `ICON_CROP` (0.08), and `W.NativeEdge` is Core's `IsIconArt` |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 and `LibKa0s-Media-1.0` ≥ 5 (the shell's floors); the browser needs the host's LibKa0s Options instance (`spec.helpers`) and AceGUI-3.0 through it |
 | Optional at call time | `LibKa0s-Stepper-1.0` (the search text warm, from **2.3.6.1**), `LibKa0s-Compat-1.0` (the macro lists' secret guard), `LibKa0s-Skin-1.0` (the owner's facade and the four owner tokens), `LibKa0s-Widgets-1.0` (`SearchBox` and `SearchFlush`, the search box, from **2.3.6.1**; `CopyWindow`, the Wowhead link window; the fader), `LibKa0s-Tooltip-1.0` (where a tooltip opens) |
 | Confirm in-game | `LibStub("LibKa0s-IconBrowser-1.0").MODULES` → `{ IconBrowserSources = 2, IconBrowserWindow = 3, IconBrowser = 6, IconBrowserLease = 1 }` |
@@ -360,3 +360,7 @@ these Ka0s Default values and the window unskinned.
   handlers (or hands `IB.Lease` its AceDB `db`).
 - **The settings row.** The chooser row that opens the browser is `LibKa0s-Options-1.0`'s
   `O.IconChooser` (OptionsIconChooser 1), which leases a browser through `Lease`.
+
+## Moving to version 2.4.6.1
+
+**Take it; nothing to change.** `IconBrowserWindow.lua` 4 crops game icon art at Core's `ICON_CROP` (0.08) and asks Core's `IsIconArt` what game icon art is. See [version 2.4.6.1](./version-2.4.6.1-docs.md).
