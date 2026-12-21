@@ -3603,7 +3603,7 @@ Total.
 - header state: a badge wins over a tint while badged, and the tint returns with the badge off
 - header state: without a skin owner, or with a token the skin cannot answer, a tint rests in icon.tint
 - header state: a word mark's label rests in the tint
-- header state: WidgetsHeader is at minor 7
+- header state: WidgetsHeader is at minor 8
 
 ### test_header_minimize.lua (14)
 
@@ -3620,7 +3620,7 @@ Total.
 - header minimize: the mark toggles its fold and the fold keeps the mark's face
 - header minimize: raising host callbacks are reported, never raised, and a bad frame answers nil
 - header minimize: a secret height is never stored
-- header minimize: WidgetsHeader is at minor 7
+- header minimize: WidgetsHeader is at minor 8
 
 ### test_header_fold_marker.lua (11)
 
@@ -3634,7 +3634,7 @@ Total.
 - fold marker: a mode or word that raises or is secret reads as no mode or the default word
 - fold marker: a host place(fs, host) replaces the default anchoring
 - fold marker: HEADER_STRINGS carries the two default words
-- fold marker: WidgetsHeader is at minor 7
+- fold marker: WidgetsHeader is at minor 8
 
 ### test_widgets_fade.lua (17)
 
@@ -5687,6 +5687,17 @@ Total.
 - header: every library window's header is on its band, in every skin
 - header: the skin picker's title and close are on its band
 - header: a window with no skin owner keeps its own anchors
+
+### test_header_title_bound.lua (8)
+
+- title bound: a CENTER title that fits stays centered between symmetric bounds, one line
+- title bound: a CENTER title too long to center slides LEFT and stops before the marks
+- title bound: LEFT and RIGHT titles take a second anchor at the far side
+- title bound: a resize lays the title again, and a skin switch's replay keeps the bound
+- title bound: with a tail the title is one point sized to its text, the tail kept clear
+- title bound: before the bar has a width the title keeps its one point; an unknown title is nil
+- title bound: S.TitleBar's opts.place bounds its title by the reserve on both sides
+- title bound: a folded window's mode word follows the title text, clear of the marks
 
 ### test_options_header_layout.lua (10)
 
@@ -8016,6 +8027,7 @@ Total.
 | test_title_shape.lua | 10 |
 | test_shell_band.lua | 8 |
 | test_header_band.lua | 11 |
+| test_header_title_bound.lua | 8 |
 | test_options_header_layout.lua | 10 |
 | test_options_switched.lua | 25 |
 | test_options_media.lua | 43 |
@@ -8114,4 +8126,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6764** |
+| **Total** | **6772** |

@@ -173,7 +173,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Skin-1.0",
-    files = { "Skin", "SkinOwnerTokens", "SkinDefs", "SkinDefsOthers", "SkinPaint", "SkinPaintExtras", "SkinPaintHud", "SkinAceConfirm", "SkinPaintControls", "SkinPaintNav", "SkinEUI", "SkinAce" },
+    files = { "Skin", "SkinOwnerTokens", "SkinDefs", "SkinDefsOthers", "SkinPaint", "SkinPaintExtras", "SkinPaintTitle", "SkinPaintHud", "SkinAceConfirm", "SkinPaintControls", "SkinPaintNav", "SkinEUI", "SkinAce" },
     primary = "Skin",
     paired = {
       { file = "SkinOwnerTokens", minorField = "__tokensMinor", probeField = "__tokensShellMinor" },
@@ -181,6 +181,7 @@ local MAJORS = {
       { file = "SkinDefsOthers", minorField = "__othersMinor", probeField = "__othersShellMinor" },
       { file = "SkinPaint", minorField = "__paintMinor", probeField = "__paintShellMinor" },
       { file = "SkinPaintExtras", minorField = "__extrasMinor", probeField = "__extrasShellMinor" },
+      { file = "SkinPaintTitle", minorField = "__titleMinor", probeField = "__titleShellMinor" },
       { file = "SkinPaintHud", minorField = "__hudMinor", probeField = "__hudShellMinor" },
       { file = "SkinAceConfirm", minorField = "__confirmMinor", probeField = "__confirmShellMinor" },
       { file = "SkinPaintControls", minorField = "__controlsMinor", probeField = "__controlsShellMinor" },

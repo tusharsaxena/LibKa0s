@@ -127,7 +127,9 @@ if not lib then return end
 -- HEADER_STRINGS gains MODE_TEST and MODE_SIM.
 -- Minor 7 (R8B-LK1, the owner's ruling of 2026-12-16): the fold keeps a locked Core grip hidden
 -- on expand when the host passes no `gripShown`, and marks `grip.__folded` for its Sync.
-local HEADER_MINOR = 7
+-- Minor 8 (IR-LK-140, LibKa0s#140): the word keeps its room after a title S.Header or S.TitleBar
+-- laid (Skin:RelayTitle's tail), so the bounded title is sized to its text and the word follows it.
+local HEADER_MINOR = 8
 -- Paired on the SHELL's minor as well as this file's own, as WidgetsCopyWindow.lua is.
 if lib.__headerMinor and lib.__headerMinor >= HEADER_MINOR
   and lib.__headerShellMinor == lib.MINOR then return end
@@ -838,6 +840,24 @@ local function markerString(fold, m)
   return fs
 end
 
+--- The word's room after a title the Skin laid (minor 8): the gap and the word's width while it
+--- shows, else 0, read by Skin:RelayTitle on every lay. Not under a host `place`, which owns the word.
+local function tellTitle(fold, m)
+  if type(m.place) == "function" or not LibStub then return end
+  local Skin = LibStub("LibKa0s-Skin-1.0", true)
+  local anchor = Skin and type(Skin.RelayTitle) == "function" and anchorOf(fold, m)
+  if not anchor then return end
+  fold.__tail = fold.__tail or function()
+    local fs = fold.__marker
+    if not fold:MarkerShown() then return 0 end
+    local get = fs.GetUnboundedStringWidth or fs.GetStringWidth
+    local w = type(get) == "function" and get(fs) or 0
+    if secret(w) or type(w) ~= "number" then w = 0 end
+    return (type(m.gap) == "number" and m.gap or 8) + w
+  end
+  Skin:RelayTitle(anchor, fold.__tail)
+end
+
 --- `spec.marker.strips`: one frame or a list; hidden while folded.
 local function hideStrips(m)
   eachBody(m.strips, function(f) if type(f.IsShown) ~= "function" or f:IsShown() then show(f, false) end end)
@@ -856,6 +876,7 @@ function FOLD:RefreshMarker()
   if not kind then
     self.__markerKind = nil
     if self.__marker then self.__marker:Hide() end
+    tellTitle(self, m)
     return false
   end
   local fs = markerString(self, m)
@@ -864,6 +885,7 @@ function FOLD:RefreshMarker()
   fs:SetText(modeWord(self, m, kind))
   paintWord(fs, m.owner or self.spec.owner, kind)
   fs:Show()
+  tellTitle(self, m)
   return true
 end
 
