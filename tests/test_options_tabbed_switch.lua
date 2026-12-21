@@ -138,6 +138,26 @@ test("switch: opts.keepKey keys a body by the host's subject", function()
   assertTrue(widget(ctx, "Alpha one") == first, "the first subject's body comes back")
 end)
 
+test("switch: a page keeps at most KEPT_MAX bodies, the least recently left released first", function()
+  -- red before IR-LK-REV: every subject's body stayed kept for the session, out of AceGUI's pool
+  local MAX = 24
+  local subject = 1
+  local opts = { keep = true, keepKey = function() return subject end }
+  local O, _, ctx = shownPage(opts)
+  local first = line(ctx, "Alpha one")
+  for i = 2, MAX + 6 do
+    subject = i
+    O.ViewSwitch(ctx, function() O.RefreshPanel(ctx, true) end)
+  end
+  local n = 0
+  for _ in pairs(ctx.__kept or {}) do n = n + 1 end
+  assertEqual(n, MAX, "the cache holds MAX bodies")
+  assertTrue(first.__released, "the oldest subject's body went back to AceGUI")
+  subject = MAX + 5
+  assertEqual(creates(function() O.ViewSwitch(ctx, function() O.RefreshPanel(ctx, true) end) end), 0,
+    "a recent subject is still re-shown")
+end)
+
 -- ── the rail and O.SelectTab (library switches) ─────────────────────────────────────────────
 
 test("switch: a nav rail click is a view switch, so a section clicked back is re-shown", function()

@@ -26,8 +26,8 @@
 --   `top` (the host's own header above the entries, 0 by default). A measured entry with no height
 --   yet is painted during the layout wherever it sits, so the entries under it land in the right
 --   place; its height is then kept, by `opts.keyOf(item)` (the entry itself by default), until the
---   next `SetItems`, `Refresh` or `Remeasure`. The scroll child (or `opts.content`) takes the total
---   height.
+--   next `SetItems`, `Refresh` or `Remeasure`; one outside the band goes back to its pool as soon as
+--   its height is read. The scroll child (or `opts.content`) takes the total height.
 --
 --   A DRAW paints the entries that cross the BAND: the viewport plus `overscan` pixels past each
 --   edge (VIRTUAL_BAND.OVERSCAN, 120, or `opts.overscan`, a number or a function of the viewport's
@@ -144,23 +144,32 @@ local function acquire(vb, name, kind)
   return f
 end
 
---- Every frame back to its pool, hidden, its kind's release told.
+--- Frame `f` back to its kind's pool, hidden, its kind's release told. The caller has taken it out
+--- of the pool's active list.
+local function release(vb, p, kind, f)
+  local frameAt = vb.frameAt
+  if f.bandIndex ~= nil and frameAt[f.bandIndex] == f then frameAt[f.bandIndex] = nil end
+  f:Hide()
+  f.bandIndex, f.bandItem = nil, nil
+  if kind and kind.release then
+    local ok, err = pcall(kind.release, f, vb)
+    if not ok then hostFailed(err) end
+  end
+  p.free[#p.free + 1] = f
+  vb.painted = vb.painted - 1
+end
+
+--- Every frame back to its pool, hidden, its kind's release told. frameAt is emptied in place, entry
+--- by entry, so a scroll's redraw makes no table.
 local function releaseAll(vb)
   for name, p in pairs(vb.pools) do
     local kind = vb.kinds[name]
     for i = #p.active, 1, -1 do
       local f = p.active[i]
       p.active[i] = nil
-      f:Hide()
-      f.bandIndex, f.bandItem = nil, nil
-      if kind and kind.release then
-        local ok, err = pcall(kind.release, f, vb)
-        if not ok then hostFailed(err) end
-      end
-      p.free[#p.free + 1] = f
+      release(vb, p, kind, f)
     end
   end
-  vb.frameAt = {}
   vb.painted = 0
 end
 
@@ -213,8 +222,10 @@ local function heightOf(vb, kind, item, index)
 end
 
 --- Lay every entry out from `vb.top`; a measured entry with no kept height is painted where it sits.
---- Runs after releaseAll, so the frames it paints are this draw's.
-local function layOut(vb)
+--- Runs after releaseAll, so the frames it paints are this draw's. One that lands outside the band
+--- `lo..hi` goes back to its pool as soon as its height is read, so the pool grows to the band and
+--- never to the measured entries (with no band every entry is drawn, so each is kept).
+local function layOut(vb, lo, hi)
   local y = vb.top
   local items, ys, hs, kindAt = vb.items, vb.ys, vb.hs, vb.kindAt
   for i = #items + 1, #ys do ys[i], hs[i], kindAt[i] = nil, nil, nil end
@@ -232,9 +243,14 @@ local function layOut(vb)
       h = vb.measured[key]
       if not h then
         kindAt[i], ys[i] = name, y
-        local _, mh = paint(vb, i, y)
+        local f, mh = paint(vb, i, y)
         h = mh
         vb.measured[key] = h
+        if lo and (y >= hi or y + h <= lo) then
+          local p = vb.pools[name]
+          table.remove(p.active)   -- f, acquired last
+          release(vb, p, kind, f)
+        end
       end
     else
       h = heightOf(vb, kind, item, i)
@@ -284,8 +300,8 @@ end
 local function fullPass(vb)
   for _ = 1, 2 do
     releaseAll(vb)
-    layOut(vb)
     local lo, hi = bandNow(vb)
+    layOut(vb, lo, hi)
     local moved = paintBand(vb, lo, hi)
     vb.lo, vb.hi, vb.drawn = lo, hi, true
     vb.draws = vb.draws + 1

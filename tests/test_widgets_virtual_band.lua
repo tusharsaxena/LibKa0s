@@ -200,6 +200,29 @@ test("VirtualBand: a measured entry is painted where it sits, its height kept un
   assertEqual(vb:Place(301), cy + 60)
 end)
 
+test("VirtualBand: a measured entry outside the band goes back to its pool once its height is read", function()
+  -- red before IR-LK-REV: every measured entry stayed painted and shown wherever it sat, one frame
+  -- an entry, so the card pool grew to the data and SetItems left 50 cards shown off the band
+  local scroll = newScroll(300)
+  local released = 0
+  local vb = W.VirtualBand(scroll, { kinds = kinds({}, {
+    card = { measured = true, bind = function() return 40 end,
+      release = function(f) released = released + 1; assertFalse(f:IsShown()) end },
+  }) })
+  local list = entries(100)
+  table.insert(list, 2, { kind = "card", id = "in-band" })
+  for i = 1, 50 do list[#list + 1] = { kind = "card", id = "far" .. i } end
+  vb:SetItems(list)
+  assertEqual(vb:Stats().measures, 51, "every card measured once")
+  assertEqual(vb:Stats().builtBy.card, 2, "the in-band card's frame and one reused for the rest")
+  assertEqual(released, 50, "each off-band card released right after its height was read")
+  assertEqual(#vb:Pool("card").active, 1, "only the in-band card stays painted")
+  assertTrue(vb:FrameFor(2) ~= nil and vb:FrameFor(2):IsShown(), "the in-band card is shown")
+  assertEqual(vb:FrameFor(102), nil, "an off-band card holds no frame")
+  assertEqual(vb:Stats().painted, #vb:Pool("card").active + #vb:Pool("row").active + #vb:Pool("header").active)
+  assertEqual(select(2, vb:Place(150)), 40, "its height is kept")
+end)
+
 test("VirtualBand: a measured height that moved in a band draw lays the entries under it again", function()
   local scroll = newScroll(300)
   local cardH = 100

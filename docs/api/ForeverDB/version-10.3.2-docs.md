@@ -192,7 +192,7 @@ numbers below are counts and percentages only, never a row.
 | `FullCost()` | function | 4 | A new `{ kb = n, ms = n \| nil }`, or nil before `LoadFull()` loaded Full. |
 | `ScheduleLoad(d)` | function | 8.2.1 | `ok, reason`: records host `d.host`'s wish, `d.moment` (`"idle"`, the default, `"use"` or `"never"`) for the base and `d.full` for ForeverDB_Full, with `d.delay` seconds for idle; replaces that host's last wish. Raises on a bad descriptor. See *The load scheduler*. |
 | `RequestLoad(d)` | function | 8.2.1 | `ok, how`: a hover's, key's or window's ask for the base (or Full, `d.full = true`) on the next safe frame; `d.onDone(ok, reason)` a frame after the load. `true, "loaded"`, `true, "pending"`, `true, "combat"`, or `false, reason`. See *The load scheduler*. |
-| `WithdrawLoad(host)` | function | 9.2.2 | `withdrawn, canceled`: removes host `host`'s pending `RequestLoad` waiters (base and Full); when no waiter and no idle wish remain, cancels the armed load. Keeps the host's `ScheduleLoad` wish. Raises unless `host` is a non-empty string. See *The load scheduler*. |
+| `WithdrawLoad(host)` | function | 9.2.2 | `withdrawn, canceled`: removes host `host`'s pending `RequestLoad` waiters (base and Full); when no waiter and no idle wish remain, cancels the armed load (never one the idle moment armed, nor a base a Full idle wish needs). Keeps the host's `ScheduleLoad` wish. Raises unless `host` is a non-empty string. See *The load scheduler*. |
 | `LoadMoment(full)` | function | 8.2.1 | The strongest wish over every host: `"idle"`, `"use"` or `"never"`; `"use"` for the base and `"never"` for Full when no host asked. |
 | `LoadStats()` | function | 8.2.1 | A new `{ moment, fullMoment, requests, fullRequests, base, full, loaded, fullLoaded, pending, waiting, combatWaits }`; `base` and `full` are `{ ms, kb, mb, via }` for each load this library made. Never loads anything. |
 | `LoadLine()` | function | 8.2.1 | The one diagnostics line: `ForeverDB load: moment=idle (2 hosts); base 512 ms +128.0 MB (idle); Full not loaded`, or `ForeverDB load: nothing asked, nothing loaded`. Never loads anything. |
@@ -315,10 +315,12 @@ end
 - **Withdrawing** (from 9.2.2, LibKa0s#155). `WithdrawLoad(host)` is for a host that stands down
   before its ask ran, its feature turned off say: it takes the host name its `RequestLoad` gave and
   removes that host's waiters on the base and on Full, an ask with no `onDone` included, and none of
-  them is told. When no waiter remains on a load and `LoadMoment` for it is not `"idle"`, the armed
+  them is told. When no waiter remains on a load and the idle moment does not want it, the armed
   load is canceled (its timer canceled, its stepper hold released) or, waiting for combat's end, it
   is dropped and `PLAYER_REGEN_ENABLED` unheard once nothing else waits. An idle wish, the host's
-  own or another's, keeps the load: the idle moment would load it anyway. **The host's
+  own or another's, keeps the load: the idle moment would load it anyway. For the base that
+  includes a Full idle wish (Full's idle load chains on the base's), and a load the idle moment
+  itself armed is never canceled, whatever the moments read now (IR-LK-REV). **The host's
   `ScheduleLoad` wish is kept**; a host that wants no idle load any more says so with
   `ScheduleLoad{ host, moment = "use" }` or `"never"`. Answers `withdrawn` (the host had a pending
   ask) and `canceled` (a load was canceled). A host that asks again later simply calls

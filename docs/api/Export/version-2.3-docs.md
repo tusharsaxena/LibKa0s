@@ -240,7 +240,7 @@ local win = Export.Window(descriptor)   -- a lazy HANDLE: no frame until the fir
 | `onHide` | **1** | `function(frame)`, the host's after-hook on every close path, called after the shared menu is closed. | none |
 | `onExport` | **1** | `function(info)` after each export; `info` is `Serialize`'s info plus `{ format, dataset, chars }`, and from **3** `stepped` (`true` for a stepped build). **Never the text.** | none |
 | `stepRows` | **3** | The row count over which an export steps. | `STEP_ROWS` |
-| `lifecycle` | **3** | A LibKa0s-Lifecycle-1.0 latch handed to the build's Stepper: no step while it is down. | none |
+| `lifecycle` | **3** | A LibKa0s-Lifecycle-1.0 latch the build reads at each step: a step that lands while it is down drops the build, as a cancel does; a Start while it is down writes the export at once. | none |
 | `debug` | **3** | `function(tag, message)`, the host's gated sink, handed to the build's Stepper (its TIMING lines). | none |
 | `formats` | **1** | The handle's default format set and order (unknown names dropped). | `FORMATS` |
 | `strings` | **1** | Overrides for `WINDOW_STRINGS`, key by key. | `WINDOW_STRINGS` |
@@ -331,13 +331,17 @@ While it builds:
 
 - **One Stepper per handle**, made on the first build (`LibKa0s-Stepper-1.0`, resolved at call
   time): its name is `<addonName> export`, its budget the Stepper's (5 ms), `combat = "run"`, and the
-  descriptor's `lifecycle` and `debug` passed on. Its first step runs in a later frame, never the
-  click's. Where it refuses to start (its latch is down), the export is written at once.
+  descriptor's `debug` passed on. Its first step runs in a later frame, never the click's. Where it
+  refuses to start, or the descriptor's `lifecycle` latch is down at the click, the export is
+  written at once.
 - **The button reads** `WINDOW_STRINGS.preparing` with the whole percent of `job:Progress()` (0
   while a `prepare` provider runs), rewritten after each step.
 - **Cancel**: a click on the button while it builds, a new format or dataset pick (and so a
   re-`Open`), `win:Hide()`, `win:Cancel()` and the frame's `OnHide` (every close path: the close
-  mark, Escape through `UISpecialFrames`) each drop the build. The button is itself again.
+  mark, Escape through `UISpecialFrames`) each drop the build, and so does a step that lands while
+  the descriptor's `lifecycle` latch is down (the latch is read by the build, not handed to the
+  Stepper, whose own latch would stop the run with no word to the window). The button is itself
+  again; a stand-up starts nothing, and the next click builds afresh.
 - **When the text lands**: the button is restored and, **only while the modal is still logically
   shown** (`Widgets.FadeShown`: a fade-out runs before its `OnHide` and its cancel), the text goes
   to the copy window through `:Show(text)` and `onExport` gets `stepped = true`. A modal that closed

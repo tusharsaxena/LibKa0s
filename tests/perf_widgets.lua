@@ -175,13 +175,17 @@ end
 --   virtualBand.open            22 frames,    22 binds   4.5-5.8 ms     513,328 bytes
 --   virtualBand.scroll           0 frames,    36 binds   0.8-1.2 ms      11,264 bytes
 --   virtualBand.refresh          0 frames,    22 binds   2.9-3.4 ms       6,552 bytes
+-- At IR-LK-REV (2026-12-22) a draw empties its frame map in place rather than making a new one, and a
+-- measured entry outside the band goes back to its pool once read: open 513,264 bytes, scroll 8,640
+-- (0.2-0.8 ms), refresh 5,976, the counts unchanged; the scroll and refresh ceilings re-set to those
+-- figures plus some 10%, so a draw that allocates a table again fails the run.
 -- The open and the refresh lay all 5,001 entries out (arithmetic, about 0.5 microseconds an entry on
 -- the mock); the scroll lays nothing out and finds the band's first entry by a binary search. The byte
 -- ceilings are the after figures plus some 10%; the row, bind, measure and frame counts are exact.
 
 local VB_COUNT, VB_HEIGHT, VB_HEAD, VB_ROW, VB_CARD = 5000, 400, 24, 18, 140
 local VB_PERIOD = VB_HEAD + 9 * VB_ROW   -- one header and its nine rows, px
-local VB_CEILINGS = { open = 565000, scroll = 12400, refresh = 7200 }
+local VB_CEILINGS = { open = 565000, scroll = 9500, refresh = 6600 }
 
 do
   local W = mocks.LibStub("LibKa0s-Widgets-1.0")

@@ -179,6 +179,31 @@ stest("exportwindow step: closing the modal cancels the build", function()
   assertNil(win:Progress())
 end)
 
+stest("exportwindow step: the host's latch going down cancels the build, and a stand-up shows nothing", function()
+  -- red before IR-LK-REV: the stepper stopped "down" with no word to the window, which kept the job
+  -- and its pieces and read "Preparing... N%" until the player clicked
+  local latch = { down = false }
+  function latch.IsDown(self) return self.down end
+  local win = handle({ lifecycle = latch })
+  assertTrue(win:Open(view(400)))
+  assertEqual(win:Start("big", "csv"), "stepped")
+  frame()
+  assertTrue(win:IsPreparing())
+  latch.down = true
+  frame()
+  assertFalse(win:IsPreparing(), "the stand-down drops the build")
+  assertNil(win:Progress())
+  assertEqual(label(win), "Export to CSV", "the button is restored")
+  latch.down = false
+  for _ = 1, 40 do frame() end
+  local copy = win:GetCopyWindow()
+  assertTrue(not (copy and copy:GetFrame() and copy:GetFrame():IsShown()), "nothing shows after the stand-up")
+  assertEqual(win:Start("big", "csv"), "stepped", "a new click starts afresh")
+  until_done(win)
+  assertEqual(win:GetCopyWindow():GetText(), (E.Serialize(rowsOf(400), "csv")))
+  close(win)
+end)
+
 stest("exportwindow step: text that lands after the modal was hidden is not shown", function()
   local got
   local win = handle({ onExport = function(info) got = info end })

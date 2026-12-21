@@ -439,9 +439,20 @@ local function disarm(which)
   return false
 end
 
+--- Whether the idle moment still wants `which`: its own load was armed (or waits for combat's end)
+--- by the idle moment, or a host's ScheduleLoad wish for it is "idle". The base counts a Full idle
+--- wish too, since Full's idle load chains on the base's (afterBase).
+local function idleWants(which)
+  local s = state()
+  local a = s.armed[which]
+  if (a and a.via == "idle") or s.waiting[which] == "idle" then return true end
+  if which == "base" then return wantsIdle() end
+  return lib.LoadMoment(true) == "idle"
+end
+
 --- Withdraw host `host`'s pending RequestLoad asks, base and Full, when it stands down before the
 --- load ran (its feature turned off): its waiters leave and are never told. When no waiter remains
---- on a load and no host's ScheduleLoad wish for it is "idle", the armed load (or the one waiting
+--- on a load and the idle moment does not want it (idleWants), the armed load (or the one waiting
 --- for combat's end) is canceled and its stepper hold released. The host's ScheduleLoad wish is
 --- kept. Answers `withdrawn, canceled`: whether the host had a pending ask, and whether a load was
 --- canceled. Raises unless `host` is a non-empty string, the key RequestLoad's `host` gave.
@@ -460,7 +471,7 @@ function lib.WithdrawLoad(host)
     end
     if #kept < #list then
       s.waiters[which] = kept
-      if #kept == 0 and lib.LoadMoment(which == "full") ~= "idle" and disarm(which) then canceled = true end
+      if #kept == 0 and not idleWants(which) and disarm(which) then canceled = true end
     end
   end
   return withdrawn, canceled

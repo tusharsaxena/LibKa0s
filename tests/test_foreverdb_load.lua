@@ -460,6 +460,27 @@ test("foreverdb load: withdrawing a Full ask cancels Full and leaves the base's 
   end)
 end)
 
+test("foreverdb load: withdrawing never cancels the base the idle moment armed for a Full idle wish", function()
+  -- red before IR-LK-REV: the guard read the base's own moment ("use") alone, so the last waiter
+  -- leaving canceled the idle base load, and with the idle moment spent Full never loaded
+  with({ preset = "present", full = "present" }, function(fake)
+    fdbLib.ScheduleLoad{ host = "A", moment = "use", full = "idle" }
+    fire("PLAYER_ENTERING_WORLD")
+    combat(true)
+    frame()   -- the idle timer lands in combat: the base waits, via the idle moment
+    assertTrue(fdbLib.LoadStats().waiting.base)
+    assertEqual(select(2, fdbLib.RequestLoad{ host = "B" }), "combat")
+    local withdrawn, canceled = fdbLib.WithdrawLoad("B")
+    assertTrue(withdrawn); assertFalse(canceled, "the idle moment still wants the base")
+    assertTrue(fdbLib.LoadStats().waiting.base)
+    combat(false)
+    fire("PLAYER_REGEN_ENABLED")
+    frame(); frame(); frame(); frame()
+    assertEqual(fake.loads, 1, "the base loads after combat")
+    assertEqual(fake.fullLoads, 1, "and the Full idle load follows it")
+  end)
+end)
+
 test("foreverdb load: a Full request after a failed Full load is refused with failed", function()
   with({ preset = "present", full = "loadfails" }, function(fake)
     local told

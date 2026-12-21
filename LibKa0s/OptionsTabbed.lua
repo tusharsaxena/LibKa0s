@@ -209,7 +209,8 @@ function lib.__AttachTabbed(O, d, h)
   --              its draw read the skin's tokens for itself (a note's tint, an id list's marks:
   --              O.__chromeAway or O.__hoverArt, which OptionsScroll counts): that body is built anew.
   --   its values its refreshers run once, every time it is re-shown.
-  -- A body that cannot be re-shown is released, never leaked.
+  -- A body that cannot be re-shown is released, never leaked, and a page keeps at most KEPT_MAX (24)
+  -- bodies: past it, the one left longest ago is released.
 
   local function scrollWidth(scroll)
     local f = scroll and scroll.frame
@@ -256,8 +257,22 @@ function lib.__AttachTabbed(O, d, h)
   --- Let every kept body of `ctx` go.
   local function forget(ctx)
     local kept = ctx.__kept
-    ctx.__kept = nil
+    ctx.__kept, ctx.__keptOrder = nil, nil
     for _, body in pairs(kept or NO_OPTS) do releaseBody(body) end
+  end
+
+  -- The most bodies one page keeps (minor 5): every key a switch visits is kept, and a host's own
+  -- subject (`opts.keepKey`), a unit or a profile's ids can name far more than a player comes back
+  -- to, so past this the body left longest ago goes back to AceGUI.
+  local KEPT_MAX = 24
+
+  --- Drop `key` from the page's kept order (least recently left first).
+  local function unorder(ctx, key)
+    local order = ctx.__keptOrder
+    if not order then return end
+    for i = #order, 1, -1 do
+      if order[i] == key then table.remove(order, i); return end
+    end
   end
 
   --- Where `w` sits in `kids`, or nil.
@@ -297,8 +312,18 @@ function lib.__AttachTabbed(O, d, h)
     for i = at, #kids do kids[i] = kids[i + n] end
     hideBody(body)
     ctx.__kept = ctx.__kept or {}
+    ctx.__keptOrder = ctx.__keptOrder or {}
     if ctx.__kept[body.key] then releaseBody(ctx.__kept[body.key]) end
+    unorder(ctx, body.key)
     ctx.__kept[body.key] = body
+    local order = ctx.__keptOrder
+    order[#order + 1] = body.key
+    while #order > KEPT_MAX do
+      local oldest = table.remove(order, 1)
+      local gone = ctx.__kept[oldest]
+      ctx.__kept[oldest] = nil
+      if gone then releaseBody(gone) end
+    end
   end
 
   --- Options.lua's ClearScroll asks this first (shell minor 42). A first visit still stepping is
@@ -442,6 +467,7 @@ function lib.__AttachTabbed(O, d, h)
     local body = ctx.__kept and ctx.__kept[key]
     if not body then return nil end
     ctx.__kept[key] = nil
+    unorder(ctx, key)
     if body.width ~= scrollWidth(O.EnsureScroll(ctx)) or not sameRows(body.rows, rows)
         or (body.skinBound and body.skinGen ~= skinGen()) or not probesHold(body) then
       releaseBody(body)

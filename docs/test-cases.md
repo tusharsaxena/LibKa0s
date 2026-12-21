@@ -953,7 +953,7 @@ Total.
 - foreverdb npc rows: QuestInfo reads the quest, its qx objectives and its qrw rewards
 - foreverdb npc rows: QuestInfo names creature and object objectives and skips bad entries
 
-### test_foreverdb_load.lua (33)
+### test_foreverdb_load.lua (34)
 
 - foreverdb load: ForeverDBLoad is minor 2, paired on the shell's minor, and loads nothing itself
 - foreverdb load: file load arms no timer and loads nothing; its frame hears only the world
@@ -980,6 +980,7 @@ Total.
 - foreverdb load: a host with no pending ask withdraws nothing
 - foreverdb load: a withdrawn ask waiting for combat's end never loads
 - foreverdb load: withdrawing a Full ask cancels Full and leaves the base's own ask
+- foreverdb load: withdrawing never cancels the base the idle moment armed for a Full idle wish
 - foreverdb load: a Full request after a failed Full load is refused with failed
 - foreverdb load: off Forever, or with ForeverDB missing, nothing is armed
 - foreverdb load: Full through the same gate, the base in one frame and Full in a later one
@@ -3487,7 +3488,7 @@ Total.
 - VirtualList: an owned list's bar is painted through the owner's ScrollBar
 - VirtualList: a raising bind costs its row alone, reaches the error handler, and the bar still syncs
 
-### test_widgets_virtual_band.lua (15)
+### test_widgets_virtual_band.lua (16)
 
 - VirtualBand: WidgetsVirtualBand is at minor 1, paired on the shell
 - VirtualBand: refuses a missing scroll, no kinds, a kind with no bind or no height
@@ -3495,6 +3496,7 @@ Total.
 - VirtualBand: with no viewport height every entry paints (a frame not laid out yet)
 - VirtualBand: a scroll inside the band paints nothing; past it, the new band from the pools
 - VirtualBand: a measured entry is painted where it sits, its height kept until Refresh
+- VirtualBand: a measured entry outside the band goes back to its pool once its height is read
 - VirtualBand: a measured height that moved in a band draw lays the entries under it again
 - VirtualBand: a measured entry with no answer is read from its frame; Remeasure drops one
 - VirtualBand: a spacer takes its height and paints nothing
@@ -3888,13 +3890,14 @@ Total.
 - exportwindow: the header is a companion (close alone)
 - exportwindow: a skinned owner paints the shell and the button; an unregistered owner uses Core's skin
 
-### test_export_window_step.lua (12)
+### test_export_window_step.lua (13)
 
 - exportwindow step: ExportWindow is at minor 3, with STEP_ROWS and the Preparing words
 - exportwindow step: an export over STEP_ROWS rows is built a step a frame, then shown
 - exportwindow step: an export at or under STEP_ROWS is written in the click's frame
 - exportwindow step: the button starts the stepped build, and a second click cancels it
 - exportwindow step: closing the modal cancels the build
+- exportwindow step: the host's latch going down cancels the build, and a stand-up shows nothing
 - exportwindow step: text that lands after the modal was hidden is not shown
 - exportwindow step: a new format or dataset pick cancels the build
 - exportwindow step: a dataset's prepare provider is stepped first, then the serializer
@@ -5196,7 +5199,7 @@ Total.
 - keep: a body that drew a secondary strip is not kept
 - keep: minors
 
-### test_options_tabbed_switch.lua (14)
+### test_options_tabbed_switch.lua (15)
 
 - switch: a profile switch keeps the bodies, the one on screen re-shown with new values
 - switch: a hidden page flagged inside a switch draws as one on its next show
@@ -5204,6 +5207,7 @@ Total.
 - switch: a structural refresh outside a switch still lets every kept body go
 - switch: a unit switch keeps each unit's body, and switching back re-shows it
 - switch: opts.keepKey keys a body by the host's subject
+- switch: a page keeps at most KEPT_MAX bodies, the least recently left released first
 - switch: a nav rail click is a view switch, so a section clicked back is re-shown
 - switch: O.SelectTab keeps the tab it leaves
 - switch: a body whose rows changed is built anew, the stale one released
@@ -8065,7 +8069,7 @@ Total.
 | test_foreverdb_creatures_step.lua | 19 |
 | test_foreverdb_search_topk.lua | 6 |
 | test_foreverdb_npc_rows.lua | 14 |
-| test_foreverdb_load.lua | 33 |
+| test_foreverdb_load.lua | 34 |
 | test_fdb_large_fixture.lua | 7 |
 | test_recipes.lua | 12 |
 | test_recipes_step.lua | 13 |
@@ -8169,7 +8173,7 @@ Total.
 | test_widgets_searchbox_debounce.lua | 12 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
-| test_widgets_virtual_band.lua | 15 |
+| test_widgets_virtual_band.lua | 16 |
 | test_widgets_reorder_pool.lua | 18 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
@@ -8188,7 +8192,7 @@ Total.
 | test_export.lua | 24 |
 | test_export_job.lua | 12 |
 | test_export_window.lua | 14 |
-| test_export_window_step.lua | 12 |
+| test_export_window_step.lua | 13 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 30 |
 | test_widgets_skin_scope.lua | 20 |
@@ -8238,7 +8242,7 @@ Total.
 | test_options_tabs_muted.lua | 5 |
 | test_options_tabbed.lua | 20 |
 | test_options_tabbed_keep.lua | 13 |
-| test_options_tabbed_switch.lua | 14 |
+| test_options_tabbed_switch.lua | 15 |
 | test_options_tabbed_step.lua | 13 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
@@ -8374,4 +8378,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6976** |
+| **Total** | **6980** |

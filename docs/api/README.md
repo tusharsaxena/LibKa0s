@@ -120,8 +120,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [22.3](./Core/version-22.3-docs.md) | **`Core.lua` 22** (`MakeResizable`'s `opts.isLocked`: a locked window's grip hides and refuses a press; `grip:Sync()`, `grip:IsLocked()`, `SyncResizeGrips([owner])`; the owner's ruling of 2026-12-16, `R8B-LK1`) · `CorePixel.lua` 3 | v1.135.0 | Superseded |
 | [22.3.1](./Core/version-22.3.1-docs.md) | `Core.lua` 22 · `CorePixel.lua` 3 · **`CoreIcon.lua` 1** (new: `ICON_CROP` 0.08, `IsIconArt`, `CropIcon`, `SetIcon`, `IconFloor`; the owner's R10 and R11 of 2026-12-21, `IR-LK-ICON`) | v1.138.0 (unreleased) | **Current** |
+| [22.3](./Core/version-22.3-docs.md) | **`Core.lua` 22** (`MakeResizable`'s `opts.isLocked`: a locked window's grip hides and refuses a press; `grip:Sync()`, `grip:IsLocked()`, `SyncResizeGrips([owner])`; the owner's ruling of 2026-12-16, `R8B-LK1`) · `CorePixel.lua` 3 | v1.135.0 | Superseded |
 | [21.3](./Core/version-21.3-docs.md) | **`Core.lua` 21** (each unread receiver written `_`, LKA-7; `MakeResizable` reads a secret frame size as none, LKA-25) · **`CorePixel.lua` 3** (`PixelStop(root)`, `RefreshPixels()`, and a pixel watch bounded by a stop, inclusive, failing closed off the chain; opt-in; LibKa0s#132, `ISS-LK132`) | v1.129.0 | Superseded |
 | [20.2](./Core/version-20.2-docs.md) | `Core.lua` 20 · **`CorePixel.lua` 2** (`PixelSize(frame[, n])`, the public pixel-size read; `__PixelSize` kept as its alias; LibKa0s#117, `LK-117`) | v1.123.0 | Superseded |
 | [20.1](./Core/version-20.1-docs.md) | **`Core.lua` 20** (`ClassColor` and `ResolveColor` take an optional `standIn`, resolved while the described unit does not exist; `FollowColor`, the class -> skin -> swatch ladder; `FB-LK-01`) · `CorePixel.lua` 1 | v1.112.0 | Superseded |
@@ -481,7 +481,7 @@ From v1.138.0 this major's files load from the second aggregate, `LibKa0sForever
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [2.3](./Export/version-2.3-docs.md) | **`Export.lua` 2 · `ExportWindow.lua` 3** (the stepped export job `Job`, with `JOB_ROWS`, `JOB_CHECK` and `JOB_JOIN`, `Serialize` the job run in one call; the modal's stepped build behind a "Preparing... N%" button with cancel, a dataset's `prepare` provider, `win:Start`, `Cancel`, `IsPreparing`, `Progress`, `STEP_ROWS`; LibKa0s#159, IR-LK-159) | v1.138.0 | **Current** |
+| [2.3](./Export/version-2.3-docs.md) | **`Export.lua` 2 · `ExportWindow.lua` 3** (the stepped export job `Job`, with `JOB_ROWS`, `JOB_CHECK` and `JOB_JOIN`, `Serialize` the job run in one call; the modal's stepped build behind a "Preparing... N%" button with cancel, a dataset's `prepare` provider, `win:Start`, `Cancel`, `IsPreparing`, `Progress`, `STEP_ROWS`; LibKa0s#159, IR-LK-159) | v1.138.0 (unreleased) | **Current** |
 | [1.2](./Export/version-1.2-docs.md) | `Export.lua` 1 · **`ExportWindow.lua` 2** (the modal fades in on Open and out on its close and Hide, through the Widgets fader; LibKa0s#98, `LK-FADE`) | v1.134.0 | Superseded |
 | [1.1](./Export/version-1.1-docs.md) | **`Export.lua` 1 · `ExportWindow.lua` 1** (the new major: the serializer `Serialize`, `Cell`, `Plain`, `IsBook`, `FORMATS`, `FORMAT_LABEL` (csv, tsv, Markdown, plain text; secret-safe cells; books in blocks or sections) and the export modal `Window`, with `WINDOW` and `WINDOW_STRINGS`; LibKa0s#122, ISS-LK122) | v1.129.0 | Superseded |
 

@@ -20,8 +20,8 @@
 -- `stepRows`), or one whose dataset has a `prepare` provider, is built a step a frame through
 -- LibKa0s-Stepper-1.0: the provider's steps first, then Export's `Job`, each step within the
 -- Stepper's budget (5 ms). Meanwhile the button reads "Preparing... N% (click to cancel)"; a click
--- on it, a new format or dataset pick, `win:Hide()` and the frame's OnHide (every close path)
--- cancel the build. The copy window shows when the text lands, and only while the modal is still
+-- on it, a new format or dataset pick, `win:Hide()`, the frame's OnHide (every close path) and the
+-- descriptor's `lifecycle` latch going down (read at each step) cancel the build. The copy window shows when the text lands, and only while the modal is still
 -- logically shown. Without the Stepper, or when it refuses to start, the export is written at once.
 --
 -- THE ONE FRAME IT CANNOT CUT. The text lands in the copy window through one `EditBox:SetText`,
@@ -413,11 +413,24 @@ function lib.Window(d)
     setLabel(frame.button, desc.strings.preparing:format(math.floor(p * 100)))
   end
 
+  --- Whether the host's lifecycle latch is down (its feature stood down).
+  local function latchDown()
+    local lc = desc.lifecycle
+    return type(lc) == "table" and type(lc.IsDown) == "function" and lc:IsDown() == true
+  end
+
   --- One step of the build: the provider's, else the job's. A raise drops the build, restores the
-  --- button and goes on up to the Stepper's caller.
+  --- button and goes on up to the Stepper's caller. A step that lands while the host's latch is down
+  --- drops the build too, as a click on the button would: the stand-down cancels it, never freezes it.
   local function buildStep(budget)
     local b = pending
     if not b then return true end
+    if latchDown() then
+      pending = nil
+      if b.job then b.job:Cancel() end
+      refreshButton()
+      return true
+    end
     local ok, done = pcall(function()
       if not b.job then
         local finished, data = b.ds.prepare(budget, b.prep)
@@ -455,7 +468,9 @@ function lib.Window(d)
     local St = resolve("LibKa0s-Stepper-1.0")
     if not (St and type(St.New) == "function") then return nil end
     stepper = St:New({
-      name = desc.addonName .. " export", combat = "run", lifecycle = desc.lifecycle, debug = desc.debug,
+      -- No `lifecycle` here: a latch the Stepper honored would stop the run with no word to this
+      -- window, leaving the button at "Preparing..." and the job's pieces held. buildStep reads it.
+      name = desc.addonName .. " export", combat = "run", debug = desc.debug,
       step = function(budget) return buildStep(budget) end,
       onDone = function() buildDone() end,
     })
@@ -501,7 +516,7 @@ function lib.Window(d)
     end
     pending = { key = key, format = format, ds = ds, prep = {} }
     if data then pending.job = lib.Job(data, format, view.opts) end
-    if st:Start() then
+    if not latchDown() and st:Start() then
       preparing()
       return "stepped"
     end
