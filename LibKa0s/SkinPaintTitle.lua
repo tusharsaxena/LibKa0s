@@ -85,6 +85,34 @@ local function sized(fs, bar, side, x, w)
   fs:SetWidth(max(1, w))
 end
 
+--- The bar's width, or nil when it has none yet (an unlaid frame).
+local function barWidth(bar)
+  local bw = type(bar.GetWidth) == "function" and number(bar:GetWidth()) or nil
+  if bw and bw > 0 then return bw end
+  return nil
+end
+
+--- A CENTER title's plan: "sized" when the text and its tail fit centered and a tail shows, else
+--- the align and bounds to lay it with (CENTER between symmetric bounds, or LEFT when too long).
+local function centerPlan(bw, tw, tail, l, r)
+  local m = max(l, r)
+  if not tw or (bw + tw) / 2 + tail <= bw - m then   -- the text (and its tail) fits centered
+    if tail > 0 and tw then return "sized" end
+    return "CENTER", m, m
+  end
+  return "LEFT", l, r   -- too long to center: it slides left and truncates before the right controls
+end
+
+--- Span the title between its bounds, or size it to its text when a tail (the mode word) follows.
+local function span(fs, bar, align, l, r, bw, tw, tail)
+  if tail > 0 and tw and align ~= "CENTER" then
+    sized(fs, bar, align, align == "LEFT" and l or -(r + tail), min(tw, bw - l - r - tail))
+  else
+    fs:SetPoint("LEFT", bar, "LEFT", l, 0)
+    fs:SetPoint("RIGHT", bar, "RIGHT", -r, 0)
+  end
+end
+
 --- Lay `st`'s title. Answers the alignment it took and how: "center", "left" or "right" bounded,
 --- or "point" (the bar has no width yet: the one point it always had).
 local function lay(st)
@@ -92,27 +120,18 @@ local function lay(st)
   if type(fs.SetWordWrap) == "function" then fs:SetWordWrap(false) end
   fs:ClearAllPoints()
   fs:SetWidth(0)   -- measure the whole text, not the last lay's bound
-  local bw = type(bar.GetWidth) == "function" and number(bar:GetWidth()) or nil
-  if not bw or bw <= 0 then
+  local bw = barWidth(bar)
+  if not bw then
     fs:SetPoint(align, bar, align, align == "LEFT" and l or align == "RIGHT" and -r or 0, 0)
     return align, "point"
   end
   local tw, tail = textWidth(fs), tailOf(st)
   if align == "CENTER" then
-    local m = max(l, r)
-    if not tw or (bw + tw) / 2 + tail <= bw - m then   -- the text (and its tail) fits centered
-      if tail > 0 and tw then sized(fs, bar, "CENTER", 0, tw); return "CENTER", "center" end
-      l, r = m, m
-    else
-      align = "LEFT"   -- too long to center: it slides left and truncates before the right controls
-    end
+    local plan, pl, pr = centerPlan(bw, tw, tail, l, r)
+    if plan == "sized" then sized(fs, bar, "CENTER", 0, tw); return "CENTER", "center" end
+    align, l, r = plan, pl, pr
   end
-  if tail > 0 and tw and align ~= "CENTER" then
-    sized(fs, bar, align, align == "LEFT" and l or -(r + tail), min(tw, bw - l - r - tail))
-  else
-    fs:SetPoint("LEFT", bar, "LEFT", l, 0)
-    fs:SetPoint("RIGHT", bar, "RIGHT", -r, 0)
-  end
+  span(fs, bar, align, l, r, bw, tw, tail)
   return align, align == "CENTER" and "center" or align:lower()
 end
 

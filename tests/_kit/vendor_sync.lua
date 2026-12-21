@@ -622,6 +622,41 @@ function VendorSync.foreverFiles(xmlText, xmlName)
     return out
 end
 
+-- tocForeverProblems' helpers, peeled so it stays at or under CCN 15. A TOC path compared with
+-- forward slashes and in lower case.
+local function foreverNorm(s) return (s:gsub("\\", "/"):lower()) end
+
+--- A TOC's entry lines, trimmed and normalized, blank and `#` comment lines dropped.
+local function foreverEntries(text)
+    local entries = {}
+    for line in (tostring(text or "") .. "\n"):gmatch("([^\n]*)\n") do
+        local e = line:gsub("\r", ""):match("^%s*(.-)%s*$")
+        if e ~= "" and not e:match("^#") then entries[#entries + 1] = foreverNorm(e) end
+    end
+    return entries
+end
+
+--- The one problem with `toc` for the declaration, or nil.
+local function foreverTocProblem(toc, decl, paths)
+    local entries, hits = foreverEntries(toc.text), {}
+    for i, e in ipairs(entries) do
+        if e == paths.want then hits[#hits + 1] = i end
+    end
+    if decl.mode == "no" and #hits > 0 then
+        return ("%s lists %s, but %s: remove the line, or declare "
+            .. "`LibKa0s forever: yes.`"):format(toc.path, paths.written,
+            decl.implicit and "there is no `LibKa0s forever:` line (no line means no)"
+            or "the line says `no.`")
+    elseif decl.mode == "yes" and #hits ~= 1 then
+        return ("%s lists %s %d time(s); `LibKa0s forever: yes.` needs it "
+            .. "once, directly after %s"):format(toc.path, paths.written, #hits, paths.mainWritten)
+    elseif decl.mode == "yes" and entries[hits[1] - 1] ~= paths.main then
+        return ("%s lists %s, but not on the entry line directly after %s")
+            :format(toc.path, paths.written, paths.mainWritten)
+    end
+    return nil
+end
+
 --- What is wrong with the root TOCs for a Forever declaration, as a list of messages (empty when
 --- nothing is). `tocs` is `{ { path = "X.toc", text = "..." }, ... }`; `payload` is the vendored
 --- folder (`"libs/LibKa0s"`), `xmlName` the aggregate (`"LibKa0sForever.xml"`). A TOC line is
@@ -629,37 +664,20 @@ end
 --- With `yes` every TOC lists the aggregate once, on the first entry line after the payload's
 --- `LibKa0s.xml`; with `no` none lists it.
 function VendorSync.tocForeverProblems(tocs, decl, payload, xmlName)
-    local function norm(s) return (s:gsub("\\", "/"):lower()) end
-    local mainPath = norm((payload or "libs/LibKa0s") .. "/LibKa0s.xml")
-    local wantPath = norm((payload or "libs/LibKa0s") .. "/" .. (xmlName or "LibKa0sForever.xml"))
-    local written = ((payload or "libs/LibKa0s") .. "/" .. (xmlName or "LibKa0sForever.xml")):gsub("/", "\\")
+    local base, xml = payload or "libs/LibKa0s", xmlName or "LibKa0sForever.xml"
+    local paths = {
+        main = foreverNorm(base .. "/LibKa0s.xml"),
+        want = foreverNorm(base .. "/" .. xml),
+        written = (base .. "/" .. xml):gsub("/", "\\"),
+        mainWritten = (base .. "/LibKa0s.xml"):gsub("/", "\\"),
+    }
     local problems = {}
     if decl.mode == "yes" and #tocs == 0 then
-        problems[1] = ("`LibKa0s forever: yes.` but no root .toc lists %s"):format(written)
+        problems[1] = ("`LibKa0s forever: yes.` but no root .toc lists %s"):format(paths.written)
     end
     for _, toc in ipairs(tocs) do
-        local entries = {}
-        for line in (tostring(toc.text or "") .. "\n"):gmatch("([^\n]*)\n") do
-            local e = line:gsub("\r", ""):match("^%s*(.-)%s*$")
-            if e ~= "" and not e:match("^#") then entries[#entries + 1] = norm(e) end
-        end
-        local hits = {}
-        for i, e in ipairs(entries) do
-            if e == wantPath then hits[#hits + 1] = i end
-        end
-        if decl.mode == "no" and #hits > 0 then
-            problems[#problems + 1] = ("%s lists %s, but %s: remove the line, or declare "
-                .. "`LibKa0s forever: yes.`"):format(toc.path, written,
-                decl.implicit and "there is no `LibKa0s forever:` line (no line means no)"
-                or "the line says `no.`")
-        elseif decl.mode == "yes" and #hits ~= 1 then
-            problems[#problems + 1] = ("%s lists %s %d time(s); `LibKa0s forever: yes.` needs it "
-                .. "once, directly after %s"):format(toc.path, written, #hits,
-                ((payload or "libs/LibKa0s") .. "/LibKa0s.xml"):gsub("/", "\\"))
-        elseif decl.mode == "yes" and entries[hits[1] - 1] ~= mainPath then
-            problems[#problems + 1] = ("%s lists %s, but not on the entry line directly after %s")
-                :format(toc.path, written, ((payload or "libs/LibKa0s") .. "/LibKa0s.xml"):gsub("/", "\\"))
-        end
+        local p = foreverTocProblem(toc, decl, paths)
+        if p then problems[#problems + 1] = p end
     end
     return problems
 end

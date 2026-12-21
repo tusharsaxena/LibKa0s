@@ -320,6 +320,38 @@ local function covers(vb)
   return top >= vb.lo and top + h <= vb.hi
 end
 
+-- The argument checks, peeled out of VirtualBand so its CCN stays at or under 15. Each error's level
+-- names VirtualBand's caller: 4 from checkKind (checkKind, checkArgs, VirtualBand, caller), 3 from
+-- checkArgs.
+local function checkKind(name, kind)
+  if type(kind) ~= "table" then error("LibKa0s-Widgets VirtualBand: kind " .. tostring(name) .. " is not a table", 4) end
+  if not kind.spacer and type(kind.bind) ~= "function" then
+    error("LibKa0s-Widgets VirtualBand: kind " .. tostring(name) .. " needs a bind function", 4)
+  end
+  local h = kind.height
+  if not kind.measured and not (type(h) == "function" or (type(h) == "number" and h >= 0)) then
+    error("LibKa0s-Widgets VirtualBand: kind " .. tostring(name) .. " needs a height or measured = true", 4)
+  end
+  if kind.measured and kind.spacer then
+    error("LibKa0s-Widgets VirtualBand: kind " .. tostring(name) .. " cannot be both measured and a spacer", 4)
+  end
+end
+
+--- The checked arguments: answers the content frame the band draws into.
+local function checkArgs(scroll, opts)
+  if type(scroll) ~= "table" or type(scroll.GetVerticalScroll) ~= "function" then
+    error("LibKa0s-Widgets VirtualBand: scroll must be a ScrollFrame", 3)
+  end
+  if type(opts.kinds) ~= "table" or next(opts.kinds) == nil then
+    error("LibKa0s-Widgets VirtualBand: opts.kinds must name at least one kind", 3)
+  end
+  for name, kind in pairs(opts.kinds) do checkKind(name, kind) end
+  local content = opts.content
+  if content == nil and type(scroll.GetScrollChild) == "function" then content = scroll:GetScrollChild() end
+  if type(content) ~= "table" then error("LibKa0s-Widgets VirtualBand: no content frame (opts.content or a scroll child)", 3) end
+  return content
+end
+
 --- Build a virtual band over the host's own scroll frame.
 --- @param scroll table   the host's ScrollFrame (GetHeight, GetVerticalScroll, HookScript)
 --- @param opts table     { kinds = { [name] = kind } (required), content = frame|nil (the scroll
@@ -338,28 +370,7 @@ end
 ---                ScrollTo(index), Pool(kind), Stats(); `vb.scroll`, `vb.content`, `vb.items`
 function lib.VirtualBand(scroll, opts)
   opts = opts or {}
-  if type(scroll) ~= "table" or type(scroll.GetVerticalScroll) ~= "function" then
-    error("LibKa0s-Widgets VirtualBand: scroll must be a ScrollFrame", 2)
-  end
-  if type(opts.kinds) ~= "table" or next(opts.kinds) == nil then
-    error("LibKa0s-Widgets VirtualBand: opts.kinds must name at least one kind", 2)
-  end
-  for name, kind in pairs(opts.kinds) do
-    if type(kind) ~= "table" then error("LibKa0s-Widgets VirtualBand: kind " .. tostring(name) .. " is not a table", 2) end
-    if not kind.spacer and type(kind.bind) ~= "function" then
-      error("LibKa0s-Widgets VirtualBand: kind " .. tostring(name) .. " needs a bind function", 2)
-    end
-    local h = kind.height
-    if not kind.measured and not (type(h) == "function" or (type(h) == "number" and h >= 0)) then
-      error("LibKa0s-Widgets VirtualBand: kind " .. tostring(name) .. " needs a height or measured = true", 2)
-    end
-    if kind.measured and kind.spacer then
-      error("LibKa0s-Widgets VirtualBand: kind " .. tostring(name) .. " cannot be both measured and a spacer", 2)
-    end
-  end
-  local content = opts.content
-  if content == nil and type(scroll.GetScrollChild) == "function" then content = scroll:GetScrollChild() end
-  if type(content) ~= "table" then error("LibKa0s-Widgets VirtualBand: no content frame (opts.content or a scroll child)", 2) end
+  local content = checkArgs(scroll, opts)
 
   local vb = {
     scroll = scroll, content = content, kinds = opts.kinds,

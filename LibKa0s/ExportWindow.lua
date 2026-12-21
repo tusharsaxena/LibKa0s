@@ -368,6 +368,13 @@ function lib.Window(d)
     return type(data.rows) == "table" and #data.rows or 0
   end
 
+  --- True when `data` is small enough to export in the click's own frame: at most the descriptor's
+  --- `stepRows`, else STEP_ROWS (1000).
+  local function smallEnough(data)
+    local limit = desc.stepRows or tonumber(lib.STEP_ROWS) or 1000
+    return rowCount(data) <= limit
+  end
+
   --- The dataset's data in this call: its `prepare` run to its end with no budget, else its `get`.
   local function dataNow(ds)
     local data
@@ -511,8 +518,7 @@ function lib.Window(d)
     local data
     if type(ds.prepare) ~= "function" or not st then
       data = dataNow(ds)
-      local limit = desc.stepRows or tonumber(lib.STEP_ROWS) or 1000
-      if not st or rowCount(data) <= limit then return "now", writeNow(key, format, data) end
+      if not st or smallEnough(data) then return "now", writeNow(key, format, data) end
     end
     pending = { key = key, format = format, ds = ds, prep = {} }
     if data then pending.job = lib.Job(data, format, view.opts) end

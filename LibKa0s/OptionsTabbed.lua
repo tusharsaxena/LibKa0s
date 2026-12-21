@@ -598,6 +598,34 @@ function lib.__AttachTabbed(O, d, h)
     return off + job.view
   end
 
+  --- The children after `at`, lifted off `kids` in order (put back by the step once it has drawn).
+  local function liftTail(kids, at)
+    local tail = {}
+    for i = at + 1, #kids do tail[#tail + 1] = kids[i] end
+    for i = #kids, at + 1, -1 do kids[i] = nil end
+    return tail
+  end
+
+  --- A first visit's last step: the job let go and its recorded rows finished under its own
+  --- group and subgroup, the host's put back after.
+  local function finishJob(ctx, job)
+    ctx.__tabJob = nil
+    if not job.rec then return end
+    local g, s = ctx.lastGroup, ctx.lastSubgroup
+    ctx.lastGroup, ctx.lastSubgroup = job.lastGroup, job.lastSubgroup
+    finishRecord(ctx, job.rec)
+    ctx.lastGroup, ctx.lastSubgroup = g, s
+  end
+
+  --- Where `ctx`'s job resumes in its scroll's children, or nil when the job no longer fits them.
+  local function resumeAt(ctx, job)
+    local kids = job.scroll.children
+    local at = job.endAt
+    if at > 0 and kids[at] ~= job.anchor then at = indexOf(kids, job.anchor) end
+    if not at or at > #kids or ctx.scroll ~= job.scroll then return nil end
+    return at
+  end
+
   --- One step of `ctx`'s first visit (budget ms): the body's tail lifted, rows drawn to the view and
   --- then to the clock, the tail put back. Answers true when nothing is left to draw.
   local function step(ctx, budget)
@@ -605,15 +633,12 @@ function lib.__AttachTabbed(O, d, h)
     if not job then return true end
     local scroll = job.scroll
     local kids = scroll.children
-    local at = job.endAt
-    if at > 0 and kids[at] ~= job.anchor then at = indexOf(kids, job.anchor) end
-    if not at or at > #kids or ctx.scroll ~= scroll then
+    local at = resumeAt(ctx, job)
+    if not at then
       cancelJob(ctx)
       return true
     end
-    local tail = {}
-    for i = at + 1, #kids do tail[#tail + 1] = kids[i] end
-    for i = #kids, at + 1, -1 do kids[i] = nil end
+    local tail = liftTail(kids, at)
     local hostGroup, hostSub = ctx.lastGroup, ctx.lastSubgroup
     local untouched = hostGroup == job.lastGroup and hostSub == job.lastSubgroup
     ctx.lastGroup, ctx.lastSubgroup = job.lastGroup, job.lastSubgroup
@@ -638,13 +663,7 @@ function lib.__AttachTabbed(O, d, h)
       return true
     end
     if not done then return false end
-    ctx.__tabJob = nil
-    if job.rec then
-      local g, s = ctx.lastGroup, ctx.lastSubgroup
-      ctx.lastGroup, ctx.lastSubgroup = job.lastGroup, job.lastSubgroup
-      finishRecord(ctx, job.rec)
-      ctx.lastGroup, ctx.lastSubgroup = g, s
-    end
+    finishJob(ctx, job)
     return true
   end
 
