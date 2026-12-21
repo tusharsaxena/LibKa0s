@@ -29,6 +29,8 @@
 -- the build in one go and the stepped build (LibKa0s#158, IR-LK-158), as `budget:` lines.
 -- And LibKa0s-Export-1.0's stepped export job over 20,000 invented rows: the job made, csv and plain
 -- text run to the end (LibKa0s#159, IR-LK-159), as `budget:` lines.
+-- And LibKa0s-Options-1.0's kept bodies across a profile and a rail switch, and a first visit drawn
+-- above the fold with the rest stepped (LibKa0s#160, IR-LK-160), as `budget:` lines.
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -608,6 +610,86 @@ do
     iters = 5, setup = function() page(); ctx.panel:Hide() end,
     counters = widgets, exact = { widgets = 0 }, ceilings = { bytes = SWEEP_CEILINGS.sweepHidden } })
   if not ctx._dirty then fail("options.sweepHidden: the hidden page was not flagged dirty") end
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Options-1.0's kept bodies across switches and the stepped first visit (LibKa0s#160)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines, over the same invented page, its scroll given a viewport of
+-- OPT_VIEW px (the kit's frames read 0 high, so a suite that gives none draws whole, as above):
+--   options.tabFirstFold   a first click onto Bar: the rows above the fold only, in the click's
+--                          frame (a transition). `widgets` is exact: what the fold holds.
+--   options.tabFirstSteps  the rest of Bar, a step at a time (a step budget): its largest step, and
+--                          `widgets`, the rest of the 428, exact.
+--   options.profileSwitch  a page on screen on its kept Bar, Size kept too, under
+--                          O.ViewSwitch(nil, RefreshAllPanels), what a host's profile change runs: the
+--                          page re-renders and re-shows Bar (a repaint), exactly 0 widgets.
+--   options.railBack       a rail switch back to a section whose body was kept, O.ViewSwitch(ctx)
+--                          around a RefreshPanel: 0 widgets (a transition).
+-- Measured at IR-LK-160 (2026-12-22, one machine; the bytes and widgets the same over three runs):
+--   tabFirstFold    1.2-1.3 ms     465,712 bytes    46 widgets  (tabBuild, the whole first visit
+--                                                                in one frame: 5.2 ms, 428 widgets)
+--   tabFirstSteps   2 steps, largest 5.0 ms   3,569,568 bytes   382 widgets
+--   profileSwitch   1.1-1.2 ms     103,864 bytes     0 widgets  (sweepShown, the same refresh
+--                                                                outside a switch: 428 widgets)
+--   railBack        0.9-1.0 ms      99,664 bytes     0 widgets
+-- The byte ceilings are those figures plus some 10%; the widget counts are exact. The fold's count
+-- follows OPT_VIEW and OptionsTabbed's per-child estimate (24 px a child where the kit measures none).
+
+local OPT_VIEW = 600
+local OPT_FOLD, OPT_REST = 46, 382   -- Bar's widgets above the fold, and the rest; 428 in all
+local TAB160_CEILINGS = { tabFirstFold = 512000, tabFirstSteps = 3930000, profileSwitch = 115000,
+  railBack = 110000 }
+
+do
+  local ob = optionsBench()
+  local O = ob.O
+  local widgets = { widgets = ob.created }
+  local ctx
+  local function fresh()
+    ctx = ob.page(false)
+    O.EnsureScroll(ctx).frame.GetHeight = function() return OPT_VIEW end
+  end
+  IBB:transition("options.tabFirstFold", function() ob.click(ctx, "Bar") end, {
+    iters = 5, setup = fresh, counters = widgets,
+    exact = { widgets = OPT_FOLD }, ceilings = { bytes = TAB160_CEILINGS.tabFirstFold } })
+  IBB:stepped("options.tabFirstSteps", function(budget) return O.__tabStep(ctx, budget) end, {
+    start = function() fresh(); ob.click(ctx, "Bar") end, counters = widgets,
+    exact = { widgets = OPT_REST }, ceilings = { bytes = TAB160_CEILINGS.tabFirstSteps } })
+
+end
+
+do
+  -- A bench of its own: a sweep reaches every page an instance registered, and the pages above
+  -- carry no renderer, so their refreshers would ride on every switch measured here.
+  local ob = optionsBench()
+  local O = ob.O
+  local widgets = { widgets = ob.created }
+  local ctx, last
+  local page = "big"
+  local function shown()
+    if last then last.panel:Hide() end   -- one page on screen at a time, as the settings window has
+    ctx = O.CreatePanel("PerfSwitchPage" .. ob.next(), "Switch", {})
+    last = ctx
+    O.SetRenderer(ctx, function(c)
+      O.ClearScroll(c); O.RenderTabbedSchema(c, page, nil, nil, { keep = true })
+    end)
+    ctx.panel:Show(); ctx.panel:GetScript("OnShow")()
+    ob.click(ctx, "Bar")
+  end
+  IBB:repaint("options.profileSwitch", function() O.ViewSwitch(nil, O.RefreshAllPanels) end, {
+    iters = 5, setup = function() shown(); ob.click(ctx, "Size"); ob.click(ctx, "Bar") end,
+    counters = widgets, exact = { widgets = 0 }, ceilings = { bytes = TAB160_CEILINGS.profileSwitch } })
+  IBB:transition("options.railBack", function()
+    O.ViewSwitch(ctx, function() page = "big"; O.RefreshPanel(ctx, true) end)
+  end, {
+    iters = 5, setup = function()
+      page = "big"; shown()
+      O.ViewSwitch(ctx, function() page = "other"; O.RefreshPanel(ctx, true) end)
+    end,
+    counters = widgets, exact = { widgets = 0 }, ceilings = { bytes = TAB160_CEILINGS.railBack } })
+  if ctx.panel then ctx.panel:Hide() end
 end
 
 -- ---------------------------------------------------------------------------------------------

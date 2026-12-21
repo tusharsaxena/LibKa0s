@@ -249,7 +249,8 @@ invented faces (PL-LK-X7), and the skin picker's first open, its face warm, its 
 later show (PL-LK-X8), and a long debug-console report's call and its stepped fill (PL-LK-X9), and the ForeverDB item sources of an invented 300-source item, whole,
 one kind and counted (LibKa0s#157), and the Recipes builder and index build over invented recipes, in
 one go and stepped (LibKa0s#158), and the stepped export job over 20,000 invented rows, made, csv
-and plain text (LibKa0s#159; all the
+and plain text (LibKa0s#159), and a settings tab's first visit above the fold and its stepped rest, and a profile and a rail switch
+back onto kept tab bodies (LibKa0s#160; all the
 kit's `budget:` lines), and exits 1 on a row, byte-ceiling,
 step-budget, worn-item-call, widget-count, primitive-count, names-scanned, row/bind/frame/face/line-count or
 frame-budget breach. A

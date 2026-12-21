@@ -5156,6 +5156,39 @@ Total.
 - keep: a body that drew a secondary strip is not kept
 - keep: minors
 
+### test_options_tabbed_switch.lua (14)
+
+- switch: a profile switch keeps the bodies, the one on screen re-shown with new values
+- switch: a hidden page flagged inside a switch draws as one on its next show
+- switch: a hidden page flagged outside a switch too draws hard, letting its bodies go
+- switch: a structural refresh outside a switch still lets every kept body go
+- switch: a unit switch keeps each unit's body, and switching back re-shows it
+- switch: opts.keepKey keys a body by the host's subject
+- switch: a nav rail click is a view switch, so a section clicked back is re-shown
+- switch: O.SelectTab keeps the tab it leaves
+- switch: a body whose rows changed is built anew, the stale one released
+- switch: a probe that answers otherwise rebuilds; the id list takes one of its own
+- switch: after a skin change a kept body is painted again, unless it read the skin itself
+- switch: a real skin change re-renders as a switch, kept rows painted in the new skin
+- switch: O.ViewSwitch(nil, fn) holds for every page and clears, a raise included
+- switch: minors
+
+### test_options_tabbed_step.lua (13)
+
+- step: with no viewport height the tab is drawn whole, as at minor 4
+- step: a first visit draws above the fold in its frame and steps the rest, in order
+- step: the stepper draws the rest a frame at a time on its own
+- step: a page drawn in steps is the page drawn whole, line for line
+- step: opts.step = false draws a first visit whole
+- step: a host tab draws itself whole
+- step: a player who scrolls before the rows land has the rows under the view drawn first
+- step: a structural refresh draws down to the scroll it carries before it steps
+- step: a clear stops the first visit; no row lands on the page after it
+- step: a tab switch while stepping keeps nothing half drawn; a finished body is kept
+- step: rows a step draws go above what the host put on the scroll after the render
+- step: a body moved off the scroll by its host stops the steps
+- step: minors
+
 ### test_options_clients.lua (9)
 
 - options clients: a page declared retail registers no builder on Forever, and does on Retail
@@ -5212,7 +5245,7 @@ Total.
 
 ### test_options_sidetabs.lua (12)
 
-- side tabs: OptionsNav is at minor 7 and every instance carries SideTabs
+- side tabs: OptionsNav is at minor 7 or later and every instance carries SideTabs
 - side tabs: the group lands where the page has got to, a rail entry per tab, the body drawn by render
 - side tabs: a value no drawn entry has selects the first, and clients gates an entry
 - side tabs: section headings inside the body start fresh, and the page's trackers come back
@@ -8163,6 +8196,8 @@ Total.
 | test_options_tabs_muted.lua | 5 |
 | test_options_tabbed.lua | 20 |
 | test_options_tabbed_keep.lua | 13 |
+| test_options_tabbed_switch.lua | 14 |
+| test_options_tabbed_step.lua | 13 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
 | test_options_banner_acts.lua | 11 |
@@ -8297,4 +8332,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6915** |
+| **Total** | **6942** |
