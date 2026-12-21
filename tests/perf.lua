@@ -27,6 +27,8 @@
 -- (LibKa0s#157, IR-LK-157), as `budget:` lines.
 -- And LibKa0s-Recipes-1.0's index build over invented recipes: the data file's builder alone,
 -- the build in one go and the stepped build (LibKa0s#158, IR-LK-158), as `budget:` lines.
+-- And LibKa0s-Export-1.0's stepped export job over 20,000 invented rows: the job made, csv and plain
+-- text run to the end (LibKa0s#159, IR-LK-159), as `budget:` lines.
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -46,7 +48,7 @@
 --   * STEP: a stepped build whose largest step ran past twice the 5 ms step budget (the owner's frame
 --     budget of 2026-12-19; the factor is Item Search's, `npcIndexStep`). Wall clock varies by
 --     machine, so the factor is the slack; the ms is printed for orientation.
---   * BUDGET: an IconBrowser, Options, skin picker, Skin, Feed, virtual list, item sources, recipes or report `budget:` check over its ms (at the
+--   * BUDGET: an IconBrowser, Options, skin picker, Skin, Feed, virtual list, item sources, recipes, export or report `budget:` check over its ms (at the
 --     kit's factor), its bytes, or its exact search, widget, primitive, row, bind, frame, face or line count
 --     (perf_budget.lua's lines, below the table).
 -- Raise a ceiling only with its reason in a comment beside it, never bare.
@@ -930,6 +932,97 @@ do
     exact = { rows = RECIPES_LARGE },
     ceilings = { bytes = RECIPES_CEILINGS.indexStep, steps = RECIPES_CEILINGS.steps } })
   Recipes.__data, Recipes.__built, Recipes.__job = saved.data, saved.built, saved.job
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Export-1.0's stepped export job (LibKa0s#159, IR-LK-159)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines, over EXPORT_ROWS invented ledger rows (Ka0s Bank Ledger's
+-- shape: a time, a character, an action, an item link the export strips, a count, a money column with
+-- its raw copper sibling, a zone and a note; no row is any addon's saved data):
+--   export.start      the export button's own frame: the Job made over the rows (a `frame`, 16 ms).
+--   export.csvStep    the csv job run to the end (a `step`, 5 ms): one pass, then the join.
+--   export.textStep   the plain-text job (a `step`, 5 ms): the widths pass, the lines pass, the join.
+-- `rows` is the job's info.rows, exact. Not measured, and not measurable offline: the copy window's
+-- one EditBox:SetText of the finished text, the one frame the job cannot cut (the lead's call on
+-- #159). Measured at IR-LK-159 (2026-12-22, one machine, Lua 5.1, the last seven runs), and for the before
+-- figure the same rows through Serialize in one call in a fresh process (scratch, not kept as a
+-- scenario: one frame of it is what #159 removes):
+--   before: Serialize, csv, one call    1 frame                 336-345 ms     1,948,931 chars
+--   before: Serialize, text, one call   1 frame                 383-398 ms     1,746,857 chars
+--   export.start                        the Job made            0.4-0.7 ms         6,345 bytes
+--   export.csvStep                      70-78 steps             largest 5.3-6.4 ms   37,862,565 bytes
+--   export.textStep                     84-92 steps             largest 5.3-5.9 ms   30,056,632 bytes
+-- The bytes moved by under 2 KB between runs (where a step ends follows the clock). The byte
+-- ceilings are those figures plus some 10%; the steps a ceiling with room for a slower machine.
+
+local EXPORT_ROWS = 20000
+local EXPORT_CEILINGS = { start = 7000, csvStep = 41700000, textStep = 33100000, csvSteps = 160, textSteps = 180 }
+
+do
+  local Export = mocks.LibStub("LibKa0s-Export-1.0")
+  local ACTIONS = { "Deposit", "Withdraw", "Move", "Repair" }
+  local ZONES = { "Stormwind City", "Orgrimmar", "Valdrakken", "Dornogal" }
+  local function ledger(n)
+    local list = {}
+    for i = 1, n do
+      list[i] = { t = 1766300000 + i * 37, who = "Invented" .. (i % 17), action = ACTIONS[i % 4 + 1],
+        item = ("|cffa335ee|Hitem:%d::::::::80:::::|h[Invented Item %d]|h|r"):format(100000 + i, i),
+        qty = i % 200 + 1, copper = i * 1234, zone = ZONES[i % 4 + 1],
+        note = (i % 9 == 0) and 'a note, with "quotes"' or "" }
+    end
+    local function money(r)
+      local c = r.copper
+      return ("%dg %ds %dc"):format(math.floor(c / 10000), math.floor(c / 100) % 100, c % 100)
+    end
+    return { title = "Ledger", rows = list, columns = {
+      { key = "t", label = "Time", export = function(r)   -- day and time on an invented calendar
+          return ("day %d %02d:%02d"):format(math.floor(r.t / 86400), math.floor(r.t / 3600) % 24, math.floor(r.t / 60) % 60)
+        end,
+        raw = function(r) return r.t end },
+      { key = "who", label = "Character" },
+      { key = "action", label = "Action" },
+      { key = "item", label = "Item" },
+      { key = "qty", label = "Qty", align = "RIGHT" },
+      { key = "value", label = "Value", align = "RIGHT", export = money, raw = function(r) return r.copper end },
+      { key = "zone", label = "Zone" },
+      { key = "note", label = "Note" },
+    } }
+  end
+  local ledgerRows = ledger(EXPORT_ROWS)
+  local job
+  -- Lua 5.1 interns every string in one table and, when it fills, doubles it and rehashes every
+  -- string in it, inside whichever call made the string that filled it. Over this process's millions
+  -- of fixture strings that is a pause of 4.5-5.5 ms, and a 20,000-row export makes some 300,000 new
+  -- strings, enough to land it in one of the job's steps (measured at IR-LK-159: one row's write
+  -- taking 5-6.5 ms, the step 8-12 ms; strings alone reproduce it, 254 ms at 6 million). It is the
+  -- VM's cost, not the job's, and it lands on any code; so the table is grown before the stepped
+  -- runs (untimed, the collector stopped): strings are made, and kept, until one of them takes over
+  -- 2 ms, the rehash (here the 71,133rd, the same in every run), which leaves the table half empty,
+  -- room for every string the runs make.
+  local headroom = {}   -- luacheck: ignore 241 (held, never read: it keeps the table grown)
+  local function grow()   -- the collector stopped, so a pause is the rehash and not a collector step
+    collectgarbage("stop")
+    for i = 1, 8000000 do
+      local t0 = os.clock()
+      headroom[i] = "export headroom " .. i
+      if (os.clock() - t0) * 1000 > 2 then break end
+    end
+    collectgarbage("restart")
+  end
+  IBB:frame("export.start", function() job = Export.Job(ledgerRows, "csv"); return 0 end, {
+    iters = 3, ceilings = { bytes = EXPORT_CEILINGS.start } })
+  grow()
+  for _, c in ipairs({ { "export.csvStep", "csv", "csv" }, { "export.textStep", "text", "text" } }) do
+    local name, format, key = c[1], c[2], c[3]
+    IBB:stepped(name, function(budget) return job:Step(budget) end, {
+      start = function() job = Export.Job(ledgerRows, format) end,
+      counters = { rows = function() return job and job.info.rows or 0 end },
+      exact = { rows = EXPORT_ROWS },
+      ceilings = { bytes = EXPORT_CEILINGS[key .. "Step"], steps = EXPORT_CEILINGS[key .. "Steps"] } })
+  end
+  job, headroom = nil, nil
 end
 
 -- ---------------------------------------------------------------------------------------------

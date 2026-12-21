@@ -3817,6 +3817,21 @@ Total.
 - export: info counts tables, rows and cells
 - export: a FarmList-shaped column table serializes unchanged
 
+### test_export_job.lua (12)
+
+- export job: Export is at minor 2 and ExportWindow at 3; the job's knobs are published
+- export job: stepped text is byte for byte Serialize's, every format, table and book layouts
+- export job: Step with no budget runs to the end in one call
+- export job: a step writes at most JOB_ROWS rows when the clock stands still
+- export job: a step stops once the clock passes its budget
+- export job: without debugprofilestop the job still steps, on JOB_ROWS alone
+- export job: the text format reads each cell once and widens a column from its last row
+- export job: lines are joined into pieces as written, and the last join is a step of its own
+- export job: Progress climbs from 0 to 1 and never falls
+- export job: Cancel ends the job with no text
+- export job: Job raises at the call on an unknown format, a bad shape or a sections mismatch
+- export job: secrets are withheld and counted, stepped as in one go
+
 ### test_export_window.lua (14)
 
 - exportwindow: Window answers nil without addonName or without CreateFrame
@@ -3833,6 +3848,21 @@ Total.
 - exportwindow: view.anchorTo overrides descriptor.anchorTo for the copy window
 - exportwindow: the header is a companion (close alone)
 - exportwindow: a skinned owner paints the shell and the button; an unregistered owner uses Core's skin
+
+### test_export_window_step.lua (12)
+
+- exportwindow step: ExportWindow is at minor 3, with STEP_ROWS and the Preparing words
+- exportwindow step: an export over STEP_ROWS rows is built a step a frame, then shown
+- exportwindow step: an export at or under STEP_ROWS is written in the click's frame
+- exportwindow step: the button starts the stepped build, and a second click cancels it
+- exportwindow step: closing the modal cancels the build
+- exportwindow step: text that lands after the modal was hidden is not shown
+- exportwindow step: a new format or dataset pick cancels the build
+- exportwindow step: a dataset's prepare provider is stepped first, then the serializer
+- exportwindow step: Export(key, format) stays synchronous over a large dataset
+- exportwindow step: without the Stepper a large export is written at once
+- exportwindow step: descriptor.stepRows moves the threshold, and the stepper runs in combat
+- exportwindow step: a raising column ends the build and restores the button
 
 ### test_widgets_reorder.lua (7)
 
@@ -8081,7 +8111,9 @@ Total.
 | test_fade_windows.lua | 9 |
 | test_widgets_framepick.lua | 15 |
 | test_export.lua | 24 |
+| test_export_job.lua | 12 |
 | test_export_window.lua | 14 |
+| test_export_window_step.lua | 12 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 29 |
 | test_widgets_skin_scope.lua | 20 |
@@ -8265,4 +8297,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6891** |
+| **Total** | **6915** |

@@ -479,7 +479,8 @@ From v1.138.0 this major's files load from the second aggregate, `LibKa0sForever
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [1.2](./Export/version-1.2-docs.md) | `Export.lua` 1 · **`ExportWindow.lua` 2** (the modal fades in on Open and out on its close and Hide, through the Widgets fader; LibKa0s#98, `LK-FADE`) | v1.134.0 | **Current** |
+| [2.3](./Export/version-2.3-docs.md) | **`Export.lua` 2 · `ExportWindow.lua` 3** (the stepped export job `Job`, with `JOB_ROWS`, `JOB_CHECK` and `JOB_JOIN`, `Serialize` the job run in one call; the modal's stepped build behind a "Preparing... N%" button with cancel, a dataset's `prepare` provider, `win:Start`, `Cancel`, `IsPreparing`, `Progress`, `STEP_ROWS`; LibKa0s#159, IR-LK-159) | v1.138.0 | **Current** |
+| [1.2](./Export/version-1.2-docs.md) | `Export.lua` 1 · **`ExportWindow.lua` 2** (the modal fades in on Open and out on its close and Hide, through the Widgets fader; LibKa0s#98, `LK-FADE`) | v1.134.0 | Superseded |
 | [1.1](./Export/version-1.1-docs.md) | **`Export.lua` 1 · `ExportWindow.lua` 1** (the new major: the serializer `Serialize`, `Cell`, `Plain`, `IsBook`, `FORMATS`, `FORMAT_LABEL` (csv, tsv, Markdown, plain text; secret-safe cells; books in blocks or sections) and the export modal `Window`, with `WINDOW` and `WINDOW_STRINGS`; LibKa0s#122, ISS-LK122) | v1.129.0 | Superseded |
 
 ### `LibKa0s-DebugLog-1.0`
