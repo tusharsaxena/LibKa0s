@@ -20,6 +20,7 @@ import csv
 import gzip
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -236,6 +237,31 @@ class TestModel(Fixture):
         lines = recipes.pack(["x" * 100] * 7, "    ")
         self.assertTrue(all(len(line) <= recipes.WRAP for line in lines))
         self.assertEqual(sum(line.count("x" * 100) for line in lines), 7)
+
+    def test_the_builder_is_written_in_parts(self):
+        # LibKa0s#158 (IR-LK-158): the whole builder measured over the 5 ms step budget offline, so it
+        # is written in parts of at most PART_SIZE recipes each, plus one part for the yields(),
+        # shared() and teachers() rows, which Recipes.lua runs a step at a time. Invented rows.
+        n = recipes.PART_SIZE * 2 + 7
+        lines = list(recipes.PROFESSIONS)
+        model = {"recipes": {}, "stats": {"recipes": n, "noReagents": 0, "taught": 0, "taughtByMore": 0,
+                                          "yields": 0}}
+        for i in range(n):
+            model["recipes"][990000 + i] = {
+                "skillLine": lines[i % len(lines)], "skillLines": [lines[i % len(lines)]], "min": 1,
+                "yellow": 10, "gray": 20, "made": 991000 + i, "madeMin": 2 if i == 0 else 1,
+                "madeMax": 2 if i == 0 else 1, "name": "Invented %d" % i, "taught": [],
+                "reagents": {992000 + i: 1}}
+        manifest = {"build": BUILD, "date": DATE, "extractSha256": "0" * 64,
+                    "professions": {"present": lines, "absent": []}}
+        text = recipes.render(model, manifest, "docs/seed-research/x", 1)
+        body = text[text.index("local parts = {"):text.index("local function part(")]
+        chunks = body.split("    function()\n")[1:]
+        self.assertEqual(len(chunks), 4, "three parts of recipes and one of the yields")
+        counts = [len(re.findall(r"(?<![a-z])r\(", c)) for c in chunks]
+        self.assertEqual(counts, [recipes.PART_SIZE, recipes.PART_SIZE, 7, 0])
+        self.assertIn("yields(990000, 2, 2)", chunks[3])
+        self.assertIn("lib.__data = { build = BUILD, rows = rows, parts = #parts, part = part }", text)
 
     def test_crosscheck_answers_counts_only(self):
         m = model_of(fixture_tables())

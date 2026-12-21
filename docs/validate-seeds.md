@@ -164,7 +164,9 @@ with it.
   bundle and minor its header names and fails on any difference (mutation-checked 2026-12-04).
 - **A changed table is a payload edit, and `apply` bumps the minor itself.** When the bytes it would
   write differ from the shipped file's, `apply` raises the header's `Minor:` and the file's
-  `DATA_MINOR` by one; an unchanged re-apply keeps both. The run that changes the file follows the
+  `DATA_MINOR` by one; an unchanged re-apply keeps both. From `DATA_MINOR` 2 (LibKa0s#158) the builder
+  is written in parts of at most `PART_SIZE` (250) recipes, which LibKa0s-Recipes-1.0 runs a part a
+  step when a host steps the build. The run that changes the file follows the
   repo's versioning rules for the Recipes major (`CHANGELOG.md`'s `RecipesForever minor N`, the next
   `docs/api/Recipes/version-<key>-docs.md` and its manifest).
 - **The join.** `SkillLineAbility` (`Spell`, `SkillLine`, `MinSkillLineRank`, `TrivialSkillLineRankLow`

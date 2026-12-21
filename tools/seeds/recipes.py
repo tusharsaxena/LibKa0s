@@ -200,6 +200,10 @@ PROFESSIONS = {
 # Lua rows packed per line up to this width: the file ships in the payload, so the 1500-line cap binds it
 # (layout-1), and one recipe per line would be ~2,500 lines. 400 keeps it under the 1000-line band.
 WRAP = 400
+# The builder is written in parts of at most PART_SIZE recipes (LibKa0s#158, IR-LK-158): the whole
+# builder measured over the owner's 5 ms step budget offline, so LibKa0s-Recipes-1.0 runs one part a
+# step. A part of 250 is some 0.15 ms in a fresh process and under 1 ms in a worn heap.
+PART_SIZE = 250
 HEADER_RE = re.compile(r"^-- (Build|Date|Inputs|Bundle|Minor): +(\S+)")
 
 
@@ -501,8 +505,10 @@ def render(model: dict, manifest: dict, bundle_rel: str, minor: int) -> str:
         "--",
         "-- It registers its minor on every client, and its builder on WoW Forever alone (LibKa0s-Compat-1.0's",
         "-- IsForever, asked once at load): elsewhere the rows below are never kept, and every lookup of the",
-        "-- major answers empty. The builder answers the recipe table; Recipes.lua builds the indexes from it",
-        "-- on the first lookup and then lets the builder go.",
+        "-- major answers empty. The builder is written in parts of at most %d recipes, and one part for the" % PART_SIZE,
+        "-- yields(), shared() and teachers() rows: Recipes.lua runs one part a step when a host steps the",
+        "-- build (LibKa0s#158), or every part in one go on a first lookup, builds the indexes from the table",
+        "-- they fill and then lets the builder go.",
         "--   recipes[spell] = { skillLine, skillLines?, min, yellow, gray, made?, madeMin?, madeMax?, name?,",
         "--                      taught?, taughtBy?, reagents = { [item] = count } }",
         "-- skillLines is set only on a recipe two professions share. yellow and gray are",
@@ -529,55 +535,96 @@ def render(model: dict, manifest: dict, bundle_rel: str, minor: int) -> str:
         "",
         "local BUILD = %s" % lua_string(manifest["build"]),
         "",
-        "-- The builder, let go once Recipes.lua has run it.",
-        "local rows = function()",
-        "    local recipes = {}",
-        "    local function r(spell, skillLine, min, yellow, gray, made, name, taught, ...)",
-        "        local reagents = {}",
-        "        for i = 1, select(\"#\", ...), 2 do",
-        "            local item, count = select(i, ...)",
-        "            reagents[item] = count",
-        "        end",
-        "        local one = made and 1 or nil",
-        "        recipes[spell] = { skillLine = skillLine, min = min, yellow = yellow, gray = gray, made = made,",
-        "            madeMin = one, madeMax = one, name = name, taught = taught, reagents = reagents }",
+        "-- The builder, let go once Recipes.lua has run it: each part fills `recipes`, the table part() sets.",
+        "local recipes",
+        "local function r(spell, skillLine, min, yellow, gray, made, name, taught, ...)",
+        "    local reagents = {}",
+        "    for i = 1, select(\"#\", ...), 2 do",
+        "        local item, count = select(i, ...)",
+        "        reagents[item] = count",
         "    end",
-        "    local function yields(spell, lo, hi)",
-        "        recipes[spell].madeMin, recipes[spell].madeMax = lo, hi",
-        "    end",
-        "    local function shared(spell, ...)",
-        "        recipes[spell].skillLines = { ... }",
-        "    end",
-        "    local function teachers(spell, ...)",
-        "        recipes[spell].taughtBy = { ... }",
-        "    end",
+        "    local one = made and 1 or nil",
+        "    recipes[spell] = { skillLine = skillLine, min = min, yellow = yellow, gray = gray, made = made,",
+        "        madeMin = one, madeMax = one, name = name, taught = taught, reagents = reagents }",
+        "end",
+        "local function yields(spell, lo, hi)",
+        "    recipes[spell].madeMin, recipes[spell].madeMax = lo, hi",
+        "end",
+        "local function shared(spell, ...)",
+        "    recipes[spell].skillLines = { ... }",
+        "end",
+        "local function teachers(spell, ...)",
+        "    recipes[spell].taughtBy = { ... }",
+        "end",
+        "local parts = {",
     ]
     order = sorted(recipes, key=lambda s: (list(PROFESSIONS).index(recipes[s]["skillLine"]), recipes[s]["min"], s))
+    # One entry per row: a profession's heading (a comment) or a recipe. A part closes after
+    # PART_SIZE recipes; a heading opens the line it names inside whichever part it falls in.
+    rows = []
     for line in PROFESSIONS:
         spells = [s for s in order if recipes[s]["skillLine"] == line]
-        if not spells:
+        if spells:
+            rows.append(("--", "-- %s (%d): %d recipes" % (PROFESSIONS[line][0], line, len(spells))))
+            rows += [("r", lua_row(s, recipes[s])) for s in spells]
+    part, n = [], 0
+
+    def close(lines):
+        out.append("    function()")
+        out.extend(lines)
+        out.append("    end,")
+
+    def flush(items):
+        return pack(items, "        ") if items else []
+
+    pending = []
+    for kind, text in rows:
+        if kind == "--":
+            part += flush(pending)
+            pending = []
+            part.append("        " + text)
             continue
-        out.append("    -- %s (%d): %d recipes" % (PROFESSIONS[line][0], line, len(spells)))
-        out += pack([lua_row(s, recipes[s]) for s in spells], "    ")
+        pending.append(text)
+        n += 1
+        if n == PART_SIZE:
+            close(part + flush(pending))
+            part, pending, n = [], [], 0
+    if n or part:
+        close(part + flush(pending))
+    tail = []
     yieldRows = [y for y in (yield_row(s, recipes[s]) for s in order) if y]
     if yieldRows:
-        out.append("    -- recipes that make more than one item, or a range (madeMin, madeMax)")
-        out += pack(yieldRows, "    ")
+        tail.append("        -- recipes that make more than one item, or a range (madeMin, madeMax)")
+        tail += pack(yieldRows, "        ")
     sharedRows = ["shared(%d, %s)" % (s, ", ".join(str(x) for x in recipes[s]["skillLines"]))
                   for s in order if len(recipes[s]["skillLines"]) > 1]
     if sharedRows:
-        out.append("    -- recipes more than one profession teaches")
-        out += pack(sharedRows, "    ")
+        tail.append("        -- recipes more than one profession teaches")
+        tail += pack(sharedRows, "        ")
     teachRows = ["teachers(%d, %s)" % (s, ", ".join(str(x) for x in recipes[s]["taught"]))
                  for s in order if len(recipes[s]["taught"]) > 1]
     if teachRows:
-        out.append("    -- recipes more than one item teaches")
-        out += pack(teachRows, "    ")
+        tail.append("        -- recipes more than one item teaches")
+        tail += pack(teachRows, "        ")
+    if tail:
+        close(tail)
     out += [
-        "    return recipes",
+        "}",
+        "",
+        "-- Part i of the builder into `t`.",
+        "local function part(i, t)",
+        "    recipes = t",
+        "    parts[i]()",
         "end",
         "",
-        "lib.__data = { build = BUILD, rows = rows }",
+        "-- Every part in one go: the recipe table.",
+        "local rows = function()",
+        "    local t = {}",
+        "    for i = 1, #parts do part(i, t) end",
+        "    return t",
+        "end",
+        "",
+        "lib.__data = { build = BUILD, rows = rows, parts = #parts, part = part }",
         "lib.__built = nil   -- a newer table than the one already indexed: index again on the next lookup",
         "",
     ]

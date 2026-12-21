@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Recipes-1.0` |
 | Files and minors | `Recipes.lua` minor **2** · `RecipesForever.lua` minor **1** (`DATA_MINOR`, generated) · `GatherNodes.lua` minor **1** (`GATHER_MINOR`) |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 1.1.1](./version-1.1.1-docs.md) (v1.127.0 to v1.128.0) — every empty list was one shared table that raised on assignment but let `table.insert` and `rawset` write through to every later caller |
-| Superseded by | — |
+| Superseded by | [version 3.2.1](./version-3.2.1-docs.md) (v1.138.0) — the stepped index build: `IndexStep`, `IndexReady`, `StartIndexing`, and the builder written in parts |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0`'s `IsForever`, read once at load by the two data files, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Recipes-1.0").MODULES` → `{ Recipes = 2, RecipesForever = 1, GatherNodes = 1 }`; `LibStub("LibKa0s-Recipes-1.0").Build()` → `"1.60.1.71139"` on WoW Forever, nil elsewhere |
 

@@ -999,7 +999,7 @@ Total.
 - fdb large fixture: the shell's item -> quests index is built over several steps
 - fdb large fixture: a generated creature answers its drops from the index
 
-### test_recipes.lua (11)
+### test_recipes.lua (12)
 
 - Recipes: Get returns reagents and madeMin/madeMax
 - Recipes: ByMade reverse index
@@ -1011,7 +1011,24 @@ Total.
 - Recipes: Count and the cycle are plain data
 - Recipes: with no source every lookup answers empty
 - Recipes: the shipped table registers on WoW Forever and reads as recipes
+- Recipes: the shipped table is in parts, and stepping it answers what one go does
 - Recipes: the shipped table does not register off WoW Forever
+
+### test_recipes_step.lua (13)
+
+- Recipes step: Recipes is at minor 3 with IndexStep, IndexReady and StartIndexing
+- Recipes step: IndexReady reads unbuilt, pending, then ready, and builds nothing
+- Recipes step: a stepped build answers exactly what a build in one go does
+- Recipes step: a lookup mid-build is the sync fallback and goes on from where the steps were
+- Recipes step: with no data file every step is done and the index reads ready
+- Recipes step: a data table swapped in mid-build drops the old build
+- Recipes step: a builder that raises clears the build and raises from the step
+- Recipes step: colon calls answer the same
+- Recipes step: StartIndexing steps the build one a frame through Stepper
+- Recipes step: StartIndexing passes the host's name and lifecycle to the stepper
+- Recipes step: the large invented table, stepped, answers what one go does
+- Recipes step: a builder in parts is run a part a step, and answers what its one call does
+- Recipes step: a seam with its one call alone still builds
 
 ### test_forever_aggregate.lua (5)
 
@@ -7947,7 +7964,8 @@ Total.
 | test_foreverdb_npc_rows.lua | 14 |
 | test_foreverdb_load.lua | 33 |
 | test_fdb_large_fixture.lua | 7 |
-| test_recipes.lua | 11 |
+| test_recipes.lua | 12 |
+| test_recipes_step.lua | 13 |
 | test_forever_aggregate.lua | 5 |
 | test_verdict.lua | 8 |
 | test_verdict_classdata.lua | 18 |
@@ -8247,4 +8265,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6877** |
+| **Total** | **6891** |
