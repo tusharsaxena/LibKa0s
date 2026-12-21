@@ -35,10 +35,10 @@ end
 
 -- ── the major ───────────────────────────────────────────────────────────────────────────────
 
-test("the major is published at minor 3 with its module row", function()
+test("the major is published at minor 4 with its module row", function()
   assertTrue(TB ~= nil, "LibKa0s-TooltipBlock-1.0 loads")
-  assertEqual(TB.MINOR, 3)
-  assertEqual(TB.MODULES.TooltipBlock, 3)
+  assertEqual(TB.MINOR, 4)
+  assertEqual(TB.MODULES.TooltipBlock, 4)
   assertEqual(TB.RULE_TEXTURE, "Interface\\Buttons\\WHITE8X8")
   assertEqual(TB.RULE_INSET, 8)
   assertEqual(TB.RULE_TOKEN, "divider")

@@ -273,7 +273,7 @@ Total.
 
 ### test_tooltip_block.lua (28)
 
-- tooltip block: the major is published at minor 3 with its module row
+- tooltip block: the major is published at minor 4 with its module row
 - tooltip block: HookType registers one client post call per data type, resolved by name
 - tooltip block: UnhookType swaps the list: the trampoline stays and calls nothing for the removed fn
 - tooltip block: one hook's error reaches the error handler and the next hook still runs
@@ -326,6 +326,31 @@ Total.
 - tooltip block paint: MinWidth widens the shared tooltip and the clear resets width and line spacing
 - tooltip block paint: ReleaseAll takes everything down now: separator, hung regions, fonts, width and marks
 - tooltip block paint: a repeat hover allocates nothing (separator, font, hang, mark, guard)
+
+### test_tooltip_block_roles.lua (22)
+
+- tooltip block roles: TooltipBlockRoles is published at minor 1, paired on the shell's minor 4
+- tooltip block roles: Rule draws one hairline per line asked, each hung from its own line
+- tooltip block roles: Rule beside the separator: both kept, neither takes the other's texture
+- tooltip block roles: Rule defaults to the divider token, the white square and an 8 unit inset
+- tooltip block roles: a refill at the same lines reuses every texture and sets nothing
+- tooltip block roles: the sweep hides the rules a refill did not claim, and a later fill reuses them
+- tooltip block roles: a hide sweeps every rule; a clear with no refill sweeps them too
+- tooltip block roles: Rule answers false for a forbidden, unnamed or textureless tooltip, a missing line or no line
+- tooltip block roles: DropRules takes every rule down now; ReleaseAll takes rules and bands down
+- tooltip block roles: Repaint paints every rule and band again from the block's colors now
+- tooltip block roles: a skin change repaints the rules of a block whose owner is a skin owner
+- tooltip block roles: Band tints a strip behind a line: inset, centered on it, its font's size plus the pad
+- tooltip block roles: Band takes a token, an inset and a height; several bands on one tooltip
+- tooltip block roles: the role table: Character Ledger's tokens and size steps
+- tooltip block roles: every role token resolves to a color through the block (Ka0s Default unregistered)
+- tooltip block roles: RoleColor reads the role's side; an unknown role reads row
+- tooltip block roles: RoleText wraps text in the role's color escape
+- tooltip block roles: RoleFont draws a line in its role's size: from a base, or the string's own size
+- tooltip block roles: AppendRoles writes each line in its role's colors, sizes, rules and bands
+- tooltip block roles: AppendRoles without band draws none; with fonts = false sizes nothing; n paints the first n
+- tooltip block roles: AppendRoles answers true for a secret line count and decorates nothing, false when forbidden
+- tooltip block roles: a repeat fill allocates nothing (rules, bands, role fonts and colors)
 
 ### test_env.lua (9)
 
@@ -7818,6 +7843,7 @@ Total.
 | test_tooltip_follow.lua | 20 |
 | test_tooltip_block.lua | 28 |
 | test_tooltip_block_paint.lua | 22 |
+| test_tooltip_block_roles.lua | 22 |
 | test_env.lua | 9 |
 | test_compat.lua | 64 |
 | test_compat_containers.lua | 30 |
@@ -8139,4 +8165,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6781** |
+| **Total** | **6803** |

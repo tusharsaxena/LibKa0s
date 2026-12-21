@@ -4,6 +4,7 @@
 	<Script file="CoreIcon.lua"/>
 	<Script file="Tooltip.lua"/>
 	<Script file="TooltipBlock.lua"/>
+	<Script file="TooltipBlockRoles.lua"/>
 	<Script file="Env.lua"/>
 	<Script file="Compat.lua"/>
 	<Script file="Role.lua"/>

@@ -30,8 +30,11 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-TooltipBlock-1.0",
-    files = { "TooltipBlock" },
+    files = { "TooltipBlock", "TooltipBlockRoles" },
     primary = "TooltipBlock",
+    paired = {
+      { file = "TooltipBlockRoles", minorField = "__rolesMinor", probeField = "__rolesShellMinor" },
+    },
   },
   {
     major = "LibKa0s-Env-1.0",
