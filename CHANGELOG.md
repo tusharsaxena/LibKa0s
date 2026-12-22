@@ -22,6 +22,12 @@ Versions in this block: `LibKa0s-Widgets-1.0` key **35.4.9.19.3.8.9.9.8.2.3.1.1.
 - Tests: `tests/test_widgets_searchbox_debounce.lua` gains four cases over boxes whose `SetTextInsets` re-fires `OnTextChanged`, deferred to a pumped next frame and re-entrant: the insets move only with the mark; no frame with no key hands `onChange` anything (before typing, after it, after a clear); the re-entrant fire neither recurses nor runs the first key early; a host's same-text `SetText` is inert while different text, a pending key's undo and the mark's click on an empty box still run. All four red under minor 1.
 - **What a consumer owes:** at the re-vendor, a suite pinning `WidgetsSearchBox` 1 or the Widgets `MODULES` set re-pins to 2. Nothing in code, unless a host sets the box to the text it already holds to run `onChange` again; it calls its own refresh instead.
 
+Release gate (`docs/automated-tests/20261222-230226/`): lint pass, 0/0 in 570 files;
+tests pass, 7101 tests, 0 failed; perf pass, 12 scenarios; complexity pass,
+0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.139.0 is `WidgetsSearchBox.lua` alone; `Widgets.lua` (`W.TestStrip`), `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, and no host's scenarios or test-mode strips are affected.
+
 ## v1.139.0 — 2026-12-22
 
 Opened 2026-12-22 on `feat/2026-12-22-ir-followups`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`. This block is written ahead of the release (`docs/releasing.md` step 4); `FU-LK-REL` dates it and adds the release gate and the re-look.
