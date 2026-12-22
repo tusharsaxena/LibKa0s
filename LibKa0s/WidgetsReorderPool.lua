@@ -543,7 +543,7 @@ local function setUpExtended(rl, opts)
   local stepped = opts.firstRows ~= nil or opts.step ~= nil
   local first = floor(num(opts.firstRows))
   rl.firstRows = first >= 1 and first or lib.REORDER_POOL.FIRST_ROWS
-  rl.stepping = stepped
+  rl.stepping, rl.stepBuild = stepped, stepped
   local sr = floor(num(opts.stepRows))
   rl.stepRows = sr >= 1 and sr or nil
 end
@@ -665,11 +665,16 @@ function members.Step(self, budget, all)
     if self.ext then self.stepping = false end
     return true
   end
-  stepRows(self, numOrNil(budget) or lib.REORDER_POOL.BUDGET_MS, all)
+  -- The rows get the budget less what the step's tail (the height, the host's onStep) cost the step
+  -- before: the Stepper times the whole call, and a host's onStep may lay its page out again.
+  stepRows(self, (numOrNil(budget) or lib.REORDER_POOL.BUDGET_MS) - (self.tailMs or 0), all)
+  local t0 = clock()
   self.frame:SetHeight(self:Height())
   local done = self.laid >= self.count
   if done then self.stepping = false end
   tellStep(self)
+  local t1 = t0 and clock()
+  self.tailMs = t1 and max(0, t1 - t0) or 0
   return done
 end
 
@@ -692,6 +697,7 @@ function members.Release(self)
   if self.ext then
     for i = #self.frames, 1, -1 do self.frames[i] = nil end
     self.laid = 0
+    self.stepping = self.stepBuild   -- a list built in steps is built in steps again
   end
   self.count = 0
   self.frame:SetHeight(0)

@@ -815,31 +815,30 @@ function lib.__AttachTabbed(O, d, h)
   end
 
   --- Hold a host tab's body open for its later fill (minor 6): answers `part`, `done`, and whether a
-  --- body is recorded. `part(fn)` records what fn adds under the body's rows (above any host tail),
-  --- answering false with nothing drawn once the body was cleared; `done()` (idempotent) finishes
-  --- it. With no body recorded, `part(fn)` just runs fn and `done()` does nothing.
+  --- body is recorded. `part(fn)` records what fn adds under the body's rows (above any host tail;
+  --- while a first visit steps, where its steps reached), answering false with nothing drawn once
+  --- the body was cleared; `done()` (idempotent) finishes it. No body: `part(fn)` just runs fn.
   function O.KeepDefer(ctx)
     local rec = type(ctx) == "table" and ctx.__keepRec
     if not rec then
-      return function(fn)
-        if type(fn) == "function" then fn() end
-        return true
-      end, function() end, false
+      return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
     end
     rec.open = rec.open + 1
     local finished = false
     local function part(fn)
       if type(fn) ~= "function" or finished or rec.dead then return false end
       if rec.running > 0 then fn(); return true end
-      if ctx.__keepOpen ~= rec then return false end
+      local job = ctx.__tabJob and ctx.__tabJob.rec == rec and ctx.__tabJob or nil
+      if ctx.__keepOpen ~= rec and not job then return false end
       local kids = rec.scroll.children
-      local at = ctx.scroll == rec.scroll and bodyEnd(rec)
+      local at = ctx.scroll == rec.scroll and (job and resumeAt(ctx, job) or not job and bodyEnd(rec))
       if not at then
         dropOpen(ctx, rec)
         return false
       end
       local tail = liftTail(kids, at)
       local ok, err = pcall(runRecorded, ctx, rec, fn)
+      if job then job.endAt, job.anchor = #kids, kids[#kids] end
       for _, w in ipairs(tail) do kids[#kids + 1] = w end
       if #tail > 0 and rec.scroll.DoLayout then rec.scroll:DoLayout() end
       if not ok then error(err, 0) end

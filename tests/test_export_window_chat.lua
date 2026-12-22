@@ -438,6 +438,59 @@ wtest("exportwindow chat: a dataset get answering false refuses: nothing exporte
   plain:Hide()
 end)
 
+wtest("exportwindow chat: a successful export clears a refusal's status line and its row (FU-LK-REV)", function()
+  seq = seq + 1
+  local plain = E.Window({ addonName = "ExportRefuseClear" .. seq })
+  local v = view({ datasets = {
+    { key = "none", label = "None", get = function() return false, "There is nothing to export." end },
+    { key = "segment", label = "Segment", get = function() return FX.moneyTable() end } } })
+  assertTrue(plain:Open(v))
+  local f = plain:GetFrame()
+  local h0 = f:GetHeight()
+  assertNil(plain:Export("none"))
+  assertTrue(f.status:IsShown(), "the refusal's line")
+  assertEqual(f:GetHeight(), h0 + 24, "and its row")
+  assertTrue(plain:Export("segment") ~= nil, "dataset B exports")
+  assertFalse(f.status:IsShown(), "the refusal's line is gone with it")
+  assertEqual(f:GetHeight(), h0, "and the frame is its height again")
+  plain:Hide()
+  -- With available(): a refusal cleared, the host's own reason (still false) stays.
+  local ok = true
+  seq = seq + 1
+  local gated = E.Window({ addonName = "ExportRefuseGate" .. seq, available = function() return ok, "gated" end })
+  assertTrue(gated:Open(v))
+  f = gated:GetFrame()
+  assertNil(gated:Export("none"))
+  assertTrue(f.status:IsShown())
+  assertTrue(gated:Export("segment") ~= nil)
+  assertFalse(f.status:IsShown(), "cleared: the host still answers available")
+  gated:Hide()
+end)
+
+test("exportwindow chat: a dataset refusal without ExportChat.lua does not raise and exports nothing (FU-LK-REV)", function()
+  local SP = dofile("tests/fixture_skin_paint.lua")
+  local files = {}
+  for _, f in ipairs(SP.FILES) do files[#files + 1] = f end
+  for _, f in ipairs({ "Widgets", "WidgetsDropdown", "WidgetsCopyWindow", "WidgetsHeader", "Export",
+    "ExportWindow" }) do files[#files + 1] = f end
+  local m = SP.env({ files = files })
+  local X = m.LibStub("LibKa0s-Export-1.0")
+  assertNil(X.__chatRows, "no chat kit in this payload")
+  local win = X.Window({ addonName = "NoChatKit" })
+  local v = view({ datasets = { { key = "none", label = "None",
+    get = function() return false, "nope" end } } })
+  assertTrue(win:Open(v))
+  local h0 = win:GetFrame():GetHeight()
+  local ok, text, why = pcall(win.Export, win)
+  assertTrue(ok, "Export does not raise: " .. tostring(text))
+  assertNil(text)
+  assertEqual(why, "nope")
+  ok = pcall(win.Start, win)
+  assertTrue(ok, "Start does not raise")
+  assertEqual(win:GetFrame():GetHeight(), h0, "minor 3's frame, unchanged")
+  win:Hide()
+end)
+
 wtest("exportwindow chat: the descriptor's chevron reaches every dropdown it makes", function()
   local W = T.widgets
   local real, got = W.Dropdown, {}

@@ -3550,7 +3550,7 @@ Total.
 - ReorderPool: a raising bind costs its own row; the others still bind
 - ReorderPool: bind is required, and a stride must be a positive number
 
-### test_widgets_reorder_pool_ext.lua (32)
+### test_widgets_reorder_pool_ext.lua (34)
 
 - ReorderPool ext: WidgetsReorder is at minor 9, WidgetsReorderPool at 2, and the band shares its search
 - ReorderPool ext: a list that asks for nothing extended carries neither seam (minor 1's drag)
@@ -3584,6 +3584,8 @@ Total.
 - ReorderPool ext: a stand-down latch in step stops the build
 - ReorderPool ext: Step(nil, true) builds every row now; step = true alone defaults firstRows
 - ReorderPool ext: a list shorter than firstRows is built at once and arms nothing
+- ReorderPool ext: a Release after a stepped build steps the next build again (FU-LK-REV)
+- ReorderPool ext: a step's budget takes off what the host's onStep cost the step before (FU-LK-REV)
 
 ### test_widgets_teststrip.lua (21)
 
@@ -3967,7 +3969,7 @@ Total.
 
 - exportwindow pin: a descriptor with no minor 4 field draws minor 3's modal, call for call
 
-### test_export_chat.lua (20)
+### test_export_chat.lua (21)
 
 - export chat: ExportChat is at minor 1, paired on the shell; the constants are MultiMeters'
 - export chat: ChatDelay staggers 0.3 s and adds 1 s after every 5 lines; 41 lines take 20 s
@@ -3987,10 +3989,11 @@ Total.
 - export chat: Cancel drops the tail and says whether there was one; the latch drops it too
 - export chat: the server's no-such-player line cancels a whisper's tail and says so once
 - export chat: noteSystem auto listens for CHAT_MSG_SYSTEM only while a whisper tail is queued
+- export chat: a later copy's ExportChat keeps the listener's sends: the event still reaches them
 - export chat: the host's strings and its debug sink
 - export chat: the client's sender is C_ChatInfo.SendChatMessage, else the global
 
-### test_export_window_chat.lua (22)
+### test_export_window_chat.lua (24)
 
 - exportwindow chat: O1, the host rows then Channel then the two buttons; 86 + 32 per row
 - exportwindow chat: Whisper opens its row under Channel and the buttons move down one row
@@ -4010,6 +4013,8 @@ Total.
 - exportwindow chat: the chat path is never stepped, even over a stepped dataset
 - exportwindow chat: available() false disables both buttons and says why; Refresh restores
 - exportwindow chat: a dataset get answering false refuses: nothing exported, the reason said
+- exportwindow chat: a successful export clears a refusal's status line and its row (FU-LK-REV)
+- exportwindow chat: a dataset refusal without ExportChat.lua does not raise and exports nothing (FU-LK-REV)
 - exportwindow chat: the descriptor's chevron reaches every dropdown it makes
 - exportwindow chat: a host makeButton is handed the chat mark for Print to Chat
 - exportwindow chat: a skinned owner paints the whisper row, its caption, its box and the status line
@@ -5326,7 +5331,7 @@ Total.
 - switch: O.ViewSwitch(nil, fn) holds for every page and clears, a raise included
 - switch: minors
 
-### test_options_tabbed_step.lua (13)
+### test_options_tabbed_step.lua (14)
 
 - step: with no viewport height the tab is drawn whole, as at minor 4
 - step: a first visit draws above the fold in its frame and steps the rest, in order
@@ -5340,6 +5345,7 @@ Total.
 - step: a tab switch while stepping keeps nothing half drawn; a finished body is kept
 - step: rows a step draws go above what the host put on the scroll after the render
 - step: a body moved off the scroll by its host stops the steps
+- step: a host fill held open from a stepped first visit lands between steps and is kept (FU-LK-REV)
 - step: minors
 
 ### test_options_tabbed_own.lua (14)
@@ -8302,7 +8308,7 @@ Total.
 | test_widgets_virtual_list.lua | 16 |
 | test_widgets_virtual_band.lua | 22 |
 | test_widgets_reorder_pool.lua | 18 |
-| test_widgets_reorder_pool_ext.lua | 32 |
+| test_widgets_reorder_pool_ext.lua | 34 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_footer.lua | 32 |
@@ -8322,8 +8328,8 @@ Total.
 | test_export_window.lua | 14 |
 | test_export_window_step.lua | 13 |
 | test_export_window_pin.lua | 1 |
-| test_export_chat.lua | 20 |
-| test_export_window_chat.lua | 22 |
+| test_export_chat.lua | 21 |
+| test_export_window_chat.lua | 24 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 30 |
 | test_widgets_skin_scope.lua | 20 |
@@ -8374,7 +8380,7 @@ Total.
 | test_options_tabbed.lua | 20 |
 | test_options_tabbed_keep.lua | 13 |
 | test_options_tabbed_switch.lua | 15 |
-| test_options_tabbed_step.lua | 13 |
+| test_options_tabbed_step.lua | 14 |
 | test_options_tabbed_own.lua | 14 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
@@ -8510,4 +8516,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7088** |
+| **Total** | **7094** |

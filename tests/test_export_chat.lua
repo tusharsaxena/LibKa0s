@@ -330,6 +330,41 @@ ctest("export chat: noteSystem auto listens for CHAT_MSG_SYSTEM only while a whi
   assertFalse(f:IsEventRegistered("CHAT_MSG_SYSTEM"), "one line queues nothing to watch")
 end)
 
+test("export chat: a later copy's ExportChat keeps the listener's sends: the event still reaches them", function()
+  -- Two vendored copies: Export.lua at a higher minor re-runs ExportChat.lua, whose file-local state
+  -- is new; the listener frame is the library's and was made by the first copy's send (FU-LK-REV).
+  local Loader = T.loader
+  local m = dofile("tests/wow_mock.lua")()
+  for _, f in ipairs({ "Core", "Export", "ExportChat" }) do Loader.load("LibKa0s/" .. f .. ".lua", nil, m) end
+  -- The first copy sends a whisper dump before the later copy loads (a load-on-demand addon), so the
+  -- listener frame is made by, and its handler closed over, the first copy.
+  local first = m.LibStub("LibKa0s-Export-1.0").ChatSend({ "x", "y" }, { channel = "WHISPER", target = "Real",
+    sender = function() return function() end end })
+  assertTrue(first:IsSending())
+  m.__fireTimers()
+  assertFalse(first:IsSending())
+  local src, hits = Loader.readFile("LibKa0s/Export.lua"):gsub(
+    'local MAJOR, MINOR = "LibKa0s%-Export%-1%.0", (%d+)',
+    function(n) return ('local MAJOR, MINOR = "LibKa0s-Export-1.0", %d'):format(tonumber(n) + 1) end)
+  assertEqual(hits, 1, "Export.lua's minor line moved")
+  Loader.loadSource(src, "Export.lua+1", nil, m)
+  Loader.load("LibKa0s/ExportChat.lua", nil, m)
+  local X = m.LibStub("LibKa0s-Export-1.0")
+  assertEqual(X.__chatShellMinor, X.MINOR, "ExportChat re-ran on the newer shell")
+  local printed, sent = {}, {}
+  local send = X.ChatSend({ "a", "b", "c" }, { channel = "WHISPER", target = "Ghost",
+    print = function(line) printed[#printed + 1] = line end,
+    sender = function() return function(msg) sent[#sent + 1] = msg end end })
+  local f = X.__chatListener
+  assertTrue(f:IsEventRegistered("CHAT_MSG_SYSTEM"), "armed with the tail")
+  local template = rawget(m, "ERR_CHAT_PLAYER_NOT_FOUND_S") or "No player named \"%s\" is currently playing."
+  f:__fire("OnEvent", "CHAT_MSG_SYSTEM", template:format("Ghost"))
+  assertFalse(send:IsSending(), "the listener reached the later copy's send and canceled its tail")
+  assertEqual(printed[#printed], X.CHAT_STRINGS.notFound:format("Ghost"))
+  m.__fireTimers()
+  assertEqual(#sent, 1, "the tail never went")
+end)
+
 ctest("export chat: the host's strings and its debug sink", function(sent, printed, sender)
   local traced = {}
   E.ChatSend(lines(3), spec(printed, sender, { channel = "RAID",

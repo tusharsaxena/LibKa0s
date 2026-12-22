@@ -101,7 +101,7 @@ shell whose minor it was not built against.
 | `MODULES` | `Export` **1** | `{ Export = <minor>, ExportChat = <minor>, ExportWindow = <minor> }`, the value that picks this document. |
 | `MAJOR`, `MINOR` | `Export` **1** | `"LibKa0s-Export-1.0"` and the primary's minor. |
 
-`__`-prefixed fields (`__windowMinor`, `__windowShellMinor`, `__chatMinor`, `__chatShellMinor`, `__chatRows`, `__chatListener`) are internal.
+`__`-prefixed fields (`__windowMinor`, `__windowShellMinor`, `__chatMinor`, `__chatShellMinor`, `__chatRows`, `__chatListener`, `__chatArmed`) are internal.
 
 ## Data shapes
 
@@ -269,7 +269,7 @@ local win = Export.Window(descriptor)   -- a lazy HANDLE: no frame until the fir
 | `debug` | **3** | `function(tag, message)`, the host's gated sink, handed to the build's Stepper (its TIMING lines). | none |
 | `formats` | **1** | The handle's default format set and order (unknown names dropped). | `FORMATS` |
 | `strings` | **1** | Overrides for `WINDOW_STRINGS`, key by key, and from **4** for `CHAT_STRINGS` on the chat path. | `WINDOW_STRINGS` |
-| `memory` | **4** | `{ get = function(key) return value end, set = function(key, value) end }`, the host's own store for the player's choices. Keys: `"format"`, `"dataset:" .. view.title`, `"channel"`, `"whisperTo"` and each host row's `key`. `get` is read at every `Open` (a value the view no longer offers falls back as the session memory does); `set` is called on every pick, never on an `Open`. A write the host refuses (its `get` still answers the old value or nil) leaves the session's copy to answer. | session only |
+| `memory` | **4** | `{ get = function(key) return value end, set = function(key, value) end }`, the host's own store for the player's choices. Keys: `"format"`, `"dataset:" .. view.title`, `"channel"`, `"whisperTo"` and each host row's `key`. `get` is read at every `Open` (a value the view no longer offers falls back as the session memory does); `set` is called on every pick, never on an `Open`. A write the host refuses so that its `get` answers nil leaves the session's copy to answer; a `get` that still answers an older value it kept is that value, read at the next `Open`. | session only |
 | `rows` | **4** | `{ { key, label, options, default }, ... }`, the host's own dropdowns, under Format in this order. `label` is the prefix (`"Metric: "`); `options` is `{ { value, label }, ... }` or `function(view)` answering it; `default` a value or `function(view)`. A row's value is the remembered one when offered, else `default`, else the first option. | none |
 | `chat` | **4** | `{ lines = function(view, choices) return lines \| nil, reason end, channels, print = function(line) end, sender = function() return sendFn end, noteSystem = "auto" \| false, headerLines = n }`. Adds the Channel row, the Whisper-to row and the Print to Chat button. `lines` is required (without it `chat` is ignored) and must be cheap: it runs in the click's frame. `choices` is `{ format, dataset, channel, whisperTo, rows = { [key] = value } }`, each host row's value also at `choices[key]`. `print` is the host's prefixed printer, for Self only, refusals and notices; `sender` the test and sim seam (default the client's); `noteSystem` (default `"auto"`) arms the library's own CHAT_MSG_SYSTEM listener while a whisper's tail is queued, `false` leaves the host to feed `win:NoteSystemMessage`; `headerLines` (default 0) lines left out of the `sent` count. | none |
 | `available` | **4** | `function() return ok, reason end`, read at every `Open`, every click and `win:Refresh()`. While it answers false both buttons are disabled, `reason` is the status line, and a click is refused with `reason` through `chat.print`. A correctness gate (Ka0s MultiMeters' secret-value rule), not a frame budget: exports keep running in combat (the owner's C5). | always available |
@@ -466,7 +466,8 @@ local send, refusal = Export.ChatSend(lines, {
   line for its name (the client's localized template, escaped, the `%s` captured) cancels the tail and
   prints `notFound` once. With `noteSystem` left at `"auto"` the library's own frame
   (`__chatListener`) registers `CHAT_MSG_SYSTEM` through `Core.SafeRegisterEvent` while such a tail is
-  queued and unregisters it when none is; without Core no listener is armed and the host feeds
+  queued and unregisters it when none is. The sends it watches are on the library too
+  (`__chatArmed`), so a later copy of the file arms into the table the frame reads; without Core no listener is armed and the host feeds
   `send:NoteSystemMessage`.
 - **Trace.** With `debug`, the send says how it went (`sent line 1 of N to RAID, the rest queued`,
   `sent the queued rest of a dump (N lines) to RAID`, `sent N lines to SAY at once`, `canceled the

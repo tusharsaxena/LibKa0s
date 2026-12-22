@@ -505,3 +505,38 @@ test("ReorderPool ext: a list shorter than firstRows is built at once and arms n
   assertEqual(rl:Stats().laid, 3)
   assertEqual(frames(2), 0)
 end)
+
+test("ReorderPool ext: a Release after a stepped build steps the next build again (FU-LK-REV)", function()
+  drain()
+  local rl, log = sections(many(20), { firstRows = 6, stepRows = 5 })
+  frames(5)
+  assertEqual(rl:Stats().laid, 20, "the first build finished")
+  rl:Release()
+  local made = log.made.row
+  rl:Refresh()
+  assertEqual(rl:Stats().laid, 6, "the next build lays firstRows in its frame, not every row")
+  assertEqual(log.made.row - made, 6, "create again for those rows only")
+  frames(5)
+  assertEqual(rl:Stats().laid, 20, "and steps the rest")
+end)
+
+test("ReorderPool ext: a step's budget takes off what the host's onStep cost the step before (FU-LK-REV)", function()
+  drain()
+  local saved = mocks.__profileMs
+  local entries = many(40)
+  local rl = W.ReorderPool(holder(), { stride = 32, rowHeight = ROW, count = #entries, firstRows = 2,
+    create = function(row) row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight") end,
+    bind = function(row, i) mocks.__profileMs = mocks.__profileMs + 1; row.label:SetText(entries[i]) end,
+    onStep = function() mocks.__profileMs = mocks.__profileMs + 3 end })
+  rl:Cancel()
+  local function timed()
+    local t0 = mocks.__profileMs
+    rl:Step(5)
+    return mocks.__profileMs - t0
+  end
+  timed()                      -- the first step cannot know the host's cost yet
+  local second, third = timed(), timed()
+  mocks.__profileMs = saved
+  assertTrue(second <= 5, "the second step, onStep and all, fits the 5 ms budget (" .. second .. ")")
+  assertTrue(third <= 5, "and so does the third (" .. third .. ")")
+end)

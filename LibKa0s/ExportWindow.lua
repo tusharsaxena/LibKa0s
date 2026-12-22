@@ -379,7 +379,8 @@ function lib.Window(d)
     return nil
   end
 
-  --- Hand `value` to the host's store. A refused write leaves the session's copy to answer.
+  --- Hand `value` to the host's store. A write refused so that `get` answers nil leaves the
+  --- session's copy to answer; a `get` still answering an older value it kept wins (`recall`).
   local function memSet(key, value)
     local m = desc.memory
     if m and type(m.set) == "function" then m.set(key, value) end
@@ -465,9 +466,10 @@ function lib.Window(d)
     return false
   end
 
-  --- What the Format, Whisper-to and status rows show now, or nil for a minor 3 descriptor.
+  --- What the Format, Whisper-to and status rows show now, or nil for a minor 3 descriptor (and
+  --- for any descriptor in a payload without ExportChat.lua's row kit, whose modal is minor 3's).
   local function extras()
-    if not (desc.extended or state.statusText) then return nil end
+    if not (desc.extended or state.statusText) or not rows() then return nil end
     local row = channelRow()
     return {
       format  = not (desc.hideSingleFormat and #formatsOf(view) == 1),
@@ -499,7 +501,7 @@ function lib.Window(d)
     if why == nil then return end
     local chat = desc.chat
     if chat and type(chat.print) == "function" then return chat.print(why) end
-    state.statusText = tostring(why)
+    state.statusText, state.refused = tostring(why), true
     if frame and not frame.status and rows() then rows().Status(frame, desc) end
     relayout()
   end
@@ -631,6 +633,11 @@ function lib.Window(d)
 
   --- The text into the copy window, and the host's one line.
   local function deliver(key, format, text, info, stepped)
+    if state.refused then   -- a refusal's line goes with the export that succeeded after it
+      state.refused, state.statusText = nil, nil
+      availability()
+      relayout()
+    end
     state.lastFormat = format
     state.lastDataset[tostring(view and view.title)] = key
     local c = ensureCopy()
@@ -918,7 +925,7 @@ function lib.Window(d)
     if not W then return false, "widgets" end
     frame = frame or build(desc, W, state)
     view = v
-    state.statusText = nil
+    state.statusText, state.refused = nil, nil
     choose()
     if desc.available then availability() end
     fill()

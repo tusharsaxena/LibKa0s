@@ -209,7 +209,12 @@ end
 
 -- -- the CHAT_MSG_SYSTEM listener (noteSystem = "auto") --------------------------------------------
 
-local armed = {}   -- send -> true, while a whisper tail of an "auto" send is queued
+-- send -> true, while a whisper tail of an "auto" send is queued. On the library, not file-local: the
+-- listener frame is the library's and outlives this copy, so a later copy of this file (re-run when
+-- Export.lua's minor moves, a load-on-demand addon after a send already made the frame) arms into the
+-- same table the frame's handler walks.
+lib.__chatArmed = lib.__chatArmed or {}
+local armed = lib.__chatArmed
 
 local function listener()
   local f = lib.__chatListener
