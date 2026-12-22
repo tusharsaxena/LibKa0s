@@ -220,10 +220,11 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Export-1.0",
-    files = { "Export", "ExportWindow" },
+    files = { "Export", "ExportWindow", "ExportChat" },
     primary = "Export",
     paired = {
       { file = "ExportWindow", minorField = "__windowMinor", probeField = "__windowShellMinor" },
+      { file = "ExportChat", minorField = "__chatMinor", probeField = "__chatShellMinor" },
     },
   },
   {

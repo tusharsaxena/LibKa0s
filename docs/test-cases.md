@@ -3901,7 +3901,7 @@ Total.
 
 ### test_export_job.lua (12)
 
-- export job: Export is at minor 2 and ExportWindow at 3; the job's knobs are published
+- export job: Export is at minor 2 and ExportWindow at 4; the job's knobs are published
 - export job: stepped text is byte for byte Serialize's, every format, table and book layouts
 - export job: Step with no budget runs to the end in one call
 - export job: a step writes at most JOB_ROWS rows when the clock stands still
@@ -3933,7 +3933,7 @@ Total.
 
 ### test_export_window_step.lua (13)
 
-- exportwindow step: ExportWindow is at minor 3, with STEP_ROWS and the Preparing words
+- exportwindow step: ExportWindow is at minor 4 (the build is minor 3's), with STEP_ROWS and the Preparing words
 - exportwindow step: an export over STEP_ROWS rows is built a step a frame, then shown
 - exportwindow step: an export at or under STEP_ROWS is written in the click's frame
 - exportwindow step: the button starts the stepped build, and a second click cancels it
@@ -3946,6 +3946,58 @@ Total.
 - exportwindow step: without the Stepper a large export is written at once
 - exportwindow step: descriptor.stepRows moves the threshold, and the stepper runs in combat
 - exportwindow step: a raising column ends the build and restores the button
+
+### test_export_window_pin.lua (1)
+
+- exportwindow pin: a descriptor with no minor 4 field draws minor 3's modal, call for call
+
+### test_export_chat.lua (20)
+
+- export chat: ExportChat is at minor 1, paired on the shell; the constants are MultiMeters'
+- export chat: ChatDelay staggers 0.3 s and adds 1 s after every 5 lines; 41 lines take 20 s
+- export chat: ChatNeedsHardware is CHANNEL always, SAY and YELL outdoors, nothing else
+- export chat: ChatCut keeps a short line and cuts a long one to 255 bytes on a character boundary
+- export chat: ChatRecipient refuses a blank whisper name and trims a real one
+- export chat: Whisper my target reads the target at the send: none, not a player, Name-Realm
+- export chat: Self only prints every line through `print` and sends nothing
+- export chat: no sender prints locally after one notice; Self only says nothing extra
+- export chat: a party send goes line 1 in the call and the rest on the stagger
+- export chat: Say outdoors goes all at once inside the call, warned above five lines
+- export chat: a client with no C_Timer sends every line at once
+- export chat: a whisper with no name is refused through print and sends nothing
+- export chat: Whisper my target sends to the target's Name-Realm, refusing no target
+- export chat: each line sent is cut to 255 bytes; a printed line is not
+- export chat: a new send handed the last one as supersede cancels its queued tail
+- export chat: Cancel drops the tail and says whether there was one; the latch drops it too
+- export chat: the server's no-such-player line cancels a whisper's tail and says so once
+- export chat: noteSystem auto listens for CHAT_MSG_SYSTEM only while a whisper tail is queued
+- export chat: the host's strings and its debug sink
+- export chat: the client's sender is C_ChatInfo.SendChatMessage, else the global
+
+### test_export_window_chat.lua (22)
+
+- exportwindow chat: O1, the host rows then Channel then the two buttons; 86 + 32 per row
+- exportwindow chat: Whisper opens its row under Channel and the buttons move down one row
+- exportwindow chat: two datasets and four formats keep both rows above the host rows
+- exportwindow chat: rows only, no chat: one full-width button and no channel
+- exportwindow chat: memory seeds the rows and the channel and takes every pick
+- exportwindow chat: a stored value the view does not offer falls back to the default, then the first
+- exportwindow chat: a refused set leaves the session's copy; format and dataset reach memory
+- exportwindow chat: Print builds the host's lines from the choices and prints Self only
+- exportwindow chat: a group send goes line 1 in the click, is confirmed, and survives a hide
+- exportwindow chat: CancelSend and a second Print drop the queued tail
+- exportwindow chat: a blank whisper is refused before any line is built
+- exportwindow chat: Whisper my target refuses no target and a non-player, then sends to Name-Realm
+- exportwindow chat: lines answering nil and a reason print the reason and send nothing
+- exportwindow chat: Say outdoors warns above five lines and sends them all in the click
+- exportwindow chat: NoteSystemMessage cancels a whisper's tail for a host that feeds it
+- exportwindow chat: the chat path is never stepped, even over a stepped dataset
+- exportwindow chat: available() false disables both buttons and says why; Refresh restores
+- exportwindow chat: a dataset get answering false refuses: nothing exported, the reason said
+- exportwindow chat: the descriptor's chevron reaches every dropdown it makes
+- exportwindow chat: a host makeButton is handed the chat mark for Print to Chat
+- exportwindow chat: a skinned owner paints the whisper row, its caption, its box and the status line
+- exportwindow chat: a payload without ExportChat.lua keeps minor 3's modal whatever the host passes
 
 ### test_widgets_reorder.lua (7)
 
@@ -8252,6 +8304,9 @@ Total.
 | test_export_job.lua | 12 |
 | test_export_window.lua | 14 |
 | test_export_window_step.lua | 13 |
+| test_export_window_pin.lua | 1 |
+| test_export_chat.lua | 20 |
+| test_export_window_chat.lua | 22 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 30 |
 | test_widgets_skin_scope.lua | 20 |
@@ -8438,4 +8493,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7032** |
+| **Total** | **7075** |

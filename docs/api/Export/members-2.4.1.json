@@ -1,0 +1,39 @@
+{
+  "major": "LibKa0s-Export-1.0",
+  "versionKey": "2.4.1",
+  "generator": "tools/gen-api-members.lua",
+  "modules": [
+    { "file": "Export", "minor": 2 },
+    { "file": "ExportWindow", "minor": 4 },
+    { "file": "ExportChat", "minor": 1 }
+  ],
+  "members": [
+    { "name": "CHAT_BATCH", "kind": "number" },
+    { "name": "CHAT_BATCH_GAP", "kind": "number" },
+    { "name": "CHAT_CHANNELS", "kind": "table" },
+    { "name": "CHAT_HW", "kind": "table" },
+    { "name": "CHAT_MAX_BYTES", "kind": "number" },
+    { "name": "CHAT_STAGGER", "kind": "number" },
+    { "name": "CHAT_STRINGS", "kind": "table" },
+    { "name": "Cell", "kind": "function" },
+    { "name": "ChatChannel", "kind": "function" },
+    { "name": "ChatCut", "kind": "function" },
+    { "name": "ChatDelay", "kind": "function" },
+    { "name": "ChatNeedsHardware", "kind": "function" },
+    { "name": "ChatRecipient", "kind": "function" },
+    { "name": "ChatSend", "kind": "function" },
+    { "name": "FORMATS", "kind": "table" },
+    { "name": "FORMAT_LABEL", "kind": "table" },
+    { "name": "IsBook", "kind": "function" },
+    { "name": "JOB_CHECK", "kind": "number" },
+    { "name": "JOB_JOIN", "kind": "number" },
+    { "name": "JOB_ROWS", "kind": "number" },
+    { "name": "Job", "kind": "function" },
+    { "name": "Plain", "kind": "function" },
+    { "name": "STEP_ROWS", "kind": "number" },
+    { "name": "Serialize", "kind": "function" },
+    { "name": "WINDOW", "kind": "table" },
+    { "name": "WINDOW_STRINGS", "kind": "table" },
+    { "name": "Window", "kind": "function" }
+  ]
+}

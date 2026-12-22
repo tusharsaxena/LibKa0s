@@ -104,8 +104,8 @@ end
 
 -- -- the version and the words ------------------------------------------------------------------
 
-test("exportwindow step: ExportWindow is at minor 3, with STEP_ROWS and the Preparing words", function()
-  assertEqual(E.MODULES.ExportWindow, 3)
+test("exportwindow step: ExportWindow is at minor 4 (the build is minor 3's), with STEP_ROWS and the Preparing words", function()
+  assertEqual(E.MODULES.ExportWindow, 4)
   assertEqual(E.STEP_ROWS, 1000)
   assertEqual(E.WINDOW_STRINGS.preparing, "Preparing... %d%% (click to cancel)")
 end)

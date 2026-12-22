@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Export-1.0` |
 | Files and minors | `Export.lua` minor **2** · `ExportWindow.lua` minor **3** |
 | Shipped in | v1.138.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 1.2](./version-1.2-docs.md) (v1.134.0 to v1.137.0) — `Serialize` wrote in one call and the modal exported in the click's frame, whatever the size |
-| Superseded by | — |
+| Superseded by | [version 2.4.1](./version-2.4.1-docs.md) — Print to Chat, host rows and remembered choices (`ChatSend`, `ExportChat.lua` 1; `ExportWindow.lua` 4; `FU-LK-163`, LibKa0s#163) |
 | Requires | LibStub only. No `NEEDS_*` floor. `Export.lua` calls no client API. `ExportWindow.lua` looks up `LibKa0s-Widgets-1.0` (`Dropdown`, `CopyWindow`, `CloseMenu`, `HeaderButtons`), `LibKa0s-Core-1.0` (`ApplySkin`, `MakeCloseButton`), `LibKa0s-Skin-1.0` (`IsOwner`, `For(owner)`: `Header`, `Button`), `LibKa0s-Compat-1.0` (`CanAccess`) and `LibKa0s-Stepper-1.0` (`New`, the stepped build) at call time; only `Widgets.Dropdown` and `Widgets.CopyWindow` are required, and only by `Open`. `Export.lua` reads the client's `debugprofilestop` when there is one |
 | Confirm in-game | `LibStub("LibKa0s-Export-1.0").MODULES` → `{ Export = 2, ExportWindow = 3 }` |
 
