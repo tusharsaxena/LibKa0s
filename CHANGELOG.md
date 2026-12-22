@@ -58,6 +58,12 @@ Versions in this block: `LibKa0s-Widgets-1.0` key **35.4.9.19.3.8.9.9.8.2.3.1.1.
 - **Docs:** Widgets key 35.4.8.19.3.8.9.9.8.2.3.1.1.1.1.1.1.2 is marked never shipped (superseded before v1.139.0), and the v1.138.0 page points on to 35.4.9.19.3.8.9.9.8.2.3.1.1.1.1.1.2.2.
 - Tests: one case each in `tests/test_export_chat.lua` and `tests/test_options_tabbed_step.lua`, two each in `tests/test_export_window_chat.lua` and `tests/test_widgets_reorder_pool_ext.lua`, every one red before the fix.
 
+Release gate (`docs/automated-tests/20261222-193035/`): lint pass, 0/0 in 570 files;
+tests pass, 7097 tests, 0 failed; perf pass, 12 scenarios; complexity pass,
+0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.138.0 is `ExportChat.lua`, `ExportWindow.lua`, `LibKa0s.xml`, `OptionsTabbed.lua`, `TooltipBlock.lua`, `TooltipBlockRoles.lua`, `WidgetsReorder.lua`, `WidgetsReorderPool.lua` and `WidgetsVirtualBand.lua`; `Widgets.lua` (`W.TestStrip`), `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, and no host's scenarios or test-mode strips are affected.
+
 ## v1.138.0 — 2026-12-21
 
 Opened 2026-12-21 on `feat/2026-12-21-is-redesign-lk140`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/` (the icon crop, LibKa0s#140-#143 and #153-#162). This block is written ahead of the release (`docs/releasing.md` step 4); `IR-LK-REL` dates it and adds the release gate and the re-look.
