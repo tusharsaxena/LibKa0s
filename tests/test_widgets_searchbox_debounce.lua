@@ -255,3 +255,126 @@ test("SearchBox debounce: the Autocomplete under the box asks its provider once 
     h:Release()
   end)
 end)
+
+-- ── the client's own re-fire (FU-LK-SBLOOP) ──────────────────────────────────────────────────
+--
+-- The owner's debug log of 2026-12-22 (WoW Forever 1.60.1, Ka0sAddonsCommonTasks
+-- docs/2026-12-22-IR_FOLLOWUPS/): Item Search's box handed onChange the same text once a frame, for as
+-- long as the window was up, so the host's type-ahead timer was re-armed every frame and never ran, and
+-- no caret blinked in any library box. In the client SetTextInsets re-lays the edit text and fires
+-- OnTextChanged (userInput false) again, and minor 1's handler set the insets on every change, so the
+-- box re-fired itself forever. These boxes model that client: SetTextInsets fires OnTextChanged at once
+-- (re-entrant) or on the next frame, which `pump` runs.
+
+--- A recorder whose boxes re-fire OnTextChanged(false) from SetTextInsets: `deferred` true queues it
+--- for the next `pump()`, else it runs inside the call (depth-capped, so minor 1's loop is a count
+--- and not a stack overflow). Answers the recorder's state: `insets` (calls), `queue`, `overflow`.
+local function refiring(deferred, fn)
+  local st = { insets = 0, queue = {}, depth = 0, overflow = false }
+  function st.pump()
+    local q = st.queue
+    st.queue = {}
+    for _, f in ipairs(q) do f:__fire("OnTextChanged", false) end
+    return #q
+  end
+  local saved = mocks.CreateFrame
+  mocks.CreateFrame = function(...)
+    local f = saved(...)
+    rawset(f, "SetTextInsets", function(self, ...)
+      self.__insets = { ... }
+      st.insets = st.insets + 1
+      if deferred then st.queue[#st.queue + 1] = self; return end
+      if st.depth >= 20 then st.overflow = true; return end
+      st.depth = st.depth + 1
+      self:__fire("OnTextChanged", false)
+      st.depth = st.depth - 1
+    end)
+    rawset(f, "SetFocus", function(self) self.__focused = (self.__focused or 0) + 1 end)
+    return f
+  end
+  flush()
+  local ok, err = pcall(fn, st)
+  mocks.CreateFrame = saved
+  flush()
+  if not ok then error(err, 0) end
+end
+
+test("SearchBox re-fire: the insets move only when the clear mark appears or disappears", function()
+  refiring(true, function(st)
+    local box = recorded()
+    assertEqual(st.insets, 1, "the constructor's")
+    typeText(box, "f"); typeText(box, "fr"); typeText(box, "fro")
+    -- red under minor 1: SetTextInsets ran on every change with the same value
+    assertEqual(st.insets, 2, "once, as the mark appeared")
+    typeText(box, "")
+    assertEqual(st.insets, 3, "once, as it went")
+    box:__fire("OnTextChanged", false)
+    assertEqual(st.insets, 3, "an unchanged empty box sets nothing")
+  end)
+end)
+
+test("SearchBox re-fire: a re-fire on the next frame never loops, and the typed change still runs once", function()
+  refiring(true, function(st)
+    local box, calls = recorded()
+    for _ = 1, 10 do st.pump() end
+    -- red under minor 1: the empty box handed onChange "" on every frame (the owner's log, before typing)
+    assertTrue(#calls <= 1, "the empty box at most once, not once a frame")
+    assertEqual(#st.queue, 0, "nothing left re-firing")
+    local before = #calls
+    for _, t in ipairs({ "f", "fr", "fro", "fros", "frost" }) do typeText(box, t); st.pump() end
+    assertEqual(#calls, before, "the re-fire leaves the typed change pending")
+    flush()
+    assertEqual(#calls, before + 1, "the debounce ran it once")
+    assertEqual(calls[#calls][1], "frost")
+    for _ = 1, 10 do st.pump() end
+    -- red under minor 1: "frost" again on every frame (the owner's log, after typing)
+    assertEqual(#calls, before + 1, "no frame with no key hands onChange anything")
+    assertEqual(#st.queue, 0)
+    box.clear:__fire("OnClick", "LeftButton")
+    assertEqual(#calls, before + 2, "the clear, once")
+    assertEqual(calls[#calls][1], "")
+    for _ = 1, 10 do st.pump() end
+    assertEqual(#calls, before + 2, "and nothing after it")
+  end)
+end)
+
+test("SearchBox re-fire: a re-fire inside SetTextInsets never recurses, nor runs the typed change early", function()
+  refiring(false, function(st)
+    local box, calls = recorded()
+    typeText(box, "f")
+    -- red under minor 1: OnTextChanged -> SetTextInsets -> OnTextChanged ... to the depth cap
+    assertFalse(st.overflow, "no recursion")
+    assertEqual(#calls, 0, "the first key still waits for the debounce")
+    flush()
+    assertEqual(#calls, 1)
+    assertEqual(calls[1][1], "f")
+    box.clear:__fire("OnClick", "LeftButton")
+    assertFalse(st.overflow)
+    assertEqual(#calls, 2, "the clear, once")
+    assertEqual(calls[2][1], "")
+  end)
+end)
+
+test("SearchBox re-fire: a host's SetText of the text onChange last had is inert; other text runs at once", function()
+  refiring(true, function()
+    local box, calls = recorded()
+    box.__text = ""; box:__fire("OnTextChanged", false)
+    assertEqual(#calls, 1, "a host's first SetText(\"\") still runs: onChange has had nothing yet")
+    box.__text = ""; box:__fire("OnTextChanged", false)
+    assertEqual(#calls, 1, "the same empty text again: inert")
+    box.__text = "linen"; box:__fire("OnTextChanged", false)
+    assertEqual(#calls, 2, "different text, at once")
+    box.__text = "linen"; box:__fire("OnTextChanged", false)
+    assertEqual(#calls, 2, "the same again: inert")
+    typeText(box, "linens")
+    box.__text = "linen"; box:__fire("OnTextChanged", false)
+    assertEqual(#calls, 3, "back to the handed text over a pending key: at once, the key dropped")
+    assertEqual(calls[3][1], "linen")
+    flush()
+    assertEqual(#calls, 3, "nothing stale later")
+    box.__text = ""; box:__fire("OnTextChanged", false)
+    box.clear:__fire("OnClick", "LeftButton")
+    assertEqual(#calls, 5, "the mark's click on an empty box still runs the path once")
+    assertEqual(calls[5][1], "")
+  end)
+end)

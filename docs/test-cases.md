@@ -3460,7 +3460,7 @@ Total.
 - SearchBox clear: an owned box draws the close art in icon.tint, icon.hot under the pointer, and follows the skin
 - SearchBox clear: an unregistered owner draws what no owner draws
 
-### test_widgets_searchbox_debounce.lua (12)
+### test_widgets_searchbox_debounce.lua (16)
 
 - SearchBox debounce: typing waits SEARCH_BOX.DEBOUNCE, then runs onChange once with the text then
 - SearchBox debounce: the hint and the clear mark follow each keystroke at once
@@ -3474,6 +3474,10 @@ Total.
 - SearchBox debounce: a client with no C_Timer runs onChange at once
 - SearchBox debounce: clear = true keeps the mark on a panel-scoped box
 - SearchBox debounce: the Autocomplete under the box asks its provider once a burst
+- SearchBox re-fire: the insets move only when the clear mark appears or disappears
+- SearchBox re-fire: a re-fire on the next frame never loops, and the typed change still runs once
+- SearchBox re-fire: a re-fire inside SetTextInsets never recurses, nor runs the typed change early
+- SearchBox re-fire: a host's SetText of the text onChange last had is inert; other text runs at once
 
 ### test_widgets_loading.lua (7)
 
@@ -8303,7 +8307,7 @@ Total.
 | test_widgets_autocomplete.lua | 37 |
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_searchbox_clear.lua | 11 |
-| test_widgets_searchbox_debounce.lua | 12 |
+| test_widgets_searchbox_debounce.lua | 16 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
 | test_widgets_virtual_band.lua | 22 |
@@ -8516,4 +8520,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7094** |
+| **Total** | **7098** |

@@ -10,6 +10,18 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.139.1 — unreleased
+
+Opened 2026-12-22 on `feat/2026-12-22-ir-followups`: a patch to v1.139.0 for the owner's in-game debug log of the same day, item `FU-LK-SBLOOP` of Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`. This block is written ahead of the release (`docs/releasing.md` step 4); `FU-LK-REL2` dates it and adds the release gate.
+
+Versions in this block: `LibKa0s-Widgets-1.0` key **35.4.9.19.3.8.9.9.8.2.3.1.1.2.1.1.2.2** (WidgetsSearchBox minor 2); every file not named here at its v1.139.0 minor, and the test kit at its v1.139.0 revision.
+
+### The search box never re-fires itself (FU-LK-SBLOOP, the owner's type-ahead that never ran and caret that never blinked)
+
+- **WidgetsSearchBox minor 2** ([docs](docs/api/Widgets/version-35.4.9.19.3.8.9.9.8.2.3.1.1.2.1.1.2.2-docs.md)): the owner's debug log (WoW Forever 1.60.1) showed Item Search's box handing `onChange` the same text once a frame, hundreds of `typed "frostsabe"` lines a second after the last key, and the empty box running the host's empty path once a frame before any key, so the host's 0.25 s type-ahead timer was re-armed every frame and never ran (Enter ran the search at once), and no caret blinked in any library search box. Minor 1's `OnTextChanged` set the text insets on every change; in the client `SetTextInsets` fires `OnTextChanged` again, so the box re-fired itself for as long as it was shown, each pass resetting the caret. It arrived with the clear mark (`PL-LK-148`, v1.137.0). Now the insets are set only when the right inset moves (the mark appearing or going), and a change that is not typed and carries the text the box held at its previous change is inert when it arrives inside the box's own inset call, over a typed change still waiting (left waiting), or with the text `onChange` last had. Still at once: a host's `SetText` of different text, a host's first `SetText` before `onChange` had anything, Enter, `SearchFlush`, the focus loss and the clear mark's click (always once, even over an empty box). No member moves.
+- Tests: `tests/test_widgets_searchbox_debounce.lua` gains four cases over boxes whose `SetTextInsets` re-fires `OnTextChanged`, deferred to a pumped next frame and re-entrant: the insets move only with the mark; no frame with no key hands `onChange` anything (before typing, after it, after a clear); the re-entrant fire neither recurses nor runs the first key early; a host's same-text `SetText` is inert while different text, a pending key's undo and the mark's click on an empty box still run. All four red under minor 1.
+- **What a consumer owes:** at the re-vendor, a suite pinning `WidgetsSearchBox` 1 or the Widgets `MODULES` set re-pins to 2. Nothing in code, unless a host sets the box to the text it already holds to run `onChange` again; it calls its own refresh instead.
+
 ## v1.139.0 — 2026-12-22
 
 Opened 2026-12-22 on `feat/2026-12-22-ir-followups`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`. This block is written ahead of the release (`docs/releasing.md` step 4); `FU-LK-REL` dates it and adds the release gate and the re-look.
