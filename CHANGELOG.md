@@ -10,6 +10,18 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.139.0 — unreleased
+
+Opened 2026-12-22 on `feat/2026-12-22-ir-followups`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`. This block is written ahead of the release (`docs/releasing.md` step 4); `FU-LK-REL` dates it and adds the release gate and the re-look.
+
+Versions in this block: `LibKa0s-Widgets-1.0` key **35.4.8.19.3.8.9.9.8.2.3.1.1.1.1.1.1.2** (WidgetsVirtualBand minor 2); every file not named here at its v1.138.0 minor, and the test kit at its v1.138.0 revision.
+
+### The band is never redrawn inside its own pass (FU-LK-VB, the owner's Lua error of 2026-12-22)
+
+- **WidgetsVirtualBand minor 2** ([docs](docs/api/Widgets/version-35.4.8.19.3.8.9.9.8.2.3.1.1.1.1.1.1.2-docs.md)): Drop Watcher raised `WidgetsVirtualBand.lua:272: attempt to perform arithmetic on field '?' (a nil value)` on looting a skinned item. `SetItems` read the viewport's height, the client fired `OnSizeChanged` inside that read, and the host's hook redrew the band from tops and heights the running pass had not laid out yet. While a band lays out or draws, `Redraw` now answers nil and the band is drawn once after the pass, with no layout, only if the view moved off the band just drawn; `SetItems`, `Refresh`, `Remeasure` and `Release` asked inside the pass wait for it (the last list given wins, and what waited runs at most three times). A host error inside a pass still reaches the caller and leaves the band usable. `Redraw` over entries not laid out yet (none, or a kept list that changed length) lays them out first, and the binary search and the paint never read past the last layout. No member moves.
+- Tests: `tests/test_widgets_virtual_band.lua` gains six cases (a host redraw fired by the size read inside `SetItems`, with and without the band's own watch; the same in `Refresh` and from a bind; `Redraw` before the first layout of the current entries; the waiting redraw run only when the view moved; `SetItems`, `Refresh` and `Release` asked inside a pass; a raising pass), five red under minor 1, two with the owner's exact error; the minor pin moves to 2.
+- **What a consumer owes:** at the re-vendor, a suite pinning `WidgetsVirtualBand` 1 or the Widgets `MODULES` set re-pins to 2. Nothing in code: a host that redraws from its own scroll or size hook keeps doing so.
+
 ## v1.138.0 — 2026-12-21
 
 Opened 2026-12-21 on `feat/2026-12-21-is-redesign-lk140`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/` (the icon crop, LibKa0s#140-#143 and #153-#162). This block is written ahead of the release (`docs/releasing.md` step 4); `IR-LK-REL` dates it and adds the release gate and the re-look.

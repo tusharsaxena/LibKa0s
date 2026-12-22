@@ -3488,9 +3488,9 @@ Total.
 - VirtualList: an owned list's bar is painted through the owner's ScrollBar
 - VirtualList: a raising bind costs its row alone, reaches the error handler, and the bar still syncs
 
-### test_widgets_virtual_band.lua (16)
+### test_widgets_virtual_band.lua (22)
 
-- VirtualBand: WidgetsVirtualBand is at minor 1, paired on the shell
+- VirtualBand: WidgetsVirtualBand is at minor 2, paired on the shell
 - VirtualBand: refuses a missing scroll, no kinds, a kind with no bind or no height
 - VirtualBand: 5,000 mixed entries lay out whole and paint only the band, a pool a kind
 - VirtualBand: with no viewport height every entry paints (a frame not laid out yet)
@@ -3506,6 +3506,12 @@ Total.
 - VirtualBand: frames go back to their pool hidden, release told; Release hides them all
 - VirtualBand: ScrollTo moves the least, IndexAt finds the entry at a pixel
 - VirtualBand: a taller view paints the band it shows; watch = false hooks nothing
+- VirtualBand: a host redraw fired by the size read inside SetItems waits for the pass (owner's error)
+- VirtualBand: the same during Refresh, and a redraw from inside a bind waits too
+- VirtualBand: Redraw before the first layout of the current entries lays them out first
+- VirtualBand: a redraw that waited runs once after the pass, only when the view moved
+- VirtualBand: SetItems, Refresh or Release called inside a pass run after it
+- VirtualBand: a pass that raises leaves the band usable
 
 ### test_widgets_reorder_pool.lua (18)
 
@@ -8173,7 +8179,7 @@ Total.
 | test_widgets_searchbox_debounce.lua | 12 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
-| test_widgets_virtual_band.lua | 16 |
+| test_widgets_virtual_band.lua | 22 |
 | test_widgets_reorder_pool.lua | 18 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
@@ -8378,4 +8384,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6980** |
+| **Total** | **6986** |

@@ -179,6 +179,11 @@ end
 -- measured entry outside the band goes back to its pool once read: open 513,264 bytes, scroll 8,640
 -- (0.2-0.8 ms), refresh 5,976, the counts unchanged; the scroll and refresh ceilings re-set to those
 -- figures plus some 10%, so a draw that allocates a table again fails the run.
+-- At FU-LK-VB (2026-12-22, WidgetsVirtualBand 2) every public layout or draw runs as a guarded pass
+-- (one pcall, no table unless something waited): refresh 5,976 bytes, unchanged; open 513,960 and
+-- scroll 9,280, each 640-700 bytes over IR-LK-REV, a one-time growth of the harness coroutine's
+-- call-info array under the deeper call (the same with the pcall removed); counts unchanged, ceilings
+-- kept.
 -- The open and the refresh lay all 5,001 entries out (arithmetic, about 0.5 microseconds an entry on
 -- the mock); the scroll lays nothing out and finds the band's first entry by a binary search. The byte
 -- ceilings are the after figures plus some 10%; the row, bind, measure and frame counts are exact.
