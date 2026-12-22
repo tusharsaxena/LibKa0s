@@ -5274,6 +5274,23 @@ Total.
 - step: a body moved off the scroll by its host stops the steps
 - step: minors
 
+### test_options_tabbed_own.lua (14)
+
+- own: OptionsTabbed is at minor 6, paired on the shell, with KeepOwn and KeepDefer
+- own: outside a recorded draw KeepOwn records nothing and KeepDefer runs parts at once
+- own: a tab switch detaches, the click back re-shows, and neither releases
+- own: a re-show after a skin change says so
+- own: every path that lets a body go calls onRelease, once
+- own: a body evicted past KEPT_MAX is released
+- own: a body that is not kept (a secondary strip) still releases its objects on the clear
+- own: a raising hook is reported and the others still run
+- own: a deferred body is kept only after done(), with every part's rows
+- own: a part lands under the body, above what the host put on the scroll after the render
+- own: a ClearScroll before done() lets the body go; a later part draws nothing
+- own: parts and done() inside the draw itself record once and finish at the render's end
+- own: a raising part puts the tail back and propagates
+- own: a page with a reorder list and a stepped fill survives a tab, skin and profile switch
+
 ### test_options_clients.lua (9)
 
 - options clients: a page declared retail registers no builder on Forever, and does on Retail
@@ -8286,6 +8303,7 @@ Total.
 | test_options_tabbed_keep.lua | 13 |
 | test_options_tabbed_switch.lua | 15 |
 | test_options_tabbed_step.lua | 13 |
+| test_options_tabbed_own.lua | 14 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
 | test_options_banner_acts.lua | 11 |
@@ -8420,4 +8438,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7018** |
+| **Total** | **7032** |
