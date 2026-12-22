@@ -814,6 +814,27 @@ function lib.__AttachTabbed(O, d, h)
     fireOwns(ctx, rec.owns, "onRelease")
   end
 
+  --- Where a deferred part goes in the scroll's children: where a first visit's steps reached, or
+  --- after the body; falsy when the body is no longer where it was drawn.
+  local function partAt(ctx, rec, job)
+    if ctx.scroll ~= rec.scroll then return false end
+    if job then return resumeAt(ctx, job) end
+    return bodyEnd(rec)
+  end
+
+  --- Draw one deferred part at `at`: the host tail lifted off, fn recorded into the body, the tail
+  --- put back under it. A raise in fn is re-raised once the children are whole again.
+  local function drawPart(ctx, rec, job, at, fn)
+    local kids = rec.scroll.children
+    local tail = liftTail(kids, at)
+    local ok, err = pcall(runRecorded, ctx, rec, fn)
+    if job then job.endAt, job.anchor = #kids, kids[#kids] end
+    for _, w in ipairs(tail) do kids[#kids + 1] = w end
+    if #tail > 0 and rec.scroll.DoLayout then rec.scroll:DoLayout() end
+    if not ok then error(err, 0) end
+    return true
+  end
+
   --- Hold a host tab's body open for its later fill (minor 6): answers `part`, `done`, and whether a
   --- body is recorded. `part(fn)` records what fn adds under the body's rows (above any host tail;
   --- while a first visit steps, where its steps reached), answering false with nothing drawn once
@@ -830,19 +851,12 @@ function lib.__AttachTabbed(O, d, h)
       if rec.running > 0 then fn(); return true end
       local job = ctx.__tabJob and ctx.__tabJob.rec == rec and ctx.__tabJob or nil
       if ctx.__keepOpen ~= rec and not job then return false end
-      local kids = rec.scroll.children
-      local at = ctx.scroll == rec.scroll and (job and resumeAt(ctx, job) or not job and bodyEnd(rec))
+      local at = partAt(ctx, rec, job)
       if not at then
         dropOpen(ctx, rec)
         return false
       end
-      local tail = liftTail(kids, at)
-      local ok, err = pcall(runRecorded, ctx, rec, fn)
-      if job then job.endAt, job.anchor = #kids, kids[#kids] end
-      for _, w in ipairs(tail) do kids[#kids + 1] = w end
-      if #tail > 0 and rec.scroll.DoLayout then rec.scroll:DoLayout() end
-      if not ok then error(err, 0) end
-      return true
+      return drawPart(ctx, rec, job, at, fn)
     end
     local function done()
       if finished then return end

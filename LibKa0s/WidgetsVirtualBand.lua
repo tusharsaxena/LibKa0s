@@ -303,18 +303,27 @@ local function firstFrom(vb, lo)
   return searchTops(vb.ys, vb.hs, laidCount(vb), lo)
 end
 
+--- Entry i's kind when it is to be painted now: not a spacer, not already painted this draw, and
+--- not wholly above `lo`; nil otherwise. The paint itself stays in paintBand: one call deeper, it grew
+--- the Lua stack inside a measured refresh (perf's virtualBand.refresh, 640 bytes over).
+local function paintableKind(vb, i, y, h, lo)
+  local kind = vb.kindAt[i] and vb.kinds[vb.kindAt[i]]
+  if not kind or kind.spacer or vb.frameAt[i] or (lo and y + h <= lo) then return nil end
+  return kind
+end
+
 --- Paint the entries crossing the band lo..hi (every entry with no band) not yet painted this draw.
 --- Answers true when a measured entry painted at a height other than the one kept.
 local function paintBand(vb, lo, hi)
   local n = laidCount(vb)
   if n == 0 then return false end
-  local ys, hs, kindAt, frameAt = vb.ys, vb.hs, vb.kindAt, vb.frameAt
+  local ys, hs = vb.ys, vb.hs
   local moved = false
   for i = lo and firstFrom(vb, lo) or 1, n do
     local y, h = ys[i], hs[i]
     if not (y and h) or (hi and y >= hi) then break end
-    local kind = kindAt[i] and vb.kinds[kindAt[i]]
-    if kind and not kind.spacer and not frameAt[i] and (not lo or y + h > lo) then
+    local kind = paintableKind(vb, i, y, h, lo)
+    if kind then
       local _, mh = paint(vb, i, y)
       if kind.measured and mh ~= h then
         vb.measured[keyOf(vb, vb.items[i], i)] = mh
