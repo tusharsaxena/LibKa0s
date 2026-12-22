@@ -251,7 +251,8 @@ one kind and counted (LibKa0s#157), and the Recipes builder and index build over
 one go and stepped (LibKa0s#158), and the stepped export job over 20,000 invented rows, made, csv
 and plain text (LibKa0s#159), and a settings tab's first visit above the fold and its stepped rest, and a profile and a rail switch
 back onto kept tab bodies (LibKa0s#160), and the pooled reorder list over 25 invented rows, opened,
-repainted and a drag dropped (LibKa0s#161), and the virtual band over 5,000 invented entries and a
+repainted and a drag dropped (LibKa0s#161), and its extended list over mixed heights and headings,
+opened, repainted and a drag clamped at a heading, with a 48-row stepped first build (FU-LK-POOL), and the virtual band over 5,000 invented entries and a
 measured card, opened, scrolled and refreshed (LibKa0s#162; all the
 kit's `budget:` lines), and exits 1 on a row, byte-ceiling,
 step-budget, worn-item-call, widget-count, primitive-count, names-scanned, row/bind/frame/face/line-count or

@@ -3515,7 +3515,7 @@ Total.
 
 ### test_widgets_reorder_pool.lua (18)
 
-- ReorderPool: WidgetsReorderPool is at minor 1 and WidgetsReorder at 8, both paired on the shell
+- ReorderPool: WidgetsReorderPool is at minor 2 and WidgetsReorder at 9, both paired on the shell
 - ReorderList: IsDragging answers false, then true and the row while a drag is in flight, then false
 - ReorderList: Cancel ends a drag in flight, and IsDragging says so
 - ReorderPool: a row, a handle and a box per data row, each made once, bound in order
@@ -3533,6 +3533,41 @@ Total.
 - ReorderPool: rowBox = false draws no box
 - ReorderPool: a raising bind costs its own row; the others still bind
 - ReorderPool: bind is required, and a stride must be a positive number
+
+### test_widgets_reorder_pool_ext.lua (32)
+
+- ReorderPool ext: WidgetsReorder is at minor 9, WidgetsReorderPool at 2, and the band shares its search
+- ReorderPool ext: a list that asks for nothing extended carries neither seam (minor 1's drag)
+- ReorderPool ext: the engine drops where a list's __dropAt says, clamped by its __clamp
+- ReorderPool ext: RowBox puts a box one level below its parent; ReleaseRowBox takes it back once
+- ReorderPool ext: rows of a height function sit at cumulative tops, and Height is the last bottom
+- ReorderPool ext: the gap defaults to stride - rowHeight, so one height lays minor 1's tops
+- ReorderPool ext: a drag over mixed heights lands by tops, not by the stride
+- ReorderPool ext: a measured row is as tall as its bind answers, and the rows under it follow
+- ReorderPool ext: a measured row that answers nothing is its frame's height, else rowHeight
+- ReorderPool ext: each kind has its own pool and create; a heading has no handle and no box
+- ReorderPool ext: DataIndex maps a list index to its data row; headings take none
+- ReorderPool ext: a drag never leaves its section, either way
+- ReorderPool ext: onMove reports data indices, headings left out
+- ReorderPool ext: the insertion line is drawn on a row, never on a heading
+- ReorderPool ext: boundary splits a section once more (list indexes)
+- ReorderPool ext: a repaint with the same kinds makes no frame; a heading moving reuses each pool
+- ReorderPool ext: a kind that is named by no index costs nothing; an unknown kind reaches the error handler
+- ReorderPool ext: the kinds are checked
+- ReorderPool ext: a raising bind costs its own row; the rows under it still lay out
+- ReorderPool ext: Release gives every row's widgets back; the next Refresh dresses each again
+- ReorderPool ext: Release works on minor 1's list too: release told, create again on Refresh
+- ReorderPool ext: Park takes the list off its holder; Attach puts it on another
+- ReorderPool ext: Destroy releases and parks; the list is spent after it
+- ReorderPool ext: restyle runs on every row on Restyle(), and not on a Refresh that moved nothing
+- ReorderPool ext: a Refresh after the panel's colors move restyles every row
+- ReorderPool ext: firstRows builds K rows now and the rest a step a frame
+- ReorderPool ext: a drag during the build lands only on rows built
+- ReorderPool ext: a hide stops the build; the next Refresh goes on from the rows built
+- ReorderPool ext: a show takes the build up again; Cancel (the stand-down) stops it
+- ReorderPool ext: a stand-down latch in step stops the build
+- ReorderPool ext: Step(nil, true) builds every row now; step = true alone defaults firstRows
+- ReorderPool ext: a list shorter than firstRows is built at once and arms nothing
 
 ### test_widgets_teststrip.lua (21)
 
@@ -8181,6 +8216,7 @@ Total.
 | test_widgets_virtual_list.lua | 16 |
 | test_widgets_virtual_band.lua | 22 |
 | test_widgets_reorder_pool.lua | 18 |
+| test_widgets_reorder_pool_ext.lua | 32 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_footer.lua | 32 |
@@ -8384,4 +8420,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6986** |
+| **Total** | **7018** |

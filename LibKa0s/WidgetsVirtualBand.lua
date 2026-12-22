@@ -72,7 +72,9 @@ if not core or (core.MINOR or 0) < NEEDS_CORE then return end
 local BAND_MINOR = 2
 -- Minor 1 (IR-LK-162, LibKa0s#162): the virtual band.
 -- Minor 2 (FU-LK-VB of Ka0sAddonsCommonTasks docs/2026-12-22-IR_FOLLOWUPS/): a pass is never
--- re-entered; a redraw over entries not laid out lays them out (the owner's :272 error).
+-- re-entered; a redraw over entries not laid out lays them out (the owner's :272 error). In the same
+-- unreleased minor (FU-LK-POOL), the binary search over tops is published as the internal
+-- `lib.__bandTops` for the pooled reorder list's hit test; nothing the band does moves.
 if lib.__vbandMinor and lib.__vbandMinor >= BAND_MINOR
   and lib.__vbandShellMinor == lib.MINOR then return end
 lib.__vbandMinor      = BAND_MINOR
@@ -282,16 +284,23 @@ local function laidCount(vb)
   return min(#vb.items, #vb.ys, #vb.hs)
 end
 
---- The first entry whose bottom is below `lo` (binary search over the tops, which never decrease),
---- bounded by the entries laid out.
-local function firstFrom(vb, lo)
-  local ys, hs = vb.ys, vb.hs
-  local a, b = 1, max(1, laidCount(vb))
+--- The first of entries 1..n whose bottom (`ys[i] + hs[i]`) is below `lo`: a binary search over
+--- tops that never decrease; n when none is (1 with none laid out). The layout core's search, shared
+--- with the pooled reorder list's hit test by tops (WidgetsReorderPool minor 2) as
+--- `lib.__bandTops`, so the two never hold two copies of it. `__`-prefixed is internal.
+local function searchTops(ys, hs, n, lo)
+  local a, b = 1, max(1, n)
   while a < b do
     local m = floor((a + b) / 2)
     if ys[m] + hs[m] > lo then b = m else a = m + 1 end
   end
   return a
+end
+lib.__bandTops = searchTops
+
+--- The first entry whose bottom is below `lo`, bounded by the entries laid out.
+local function firstFrom(vb, lo)
+  return searchTops(vb.ys, vb.hs, laidCount(vb), lo)
 end
 
 --- Paint the entries crossing the band lo..hi (every entry with no band) not yet painted this draw.

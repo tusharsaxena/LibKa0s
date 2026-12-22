@@ -32,7 +32,9 @@
 -- And LibKa0s-Options-1.0's kept bodies across a profile and a rail switch, and a first visit drawn
 -- above the fold with the rest stepped (LibKa0s#160, IR-LK-160), as `budget:` lines.
 -- And LibKa0s-Widgets-1.0's pooled reorder list over 25 invented rows: opened, repainted and a drag
--- dropped with the host's repaint (LibKa0s#161, IR-LK-161), as `budget:` lines.
+-- dropped with the host's repaint (LibKa0s#161, IR-LK-161), and its extended list over 25 entries of
+-- mixed heights split by headings, opened, repainted and a drag clamped at a heading, and a 48-row
+-- stepped first build, its first frame and its steps (FU-LK-POOL), as `budget:` lines.
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -962,8 +964,8 @@ dofile("tests/perf_recipes.lua")(IBB, mocks)
 dofile("tests/perf_export.lua")(IBB, mocks)
 
 -- ---------------------------------------------------------------------------------------------
--- LibKa0s-Widgets-1.0's lists: the virtual list (PL-LK-X6), the pooled reorder list (IR-LK-161) and
--- the virtual band (IR-LK-162)
+-- LibKa0s-Widgets-1.0's lists: the virtual list (PL-LK-X6), the pooled reorder list (IR-LK-161; its
+-- extended list, FU-LK-POOL) and the virtual band (IR-LK-162)
 -- ---------------------------------------------------------------------------------------------
 --
 -- In tests/perf_widgets.lua, which says what each measures, since IR-LK-161: the reorder pool's block

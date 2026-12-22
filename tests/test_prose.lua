@@ -423,7 +423,7 @@ local AUTHORED_RATIFIED = {
   ["docs/api/Media/version-14.1-docs.md"] = { "minimise" },
   ["tools/artwork/icon_cleaner.py"] = { "minimise" },
   -- The stock minimize mark's art key (WidgetsHeader minor 5): its live Widgets document and its suite.
-  ["docs/api/Widgets/version-35.4.8.19.3.8.9.9.8.2.3.1.1.1.1.1.1.2-docs.md"] = { "minimise" },
+  ["docs/api/Widgets/version-35.4.9.19.3.8.9.9.8.2.3.1.1.1.1.1.2.2-docs.md"] = { "minimise" },
   -- The release order's host-declared icon list names the key the console's mark draws (LK-139).
   ["docs/releasing.md"] = { "minimise" },
   ["tests/test_header_minimize.lua"] = { "minimise" },

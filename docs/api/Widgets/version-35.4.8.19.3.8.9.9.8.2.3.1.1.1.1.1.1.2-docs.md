@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **35** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **8** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **9** · `WidgetsCopyWindow.lua` **9** · `WidgetsHeader.lua` **8** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **1** · `WidgetsLoading.lua` **1** · `WidgetsVirtualList.lua` **1** · `WidgetsReorderPool.lua` **1** · `WidgetsVirtualBand.lua` **2** |
 | Shipped in | v1.139.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 35.4.8.19.3.8.9.9.8.2.3.1.1.1.1.1.1.1](./version-35.4.8.19.3.8.9.9.8.2.3.1.1.1.1.1.1.1-docs.md) (v1.138.0) — a host redraw fired inside a band's own layout or draw (a size read's `OnSizeChanged` hook, a bind) painted from tops and heights not laid out yet, and raised `attempt to perform arithmetic on field '?'` |
-| Superseded by | — |
+| Superseded by | [version 35.4.9.19.3.8.9.9.8.2.3.1.1.1.1.1.2.2](./version-35.4.9.19.3.8.9.9.8.2.3.1.1.1.1.1.2.2-docs.md) (v1.139.0, unreleased) — the pooled reorder list's kinds, heights, headings, host widgets and stepped first build, and the drag's own geometry (`WidgetsReorder` 9, `WidgetsReorderPool` 2) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); a locked grip needs Core minor 22 (`isLocked`), resolved through the grip itself; the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 35, WidgetsDropdown = 4, WidgetsReorder = 8, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 9, WidgetsCopyWindow = 9, WidgetsHeader = 8, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 1, WidgetsLoading = 1, WidgetsVirtualList = 1, WidgetsReorderPool = 1, WidgetsVirtualBand = 2 }` |
 
@@ -3236,3 +3236,7 @@ visual fidelity as unverified.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws `CopyWindow` its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to version 35.4.9.19.3.8.9.9.8.2.3.1.1.1.1.1.2.2
+
+**Take it; nothing to change.** `WidgetsReorder.lua` 9 lets a list answer its own drop target and clamp, and adds `RowBox` / `ReleaseRowBox`; `WidgetsReorderPool.lua` 2 adds the extended list (kinds, heights, headings, a host's own widgets, a stepped first build), opt-in: a list that passes none of its options is minor 1's, and a `ReorderList` without the seams drags as before. A suite pinning the Widgets `MODULES` set moves `WidgetsReorder` to 9 and `WidgetsReorderPool` to 2. See [version 35.4.9.19.3.8.9.9.8.2.3.1.1.1.1.1.2.2](./version-35.4.9.19.3.8.9.9.8.2.3.1.1.1.1.1.2.2-docs.md).
