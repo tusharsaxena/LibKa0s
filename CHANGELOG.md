@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.139.0 — unreleased
+## v1.139.0 — 2026-12-22
 
 Opened 2026-12-22 on `feat/2026-12-22-ir-followups`: the library half of Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`. This block is written ahead of the release (`docs/releasing.md` step 4); `FU-LK-REL` dates it and adds the release gate and the re-look.
 
