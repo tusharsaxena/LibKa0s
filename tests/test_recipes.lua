@@ -145,7 +145,7 @@ end)
 -- The shipped files, loaded again under the Forever project constants. The paired guards are
 -- cleared so the reload runs, and the major's fields are put back afterwards.
 local PROJECT = { "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WOW_PROJECT_CAMELOT" }
-local GUARDS = { "__data", "__built", "__gather", "__gatherBuilt", "__dataMinor", "__dataShellMinor",
+local GUARDS = { "__data", "__built", "__job", "__gather", "__gatherBuilt", "__dataMinor", "__dataShellMinor",
   "__gatherMinor", "__gatherShellMinor" }
 
 local function withShipped(client, fn)
@@ -186,6 +186,33 @@ test("Recipes: the shipped table registers on WoW Forever and reads as recipes",
     assertEqual(lib.GatherNode("Copper Vein").prof, "mining", "a vein")
     assertEqual(lib.GatherNode("Peacebloom").prof, "herbalism", "a herb")
   end)
+end)
+
+-- LibKa0s#158 (IR-LK-158): the shipped builder is in parts (DATA_MINOR 2), and the stepped build
+-- over it answers what a build in one go does.
+-- red under: RecipesForever DATA_MINOR 1 (one builder, no parts) and Recipes minor 2 (no IndexStep)
+test("Recipes: the shipped table is in parts, and stepping it answers what one go does", function()
+  local function snapshot(lib)
+    local out = { lib.Count() }
+    for _, item in ipairs({ 2840, 2841, 2842, 765, 2447, 3371, 4470 }) do
+      out[#out + 1] = table.concat(lib.ByReagent(item), ",") .. "|" .. table.concat(lib.ByMade(item), ",")
+    end
+    return table.concat(out, ";")
+  end
+  local stepped, oneGo
+  withShipped("forever", function(lib)
+    assertEqual(lib.MODULES.RecipesForever, 2, "DATA_MINOR 2")
+    assertTrue(type(lib.__data.parts) == "number" and lib.__data.parts >= 10, "some ten parts")
+    local saved = mocks.debugprofilestop
+    mocks.debugprofilestop = nil
+    local steps = 0
+    while not lib.IndexStep(0.005) do steps = steps + 1 end
+    mocks.debugprofilestop = saved
+    assertTrue(steps > lib.Count(), "one entry a step")
+    stepped = snapshot(lib)
+  end)
+  withShipped("forever", function(lib) oneGo = snapshot(lib) end)
+  assertEqual(stepped, oneGo)
 end)
 
 test("Recipes: the shipped table does not register off WoW Forever", function()

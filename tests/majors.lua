@@ -16,10 +16,11 @@
 local MAJORS = {
   {
     major = "LibKa0s-Core-1.0",
-    files = { "Core", "CorePixel" },
+    files = { "Core", "CorePixel", "CoreIcon" },
     primary = "Core",
     paired = {
       { file = "CorePixel", minorField = "__pixelMinor", probeField = "__pixelShellMinor" },
+      { file = "CoreIcon", minorField = "__iconMinor", probeField = "__iconShellMinor" },
     },
   },
   {
@@ -29,8 +30,11 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-TooltipBlock-1.0",
-    files = { "TooltipBlock" },
+    files = { "TooltipBlock", "TooltipBlockRoles" },
     primary = "TooltipBlock",
+    paired = {
+      { file = "TooltipBlockRoles", minorField = "__rolesMinor", probeField = "__rolesShellMinor" },
+    },
   },
   {
     major = "LibKa0s-Env-1.0",
@@ -148,10 +152,11 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-WaypointArrow-1.0",
-    files = { "WaypointArrow", "WaypointArrowSettings" },
+    files = { "WaypointArrow", "WaypointArrowSettings", "WaypointArrowProvider" },
     primary = "WaypointArrow",
     paired = {
       { file = "WaypointArrowSettings", minorField = "__settingsMinor", probeField = "__settingsShellMinor" },
+      { file = "WaypointArrowProvider", minorField = "__providerMinor", probeField = "__providerShellMinor" },
     },
   },
   {
@@ -172,7 +177,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Skin-1.0",
-    files = { "Skin", "SkinOwnerTokens", "SkinDefs", "SkinDefsOthers", "SkinPaint", "SkinPaintExtras", "SkinPaintHud", "SkinAceConfirm", "SkinPaintControls", "SkinPaintNav", "SkinEUI", "SkinAce" },
+    files = { "Skin", "SkinOwnerTokens", "SkinDefs", "SkinDefsOthers", "SkinPaint", "SkinPaintExtras", "SkinPaintTitle", "SkinPaintHud", "SkinAceConfirm", "SkinPaintControls", "SkinPaintNav", "SkinEUI", "SkinAce" },
     primary = "Skin",
     paired = {
       { file = "SkinOwnerTokens", minorField = "__tokensMinor", probeField = "__tokensShellMinor" },
@@ -180,6 +185,7 @@ local MAJORS = {
       { file = "SkinDefsOthers", minorField = "__othersMinor", probeField = "__othersShellMinor" },
       { file = "SkinPaint", minorField = "__paintMinor", probeField = "__paintShellMinor" },
       { file = "SkinPaintExtras", minorField = "__extrasMinor", probeField = "__extrasShellMinor" },
+      { file = "SkinPaintTitle", minorField = "__titleMinor", probeField = "__titleShellMinor" },
       { file = "SkinPaintHud", minorField = "__hudMinor", probeField = "__hudShellMinor" },
       { file = "SkinAceConfirm", minorField = "__confirmMinor", probeField = "__confirmShellMinor" },
       { file = "SkinPaintControls", minorField = "__controlsMinor", probeField = "__controlsShellMinor" },
@@ -190,7 +196,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Widgets-1.0",
-    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade", "WidgetsSearchBox", "WidgetsLoading", "WidgetsVirtualList" },
+    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade", "WidgetsSearchBox", "WidgetsLoading", "WidgetsVirtualList", "WidgetsReorderPool", "WidgetsVirtualBand" },
     primary = "Widgets",
     paired = {
       { file = "WidgetsDropdown",   minorField = "__dropdownMinor", probeField = "__dropdownShellMinor" },
@@ -208,6 +214,8 @@ local MAJORS = {
       { file = "WidgetsSearchBox", minorField = "__searchMinor", probeField = "__searchShellMinor" },
       { file = "WidgetsLoading", minorField = "__loadingMinor", probeField = "__loadingShellMinor" },
       { file = "WidgetsVirtualList", minorField = "__vlistMinor", probeField = "__vlistShellMinor" },
+      { file = "WidgetsReorderPool", minorField = "__reorderPoolMinor", probeField = "__reorderPoolShellMinor" },
+      { file = "WidgetsVirtualBand", minorField = "__vbandMinor", probeField = "__vbandShellMinor" },
     },
   },
   {

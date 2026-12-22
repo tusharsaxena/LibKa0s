@@ -1,9 +1,10 @@
--- tests/test_foreverdb_load.lua -- the ForeverDB load scheduler (ForeverDBLoad.lua minor 1 on
+-- tests/test_foreverdb_load.lua -- the ForeverDB load scheduler (ForeverDBLoad.lua minor 2 on
 -- LibKa0s-ForeverDB-1.0, PL-LK-150 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS/,
 -- LibKa0s#150): when the 12 MB base loads (idle a few seconds after PLAYER_ENTERING_WORLD, out of
 -- combat, once a session across every host; or on use, on the next safe frame; or never for a host
 -- that says so), ForeverDB_Full through the same gate a frame after the base, the stepper's frame
--- skip, and what each load cost.
+-- skip, and what each load cost. From minor 2 (LibKa0s#155) a host withdraws its pending asks
+-- (WithdrawLoad), and the armed load is canceled when no waiter and no idle wish remain.
 --
 -- A "frame" here is one `__fireTimers` pass with `mocks.__now` moved first, as tests/test_stepper.lua
 -- has it. The kit's timer queue records each handle's delay and fires every handle at the next pass,
@@ -74,9 +75,9 @@ end
 
 -- -- registration ---------------------------------------------------------------------------------
 
-test("foreverdb load: ForeverDBLoad is minor 1, paired on the shell's minor, and loads nothing itself", function()
-  assertEqual(fdbLib.MODULES.ForeverDBLoad, 1)
-  assertEqual(fdbLib.__loadMinor, 1)
+test("foreverdb load: ForeverDBLoad is minor 2, paired on the shell's minor, and loads nothing itself", function()
+  assertEqual(fdbLib.MODULES.ForeverDBLoad, 2)
+  assertEqual(fdbLib.__loadMinor, 2)
   assertEqual(fdbLib.__loadShellMinor, fdbLib.MINOR)
   assertEqual(fdbLib.LOAD_DELAY, 5, "the owner's few seconds")
   local src = Loader.readFile("LibKa0s/ForeverDBLoad.lua")
@@ -328,6 +329,168 @@ test("foreverdb load: a raising callback costs neither the load nor the other ca
     assertEqual(fake.loads, 1)
     assertTrue(told, "the second host is told")
     assertTrue(caught ~= nil and tostring(caught):find("host bug", 1, true) ~= nil, "the raise reaches the handler")
+  end)
+end)
+
+-- -- withdraw (ForeverDBLoad minor 2, LibKa0s#155) -----------------------------------------------
+
+test("foreverdb load: WithdrawLoad refuses a host that is not a name", function()
+  assertFalse(pcall(fdbLib.WithdrawLoad, nil), "no host")
+  assertFalse(pcall(fdbLib.WithdrawLoad, ""), "an empty host")
+  assertFalse(pcall(fdbLib.WithdrawLoad, { host = "A" }), "the key, not a descriptor")
+end)
+
+test("foreverdb load: the one host withdrawing its ask cancels the armed load", function()
+  -- red under minor 1: there was no WithdrawLoad, so the load fired for a host that stood down
+  with({ preset = "present" }, function(fake)
+    fdbLib.ScheduleLoad{ host = "A", moment = "use" }
+    local told = false
+    assertEqual(select(2, fdbLib.RequestLoad{ host = "A", onDone = function() told = true end }), "pending")
+    assertEqual(#pending(), 1)
+    assertTrue(S.__holds.ForeverDB ~= nil, "the arm holds the stepper")
+    local withdrawn, canceled = fdbLib.WithdrawLoad("A")
+    assertTrue(withdrawn, "the host had an ask"); assertTrue(canceled, "and it was the last one")
+    assertEqual(#pending(), 0, "the load frame's timer is canceled")
+    assertNil(S.__holds.ForeverDB, "the hold is released")
+    assertFalse(fdbLib.LoadStats().pending.base)
+    frame(); frame()
+    assertEqual(fake.loads, 0, "nothing loads")
+    assertFalse(told, "a withdrawn waiter is never told")
+    assertEqual(fdbLib.LoadStats().requests.A, "use", "the ScheduleLoad wish is kept")
+    assertEqual(select(2, fdbLib.RequestLoad{ host = "A" }), "pending", "the host may ask again")
+    frame()
+    assertEqual(fake.loads, 1)
+  end)
+end)
+
+test("foreverdb load: an ask with no onDone is withdrawn too, keyed by its host", function()
+  with({ preset = "present" }, function(fake)
+    fdbLib.RequestLoad{ host = "A" }
+    fdbLib.RequestLoad{ host = "A" }
+    local withdrawn, canceled = fdbLib.WithdrawLoad("A")
+    assertTrue(withdrawn); assertTrue(canceled)
+    frame()
+    assertEqual(fake.loads, 0)
+  end)
+end)
+
+test("foreverdb load: another host's waiter keeps the load, and only it is told", function()
+  with({ preset = "present" }, function(fake)
+    local heard = {}
+    fdbLib.RequestLoad{ host = "A", onDone = function() heard[#heard + 1] = "A" end }
+    fdbLib.RequestLoad{ host = "B", onDone = function() heard[#heard + 1] = "B" end }
+    fdbLib.RequestLoad{ host = "A", onDone = function() heard[#heard + 1] = "A2" end }
+    local withdrawn, canceled = fdbLib.WithdrawLoad("A")
+    assertTrue(withdrawn); assertFalse(canceled, "B still waits")
+    assertEqual(#pending(), 1)
+    frame(); frame()
+    assertEqual(fake.loads, 1)
+    assertEqual(#heard, 1); assertEqual(heard[1], "B")
+  end)
+end)
+
+test("foreverdb load: an idle wish keeps the armed load after the last waiter withdraws", function()
+  with({ preset = "present" }, function(fake)
+    fdbLib.ScheduleLoad{ host = "A" }   -- idle, the world not yet entered
+    fdbLib.RequestLoad{ host = "A" }
+    local withdrawn, canceled = fdbLib.WithdrawLoad("A")
+    assertTrue(withdrawn); assertFalse(canceled, "the idle wish still wants the base")
+    frame()
+    assertEqual(fake.loads, 1)
+    assertEqual(fdbLib.LoadMoment(), "idle", "withdrawing never clears ScheduleLoad's wish")
+  end)
+  with({ preset = "present" }, function(fake)
+    fdbLib.ScheduleLoad{ host = "A", moment = "use" }
+    fdbLib.ScheduleLoad{ host = "B" }   -- another host's idle wish counts as well
+    fdbLib.RequestLoad{ host = "A" }
+    assertFalse(select(2, fdbLib.WithdrawLoad("A")))
+    frame()
+    assertEqual(fake.loads, 1)
+  end)
+end)
+
+test("foreverdb load: a host with no pending ask withdraws nothing", function()
+  with({ preset = "present" }, function(fake)
+    fdbLib.RequestLoad{ host = "B" }
+    local withdrawn, canceled = fdbLib.WithdrawLoad("A")
+    assertFalse(withdrawn); assertFalse(canceled)
+    frame()
+    assertEqual(fake.loads, 1, "B's load is untouched")
+    withdrawn, canceled = fdbLib.WithdrawLoad("B")
+    assertFalse(withdrawn, "B was told: nothing left to withdraw"); assertFalse(canceled)
+  end)
+end)
+
+test("foreverdb load: a withdrawn ask waiting for combat's end never loads", function()
+  with({ preset = "present" }, function(fake)
+    combat(true)
+    assertEqual(select(2, fdbLib.RequestLoad{ host = "A" }), "combat")
+    assertTrue(fdbLib.__loadFrame:IsEventRegistered("PLAYER_REGEN_ENABLED"))
+    local withdrawn, canceled = fdbLib.WithdrawLoad("A")
+    assertTrue(withdrawn); assertTrue(canceled)
+    assertFalse(fdbLib.LoadStats().waiting.base)
+    assertFalse(fdbLib.__loadFrame:IsEventRegistered("PLAYER_REGEN_ENABLED"), "nothing waits any more")
+    combat(false)
+    fire("PLAYER_REGEN_ENABLED")
+    frame(); frame()
+    assertEqual(fake.loads, 0)
+  end)
+end)
+
+test("foreverdb load: withdrawing a Full ask cancels Full and leaves the base's own ask", function()
+  with({ preset = "present", full = "present" }, function(fake)
+    local baseTold, fullTold = false, false
+    fdbLib.RequestLoad{ host = "B", onDone = function() baseTold = true end }
+    fdbLib.RequestLoad{ host = "A", full = true, onDone = function() fullTold = true end }
+    local withdrawn, canceled = fdbLib.WithdrawLoad("A")
+    assertTrue(withdrawn); assertTrue(canceled, "no one else waits on Full")
+    assertFalse(fdbLib.LoadStats().pending.full)
+    assertTrue(fdbLib.LoadStats().pending.base, "B's base ask stays armed")
+    assertNil(S.__holds.ForeverDB_Full, "Full's hold is released")
+    frame(); frame(); frame()
+    assertEqual(fake.loads, 1); assertEqual(fake.fullLoads, 0)
+    assertTrue(baseTold); assertFalse(fullTold)
+  end)
+  with({ preset = "present", full = "present" }, function(fake)
+    fdbLib.ScheduleLoad{ host = "A", full = "idle" }
+    fdbLib.RequestLoad{ host = "A", full = true }
+    assertFalse(select(2, fdbLib.WithdrawLoad("A")), "a Full idle wish keeps Full armed")
+    frame(); frame(); frame()
+    assertEqual(fake.fullLoads, 1)
+  end)
+end)
+
+test("foreverdb load: withdrawing never cancels the base the idle moment armed for a Full idle wish", function()
+  -- red before IR-LK-REV: the guard read the base's own moment ("use") alone, so the last waiter
+  -- leaving canceled the idle base load, and with the idle moment spent Full never loaded
+  with({ preset = "present", full = "present" }, function(fake)
+    fdbLib.ScheduleLoad{ host = "A", moment = "use", full = "idle" }
+    fire("PLAYER_ENTERING_WORLD")
+    combat(true)
+    frame()   -- the idle timer lands in combat: the base waits, via the idle moment
+    assertTrue(fdbLib.LoadStats().waiting.base)
+    assertEqual(select(2, fdbLib.RequestLoad{ host = "B" }), "combat")
+    local withdrawn, canceled = fdbLib.WithdrawLoad("B")
+    assertTrue(withdrawn); assertFalse(canceled, "the idle moment still wants the base")
+    assertTrue(fdbLib.LoadStats().waiting.base)
+    combat(false)
+    fire("PLAYER_REGEN_ENABLED")
+    frame(); frame(); frame(); frame()
+    assertEqual(fake.loads, 1, "the base loads after combat")
+    assertEqual(fake.fullLoads, 1, "and the Full idle load follows it")
+  end)
+end)
+
+test("foreverdb load: a Full request after a failed Full load is refused with failed", function()
+  with({ preset = "present", full = "loadfails" }, function(fake)
+    local told
+    fdbLib.RequestLoad{ host = "A", full = true, onDone = function(ok, reason) told = { ok, reason } end }
+    frame(); frame(); frame(); frame()
+    assertEqual(fake.fullLoads, 1)
+    assertFalse(told[1]); assertEqual(told[2], "CORRUPT")
+    local ok, reason = fdbLib.RequestLoad{ host = "A", full = true }
+    assertFalse(ok); assertEqual(reason, "failed", "FullStatus's answer, nothing armed")
+    assertFalse(fdbLib.LoadStats().pending.full)
   end)
 end)
 

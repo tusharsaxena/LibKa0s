@@ -4,8 +4,9 @@
 -- Run: lua tests/perf.lua [--out path.json] [--label text]
 --
 -- WHAT IT MEASURES. LibKa0s-ForeverDB-1.0's creature reverse indexes (LibKa0s/ForeverDBCreatures.lua):
--- the six builds PrepareIndexes() makes in one go, and the same builds PrepareIndexesStep() makes a
--- budget at a time, over a LARGE invented database generated in code (tests/fixture_fdb_large.lua:
+-- the seven builds PrepareIndexes() makes in one go (the item-name index among them from LibKa0s#156),
+-- and the same builds PrepareIndexesStep() makes a budget at a time, and the item-name index alone
+-- rebuilt a step at a time (`itemNamesStep`, LibKa0s#156), over a LARGE invented database generated in code (tests/fixture_fdb_large.lua:
 -- 185,000 drop pairs, ForeverDB's base order of size; no row is ForeverDB's, which is GPL-3.0). These
 -- are the library's own hot path: no host can bracket the builds from outside, and every consumer that
 -- reads a creature lookup (Item Search's NPC Search, TradeCraft through LibKa0s#144) pays them once a
@@ -22,6 +23,16 @@
 -- And the skin picker's first open, its warm, its list's first open and a later show (PL-LK-X8, X-8).
 -- And LibKa0s-DebugLog-1.0's long report, its call and its stepped fill (PL-LK-X9, X-9).
 -- And LibKa0s-Options-1.0's structural sweep, a page on screen and a hidden one (PL-LK-X13).
+-- And LibKa0s-ForeverDB-1.0's ItemSources of a 300-source item, whole, one kind and counted
+-- (LibKa0s#157, IR-LK-157), as `budget:` lines.
+-- And LibKa0s-Recipes-1.0's index build over invented recipes: the data file's builder alone,
+-- the build in one go and the stepped build (LibKa0s#158, IR-LK-158), as `budget:` lines.
+-- And LibKa0s-Export-1.0's stepped export job over 20,000 invented rows: the job made, csv and plain
+-- text run to the end (LibKa0s#159, IR-LK-159), as `budget:` lines.
+-- And LibKa0s-Options-1.0's kept bodies across a profile and a rail switch, and a first visit drawn
+-- above the fold with the rest stepped (LibKa0s#160, IR-LK-160), as `budget:` lines.
+-- And LibKa0s-Widgets-1.0's pooled reorder list over 25 invented rows: opened, repainted and a drag
+-- dropped with the host's repaint (LibKa0s#161, IR-LK-161), as `budget:` lines.
 --
 -- THE TABLE. One row a scenario, the shape the kit's runner reads (a name, an iteration count, then
 -- numbers only):
@@ -41,7 +52,7 @@
 --   * STEP: a stepped build whose largest step ran past twice the 5 ms step budget (the owner's frame
 --     budget of 2026-12-19; the factor is Item Search's, `npcIndexStep`). Wall clock varies by
 --     machine, so the factor is the slack; the ms is printed for orientation.
---   * BUDGET: an IconBrowser, Options, skin picker, Skin, Feed, virtual list or report `budget:` check over its ms (at the
+--   * BUDGET: an IconBrowser, Options, skin picker, Skin, Feed, virtual list, reorder pool, item sources, recipes, export or report `budget:` check over its ms (at the
 --     kit's factor), its bytes, or its exact search, widget, primitive, row, bind, frame, face or line count
 --     (perf_budget.lua's lines, below the table).
 -- Raise a ceiling only with its reason in a comment beside it, never bare.
@@ -65,12 +76,12 @@ do
 end
 
 local mocks = buildMocks()
-Loader.loadAll(Loader.xmlFiles("LibKa0s/LibKa0s.xml"), nil, mocks)
+Loader.loadAll(Loader.libKa0sFiles("LibKa0s"), nil, mocks)
 local lib = mocks.LibStub("LibKa0s-ForeverDB-1.0")
 
 local STEP_BUDGET = 5      -- ms: one step of stepped work (owner's budgets, 2026-12-19)
 local STEP_FACTOR = 2      -- a step past STEP_BUDGET * STEP_FACTOR fails the run
-local INDEXES = { "drops", "skins", "vendors", "quests", "npcNames", "questTitles" }
+local INDEXES = { "itemNames", "drops", "skins", "vendors", "quests", "npcNames", "questTitles" }
 
 local data, expect = Large.build(1)
 local total = 0
@@ -131,7 +142,7 @@ end
 
 local rows = {}
 
--- prepareIndexes: the six builds in one go.
+-- prepareIndexes: the seven builds in one go.
 do
   local iters = 3
   local bytes = grossOf(buildOnce)
@@ -170,6 +181,56 @@ do
   largestStep = largest
   rows[#rows + 1] = { name = "prepareIndexesStep", iters = iters, ms = ms, rows = builtRows(), bytes = bytes,
     steps = steps / iters, maxstep = largest }
+end
+
+-- itemNamesStep (LibKa0s#156): the item-name index alone, a STEP_BUDGET at a time, the way a host's
+-- stepper rebuilds it once the `item` table is swapped: every other index built first, then a fresh
+-- copy of `item` makes `itemNames` the only stale index. Item Search's own build of it was some 45 ms in
+-- one frame; its largest step joins the STEP check below.
+local itemNamesLargest
+do
+  local iters = 3
+  local function restep()
+    lib.__reset()
+    local ok, reason = lib.PrepareIndexes()
+    if not ok then fail("PrepareIndexes answered " .. tostring(reason)) end
+    local fresh = {}
+    for k, v in pairs(data.item) do fresh[k] = v end
+    data.item = fresh
+    if lib.IndexReady("itemNames") then fail("itemNames still reads as built after the swap") end
+  end
+  local function stepItems()
+    local steps, largest, done = 0, 0, false
+    while not done do
+      local t0 = os.clock()
+      local reason
+      done, reason = lib.PrepareIndexesStep(STEP_BUDGET)
+      local ms = (os.clock() - t0) * 1000
+      steps = steps + 1
+      if ms > largest then largest = ms end
+      if not done and reason ~= "pending" then fail("PrepareIndexesStep answered " .. tostring(reason)) end
+      if steps > 1000000 then fail("the stepped item-name build never finished") end
+    end
+    if not lib.IndexStatus().itemNames.current then fail("itemNames is not current after its steps") end
+    return steps, largest
+  end
+  restep()
+  local bytes = grossOf(function() stepItems() end)
+  local t0, steps, largest = 0, 0, 0
+  for _ = 1, iters do
+    restep()
+    collectgarbage("collect")
+    local t1 = os.clock()
+    local n, big = stepItems()
+    t0 = t0 + (os.clock() - t1)
+    steps = steps + n
+    if big > largest then largest = big end
+  end
+  itemNamesLargest = largest
+  if largest > largestStep then largestStep = largest end
+  rows[#rows + 1] = { name = "itemNamesStep", iters = iters, ms = t0 * 1000 / iters,
+    rows = lib.IndexStatus().itemNames.rows, bytes = bytes, steps = steps / iters, maxstep = largest,
+    expect = expect.itemNames }
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -554,6 +615,86 @@ do
 end
 
 -- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Options-1.0's kept bodies across switches and the stepped first visit (LibKa0s#160)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines, over the same invented page, its scroll given a viewport of
+-- OPT_VIEW px (the kit's frames read 0 high, so a suite that gives none draws whole, as above):
+--   options.tabFirstFold   a first click onto Bar: the rows above the fold only, in the click's
+--                          frame (a transition). `widgets` is exact: what the fold holds.
+--   options.tabFirstSteps  the rest of Bar, a step at a time (a step budget): its largest step, and
+--                          `widgets`, the rest of the 428, exact.
+--   options.profileSwitch  a page on screen on its kept Bar, Size kept too, under
+--                          O.ViewSwitch(nil, RefreshAllPanels), what a host's profile change runs: the
+--                          page re-renders and re-shows Bar (a repaint), exactly 0 widgets.
+--   options.railBack       a rail switch back to a section whose body was kept, O.ViewSwitch(ctx)
+--                          around a RefreshPanel: 0 widgets (a transition).
+-- Measured at IR-LK-160 (2026-12-22, one machine; the bytes and widgets the same over three runs):
+--   tabFirstFold    1.2-1.3 ms     465,712 bytes    46 widgets  (tabBuild, the whole first visit
+--                                                                in one frame: 5.2 ms, 428 widgets)
+--   tabFirstSteps   2 steps, largest 5.0 ms   3,569,568 bytes   382 widgets
+--   profileSwitch   1.1-1.2 ms     103,864 bytes     0 widgets  (sweepShown, the same refresh
+--                                                                outside a switch: 428 widgets)
+--   railBack        0.9-1.0 ms      99,664 bytes     0 widgets
+-- The byte ceilings are those figures plus some 10%; the widget counts are exact. The fold's count
+-- follows OPT_VIEW and OptionsTabbed's per-child estimate (24 px a child where the kit measures none).
+
+local OPT_VIEW = 600
+local OPT_FOLD, OPT_REST = 46, 382   -- Bar's widgets above the fold, and the rest; 428 in all
+local TAB160_CEILINGS = { tabFirstFold = 512000, tabFirstSteps = 3930000, profileSwitch = 115000,
+  railBack = 110000 }
+
+do
+  local ob = optionsBench()
+  local O = ob.O
+  local widgets = { widgets = ob.created }
+  local ctx
+  local function fresh()
+    ctx = ob.page(false)
+    O.EnsureScroll(ctx).frame.GetHeight = function() return OPT_VIEW end
+  end
+  IBB:transition("options.tabFirstFold", function() ob.click(ctx, "Bar") end, {
+    iters = 5, setup = fresh, counters = widgets,
+    exact = { widgets = OPT_FOLD }, ceilings = { bytes = TAB160_CEILINGS.tabFirstFold } })
+  IBB:stepped("options.tabFirstSteps", function(budget) return O.__tabStep(ctx, budget) end, {
+    start = function() fresh(); ob.click(ctx, "Bar") end, counters = widgets,
+    exact = { widgets = OPT_REST }, ceilings = { bytes = TAB160_CEILINGS.tabFirstSteps } })
+
+end
+
+do
+  -- A bench of its own: a sweep reaches every page an instance registered, and the pages above
+  -- carry no renderer, so their refreshers would ride on every switch measured here.
+  local ob = optionsBench()
+  local O = ob.O
+  local widgets = { widgets = ob.created }
+  local ctx, last
+  local page = "big"
+  local function shown()
+    if last then last.panel:Hide() end   -- one page on screen at a time, as the settings window has
+    ctx = O.CreatePanel("PerfSwitchPage" .. ob.next(), "Switch", {})
+    last = ctx
+    O.SetRenderer(ctx, function(c)
+      O.ClearScroll(c); O.RenderTabbedSchema(c, page, nil, nil, { keep = true })
+    end)
+    ctx.panel:Show(); ctx.panel:GetScript("OnShow")()
+    ob.click(ctx, "Bar")
+  end
+  IBB:repaint("options.profileSwitch", function() O.ViewSwitch(nil, O.RefreshAllPanels) end, {
+    iters = 5, setup = function() shown(); ob.click(ctx, "Size"); ob.click(ctx, "Bar") end,
+    counters = widgets, exact = { widgets = 0 }, ceilings = { bytes = TAB160_CEILINGS.profileSwitch } })
+  IBB:transition("options.railBack", function()
+    O.ViewSwitch(ctx, function() page = "big"; O.RefreshPanel(ctx, true) end)
+  end, {
+    iters = 5, setup = function()
+      page = "big"; shown()
+      O.ViewSwitch(ctx, function() page = "other"; O.RefreshPanel(ctx, true) end)
+    end,
+    counters = widgets, exact = { widgets = 0 }, ceilings = { bytes = TAB160_CEILINGS.railBack } })
+  if ctx.panel then ctx.panel:Hide() end
+end
+
+-- ---------------------------------------------------------------------------------------------
 -- LibKa0s-Skin-1.0's repaint (PL-LK-X3, X-3 of the perf bundle's 01_AUDIT.md)
 -- ---------------------------------------------------------------------------------------------
 --
@@ -709,6 +850,7 @@ local function searchItemName(n)
 end
 
 do
+  lib.__reset()   -- a host that never stepped: SearchItems builds and reads its own index (LibKa0s#156)
   local items, saved = {}, data.item
   for n = 0, SEARCH_ITEMS - 1 do items[9800000 + n] = { searchItemName(n), n % 5, n % 60, 1, 0, 0, 0, 9990000 } end
   data.item = items
@@ -743,63 +885,92 @@ do
 end
 
 -- ---------------------------------------------------------------------------------------------
--- LibKa0s-Widgets-1.0's virtual list (PL-LK-X6, X-6 of the perf bundle's 01_AUDIT.md)
+-- LibKa0s-ForeverDB-1.0's item sources, whole, one kind and counted (LibKa0s#157, IR-LK-157)
 -- ---------------------------------------------------------------------------------------------
 --
--- WHAT IT MEASURES, as `budget:` lines, over VL_COUNT invented data rows in a VL_HEIGHT px viewport
--- of VL_ROW px rows (a host's bind sets one text a row, as a list's label would):
---   virtualList.open     the list built and drawn the first time (an `open`, 50 ms): `rows` is the
---                        pool built, exactly the viewport's VL_HEIGHT / VL_ROW rows and never the data's
---                        count; `binds` the rows bound, the same; `frames` CreateFrame's calls, the pool
---                        plus the list's frame, content and bar.
---   virtualList.scroll   one page down (a `repaint`): no frame made, exactly a pool's binds.
---   virtualList.resize   the viewport doubled (a `transition`): only the new rows are made.
--- Measured at PL-LK-X6 (2026-12-20, one machine; bytes the same over three runs), and for the before
--- figure a list built the way the audit found seven addons building theirs, a frame a data row bound
--- once (scratch, not kept as a scenario: it is what no host should ship):
---   a frame per data row  10,000 frames         35-62 ms   49,840,052 bytes  (the mock's frames;
---                                                                          the client's cost more)
---   virtualList.open          23 frames, 20 binds  0.26-0.27 ms  119,072 bytes
---   virtualList.scroll         0 frames, 20 binds  0.03-0.04 ms    1,056 bytes
---   virtualList.resize        20 frames, 40 binds  0.28-0.38 ms  102,208 bytes
--- The byte ceilings are the after figures plus some 10%; the row, bind and frame counts are exact.
+-- WHAT IT MEASURES, as `budget:` lines (frames, 16 ms): one call for an INVENTED item with 300
+-- sources (SRC_CREATURES creatures in `drop`, SRC_OTHERS objects in `odrop`, SRC_OTHERS containers in
+-- `idrop` and SRC_OTHERS vendors in `vend`, each vendor with a `vp` price), the way Item Search shows
+-- an item. ItemSources keeps nothing between calls, so every call is a cold one.
+--   fdbSources.whole    ItemSources(id): every kind built and sorted, as before LibKa0s#157.
+--   fdbSources.oneKind  ItemSources(id, { kinds = { "creatures" } }): the open tab's rows alone.
+--   fdbSources.counts   ItemSourceCounts(id): every tab's count, no row built and nothing sorted.
+-- `rows` counts the row tables in the answer (a source's `{ id, chance }` and a vendorInfo entry; a
+-- vendor id is not a table), exact: 300 whole, SRC_CREATURES for one kind, 0 for the counts.
+-- Measured at IR-LK-157 (2026-12-21, one machine, Lua 5.1, three runs; bytes the same in all three):
+--                 ms          bytes
+--   whole         0.89-1.04   64,360
+--   oneKind       0.21-0.24   26,360
+--   counts        0.07           384
+-- The byte ceilings are those figures plus some 10%. The library's share of Item Search's cold show
+-- (13 to 22 ms there, ItemSearch's `itemShowColdMany`) is the whole call's millisecond; the rest is
+-- the host's rows, which #157's kinds and counts let it build for the open tab alone.
 
-local VL_COUNT, VL_HEIGHT, VL_ROW = 10000, 400, 20
-local VL_POOL = VL_HEIGHT / VL_ROW
-local VL_CEILINGS = { open = 131000, scroll = 1170, resize = 112500 }
+local SRC_ITEM, SRC_CREATURES, SRC_OTHERS = 9890000, 150, 50
+local FDB_SOURCE_CEILINGS = { whole = 70800, oneKind = 29000, counts = 430 }
 
 do
-  local W = mocks.LibStub("LibKa0s-Widgets-1.0")
-  local vl, parent
-  local made, create = 0, mocks.CreateFrame
-  mocks.CreateFrame = function(...) made = made + 1; return create(...) end
-  local function newParent()
-    parent = create("Frame", nil, mocks.UIParent)
-    parent:__setGeom(300, VL_HEIGHT)
-    vl = nil
+  lib.__reset()
+  local drop, odrop, idrop, vend = {}, {}, {}, {}
+  for n = 0, SRC_CREATURES - 1 do
+    drop[#drop + 1], drop[#drop + 2] = 9100000 + n * 3, (n * 37) % 10001
   end
-  local function build()
-    vl = W.VirtualList(parent, { rowHeight = VL_ROW, count = VL_COUNT,
-      create = function(row) row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight") end,
-      bind = function(row, index) row.label:SetText(index) end })
+  local saved = { drop = data.drop[SRC_ITEM], odrop = data.odrop[SRC_ITEM], idrop = data.idrop[SRC_ITEM],
+    vend = data.vend[SRC_ITEM] }
+  for n = 0, SRC_OTHERS - 1 do
+    odrop[#odrop + 1], odrop[#odrop + 2] = 9400000 + n, (n * 53) % 10001
+    idrop[#idrop + 1], idrop[#idrop + 2] = 9200000 + n, (n * 71) % 10001
+    local npc = 9100000 + n * 5
+    vend[#vend + 1] = npc
+    data.vp[npc] = data.vp[npc] or {}
+    data.vp[npc][SRC_ITEM] = { 100 + n, 1 + n % 5 }
   end
-  local counters = {
-    rows = function() return vl and vl.built or 0 end,
-    binds = function() return vl and vl.binds or 0 end,
-    frames = function() return made end,
-  }
-  IBB:open("virtualList.open", build, { iters = 5, setup = newParent, counters = counters,
-    exact = { rows = VL_POOL, binds = VL_POOL, frames = VL_POOL + 3 }, ceilings = { bytes = VL_CEILINGS.open } })
-  IBB:repaint("virtualList.scroll", function() vl:SetOffset(vl:GetOffset() + VL_POOL) end, { iters = 5,
-    setup = function() newParent(); build() end, counters = counters,
-    exact = { rows = 0, binds = VL_POOL, frames = 0 }, ceilings = { bytes = VL_CEILINGS.scroll } })
-  IBB:transition("virtualList.resize", function()
-    parent:__setGeom(300, VL_HEIGHT * 2)
-    vl:Resize()
-  end, { iters = 5, setup = function() newParent(); build() end, counters = counters,
-    exact = { rows = VL_POOL, binds = VL_POOL * 2, frames = VL_POOL }, ceilings = { bytes = VL_CEILINGS.resize } })
-  mocks.CreateFrame = create
+  data.drop[SRC_ITEM], data.odrop[SRC_ITEM], data.idrop[SRC_ITEM], data.vend[SRC_ITEM] = drop, odrop, idrop, vend
+  local function rowsIn(t)
+    local n = 0
+    for _, v in pairs(t or {}) do
+      if type(v) == "table" then
+        for _, r in ipairs(v) do if type(r) == "table" then n = n + 1 end end
+      end
+    end
+    return n
+  end
+  local srcTotal = SRC_CREATURES + SRC_OTHERS * 3
+  local n = lib.ItemSourceCounts(SRC_ITEM)
+  if n.creatures + n.objects + n.items + n.vendors ~= srcTotal then
+    fail(("fdbSources: the invented item has %d sources, not %d"):format(
+      n.creatures + n.objects + n.items + n.vendors, srcTotal))
+  end
+  IBB:frame("fdbSources.whole", function() return rowsIn(lib.ItemSources(SRC_ITEM)) end,
+    { iters = 5, exact = { rows = srcTotal }, ceilings = { bytes = FDB_SOURCE_CEILINGS.whole } })
+  IBB:frame("fdbSources.oneKind", function() return rowsIn(lib.ItemSources(SRC_ITEM, { kinds = { "creatures" } })) end,
+    { iters = 5, exact = { rows = SRC_CREATURES }, ceilings = { bytes = FDB_SOURCE_CEILINGS.oneKind } })
+  IBB:frame("fdbSources.counts", function() return rowsIn(lib.ItemSourceCounts(SRC_ITEM)) end,
+    { iters = 5, exact = { rows = 0 }, ceilings = { bytes = FDB_SOURCE_CEILINGS.counts } })
+  for name, v in pairs(saved) do data[name][SRC_ITEM] = v end
 end
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Recipes-1.0's stepped index build (IR-LK-158) and LibKa0s-Export-1.0's stepped export job
+-- (IR-LK-159)
+-- ---------------------------------------------------------------------------------------------
+--
+-- In tests/perf_recipes.lua and tests/perf_export.lua, which say what each measures, since IR-LK-REV:
+-- each a surface of its own, peeled with figures and ceilings as they were (export.start gained its
+-- exact counts in the move). Run here, in this order, on this run's mocks and budget table.
+dofile("tests/perf_recipes.lua")(IBB, mocks)
+dofile("tests/perf_export.lua")(IBB, mocks)
+
+-- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Widgets-1.0's lists: the virtual list (PL-LK-X6), the pooled reorder list (IR-LK-161) and
+-- the virtual band (IR-LK-162)
+-- ---------------------------------------------------------------------------------------------
+--
+-- In tests/perf_widgets.lua, which says what each measures, since IR-LK-161: the reorder pool's block
+-- took this file past `layout-§1`'s 1500-line cap, and the two list blocks were the seam (a pure move
+-- of the virtual list's block, its figures and ceilings unchanged). Run here, in this order, on this
+-- run's mocks and budget table.
+dofile("tests/perf_widgets.lua")(IBB, mocks)
 
 -- ---------------------------------------------------------------------------------------------
 -- LibKa0s-Options-1.0's font preload (PL-LK-X7, X-7 of the perf bundle's 01_AUDIT.md)
@@ -1038,11 +1209,18 @@ end
 -- PL-LK-R (2026-12-19) moved the stepped build to 25,996,448 (the largest of five, 25,990,144 to
 -- 25,996,448): the name indexes' stepped sort keeps one run buffer and a merge buffer as long as the
 -- list, so no step holds a sort of every id, and the shell's item -> quests index runs as a coroutine.
+-- LibKa0s#156 (IR-LK-156, 2026-12-21) added the fixture's 40,000 invented item names and the
+-- `itemNames` index over them, so the two whole-set figures grew by that index: prepareIndexes
+-- 27,000,000 -> 32,800,000 (measured 32,147,808, the same to the byte over three runs) and
+-- prepareIndexesStep 26,520,000 -> 30,540,000 (measured 29,935,712 to 29,937,456). index.itemNames was
+-- measured at 5,954,720 and itemNamesStep, the item-name index alone rebuilt a step at a time, at
+-- 4,220,360 to 4,221,664; each ceiling is its figure plus some 2%, as above.
 local CEILINGS = {
-  prepareIndexes = 27000000,
+  prepareIndexes = 32800000,
   ["index.drops"] = 7800000, ["index.skins"] = 1630000, ["index.vendors"] = 4730000,
   ["index.quests"] = 8060000, ["index.npcNames"] = 2590000, ["index.questTitles"] = 1230000,
-  prepareIndexesStep = 26520000,
+  ["index.itemNames"] = 6080000,
+  prepareIndexesStep = 30540000, itemNamesStep = 4310000,
   -- Per judged item (LibKa0s#152, 2026-12-19, the same to the byte over five runs): 7,781.9 and
   -- 8,840.1 bytes. Before the judge kept its scorer they were 8,813.7 and 9,822.4.
   ["verdict.judgeGear"] = 7950, ["verdict.judgeGear.noTree"] = 9030,
@@ -1058,8 +1236,8 @@ for _, r in ipairs(rows) do
     r.name, r.iters, r.ms, r.rows, r.bytes, r.steps, r.maxstep))
 end
 print("")
-print(("step budget %d ms; largest step %.3f ms (fails past %d ms)"):format(
-  STEP_BUDGET, largestStep, STEP_BUDGET * STEP_FACTOR))
+print(("step budget %d ms; largest step %.3f ms, the item-name index's alone %.3f ms (fails past %d ms)"):format(
+  STEP_BUDGET, largestStep, itemNamesLargest, STEP_BUDGET * STEP_FACTOR))
 for _, v in ipairs(verdictSplit) do
   local parts = {}
   for _, e in ipairs(v.split) do parts[#parts + 1] = ("%s %.3f"):format(e[1], e[2]) end

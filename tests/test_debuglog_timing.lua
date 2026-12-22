@@ -50,7 +50,7 @@ end
 -- ── registration ─────────────────────────────────────────────────────────────────────────────
 
 test("timing: the file registers under the major, paired on the live shell, with the owner's budgets", function()
-  assertEqual(debuglog.MINOR, 26)
+  assertEqual(debuglog.MINOR, 27)
   assertEqual(debuglog.MODULES.DebugLogTiming, 1)
   assertEqual(debuglog.__timingShellMinor, debuglog.MINOR, "paired on the live shell")
   local B = debuglog.FRAME_BUDGETS

@@ -106,6 +106,7 @@ function F.env(opts)
   if opts.before then opts.before(m) end
   Loader.load("LibKa0s/Core.lua", nil, m)
   if opts.skinned then Loader.load("LibKa0s/CorePixel.lua", nil, m) end
+  Loader.load("LibKa0s/CoreIcon.lua", nil, m)   -- ICON_CROP, which the icon's crop reads (FeedRow minor 9)
   for _, file in ipairs(F.FILES) do Loader.load(file, nil, m) end
   if opts.skinned then
     m.__fontsMade = {}

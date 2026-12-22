@@ -9,10 +9,10 @@
 |---|---|
 | Major | `LibKa0s-DebugLog-1.0` |
 | Files and minors | `DebugLog.lua` minor **26** · `DebugLogDiagnostics.lua` minor **18** · `DebugLogGates.lua` minor **2** · `DebugLogWindow.lua` minor **6** · `DebugLogTiming.lua` minor **1** |
-| Shipped in | v1.137.0 (unreleased) |
-| Status | **Current** |
+| Shipped in | v1.137.0 |
+| Status | Superseded |
 | Supersedes | [version 25.17.2.6](./version-25.17.2.6-docs.md) (v1.134.0) — no open timer and no long-frame watch |
-| Superseded by | — |
+| Superseded by | [version 27.19.2.6.1](./version-27.19.2.6.1-docs.md) — `RunDiagnostics` goes through the stepped fill on a `stepReports` console (LibKa0s#154) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Widgets-1.0` minor ≥ 7 (`NEEDS_WIDGETS = 7`) |
 | Confirm in-game | `LibStub("LibKa0s-DebugLog-1.0").MODULES` → `{ DebugLog = 26, DebugLogDiagnostics = 18, DebugLogGates = 2, DebugLogWindow = 6, DebugLogTiming = 1 }` |
 

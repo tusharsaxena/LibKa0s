@@ -77,12 +77,12 @@ end
 
 -- -- registration -------------------------------------------------------------------------------
 
-test("foreverdb creatures: minor 2 pairs on the shell's minor and registers its members", function()
-  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 2)
-  assertEqual(fdbLib.__creaturesMinor, 2)
+test("foreverdb creatures: minor 3 pairs on the shell's minor and registers its members", function()
+  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 3)
+  assertEqual(fdbLib.__creaturesMinor, 3)
   assertEqual(fdbLib.__creaturesShellMinor, fdbLib.MINOR, "built against the live shell")
   for _, name in ipairs({ "DropsOf", "QuestsOf", "SearchNPCs", "SearchQuests", "VendorItems", "Services",
-    "Rare", "Money", "ItemPrice", "Trains", "SkinsInto", "QuestInfo", "PrepareIndexes", "PrepareIndexesStep", "IndexStatus" }) do
+    "Rare", "Money", "ItemPrice", "Trains", "SkinsInto", "QuestInfo", "PrepareIndexes", "PrepareIndexesStep", "IndexStatus", "IndexReady" }) do
     assertEqual(type(fdbLib[name]), "function", name)
   end
 end)
@@ -129,7 +129,7 @@ end)
 test("foreverdb creatures: absent or reshaped tables answer empty, and build nothing", function()
   local D = FDB.fixture()
   D.drop, D.skin, D.vend, D.qg, D.qe, D.qx, D.npc, D.quest = nil, nil, nil, nil, nil, nil, nil, nil
-  D.vp, D.vendx, D.vlim = nil, nil, nil
+  D.vp, D.vendx, D.vlim, D.item = nil, nil, nil, nil   -- item: the itemNames index's table (minor 3)
   with({ data = D }, function()
     assertEmpty("tables absent")
     local ok = fdbLib.PrepareIndexes()
@@ -271,7 +271,7 @@ test("foreverdb creatures: IndexStatus names every index, its cost and its origi
       assertFalse(e.built); assertNil(e.ms); assertNil(e.kb); assertNil(e.rows); assertNil(e.origin)
     end
     table.sort(names)
-    assertEqual(table.concat(names, ","), "drops,npcNames,questTitles,quests,skins,vendors")
+    assertEqual(table.concat(names, ","), "drops,itemNames,npcNames,questTitles,quests,skins,vendors")
     mocks.__profileMs = 100
     fdbLib.PrepareIndexes()
     s = fdbLib.IndexStatus()
@@ -282,6 +282,7 @@ test("foreverdb creatures: IndexStatus names every index, its cost and its origi
     assertEqual(s.drops.rows, 6, "six creature-item pairs in drop; the bad pair skipped")
     assertEqual(s.skins.rows, 4); assertEqual(s.vendors.rows, 3)
     assertEqual(s.npcNames.rows, 8); assertEqual(s.questTitles.rows, 5)
+    assertEqual(s.itemNames.rows, 14, "every fixture item with a name (minor 3)")
     assertEqual(s.quests.rows, 8, "gives 3, ends 2 (one repeat), kill 3 (a repeat, a bad id)")
     s.drops.built = false
     assertTrue(fdbLib.IndexStatus().drops.built, "a fresh table")

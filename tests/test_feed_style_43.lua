@@ -49,7 +49,7 @@ local function coords(icon)
   return ("%.2f,%.2f,%.2f,%.2f"):format(c[1], c[7], c[2], c[8])
 end
 
-test("feed style: defaults draw as before: the count after the title, the 0.07 crop, the skin's icon edge", function()
+test("feed style: defaults draw as before: the count after the title, the 0.08 crop, the skin's icon edge", function()
   local feed, m, _, S = skinned({ layout = { width = 200 } })
   local calls = spy(S, "IconBorder")
   feed:Push("a", { title = "A", count = "x2", icon = 134400 })
@@ -60,13 +60,13 @@ test("feed style: defaults draw as before: the count after the title, the 0.07 c
   assertTrue(rel == title)
   assertEqual(#calls, 1, "the skin draws the icon's edge")
   local icon = iconOf(r, 134400)
-  assertEqual(coords(icon), "0.07,0.93,0.07,0.93")
+  assertEqual(coords(icon), "0.08,0.92,0.08,0.92")
   assertEqual(icon:GetAlpha(), 1)
   local edges = iconEdges(r)
   for _, e in ipairs(edges) do assertFalse(e:IsShown(), "no style edge on the icon") end
   local cfg = m.LibStub(F.MAJOR).__model.Snapshot({})
   assertFalse(cfg.layout.countEdge)
-  assertEqual(cfg.style.iconZoom, 0.07); assertEqual(cfg.style.iconAlpha, 1); assertEqual(cfg.style.barAlpha, 1)
+  assertEqual(cfg.style.iconZoom, 0.08); assertEqual(cfg.style.iconAlpha, 1); assertEqual(cfg.style.barAlpha, 1)
   assertTrue(cfg.style.iconBorderFromSkin)
   assertEqual(#m.__errors, 0)
 end)
@@ -160,7 +160,8 @@ test("feed style: iconZoom crops the texcoord, plain and skinned, loosening on a
   local feed = F.feed({ content = copyContent, style = function() return box.style end })
   feed:Push("a", { title = "A", icon = 7 })
   local icon = iconOf(row(feed), 7)
-  assertEqual(coords(icon), "0.00,1.00,0.00,1.00", "zoom 0: the whole art")
+  -- red under FeedRow minor 8: zoom 0 drew game icon art whole, its bevel showing (the owner's R11).
+  assertEqual(coords(icon), "0.08,0.92,0.08,0.92", "zoom 0 on game icon art: floored at the crop")
   box.style = { iconZoom = 0.2 }
   feed:Refresh()
   assertEqual(coords(icon), "0.20,0.80,0.20,0.80")
@@ -174,9 +175,26 @@ test("feed style: iconZoom crops the texcoord, plain and skinned, loosening on a
   local sicon = iconOf(row(sfeed), 8)
   assertEqual(coords(sicon), "0.20,0.80,0.20,0.80", "through the skin's edge")
   assertEqual(calls[#calls][2].zoom, 0.2, "the zoom handed to the skin")
+  sbox.style = { iconZoom = 0.1 }
+  sfeed:Refresh()
+  assertEqual(coords(sicon), "0.10,0.90,0.10,0.90", "a looser zoom loosens, the skin's tighten-only rule aside")
   sbox.style = { iconZoom = 0.05 }
   sfeed:Refresh()
-  assertEqual(coords(sicon), "0.05,0.95,0.05,0.95", "a looser zoom loosens, the skin's tighten-only rule aside")
+  assertEqual(coords(sicon), "0.08,0.92,0.08,0.92", "down to the crop on game icon art, a stored 0.05 included")
+end)
+
+test("feed style: the crop's floor is for game icon art only; other art takes its iconZoom", function()
+  -- R11 floors game icon art (a file id or an Interface\Icons\ path) at Core's ICON_CROP; a glyph or
+  -- other art is the host's, so iconZoom 0 still draws it whole.
+  local box = { style = { iconZoom = 0 } }
+  local feed = F.feed({ content = copyContent, style = function() return box.style end })
+  local glyph = "Interface\\AddOns\\Host\\libs\\LibKa0s\\media\\icons\\star"
+  feed:Push("a", { title = "A", icon = glyph })
+  assertEqual(coords(iconOf(row(feed), glyph)), "0.00,1.00,0.00,1.00", "zoom 0 on a glyph: whole")
+  local path = "Interface\\Icons\\INV_Misc_QuestionMark"
+  local feed2 = F.feed({ content = copyContent, style = function() return box.style end })
+  feed2:Push("b", { title = "B", icon = path })
+  assertEqual(coords(iconOf(row(feed2), path)), "0.08,0.92,0.08,0.92", "an Interface\\Icons path: floored")
 end)
 
 test("feed style: iconAlpha sets the icon texture's alpha", function()
@@ -209,7 +227,7 @@ test("feed style: an icon border not from the skin draws the style's edge, the s
     assertEqual(rgba(e.__color), "1.00,0.00,0.00,1.00")
   end
   assertEqual(edges[1].__h, 2, "iconBorderSize thick")
-  assertEqual(coords(iconOf(row(feed), 10)), "0.07,0.93,0.07,0.93", "the crop without the skin's call")
+  assertEqual(coords(iconOf(row(feed), 10)), "0.08,0.92,0.08,0.92", "the crop without the skin's call")
   box.style = { iconBorderFromSkin = false, iconBorderStyle = "none" }
   feed:Refresh()
   for _, e in ipairs(edges) do assertFalse(e:IsShown(), "none: no edge") end

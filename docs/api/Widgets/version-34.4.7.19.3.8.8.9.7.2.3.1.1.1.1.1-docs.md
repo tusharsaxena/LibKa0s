@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **34** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **7** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **8** · `WidgetsCopyWindow.lua` **9** · `WidgetsHeader.lua` **7** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **1** · `WidgetsLoading.lua` **1** · `WidgetsVirtualList.lua` **1** |
 | Shipped in | v1.137.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 33.4.7.19.3.8.8.9.7.2.3.1.1](./version-33.4.7.19.3.8.8.9.7.2.3.1.1-docs.md) (v1.135.0) — a search box with no way to clear its text but the keyboard, no loading state and no virtual list |
-| Superseded by | — |
+| Superseded by | [version 35.4.7.19.3.8.9.9.7.2.3.1.1.1.1.1](./version-35.4.7.19.3.8.9.9.7.2.3.1.1.1.1.1-docs.md) (v1.138.0, unreleased) — `W.IconText` crops exactly 8..92 of 100 with an optional inset, and the autocomplete's rows 0.08 |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); a locked grip needs Core minor 22 (`isLocked`), resolved through the grip itself; the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 34, WidgetsDropdown = 4, WidgetsReorder = 7, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 8, WidgetsCopyWindow = 9, WidgetsHeader = 7, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 1, WidgetsLoading = 1, WidgetsVirtualList = 1 }` |
 
@@ -2960,3 +2960,7 @@ visual fidelity as unverified.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws `CopyWindow` its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to version 35.4.7.19.3.8.9.9.7.2.3.1.1.1.1.1
+
+**Take it; nothing to change.** `Widgets.lua` 35 makes `W.IconText` exactly 8..92 of 100 (Core's `ICON_CROP`) with an optional inset `z`, and `WidgetsAutocomplete.lua` 9 crops its rows 0.08. A suite pinning the old markup string or the two minors re-pins them. See [version 35.4.7.19.3.8.9.9.7.2.3.1.1.1.1.1](./version-35.4.7.19.3.8.9.9.7.2.3.1.1.1.1.1-docs.md).

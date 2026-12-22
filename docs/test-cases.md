@@ -99,6 +99,18 @@ Total.
 - core pixel watch: a UI scale change (UIParent OnSizeChanged) still reaches the listeners under a stop
 - core pixel watch: RefreshPixels runs every listener once and routes a listener's error to geterrorhandler
 
+### test_core_icon.lua (9)
+
+- core icon: CoreIcon minor 1 is paired on the shell and publishes the crop at 0.08
+- core icon: without the shell the file loads to nothing
+- core icon: IsIconArt is a file id or an Interface\Icons path, and nothing else
+- core icon: IsIconArt answers false for a secret value, asking before it reads one
+- core icon: CropIcon insets ICON_CROP a side, or z, and leaves what is not a Texture
+- core icon: CropIcon with coords insets inside the sub-rect, a share of its own size
+- core icon: SetIcon sets the texture, crops icon art and draws anything else whole
+- core icon: IconFloor raises a zoom below the crop to it and keeps one above (R11)
+- core icon: the library's readers fall back to 0.08 under a Core without CoreIcon
+
 ### test_core_resize.lua (26)
 
 - resize: MakeResizable makes the frame resizable and answers the grip it built
@@ -261,7 +273,7 @@ Total.
 
 ### test_tooltip_block.lua (28)
 
-- tooltip block: the major is published at minor 3 with its module row
+- tooltip block: the major is published at minor 4 with its module row
 - tooltip block: HookType registers one client post call per data type, resolved by name
 - tooltip block: UnhookType swaps the list: the trampoline stays and calls nothing for the removed fn
 - tooltip block: one hook's error reaches the error handler and the next hook still runs
@@ -314,6 +326,31 @@ Total.
 - tooltip block paint: MinWidth widens the shared tooltip and the clear resets width and line spacing
 - tooltip block paint: ReleaseAll takes everything down now: separator, hung regions, fonts, width and marks
 - tooltip block paint: a repeat hover allocates nothing (separator, font, hang, mark, guard)
+
+### test_tooltip_block_roles.lua (22)
+
+- tooltip block roles: TooltipBlockRoles is published at minor 1, paired on the shell's minor 4
+- tooltip block roles: Rule draws one hairline per line asked, each hung from its own line
+- tooltip block roles: Rule beside the separator: both kept, neither takes the other's texture
+- tooltip block roles: Rule defaults to the divider token, the white square and an 8 unit inset
+- tooltip block roles: a refill at the same lines reuses every texture and sets nothing
+- tooltip block roles: the sweep hides the rules a refill did not claim, and a later fill reuses them
+- tooltip block roles: a hide sweeps every rule; a clear with no refill sweeps them too
+- tooltip block roles: Rule answers false for a forbidden, unnamed or textureless tooltip, a missing line or no line
+- tooltip block roles: DropRules takes every rule down now; ReleaseAll takes rules and bands down
+- tooltip block roles: Repaint paints every rule and band again from the block's colors now
+- tooltip block roles: a skin change repaints the rules of a block whose owner is a skin owner
+- tooltip block roles: Band tints a strip behind a line: inset, centered on it, its font's size plus the pad
+- tooltip block roles: Band takes a token, an inset and a height; several bands on one tooltip
+- tooltip block roles: the role table: Character Ledger's tokens and size steps
+- tooltip block roles: every role token resolves to a color through the block (Ka0s Default unregistered)
+- tooltip block roles: RoleColor reads the role's side; an unknown role reads row
+- tooltip block roles: RoleText wraps text in the role's color escape
+- tooltip block roles: RoleFont draws a line in its role's size: from a base, or the string's own size
+- tooltip block roles: AppendRoles writes each line in its role's colors, sizes, rules and bands
+- tooltip block roles: AppendRoles without band draws none; with fonts = false sizes nothing; n paints the first n
+- tooltip block roles: AppendRoles answers true for a secret line count and decorates nothing, false when forbidden
+- tooltip block roles: a repeat fill allocates nothing (rules, bands, role fonts and colors)
 
 ### test_env.lua (9)
 
@@ -731,7 +768,7 @@ Total.
 
 ### test_foreverdb.lua (35)
 
-- foreverdb: registers minor 8 with exactly its public members
+- foreverdb: registers minor 10 with exactly its public members
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
 - foreverdb: loading the library loads nothing; the first lookup is the load
@@ -767,7 +804,7 @@ Total.
 - foreverdb: a client read that raises costs the report only the ForeverDB line
 - foreverdb: Status reads no Version for an addon the client does not know
 
-### test_foreverdb_lookups.lua (34)
+### test_foreverdb_lookups.lua (42)
 
 - foreverdb lookups: minor 2 and later register the five Item Search members
 - foreverdb lookups: missing, loadfails, reshaped and Retail answer {} or nil
@@ -803,8 +840,16 @@ Total.
 - foreverdb lookups: ItemVendors is nil with no vendor, a bad id or no database
 - foreverdb lookups: ItemVendors never reads drop, odrop, idrop or world
 - foreverdb lookups: ItemVendors answers a fresh table each call
+- foreverdb lookups: ItemSources builds only the asked kinds, each as the whole answer's
+- foreverdb lookups: ItemSources with no kinds is the whole answer, unchanged
+- foreverdb lookups: ItemSources' kinds take a set, skip unknown names, and an empty list builds none
+- foreverdb lookups: ItemSources' origin reads the asked kinds alone
+- foreverdb lookups: ItemSources reads only the tables its asked kinds need
+- foreverdb lookups: ItemSourceCounts counts each kind as ItemSources builds it
+- foreverdb lookups: ItemSourceCounts is nil with no source, a bad id or no database
+- foreverdb lookups: ItemSourceCounts builds no row, sorts nothing and reads no vendor entry
 
-### test_foreverdb_spots.lua (21)
+### test_foreverdb_spots.lua (22)
 
 - foreverdb spots: WorldToMap converts by the region's max edges, per zone
 - foreverdb spots: in the overlap, the zone whose polygon holds the point wins over the smaller one
@@ -822,6 +867,7 @@ Total.
 - foreverdb spots: VendorPrice takes the lowest across vendx and vp, the first vendor on a tie
 - foreverdb spots: FullStatus reads the client's state and never loads anything
 - foreverdb spots: a dependency the client reports missing reads as base
+- foreverdb spots: after a failed Full load FullStatus answers failed (LibKa0s#155)
 - foreverdb spots: LoadFull refuses in combat without caching, then loads once and measures it
 - foreverdb spots: LoadFull without debugprofilestop keeps the KB alone
 - foreverdb spots: LoadFull's refusals and failures
@@ -830,7 +876,7 @@ Total.
 
 ### test_foreverdb_creatures.lua (28)
 
-- foreverdb creatures: minor 2 pairs on the shell's minor and registers its members
+- foreverdb creatures: minor 3 pairs on the shell's minor and registers its members
 - foreverdb creatures: a shell without the seam gets no creature members
 - foreverdb creatures: the file reads no ForeverDB global and never loads an addon
 - foreverdb creatures: missing, loadfails, reshaped and Retail answer empty
@@ -859,7 +905,7 @@ Total.
 - foreverdb creatures: SearchQuests searches quest titles
 - foreverdb creatures: a search too short to answer loads nothing
 
-### test_foreverdb_creatures_step.lua (13)
+### test_foreverdb_creatures_step.lua (19)
 
 - foreverdb step: PrepareIndexesStep is a member, and a step of one entry finishes over many calls
 - foreverdb step: the stepped answers are exactly the synchronous ones, base and Full
@@ -874,6 +920,12 @@ Total.
 - foreverdb step: PrepareIndexesStep never loads ForeverDB
 - foreverdb step: an unloaded ForeverDB answers before a combat lockdown, and combat before work
 - foreverdb step: a packed entry gives back the item, the rate and its origin exactly
+- foreverdb step: itemNames is a stepped index, and IndexReady is a member
+- foreverdb step: once a host steps, SearchItems waits for the stepped index; the id row answers
+- foreverdb step: a host that never steps keeps SearchItems' build on first use, in combat too
+- foreverdb step: PrepareIndexes builds itemNames, which SearchItems then reads, and the reverse
+- foreverdb step: once a host steps, a swapped item table answers from the last index until rebuilt
+- foreverdb step: IndexReady never loads, and names its reasons
 
 ### test_foreverdb_search_topk.lua (6)
 
@@ -901,9 +953,9 @@ Total.
 - foreverdb npc rows: QuestInfo reads the quest, its qx objectives and its qrw rewards
 - foreverdb npc rows: QuestInfo names creature and object objectives and skips bad entries
 
-### test_foreverdb_load.lua (24)
+### test_foreverdb_load.lua (34)
 
-- foreverdb load: ForeverDBLoad is minor 1, paired on the shell's minor, and loads nothing itself
+- foreverdb load: ForeverDBLoad is minor 2, paired on the shell's minor, and loads nothing itself
 - foreverdb load: file load arms no timer and loads nothing; its frame hears only the world
 - foreverdb load: without the load file the shell's members are unchanged
 - foreverdb load: ScheduleLoad and RequestLoad refuse a descriptor with no host or a bad moment
@@ -920,6 +972,16 @@ Total.
 - foreverdb load: RequestLoad loads on the next safe frame and answers a frame after the load
 - foreverdb load: RequestLoad in combat waits for combat's end
 - foreverdb load: a raising callback costs neither the load nor the other callbacks
+- foreverdb load: WithdrawLoad refuses a host that is not a name
+- foreverdb load: the one host withdrawing its ask cancels the armed load
+- foreverdb load: an ask with no onDone is withdrawn too, keyed by its host
+- foreverdb load: another host's waiter keeps the load, and only it is told
+- foreverdb load: an idle wish keeps the armed load after the last waiter withdraws
+- foreverdb load: a host with no pending ask withdraws nothing
+- foreverdb load: a withdrawn ask waiting for combat's end never loads
+- foreverdb load: withdrawing a Full ask cancels Full and leaves the base's own ask
+- foreverdb load: withdrawing never cancels the base the idle moment armed for a Full idle wish
+- foreverdb load: a Full request after a failed Full load is refused with failed
 - foreverdb load: off Forever, or with ForeverDB missing, nothing is armed
 - foreverdb load: Full through the same gate, the base in one frame and Full in a later one
 - foreverdb load: a base and a Full asked in one frame still load in two frames
@@ -938,7 +1000,7 @@ Total.
 - fdb large fixture: the shell's item -> quests index is built over several steps
 - fdb large fixture: a generated creature answers its drops from the index
 
-### test_recipes.lua (11)
+### test_recipes.lua (12)
 
 - Recipes: Get returns reagents and madeMin/madeMax
 - Recipes: ByMade reverse index
@@ -950,7 +1012,32 @@ Total.
 - Recipes: Count and the cycle are plain data
 - Recipes: with no source every lookup answers empty
 - Recipes: the shipped table registers on WoW Forever and reads as recipes
+- Recipes: the shipped table is in parts, and stepping it answers what one go does
 - Recipes: the shipped table does not register off WoW Forever
+
+### test_recipes_step.lua (13)
+
+- Recipes step: Recipes is at minor 3 with IndexStep, IndexReady and StartIndexing
+- Recipes step: IndexReady reads unbuilt, pending, then ready, and builds nothing
+- Recipes step: a stepped build answers exactly what a build in one go does
+- Recipes step: a lookup mid-build is the sync fallback and goes on from where the steps were
+- Recipes step: with no data file every step is done and the index reads ready
+- Recipes step: a data table swapped in mid-build drops the old build
+- Recipes step: a builder that raises clears the build and raises from the step
+- Recipes step: colon calls answer the same
+- Recipes step: StartIndexing steps the build one a frame through Stepper
+- Recipes step: StartIndexing passes the host's name and lifecycle to the stepper
+- Recipes step: the large invented table, stepped, answers what one go does
+- Recipes step: a builder in parts is run a part a step, and answers what its one call does
+- Recipes step: a seam with its one call alone still builds
+
+### test_forever_aggregate.lua (5)
+
+- forever aggregate: LibKa0sForever.xml lists exactly the Forever majors' files, in order
+- forever aggregate: the two aggregates partition the payload's Lua
+- forever aggregate: LibKa0s.xml alone loads cleanly and registers no Forever major
+- forever aggregate: no file outside it asks LibStub for a Forever major without `silent`
+- forever aggregate: Loader.libKa0sFiles reads the second aggregate exactly when it is there
 
 ### test_verdict.lua (8)
 
@@ -1523,7 +1610,7 @@ Total.
 - feed style: the border color is tint, then class, then the skin's, then the custom color
 - feed style: every string goes through S.HudFont and none through a bare SetFont
 - feed style: the text color is the spec's, then the class's, then the skin's, then the custom
-- feed style: the icon is cropped at 0.07 through S.IconBorder with hud on
+- feed style: the icon is cropped at 0.08 through S.IconBorder with hud on
 - feed style: the glow is the highlight's color, then the skin's glow, then the custom, in ADD
 - feed style: the glow's strips are 2 UI units and its breath runs 0.35 + 0.35 sin, untouched (minor 7)
 - feed style: glowThickness sizes the strips and glowIntensity is the breath's peak, half its midline
@@ -1564,15 +1651,16 @@ Total.
 - feed style: the first piece is never dropped, and an overflowing one is bounded to ellipsize
 - feed style: a pooled string bounded by one payload is unbounded for the next
 
-### test_feed_style_43.lua (14)
+### test_feed_style_43.lua (15)
 
-- feed style: defaults draw as before: the count after the title, the 0.07 crop, the skin's icon edge
+- feed style: defaults draw as before: the count after the title, the 0.08 crop, the skin's icon edge
 - feed style: countEdge anchors the count at the right edge, the title ellipsizing before it
 - feed style: countEdge bounds a parted title before a plain count, at the same corner
 - feed style: countEdge keeps a parted count whole, a long parted title ellipsizing before it
 - feed style: countEdge keeps a parted count's first piece at full width before the title's
 - feed style: countEdge mirrors under right alignment: the count at the left text edge
 - feed style: iconZoom crops the texcoord, plain and skinned, loosening on a Refresh
+- feed style: the crop's floor is for game icon art only; other art takes its iconZoom
 - feed style: iconAlpha sets the icon texture's alpha
 - feed style: an icon border not from the skin draws the style's edge, the skin's hidden
 - feed style: an icon border off the skin takes an LSM style on a backdrop, and draws without a skin
@@ -2046,6 +2134,34 @@ Total.
 - arrow strip: Suspend hides the strip, and a later sample shows it again
 - arrow strip: no Widgets major is no strip and no error; ShowSample still answers true
 
+### test_waypoint_arrow_provider.lua (25)
+
+- provider: the file is on the major at minor 1, paired on the arrow's minor
+- provider: the shared list is auto, tomtom, arrow, chat with auto the default
+- provider: TomTomLoaded asks for the TomTom folder by name and wants its AddWaypoint
+- provider: another addon answering TomTom's API without the folder is not TomTom
+- provider: the folder loaded with no usable global is not TomTom
+- provider: TomTomLoaded is false with no C_AddOns reader, or one that raises
+- provider: AddTomTomWaypoint hands TomTom the map point, the title and the source
+- provider: AddTomTomWaypoint reads label when there is no title, and passes the three flags
+- provider: AddTomTomWaypoint is false without TomTom, without a plain point, or when TomTom raises
+- provider: Resolve over every choice and every (TomTom, arrow) pair
+- provider: Resolve reads an unknown or missing choice as auto, and only true as present
+- provider: ProviderValues names the four choices in order, the arrow's word the host's
+- provider: ProviderValues keeps a host's subset in the shared order
+- provider: ProviderLabel names a provider, Resolve's answers and auto alike
+- provider: ProviderRow is one path row on the host's path with the four choices
+- provider: ProviderRow takes a host's default and subset, and no path is no row
+- provider: SetLine is the shared chat line, the point in map percent
+- provider: SetLine reads the zone from the map, else Map N, and the label when there is no title
+- provider: SetLine takes the host's own format, and a broken one falls back to the shared
+- provider: SetLine is nil without a plain map point or a provider's name
+- provider: MigrateProvider maps Item Search's saved auto / tomtom / arrow one to one
+- provider: MigrateProvider maps Trade Craft's saved tomtom / arrow / chat one to one
+- provider: MigrateProvider folds Character Ledger's provider and method into one value
+- provider: MigrateProvider takes a host's own map table or function, and checks its answer
+- provider: the named maps are published for the three addons
+
 ### test_charts.lua (15)
 
 - charts: the major loads and reports its two files
@@ -2434,7 +2550,7 @@ Total.
 - skin icon border: opts.hud draws icon.border in every skin, black under Ka0s Default, never icon.outline
 - skin icon border: without opts.hud, or hud false, the edge is still icon.outline
 - skin icon border: opts.hud survives a replay and skin flips, and a skin with no icon.border falls past the outline
-- skin icon border: the icon is zoomed 0.07 by default, a frame's icon or a Texture itself
+- skin icon border: the icon is zoomed 0.08 by default, a frame's icon or a Texture itself
 - skin icon border: opts.zoom overrides the zoom, false leaves the coords alone, a frame with no icon is left
 - skin icon border: P.unpaint gives the icon its own coords back
 - skin icon border: the zoom only tightens, a host's tighter crop stands (SquareIcon crop, then IconBorder)
@@ -2795,7 +2911,7 @@ Total.
 - skin controls: an EditBox hint and a sort header's texts take the skin's face
 - skin controls: a slider's track is a thin bar centered in it
 
-### test_skin_eui.lua (32)
+### test_skin_eui.lua (33)
 
 - skin eui: SkinEUI attaches to the shell and makes no frame until an owner registers
 - skin eui: without SkinEUI the engine keeps eui a stored choice on the owner's Ka0s skin
@@ -2829,6 +2945,7 @@ Total.
 - skin eui: every token a Ka0s skin follows from a driven token follows it here too
 - skin eui: EllesmereUI's live looks change repaints the Ka0s extras
 - skin eui: EllesmereUIDB is read in LibKa0s/SkinEUI.lua and no other payload file
+- skin eui: a Font call naming a role takes the library's technique; a bare Font is still EllesmereUI's
 
 ### test_skin_ace.lua (28)
 
@@ -3145,7 +3262,7 @@ Total.
 
 ### test_widgets_draghandle_anchor.lua (59)
 
-- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 34
+- anchor: WidgetsDragPlace is at minor 3, WidgetsDragHandle 19, Widgets 35
 - anchor: AnchorSide puts the anchor under a display growing up and on top of every other
 - anchor: a compound direction decides by its vertical part
 - anchor: an explicit side wins, and a getter growth is read
@@ -3371,6 +3488,46 @@ Total.
 - VirtualList: an owned list's bar is painted through the owner's ScrollBar
 - VirtualList: a raising bind costs its row alone, reaches the error handler, and the bar still syncs
 
+### test_widgets_virtual_band.lua (16)
+
+- VirtualBand: WidgetsVirtualBand is at minor 1, paired on the shell
+- VirtualBand: refuses a missing scroll, no kinds, a kind with no bind or no height
+- VirtualBand: 5,000 mixed entries lay out whole and paint only the band, a pool a kind
+- VirtualBand: with no viewport height every entry paints (a frame not laid out yet)
+- VirtualBand: a scroll inside the band paints nothing; past it, the new band from the pools
+- VirtualBand: a measured entry is painted where it sits, its height kept until Refresh
+- VirtualBand: a measured entry outside the band goes back to its pool once its height is read
+- VirtualBand: a measured height that moved in a band draw lays the entries under it again
+- VirtualBand: a measured entry with no answer is read from its frame; Remeasure drops one
+- VirtualBand: a spacer takes its height and paints nothing
+- VirtualBand: the host's top, a height function, make, place, indent and hostOf
+- VirtualBand: the overscan as a function of the view (Character Ledger's half a view)
+- VirtualBand: a raising bind costs its own entry; the others paint
+- VirtualBand: frames go back to their pool hidden, release told; Release hides them all
+- VirtualBand: ScrollTo moves the least, IndexAt finds the entry at a pixel
+- VirtualBand: a taller view paints the band it shows; watch = false hooks nothing
+
+### test_widgets_reorder_pool.lua (18)
+
+- ReorderPool: WidgetsReorderPool is at minor 1 and WidgetsReorder at 8, both paired on the shell
+- ReorderList: IsDragging answers false, then true and the row while a drag is in flight, then false
+- ReorderList: Cancel ends a drag in flight, and IsDragging says so
+- ReorderPool: a row, a handle and a box per data row, each made once, bound in order
+- ReorderPool: a repaint binds every row again and makes no frame, handle or box
+- ReorderPool: a longer count grows the pool; a shorter one hides the spare rows and keeps them
+- ReorderPool: a count function is read on every Refresh
+- ReorderPool: rows sit a stride apart, rowHeight tall
+- ReorderPool: a drag reports where it landed, and IsDragging covers it
+- ReorderPool: a drag that lands where it started says nothing; a flat list clamps at its ends
+- ReorderPool: a boundary (a number or a function) keeps a drag inside its group
+- ReorderPool: onMove may rewrite the data and repaint the list in place
+- ReorderPool: a repaint during a drag ends it with no move
+- ReorderPool: hiding the list during a drag ends it; Cancel is safe and keeps the rows
+- ReorderPool: bind's spec hides a row's handle (draggable = false) and dims its box
+- ReorderPool: rowBox = false draws no box
+- ReorderPool: a raising bind costs its own row; the others still bind
+- ReorderPool: bind is required, and a stride must be a positive number
+
 ### test_widgets_teststrip.lua (21)
 
 - TestStrip: born hidden, unanchored and 18 tall, with its regions
@@ -3590,7 +3747,7 @@ Total.
 - header state: a badge wins over a tint while badged, and the tint returns with the badge off
 - header state: without a skin owner, or with a token the skin cannot answer, a tint rests in icon.tint
 - header state: a word mark's label rests in the tint
-- header state: WidgetsHeader is at minor 7
+- header state: WidgetsHeader is at minor 8
 
 ### test_header_minimize.lua (14)
 
@@ -3607,9 +3764,9 @@ Total.
 - header minimize: the mark toggles its fold and the fold keeps the mark's face
 - header minimize: raising host callbacks are reported, never raised, and a bad frame answers nil
 - header minimize: a secret height is never stored
-- header minimize: WidgetsHeader is at minor 7
+- header minimize: WidgetsHeader is at minor 8
 
-### test_header_fold_marker.lua (11)
+### test_header_fold_marker.lua (12)
 
 - fold marker: folded in test mode the title bar says TEST MODE after the anchor, and expanded it hides
 - fold marker: no live mode, no word; a fold without spec.marker builds none
@@ -3621,7 +3778,8 @@ Total.
 - fold marker: a mode or word that raises or is secret reads as no mode or the default word
 - fold marker: a host place(fs, host) replaces the default anchoring
 - fold marker: HEADER_STRINGS carries the two default words
-- fold marker: WidgetsHeader is at minor 7
+- fold marker: WidgetsHeader is at minor 8
+- fold marker: a registered owner's word wears the skin's title face and size, through a skin switch
 
 ### test_widgets_fade.lua (17)
 
@@ -3700,6 +3858,21 @@ Total.
 - export: info counts tables, rows and cells
 - export: a FarmList-shaped column table serializes unchanged
 
+### test_export_job.lua (12)
+
+- export job: Export is at minor 2 and ExportWindow at 3; the job's knobs are published
+- export job: stepped text is byte for byte Serialize's, every format, table and book layouts
+- export job: Step with no budget runs to the end in one call
+- export job: a step writes at most JOB_ROWS rows when the clock stands still
+- export job: a step stops once the clock passes its budget
+- export job: without debugprofilestop the job still steps, on JOB_ROWS alone
+- export job: the text format reads each cell once and widens a column from its last row
+- export job: lines are joined into pieces as written, and the last join is a step of its own
+- export job: Progress climbs from 0 to 1 and never falls
+- export job: Cancel ends the job with no text
+- export job: Job raises at the call on an unknown format, a bad shape or a sections mismatch
+- export job: secrets are withheld and counted, stepped as in one go
+
 ### test_export_window.lua (14)
 
 - exportwindow: Window answers nil without addonName or without CreateFrame
@@ -3717,6 +3890,22 @@ Total.
 - exportwindow: the header is a companion (close alone)
 - exportwindow: a skinned owner paints the shell and the button; an unregistered owner uses Core's skin
 
+### test_export_window_step.lua (13)
+
+- exportwindow step: ExportWindow is at minor 3, with STEP_ROWS and the Preparing words
+- exportwindow step: an export over STEP_ROWS rows is built a step a frame, then shown
+- exportwindow step: an export at or under STEP_ROWS is written in the click's frame
+- exportwindow step: the button starts the stepped build, and a second click cancels it
+- exportwindow step: closing the modal cancels the build
+- exportwindow step: the host's latch going down cancels the build, and a stand-up shows nothing
+- exportwindow step: text that lands after the modal was hidden is not shown
+- exportwindow step: a new format or dataset pick cancels the build
+- exportwindow step: a dataset's prepare provider is stepped first, then the serializer
+- exportwindow step: Export(key, format) stays synchronous over a large dataset
+- exportwindow step: without the Stepper a large export is written at once
+- exportwindow step: descriptor.stepRows moves the threshold, and the stepper runs in combat
+- exportwindow step: a raising column ends the build and restores the button
+
 ### test_widgets_reorder.lua (7)
 
 - reorder: a host OnUpdate on a row frame survives a drag start and end
@@ -3727,7 +3916,7 @@ Total.
 - reorder: ReorderList lives in WidgetsReorder.lua at minor 1, paired on the live shell
 - reorder: a payload without WidgetsReorder.lua loads whole, with no ReorderList
 
-### test_widgets_skin.lua (29)
+### test_widgets_skin.lua (30)
 
 - skin owner: Core.ApplySkin and MakeCloseButton without a registered owner are minor 12's
 - skin owner: Core.ApplySkin paints a registered owner's window from its skin and repaints it
@@ -3750,6 +3939,7 @@ Total.
 - skin owner: ReorderList without a registered owner is minor 1's, ghost included
 - skin owner: an owned ReorderList draws boxes, handle, line and ghost from the skin
 - skin owner: Ka0s Default draws the reorder list exactly as minor 1 did
+- skin owner: an owned ReorderPool paints its boxes and handles from the skin, again on Refresh
 - skin owner: a ReorderList is minor 1's while its owner ignores the settings panel
 - skin owner: a ReorderList with panel = false keeps the skin while the panel is ignored
 - skin owner: a ReorderList's handle tooltip takes gtip.value only while the list is skinned
@@ -4034,7 +4224,7 @@ Total.
 - serialize: the instance's stringifier renders the values, the library's renders them bare
 - serialize: composes with a report's out
 
-### test_debuglog_report_step.lua (15)
+### test_debuglog_report_step.lua (21)
 
 - report step: the sync and step line counts, and the fill's members
 - report step: without stepReports a long report writes in the caller's frame
@@ -4048,7 +4238,13 @@ Total.
 - report step: CancelReport (the stand-down) stops the fill and says so in one line
 - report step: Clear drops the fill silently
 - report step: Copy writes the rest first, so it carries the whole report
-- report step: the diagnostics report lands after a report that is filling
+- report step: the diagnostics report queues behind a report that is filling
+- report step: without stepReports the diagnostics report flushes a filling one first, as before
+- report step: a long diagnostics report writes its first line now and the rest over several frames
+- report step: without stepReports a long diagnostics report writes in the verb's frame
+- report step: a short diagnostics report writes in the verb's frame even when opted in
+- report step: a diagnostics run that turns logging on writes the enable line before the report
+- report step: Copy during a diagnostics fill carries the whole report
 - report step: with no timer to step on, a long report writes in the caller's frame
 - report step: a refused report (no body) still writes nothing and queues nothing
 
@@ -5003,6 +5199,40 @@ Total.
 - keep: a body that drew a secondary strip is not kept
 - keep: minors
 
+### test_options_tabbed_switch.lua (15)
+
+- switch: a profile switch keeps the bodies, the one on screen re-shown with new values
+- switch: a hidden page flagged inside a switch draws as one on its next show
+- switch: a hidden page flagged outside a switch too draws hard, letting its bodies go
+- switch: a structural refresh outside a switch still lets every kept body go
+- switch: a unit switch keeps each unit's body, and switching back re-shows it
+- switch: opts.keepKey keys a body by the host's subject
+- switch: a page keeps at most KEPT_MAX bodies, the least recently left released first
+- switch: a nav rail click is a view switch, so a section clicked back is re-shown
+- switch: O.SelectTab keeps the tab it leaves
+- switch: a body whose rows changed is built anew, the stale one released
+- switch: a probe that answers otherwise rebuilds; the id list takes one of its own
+- switch: after a skin change a kept body is painted again, unless it read the skin itself
+- switch: a real skin change re-renders as a switch, kept rows painted in the new skin
+- switch: O.ViewSwitch(nil, fn) holds for every page and clears, a raise included
+- switch: minors
+
+### test_options_tabbed_step.lua (13)
+
+- step: with no viewport height the tab is drawn whole, as at minor 4
+- step: a first visit draws above the fold in its frame and steps the rest, in order
+- step: the stepper draws the rest a frame at a time on its own
+- step: a page drawn in steps is the page drawn whole, line for line
+- step: opts.step = false draws a first visit whole
+- step: a host tab draws itself whole
+- step: a player who scrolls before the rows land has the rows under the view drawn first
+- step: a structural refresh draws down to the scroll it carries before it steps
+- step: a clear stops the first visit; no row lands on the page after it
+- step: a tab switch while stepping keeps nothing half drawn; a finished body is kept
+- step: rows a step draws go above what the host put on the scroll after the render
+- step: a body moved off the scroll by its host stops the steps
+- step: minors
+
 ### test_options_clients.lua (9)
 
 - options clients: a page declared retail registers no builder on Forever, and does on Retail
@@ -5059,7 +5289,7 @@ Total.
 
 ### test_options_sidetabs.lua (12)
 
-- side tabs: OptionsNav is at minor 7 and every instance carries SideTabs
+- side tabs: OptionsNav is at minor 7 or later and every instance carries SideTabs
 - side tabs: the group lands where the page has got to, a rail entry per tab, the body drawn by render
 - side tabs: a value no drawn entry has selects the first, and clients gates an entry
 - side tabs: section headings inside the body start fresh, and the page's trackers come back
@@ -5675,6 +5905,24 @@ Total.
 - header: the skin picker's title and close are on its band
 - header: a window with no skin owner keeps its own anchors
 
+### test_header_title_bound.lua (8)
+
+- title bound: a CENTER title that fits stays centered between symmetric bounds, one line
+- title bound: a CENTER title too long to center slides LEFT and stops before the marks
+- title bound: LEFT and RIGHT titles take a second anchor at the far side
+- title bound: a resize lays the title again, and a skin switch's replay keeps the bound
+- title bound: with a tail the title is one point sized to its text, the tail kept clear
+- title bound: before the bar has a width the title keeps its one point; an unknown title is nil
+- title bound: S.TitleBar's opts.place bounds its title by the reserve on both sides
+- title bound: a folded window's mode word follows the title text, clear of the marks
+
+### test_skin_font_role.lua (4)
+
+- skin font role: S.Font(fs, "title") draws the title role's face and size, and keeps the color
+- skin font role: a color after the role is painted, and an unknown role draws the body
+- skin font role: a skin switch replays the role, and the color stays the host's
+- skin font role: Font is still in the facade's vocabulary, and a nil string draws nothing
+
 ### test_options_header_layout.lua (10)
 
 - header layout: without layout the builder gets two arguments and no group is made
@@ -5764,7 +6012,7 @@ Total.
 
 ### test_options_icon_chooser.lua (22)
 
-- icon chooser: the Options major gains OptionsIconChooser (minor 2) and O.IconChooser
+- icon chooser: the Options major gains OptionsIconChooser (minor 3) and O.IconChooser
 - icon chooser: the label over one row of preview, gap, Choose icon..., clear and swatch
 - icon chooser: no pick draws the default, and there is nothing to clear
 - icon chooser: a glyph is drawn whole and its swatch is live in its color
@@ -6088,19 +6336,21 @@ Total.
 - chrome skin: an owner-less popup and an ignored panel draw the client's suggestion rows
 - chrome skin: list.hoverArt is the client's art in Ka0s Default and WoW Default, the accent elsewhere
 
-### test_icon_rule.lua (12)
+### test_icon_rule.lua (14)
 
 - icon rule: the minors move with the icon rule
-- icon rule: an id list entry's icon is cropped 0.07 a side through SetImage's own texcoords
+- icon rule: an id list entry's icon is cropped 0.08 a side through SetImage's own texcoords
 - icon rule: an owned id list entry's icon is edged 1 px in icon.outline, over the image
 - icon rule: a released id list label hands its edge back, so a pooled label shows none
 - icon rule: an owner-less id list entry is cropped and draws no edge
-- icon rule: an id suggestion row's icon is cropped 0.07 a side, owned or not
+- icon rule: an id suggestion row's icon is cropped 0.08 a side, owned or not
 - icon rule: an owned id suggestion row's icon is edged in icon.outline, an owner-less one is not
-- icon rule: an autocomplete row's icon is cropped 0.07 a side, owned or not
+- icon rule: an autocomplete row's icon is cropped 0.08 a side, owned or not
 - icon rule: an owned autocomplete row's icon is edged in icon.outline, live, and hidden with its icon
 - icon rule: an autocomplete row reused for an item with no icon keeps no visible edge
-- icon rule: W.IconText is inline markup cropped 5..59 of 64, at a size or the line's height
+- icon rule: W.IconText is inline markup cropped exactly 8..92 of 100, at a size or the line's height
+- icon rule: W.IconText takes an inset z, on the 100 grid, kept off the middle
+- icon rule: every private crop in the payload reads ICON_CROP, never a literal
 - icon rule: the inline crop is what MarkText's full-art markup is not
 
 ### test_options_compose_skin.lua (26)
@@ -7234,7 +7484,7 @@ Total.
 - layer mock: UIParent carries the recorder too
 - layer mock: restore() puts CreateFrame back, and later frames are plain
 
-### test_mock_paint.lua (16)
+### test_mock_paint.lua (19)
 
 - paint mock: CreateTexture and CreateFontString answer distinct regions the frame owns
 - paint mock: texture paint calls are recorded and answered back
@@ -7252,6 +7502,9 @@ Total.
 - paint mock: composes with the layer recorder in either order
 - paint mock: a StatusBar records its fill texture and color, and answers them back
 - paint mock: only a StatusBar answers the StatusBar family
+- paint mock: CreateMaskTexture answers a MaskTexture region the frame owns (revision 79)
+- paint mock: a texture adds and removes mask textures, and the survey names them (revision 79)
+- paint mock: restore() puts back CreateMaskTexture on a frame decorated in place (revision 79)
 
 ### test_mock_screen.lua (4)
 
@@ -7366,7 +7619,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 78
+- the kit is revision 81
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -7471,7 +7724,7 @@ Total.
 - runner complexity: a raise no single file reproduces is a whole-tree crash
 - runner complexity: the real 1.24.0 for-header crash is crashed, not blind
 
-### test_kit_vendor_sync.lua (45)
+### test_kit_vendor_sync.lua (59)
 
 - parseIconLine: the three forms
 - parseIconLine: `all` without a parenthesized reason is refused
@@ -7518,6 +7771,20 @@ Total.
 - prune-icons: no sounds line removes every pack in the same run, and the gate passes
 - prune-icons: a sounds list keeps its packs whole; all keeps everything
 - prune-icons: an unknown pack is refused and nothing is removed from either folder
+- parseForeverLine: yes and no, with a period; everything else refused, naming why
+- foreverDeclaration: no line is no; under sounds, or under icons with no sounds line
+- foreverDeclaration: misplaced, doubled, malformed and prose mentions
+- xmlScripts and foreverFiles: listed .lua in order, comments skipped, the aggregate included
+- tocForeverProblems: yes lists it once directly after LibKa0s.xml; no never lists it
+- vendor sync: no `LibKa0s forever:` line is no, so the copied Forever files fail until pruned
+- vendor sync: under no, a TOC that lists LibKa0sForever.xml fails
+- vendor sync: under yes the files ship whole and the TOC lists the aggregate after LibKa0s.xml
+- vendor sync: a tag without LibKa0sForever.xml ignores the line, as every tag before v1.138.0
+- vendor sync: a malformed Forever line fails, at a tag that carries the aggregate
+- vendor sync: with icons and sounds whole, the Forever carve still holds
+- prune-icons: no Forever line removes the aggregate and its files, and the gate passes
+- prune-icons: yes keeps the Forever files; a TOC at odds with the line is a NOTE
+- prune-icons: a malformed Forever line is refused and nothing is removed anywhere
 
 ### test_kit_skin_values.lua (39)
 
@@ -7770,6 +8037,7 @@ Total.
 | test_core_follow_color.lua | 9 |
 | test_core_pixel_size.lua | 4 |
 | test_core_pixel_watch.lua | 10 |
+| test_core_icon.lua | 9 |
 | test_core_resize.lua | 26 |
 | test_core_resize_lock.lua | 14 |
 | test_tooltip.lua | 32 |
@@ -7779,6 +8047,7 @@ Total.
 | test_tooltip_follow.lua | 20 |
 | test_tooltip_block.lua | 28 |
 | test_tooltip_block_paint.lua | 22 |
+| test_tooltip_block_roles.lua | 22 |
 | test_env.lua | 9 |
 | test_compat.lua | 64 |
 | test_compat_containers.lua | 30 |
@@ -7794,15 +8063,17 @@ Total.
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
 | test_foreverdb.lua | 35 |
-| test_foreverdb_lookups.lua | 34 |
-| test_foreverdb_spots.lua | 21 |
+| test_foreverdb_lookups.lua | 42 |
+| test_foreverdb_spots.lua | 22 |
 | test_foreverdb_creatures.lua | 28 |
-| test_foreverdb_creatures_step.lua | 13 |
+| test_foreverdb_creatures_step.lua | 19 |
 | test_foreverdb_search_topk.lua | 6 |
 | test_foreverdb_npc_rows.lua | 14 |
-| test_foreverdb_load.lua | 24 |
+| test_foreverdb_load.lua | 34 |
 | test_fdb_large_fixture.lua | 7 |
-| test_recipes.lua | 11 |
+| test_recipes.lua | 12 |
+| test_recipes_step.lua | 13 |
+| test_forever_aggregate.lua | 5 |
 | test_verdict.lua | 8 |
 | test_verdict_classdata.lua | 18 |
 | test_verdict_tokens.lua | 19 |
@@ -7825,7 +8096,7 @@ Total.
 | test_feed.lua | 29 |
 | test_feed_model.lua | 37 |
 | test_feed_style.lua | 49 |
-| test_feed_style_43.lua | 14 |
+| test_feed_style_43.lua | 15 |
 | test_feed_glow.lua | 4 |
 | test_feed_alloc.lua | 3 |
 | test_feed_motion.lua | 17 |
@@ -7848,6 +8119,7 @@ Total.
 | test_waypoint_arrow_position.lua | 11 |
 | test_waypoint_arrow_menu.lua | 14 |
 | test_waypoint_arrow_sample_strip.lua | 9 |
+| test_waypoint_arrow_provider.lua | 25 |
 | test_charts.lua | 15 |
 | test_charts_draw.lua | 15 |
 | test_charts_host.lua | 15 |
@@ -7877,7 +8149,7 @@ Total.
 | test_skin_primary_disabled.lua | 19 |
 | test_skin_paint.lua | 46 |
 | test_skin_paint_controls.lua | 35 |
-| test_skin_eui.lua | 32 |
+| test_skin_eui.lua | 33 |
 | test_skin_ace.lua | 28 |
 | test_skin_ace_tree.lua | 14 |
 | test_widgets.lua | 58 |
@@ -7901,6 +8173,8 @@ Total.
 | test_widgets_searchbox_debounce.lua | 12 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
+| test_widgets_virtual_band.lua | 16 |
+| test_widgets_reorder_pool.lua | 18 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_footer.lua | 32 |
@@ -7911,14 +8185,16 @@ Total.
 | test_header_buttons.lua | 27 |
 | test_header_buttons_state.lua | 19 |
 | test_header_minimize.lua | 14 |
-| test_header_fold_marker.lua | 11 |
+| test_header_fold_marker.lua | 12 |
 | test_widgets_fade.lua | 17 |
 | test_fade_windows.lua | 9 |
 | test_widgets_framepick.lua | 15 |
 | test_export.lua | 24 |
+| test_export_job.lua | 12 |
 | test_export_window.lua | 14 |
+| test_export_window_step.lua | 13 |
 | test_widgets_reorder.lua | 7 |
-| test_widgets_skin.lua | 29 |
+| test_widgets_skin.lua | 30 |
 | test_widgets_skin_scope.lua | 20 |
 | test_widgets_pixel_edges.lua | 15 |
 | test_debuglog.lua | 73 |
@@ -7930,7 +8206,7 @@ Total.
 | test_debuglog_descriptor.lua | 7 |
 | test_debuglog_plain.lua | 10 |
 | test_debuglog_report.lua | 31 |
-| test_debuglog_report_step.lua | 15 |
+| test_debuglog_report_step.lua | 21 |
 | test_debuglog_footer.lua | 7 |
 | test_debuglog_fold.lua | 12 |
 | test_debuglog_timing.lua | 11 |
@@ -7966,6 +8242,8 @@ Total.
 | test_options_tabs_muted.lua | 5 |
 | test_options_tabbed.lua | 20 |
 | test_options_tabbed_keep.lua | 13 |
+| test_options_tabbed_switch.lua | 15 |
+| test_options_tabbed_step.lua | 13 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
 | test_options_banner_acts.lua | 11 |
@@ -8000,6 +8278,8 @@ Total.
 | test_title_shape.lua | 10 |
 | test_shell_band.lua | 8 |
 | test_header_band.lua | 11 |
+| test_header_title_bound.lua | 8 |
+| test_skin_font_role.lua | 4 |
 | test_options_header_layout.lua | 10 |
 | test_options_switched.lua | 25 |
 | test_options_media.lua | 43 |
@@ -8019,7 +8299,7 @@ Total.
 | test_options_tooltip_skin.lua | 9 |
 | test_options_tooltip_fn.lua | 11 |
 | test_options_chrome_skin.lua | 15 |
-| test_icon_rule.lua | 12 |
+| test_icon_rule.lua | 14 |
 | test_options_compose_skin.lua | 26 |
 | test_options_compose_flags.lua | 6 |
 | test_options_compose_follow.lua | 13 |
@@ -8068,7 +8348,7 @@ Total.
 | test_mock_lines.lua | 5 |
 | test_mock_bindings.lua | 17 |
 | test_mock_layers.lua | 7 |
-| test_mock_paint.lua | 16 |
+| test_mock_paint.lua | 19 |
 | test_mock_screen.lua | 4 |
 | test_mock_foreverdb.lua | 9 |
 | test_surface_parity.lua | 7 |
@@ -8082,7 +8362,7 @@ Total.
 | test_kit_eol.lua | 26 |
 | test_kit_prose.lua | 20 |
 | test_kit_runner.lua | 26 |
-| test_kit_vendor_sync.lua | 45 |
+| test_kit_vendor_sync.lua | 59 |
 | test_kit_skin_values.lua | 39 |
 | test_kit_skin_switch.lua | 55 |
 | test_kit_client_globals.lua | 16 |
@@ -8098,4 +8378,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6752** |
+| **Total** | **6980** |

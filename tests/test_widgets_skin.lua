@@ -20,7 +20,7 @@ local F = dofile("tests/fixture_skin_paint.lua")
 
 local OWNER, OTHER = "LootHistory", "BankLedger"
 local WFILES = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete",
-                 "WidgetsCopyWindow", "WidgetsHeader", "WidgetsSearchBox" }
+                 "WidgetsCopyWindow", "WidgetsHeader", "WidgetsSearchBox", "WidgetsReorderPool" }
 
 local function survey(m, obj) return m.__paint(obj) end
 
@@ -397,6 +397,28 @@ test("skin owner: Ka0s Default draws the reorder list exactly as minor 1 did", f
   assertEqual(F.rgba(list.color), "1,0.820,0,0.900")
   local g = drag(W, h)
   assertEqual(rgba(survey(m, g.bg).color), "0.120,0.120,0.120,0.950")
+end)
+
+-- WidgetsReorderPool minor 1 (IR-LK-161, LibKa0s#161): the pooled list wears the same skin through
+-- the same engine, and reads it again on every Refresh, so a settings page's repaint after a skin
+-- switch reaches rows it made before the switch.
+test("skin owner: an owned ReorderPool paints its boxes and handles from the skin, again on Refresh", function()
+  local m, Skin, W = env()
+  F.owner(Skin, OWNER, "obsidian")
+  local parent = m.CreateFrame("Frame", nil, m.UIParent)
+  local rl = W.ReorderPool(parent, { owner = OWNER, count = 2,
+    bind = function(_, i) if i == 2 then return { dimmed = true } end end })
+  assertEqual(rgba(survey(m, rl.frames[1].box.fill).color), tok(Skin, "obsidian", "list.box"))
+  assertEqual(rgba(survey(m, rl.frames[2].box.fill).color), tok(Skin, "obsidian", "list.boxDim"))
+  local rest = Skin:ResolveSkin("obsidian")["handle.rest"]
+  assertEqual(rgba(survey(m, rl.frames[1].handle.art).vertex), F.rgba({ rest[1], rest[2], rest[3] }))
+  assertEqual(F.rgba(rl.color), tok(Skin, "obsidian", "list.dropLine"))
+  Skin:SetChoice(OWNER, "ka0s", "azeroth")
+  rl:Refresh()
+  assertEqual(rgba(survey(m, rl.frames[1].box.fill).color), tok(Skin, "azeroth", "list.box"), "repainted")
+  Skin:SetChoice(OWNER, "ka0s", "ka0s")
+  rl:Refresh()
+  assertEqual(rgba(survey(m, rl.frames[1].box.fill).color), "1,1,1,0.060", "Ka0s Default is ROW_BOX's")
 end)
 
 -- WidgetsReorder minor 3 (LK-05, ruling R-5, decision D-02): a reorder list is on a settings page,

@@ -11,7 +11,7 @@ local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 local FDB = dofile("tests/_kit/mock_foreverdb.lua")
 local Large = dofile("tests/fixture_fdb_large.lua")
 
-local INDEXES = { "drops", "skins", "vendors", "quests", "npcNames", "questTitles" }
+local INDEXES = { "drops", "skins", "vendors", "quests", "npcNames", "questTitles", "itemNames" }
 
 --- `fn()` with the large fixture at `scale` installed and loaded, no clock; everything put back after.
 local function with(scale, fn)
@@ -44,7 +44,7 @@ test("fdb large fixture: the same scale generates the same tables", function()
     end
     return n .. ":" .. sum
   end
-  for _, name in ipairs({ "drop", "skin", "vend", "qg", "qe", "npc", "quest" }) do
+  for _, name in ipairs({ "drop", "skin", "vend", "qg", "qe", "npc", "quest", "item" }) do
     assertEqual(sig(a[name]), sig(b[name]), name)
   end
 end)

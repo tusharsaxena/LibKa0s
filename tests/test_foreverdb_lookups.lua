@@ -1,7 +1,8 @@
 -- tests/test_foreverdb_lookups.lua -- LibKa0s-ForeverDB-1.0 minor 2, the lookups Drop Watcher's
 -- Item Search makes: SearchItems, QuestsForItem, RewardFrom, StartsQuest and SkinnedFrom; and minor
 -- 5's Full-aware ItemSources, SkinnedFrom and VendorPrice with vendor stock (TradeCraft), its limit
--- read from `vlim` and its purchase stack exposed from minor 8 (LibKa0s#146).
+-- read from `vlim` and its purchase stack exposed from minor 8 (LibKa0s#146); and minor 10's
+-- ItemSources kinds and ItemSourceCounts (LibKa0s#157).
 --
 -- The same conventions as tests/test_foreverdb.lua: every case installs the kit's fake
 -- (tests/_kit/mock_foreverdb.lua, kit revision 69, whose ore and Full rows the minor 5 cases read) with the client it means, so a case reads the
@@ -639,5 +640,205 @@ test("foreverdb lookups: ItemVendors answers a fresh table each call", function(
     local c = fdbLib.ItemVendors(I.blade)
     assertEqual(c.vendors[1], I.vendor, "an edit reaches nothing"); assertEqual(c.vendorInfo[1].price, 1400)
     assertEqual(#fdbLib.ItemSources(I.blade).vendors, 2, "ItemSources unchanged")
+  end)
+end)
+
+-- -- ItemSources' kinds and ItemSourceCounts (minor 10, LibKa0s#157) ------------------------------
+--
+-- Item Search builds an item's tabs one at a time: the open tab's rows through ItemSources(id,
+-- { kinds = {...} }), which builds only the kinds asked, and every other tab's label count through
+-- ItemSourceCounts(id), which counts each kind's usable entries and builds no row and sorts nothing.
+
+local KINDS = { "creatures", "objects", "items", "vendors", "vendorInfo" }
+
+--- One kind of an answer as a string: ids and chances, or a vendorInfo entry's fields.
+local function kindText(t, kind)
+  local rows = t[kind]
+  if rows == nil then return "absent" end
+  local out = {}
+  for _, r in ipairs(rows) do
+    if type(r) ~= "table" then
+      out[#out + 1] = tostring(r)
+    else
+      out[#out + 1] = table.concat({ tostring(r.id), tostring(r.chance), tostring(r.limited),
+        tostring(r.stock), tostring(r.restock), tostring(r.stack), tostring(r.price) }, "/")
+    end
+  end
+  return "[" .. table.concat(out, ";") .. "]"
+end
+
+local SOURCE_ITEMS = { I.blade, I.ore, I.fang, I.tonic, I.relic, I.pebble, I.leather }
+
+--- Each item's whole answer and its answer for each single kind and a pair, compared field by field.
+local function assertKindsMatch(label)
+  for _, item in ipairs(SOURCE_ITEMS) do
+    local whole = fdbLib.ItemSources(item)
+    for _, asked in ipairs({ { "creatures" }, { "objects" }, { "items" }, { "vendors" }, { "vendorInfo" },
+        { "creatures", "vendorInfo" }, { "objects", "items", "vendors" } }) do
+      local want = {}
+      for _, k in ipairs(asked) do want[k] = true end
+      local part = fdbLib.ItemSources(item, { kinds = asked })
+      local tag = label .. " " .. item .. " " .. table.concat(asked, "+")
+      local anyRow = false
+      for _, k in ipairs(asked) do anyRow = anyRow or (whole and #whole[k] > 0) or false end
+      if not whole or not (anyRow or whole.worldMinLevel) then
+        assertNil(part, tag .. ": nothing of the asked kinds is nil")
+      else
+        for _, k in ipairs(KINDS) do
+          assertEqual(kindText(part, k), want[k] and kindText(whole, k) or "absent", tag .. ": " .. k)
+        end
+        assertEqual(part.worldMinLevel, whole.worldMinLevel, tag .. ": worldMinLevel")
+      end
+    end
+  end
+end
+
+test("foreverdb lookups: ItemSources builds only the asked kinds, each as the whole answer's", function()
+  with({ full = "present" }, function() assertKindsMatch("base") end)
+  withFull({}, function() assertKindsMatch("full") end)
+end)
+
+test("foreverdb lookups: ItemSources with no kinds is the whole answer, unchanged", function()
+  withFull({}, function()
+    for _, item in ipairs({ I.blade, I.ore }) do
+      local whole = fdbLib.ItemSources(item)
+      for _, opts in ipairs({ {}, { kinds = "creatures" }, { kinds = 7 }, "x", 5, true }) do
+        local got = fdbLib.ItemSources(item, opts)
+        for _, k in ipairs(KINDS) do assertEqual(kindText(got, k), kindText(whole, k), tostring(opts) .. " " .. k) end
+        assertEqual(got.origin, whole.origin); assertEqual(got.worldMinLevel, whole.worldMinLevel)
+      end
+    end
+  end)
+end)
+
+test("foreverdb lookups: ItemSources' kinds take a set, skip unknown names, and an empty list builds none", function()
+  with({}, function()
+    local set = fdbLib.ItemSources(I.blade, { kinds = { vendors = true, objects = true, items = false } })
+    assertEqual(kindText(set, "vendors"), "[" .. I.vendor .. ";" .. I.trainer .. "]")
+    assertEqual(kindText(set, "objects"), "[" .. I.crate .. "/1/nil/nil/nil/nil/nil]")
+    assertEqual(kindText(set, "items"), "absent", "a false entry is not asked")
+    local odd = fdbLib.ItemSources(I.blade, { kinds = { "creatures", "drops", 3, "creatures" } })
+    assertEqual(#odd.creatures, 2, "an unknown name and a repeat change nothing")
+    for _, k in ipairs({ "objects", "items", "vendors", "vendorInfo" }) do assertNil(odd[k], k) end
+    local none = fdbLib.ItemSources(I.blade, { kinds = {} })
+    for _, k in ipairs(KINDS) do assertNil(none[k], "empty: " .. k) end
+    assertEqual(none.worldMinLevel, 8, "the world drop is always read")
+    assertEqual(none.origin, "base")
+    assertNil(fdbLib.ItemSources(I.fang, { kinds = {} }), "no kind asked and no world drop")
+    assertNil(fdbLib.ItemSources(I.fang, { kinds = { "vendors", "objects" } }), "none of the asked kinds")
+  end)
+end)
+
+test("foreverdb lookups: ItemSources' origin reads the asked kinds alone", function()
+  withFull({}, function()
+    assertEqual(fdbLib.ItemSources(I.ore, { kinds = { "vendors" } }).origin, "full", "Full's vend row")
+    assertEqual(fdbLib.ItemSources(I.ore, { kinds = { "creatures" } }).origin, "full", "Full's drop row")
+    local items = fdbLib.ItemSources(I.ore, { kinds = { "items", "creatures" } })
+    assertEqual(items.origin, "full")
+    assertEqual(fdbLib.ItemSources(I.blade, { kinds = { "creatures" } }).origin, "base", "Full has no blade row")
+  end)
+end)
+
+--- `D` with the tables `names` taken out and every read of those names counted in `reads`.
+local function hidden(D, names, reads)
+  local kept = {}
+  for _, name in ipairs(names) do kept[name], D[name] = D[name], nil end
+  return setmetatable(D, { __index = function(_, k)
+    if kept[k] ~= nil then reads[k] = (reads[k] or 0) + 1 end
+    return nil
+  end })
+end
+
+test("foreverdb lookups: ItemSources reads only the tables its asked kinds need", function()
+  local ALL = { "drop", "odrop", "idrop", "vend", "vendx", "vp", "vlim" }
+  local cases = {
+    { kinds = { "creatures" }, reads = "drop" },
+    { kinds = { "objects" }, reads = "odrop" },
+    { kinds = { "items" }, reads = "idrop" },
+    { kinds = { "vendors" }, reads = "vend" },
+  }
+  for _, c in ipairs(cases) do
+    local reads, fullReads = {}, {}
+    local D, F = hidden(FDB.fixture(), ALL, reads), hidden(FDB.fullFixture(), ALL, fullReads)
+    withFull({ data = D, fullData = F }, function()
+      fdbLib.ItemSources(I.blade, { kinds = c.kinds })
+      fdbLib.ItemSources(I.ore, { kinds = c.kinds })
+      for _, name in ipairs(ALL) do
+        if name ~= c.reads then
+          assertNil(reads[name], c.kinds[1] .. " reads no base " .. name)
+          assertNil(fullReads[name], c.kinds[1] .. " reads no Full " .. name)
+        end
+      end
+      assertTrue((reads[c.reads] or 0) > 0, c.kinds[1] .. " reads " .. c.reads)
+    end)
+  end
+  local reads = {}
+  with({ data = hidden(FDB.fixture(), { "drop", "odrop", "idrop" }, reads) }, function()
+    local s = fdbLib.ItemSources(I.blade, { kinds = { "vendorInfo" } })
+    assertEqual(#s.vendorInfo, 2, "vendorInfo alone"); assertNil(s.vendors, "vendors not asked")
+    assertEqual(s.vendorInfo[1].stock, 2, "the vlim entry read")
+    assertNil(next(reads), "vendorInfo reads no drop, odrop or idrop")
+  end)
+end)
+
+--- Each kind's count against the whole answer's array length, for every fixture item.
+local function assertCountsMatch(label)
+  for _, item in ipairs(SOURCE_ITEMS) do
+    local whole, n = fdbLib.ItemSources(item), fdbLib.ItemSourceCounts(item)
+    if not whole then
+      assertNil(n, label .. " " .. item .. ": nil exactly when ItemSources is")
+    else
+      for _, k in ipairs(KINDS) do assertEqual(n[k], #whole[k], label .. " " .. item .. ": " .. k) end
+      assertEqual(n.worldMinLevel, whole.worldMinLevel, label .. " " .. item .. ": worldMinLevel")
+      assertEqual(n.origin, whole.origin, label .. " " .. item .. ": origin")
+    end
+  end
+end
+
+test("foreverdb lookups: ItemSourceCounts counts each kind as ItemSources builds it", function()
+  with({ full = "present" }, function() assertCountsMatch("base") end)
+  withFull({}, function() assertCountsMatch("full") end)
+  local D = FDB.fixture()
+  D.drop[I.blade] = { I.gnoll, "high", "x", 100, I.kobold, 0, 0, 5, I.vendor }   -- bad ids, an odd tail
+  D.vend[I.blade] = { I.vendor, "x", {}, I.trainer }
+  with({ data = D }, function()
+    assertCountsMatch("reshaped")
+    local n = fdbLib.ItemSourceCounts(I.blade)
+    assertEqual(n.creatures, 2, "the pairs with a bad id and the odd tail are not counted")
+    assertEqual(n.vendors, 2); assertEqual(n.vendorInfo, 2)
+  end)
+end)
+
+test("foreverdb lookups: ItemSourceCounts is nil with no source, a bad id or no database", function()
+  with({}, function()
+    assertNil(fdbLib.ItemSourceCounts(I.pebble), "no source at all")
+    for _, bad in ipairs({ "990101", -1, 0, {}, true }) do assertNil(fdbLib.ItemSourceCounts(bad)) end
+    assertNil(fdbLib.ItemSourceCounts(nil))
+  end)
+  for _, opts in ipairs({
+    { preset = "missing" }, { preset = "loadfails" }, { preset = "reshaped" },
+    { preset = "present", client = "retail" },
+    { preset = "reshaped", full = "present", fullLoaded = true },
+  }) do
+    with(opts, function() assertNil(fdbLib.ItemSourceCounts(I.blade), tostring(opts.preset)) end)
+  end
+end)
+
+test("foreverdb lookups: ItemSourceCounts builds no row, sorts nothing and reads no vendor entry", function()
+  local reads = {}
+  local D = hidden(FDB.fixture(), { "vendx", "vp", "vlim" }, reads)
+  withFull({ data = D }, function()
+    local sort, sorts = table.sort, 0
+    table.sort = function(...) sorts = sorts + 1; return sort(...) end   -- luacheck: ignore 122
+    local ok, err = pcall(function()
+      for _, item in ipairs(SOURCE_ITEMS) do
+        local n = fdbLib.ItemSourceCounts(item)
+        for k, v in pairs(n or {}) do assertTrue(type(v) ~= "table", "no row table: " .. k) end
+      end
+    end)
+    table.sort = sort   -- luacheck: ignore 122
+    if not ok then error(err, 0) end
+    assertEqual(sorts, 0, "no sort")
+    assertNil(next(reads), "no vendx, vp or vlim read")
   end)
 end)

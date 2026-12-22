@@ -1,5 +1,5 @@
 -- tests/test_mock_paint.lua — the kit's opt-in paint recorder (revision 43, testkit/mock_paint.lua;
--- the StatusBar family since revision 44).
+-- the StatusBar family since revision 44, mask textures since revision 79).
 --
 -- Through revision 42 every paint call answered from the base's metatable: CreateTexture and
 -- CreateFontString handed back THE FRAME, and SetColorTexture, SetVertexColor, SetTextColor, SetFont,
@@ -259,4 +259,60 @@ test("paint mock: only a StatusBar answers the StatusBar family", function()
   assertNil(rawget(f, "SetStatusBarTexture"), "a plain frame is the base's for these")
   assertNil(rawget(f, "GetObjectType"))
   assertNil(M.__paint(f).statusBarColor)
+end)
+
+-- Revision 79 (LibKa0s#143 item 3): mask textures. Quick Comms' dial slice cuts its bead with a mask
+-- (`frame:CreateMaskTexture`, then `texture:AddMaskTexture(mask)`) and crashed on a recorded frame.
+
+test("paint mock: CreateMaskTexture answers a MaskTexture region the frame owns (revision 79)", function()
+  -- red under: revision 78, where a recorded frame had no CreateMaskTexture
+  local M = buildMocks(); install(M)
+  local f = M.CreateFrame("Frame")
+  local mask = f:CreateMaskTexture(nil, "BACKGROUND")
+  assertTrue(mask ~= f, "a region, not the frame")
+  assertTrue(mask:GetParent() == f)
+  assertEqual(mask:GetObjectType(), "MaskTexture")
+  assertTrue(mask:IsObjectType("MaskTexture")); assertFalse(mask:IsObjectType("Texture"))
+  assertEqual(mask:GetDrawLayer(), "BACKGROUND")
+  mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+  mask:SetAllPoints(f); mask:Hide()
+  assertEqual(mask:GetTexture(), "Interface\\CharacterFrame\\TempPortraitAlphaMask")
+  assertFalse(mask:IsShown())
+  assertEqual(M.__paint(mask).kind, "MaskTexture")
+  local regions = { f:GetRegions() }
+  assertTrue(regions[1] == mask, "GetRegions answers it, as the client does")
+  assertErrorMatches(function() mask:AddMaskTexture(mask) end, "AddMaskTexture")
+end)
+
+test("paint mock: a texture adds and removes mask textures, and the survey names them (revision 79)", function()
+  -- red under: revision 78, where a recorded Texture raised on AddMaskTexture
+  local M = buildMocks(); install(M)
+  local f = M.CreateFrame("Frame")
+  local tex, m1, m2 = f:CreateTexture(), f:CreateMaskTexture(), f:CreateMaskTexture()
+  assertEqual(tex:GetNumMaskTextures(), 0)
+  tex:AddMaskTexture(m1); tex:AddMaskTexture(m2); tex:AddMaskTexture(m1)
+  assertEqual(tex:GetNumMaskTextures(), 2, "a mask added twice is held once")
+  assertTrue(tex:GetMaskTexture(1) == m1 and tex:GetMaskTexture(2) == m2, "in the order added")
+  local s = M.__paint(tex)
+  assertEqual(#s.masks, 2); assertTrue(s.masks[1] == m1)
+  s.masks[1] = nil
+  assertTrue(tex:GetMaskTexture(1) == m1, "the survey's list is a copy")
+  tex:RemoveMaskTexture(m1)
+  assertEqual(tex:GetNumMaskTextures(), 1); assertTrue(tex:GetMaskTexture(1) == m2)
+  tex:RemoveMaskTexture(m1)
+  assertEqual(tex:GetNumMaskTextures(), 1, "removing a mask it does not hold changes nothing")
+  assertNil(M.__paint(f:CreateTexture()).masks, "an unmasked texture surveys no masks")
+  assertErrorMatches(function() tex:AddMaskTexture(f:CreateTexture()) end, "MaskTexture")
+  assertErrorMatches(function() f:CreateFontString():AddMaskTexture(m2) end, "AddMaskTexture")
+end)
+
+test("paint mock: restore() puts back CreateMaskTexture on a frame decorated in place (revision 79)", function()
+  local M = buildMocks()
+  local plain = M.__stubFrame()
+  local before = rawget(plain, "CreateMaskTexture")
+  local restore = install(M)
+  M.__paintFrame(plain)
+  assertEqual(plain:CreateMaskTexture():GetObjectType(), "MaskTexture")
+  restore()
+  assertTrue(rawget(plain, "CreateMaskTexture") == before)
 end)

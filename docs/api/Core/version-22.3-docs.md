@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Core-1.0` |
 | Files and minors | `Core.lua` minor **22** · `CorePixel.lua` minor **3** |
 | Shipped in | v1.135.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 21.3](./version-21.3-docs.md) (v1.129.0) — a grip the library showed once and never hid, so a locked window still drew a resize handle unless its host hid the grip itself |
-| Superseded by | — |
+| Superseded by | [version 22.3.1](./version-22.3.1-docs.md) (v1.138.0, unreleased) — CoreIcon.lua, the icon crop (`ICON_CROP` 0.08, `IsIconArt`, `CropIcon`, `SetIcon`, `IconFloor`) |
 | Requires | nothing new: `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Core-1.0").MODULES` → `{ Core = 22, CorePixel = 3 }` |
 
@@ -757,3 +757,7 @@ removed or repurposed, so a host written against minor 1 keeps working unmodifie
 minor 3 is the only release in this major's history to have moved them. A host that read the table
 gets the new look for free; a host that copied the old values keeps the old look and no longer
 matches the collection.
+
+## Moving to version 22.3.1
+
+**Take it; nothing to change.** `CoreIcon.lua` 1 adds the icon crop: `ICON_CROP` (0.08), `IsIconArt`, `CropIcon`, `SetIcon` and `IconFloor`. A suite pinning the Core `MODULES` table exactly adds `CoreIcon = 1`. To follow the owner's ruling of 2026-12-21, move every hand-written crop of game icon art onto these calls. See [version 22.3.1](./version-22.3.1-docs.md).

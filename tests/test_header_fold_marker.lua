@@ -205,7 +205,38 @@ test("fold marker: HEADER_STRINGS carries the two default words", function()
   assertEqual(W.HEADER_STRINGS.MODE_SIM, "SIM")
 end)
 
-test("fold marker: WidgetsHeader is at minor 7", function()
+test("fold marker: WidgetsHeader is at minor 8", function()
   local _, _, W = env()
-  assertEqual(W.MODULES.WidgetsHeader, 7)
+  assertEqual(W.MODULES.WidgetsHeader, 8)
+end)
+
+test("fold marker: a registered owner's word wears the skin's title face and size, through a skin switch", function()
+  -- red under: WidgetsHeader minor 8 before IR-LK-143 (LibKa0s#143 item 2), which copied the
+  -- anchor's font once at build, so after a switch the word kept the old skin's face and size
+  local files = {}
+  for _, f in ipairs(F.FILES) do files[#files + 1] = f end
+  for _, f in ipairs({ "Media", "MediaIcons", "Widgets", "WidgetsDropdown", "WidgetsCopyWindow", "WidgetsHeader" }) do
+    files[#files + 1] = f
+  end
+  local m, Skin = F.env({ files = files, lsm = { ["font:Ka0s Prototype"] = "Fonts\\Prototype.ttf",
+    ["font:Ka0s Open Sans Semibold"] = "Fonts\\OpenSansSemibold.ttf",
+    ["font:Ka0s Open Sans Bold"] = "Fonts\\OpenSansBold.ttf" } })
+  local W = m.LibStub("LibKa0s-Widgets-1.0")
+  local S = F.owner(Skin, OWNER)
+  local win, _, title, p = window(m)
+  S.Font(title, "title")   -- the host's title, in the title role (as S.Header paints one)
+  local f = fold(W, win, title, p, { owner = OWNER })
+  p.mode = "test"
+  f:Set(true)
+  local function face(fs)
+    local obj = fs:GetFontObject()
+    local t = obj and obj.font or { fs:GetFont() }
+    return ("%s@%.2f"):format(tostring(t[1]), tonumber(t[2]) or 0)
+  end
+  assertEqual(face(f:Marker()), face(title), "the word wears the title's face and size")
+  Skin:SetChoice(OWNER, "ka0s", "azeroth")
+  assertEqual(face(title):sub(1, 22), "Fonts\\OpenSansBold.ttf", "the title moved to Azeroth's title face")
+  assertEqual(face(f:Marker()), face(title), "and the word moved with it")
+  local c = Skin:Token(OWNER, "strip.test")
+  assertEqual(rgb(f:Marker()), ("%.2f,%.2f,%.2f"):format(c[1], c[2], c[3]), "in the new skin's strip color")
 end)

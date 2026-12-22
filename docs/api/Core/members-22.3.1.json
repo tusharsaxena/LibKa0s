@@ -1,0 +1,40 @@
+{
+  "major": "LibKa0s-Core-1.0",
+  "versionKey": "22.3.1",
+  "generator": "tools/gen-api-members.lua",
+  "modules": [
+    { "file": "Core", "minor": 22 },
+    { "file": "CorePixel", "minor": 3 },
+    { "file": "CoreIcon", "minor": 1 }
+  ],
+  "members": [
+    { "name": "ApplySkin", "kind": "function" },
+    { "name": "ClassColor", "kind": "function" },
+    { "name": "CropIcon", "kind": "function" },
+    { "name": "FollowColor", "kind": "function" },
+    { "name": "HasSettings", "kind": "function" },
+    { "name": "ICON_CROP", "kind": "number" },
+    { "name": "IconFloor", "kind": "function" },
+    { "name": "IsConcatSafe", "kind": "function" },
+    { "name": "IsIconArt", "kind": "function" },
+    { "name": "MakeCloseButton", "kind": "function" },
+    { "name": "MakeResizable", "kind": "function" },
+    { "name": "New", "kind": "function" },
+    { "name": "OpenSettings", "kind": "function" },
+    { "name": "PixelSize", "kind": "function" },
+    { "name": "PixelStop", "kind": "function" },
+    { "name": "RGBA", "kind": "function" },
+    { "name": "RaiseStaticPopups", "kind": "function" },
+    { "name": "RefreshPixels", "kind": "function" },
+    { "name": "RegisterSettingsOpener", "kind": "function" },
+    { "name": "ResolveColor", "kind": "function" },
+    { "name": "SECRET", "kind": "string" },
+    { "name": "SKIN", "kind": "table" },
+    { "name": "SafeRegisterEvent", "kind": "function" },
+    { "name": "SafeRegisterEvents", "kind": "function" },
+    { "name": "SafeRegisterUnitEvent", "kind": "function" },
+    { "name": "SafeToString", "kind": "function" },
+    { "name": "SetIcon", "kind": "function" },
+    { "name": "SyncResizeGrips", "kind": "function" }
+  ]
+}

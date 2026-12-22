@@ -486,11 +486,28 @@ end)
 -- ── the standard's confinement ───────────────────────────────────────────────────────────────
 
 test("skin eui: EllesmereUIDB is read in LibKa0s/SkinEUI.lua and no other payload file", function()
-  local files = Loader.xmlFiles("LibKa0s/LibKa0s.xml")
+  local files = Loader.libKa0sFiles("LibKa0s")
   local seen = {}
   for _, path in ipairs(files) do
     if Loader.readFile(path):find("EllesmereUIDB", 1, true) then seen[#seen + 1] = path end
   end
   assertEqual(table.concat(seen, ","), "LibKa0s/SkinEUI.lua",
     "library-stack-§6's skinning exception names one file")
+end)
+
+test("skin eui: a Font call naming a role takes the library's technique; a bare Font is still EllesmereUI's", function()
+  -- red under: SkinEUI minor 5, which handed EllesmereUI's Font the role as a red channel, where it
+  -- raised and the owner stopped being painted by EllesmereUI (LibKa0s#143 item 2, IR-LK-143)
+  local m, Skin, eui = E.env()
+  local S = E.owner(Skin, OWNER, "eui", "ka0s")
+  eui.login()
+  local f = E.window(m)
+  local word, plain = f:CreateFontString(), f:CreateFontString()
+  S.Font(word, "title")
+  assertEqual(#eui.callsFor("Font", word), 0, "the role never reaches EllesmereUI")
+  assertTrue(Skin.painted[word] ~= nil, "the library painted it")
+  assertEqual(Skin.painted[word].calls.Font[1], "title", "and recorded the role for a switch")
+  S.Font(plain, 1, 1, 1)
+  assertEqual(#eui.callsFor("Font", plain), 1, "a bare Font is EllesmereUI's, as before")
+  assertNil(Skin.euiRefused[OWNER], "still painted by EllesmereUI")
 end)

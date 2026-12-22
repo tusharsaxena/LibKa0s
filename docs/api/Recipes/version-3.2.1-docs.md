@@ -1,0 +1,120 @@
+# `LibKa0s-Recipes-1.0` — version 3.2.1
+
+> **This document is the source of truth for this version of this major.** Anything else in this
+> repo that describes the Recipes surface points here rather than restating it. It describes the
+> contract *as it is at this version* — not as it is now, unless this version is also the current
+> one.
+
+| | |
+|---|---|
+| Major | `LibKa0s-Recipes-1.0` |
+| Files and minors | `Recipes.lua` minor **3** · `RecipesForever.lua` minor **2** (`DATA_MINOR`, generated) · `GatherNodes.lua` minor **1** (`GATHER_MINOR`) |
+| Shipped in | v1.138.0 (unreleased) |
+| Status | **Current** |
+| Supersedes | [version 2.1.1](./version-2.1.1-docs.md) (v1.129.0 to v1.137.0) — the index build ran in one go, in whatever frame first asked, and the generated builder was one call |
+| Superseded by | — |
+| Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0`'s `IsForever`, read once at load by the two data files, with no floor; `LibKa0s-Stepper-1.0`, resolved by `StartIndexing` alone at call time, with no floor |
+| Confirm in-game | `LibStub("LibKa0s-Recipes-1.0").MODULES` → `{ Recipes = 3, RecipesForever = 2, GatherNodes = 1 }`; `LibStub("LibKa0s-Recipes-1.0").Build()` → `"1.60.1.71139"` on WoW Forever, nil elsewhere |
+
+## What changed at this version: the stepped index build (LibKa0s#158)
+
+`Recipes.lua` moves 2 -> **3** and `RecipesForever.lua` 1 -> **2** (regenerated from the same bundle, `docs/seed-research/2026-12-04-forever-recipes`: the same recipes, written in parts); `GatherNodes.lua` does not move. Three members are added and none removed. `IR-LK-158` of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`.
+
+Ka0s TradeCraft warmed the recipe index in one idle frame (audit X-4 of the perf, loads and windows run, 2026-12-19): the builder, the walk into two indexes and a sort of every spell, in one go. The owner's ruling (2026-12-21, #158): the build is stepped, each step within the 5 ms step budget, and the generator writes the builder in parts only if the builder alone measures over 5 ms offline.
+
+- **`IndexStep(budgetMs)`** (**3**): advances the build by one step of about `budgetMs` (default 5): `true, nil` once built, or when no data file registered; `false, "pending"` while work remains. Each list is sorted on its own once the walk is done, so no step holds a sort of every spell.
+- **`IndexReady()`** (**3**): `true, nil` when a lookup answers from a whole index without building (built, or no data file); `false, "pending"` while a stepped build is under way; `false, "unbuilt"` before any. Never builds.
+- **`StartIndexing(descriptor)`** (**3**): a new `LibKa0s-Stepper-1.0` stepper whose step is `IndexStep`, started; the descriptor's `name`, `budget`, `combat`, `lifecycle`, `onDone` and `debug` are passed to it (`name` defaults to `"LibKa0s-Recipes index"`). Answers the stepper, which the host's stand-down cancels, or nil when the index is ready already (`onDone` is not called) or the Stepper major is not loaded.
+- **The sync fallback.** `Get`, `ByReagent`, `ByMade` and `Count` are unchanged: before the index is ready, the call builds it in the caller's frame, going on from where the steps were (never starting again, never running the builder twice). A host that needs an answer now calls them; a host that does not reads `IndexReady()` first.
+- **The builder in parts** (`RecipesForever.lua` **2**). The ruling's measurement, the builder alone in one call over invented recipes in the generated shape (`tests/fixture_recipes_large.lua`), Lua 5.1, one machine, ms:
+
+  | Recipes | A fresh process (min / median / max of 15) | `tests/perf.lua`, after the ForeverDB benches |
+  |---|---|---|
+  | the shipped table, 2,494 | 1.59 / 1.64 / 3.06 | — |
+  | 2,494 invented | 1.27 / 1.31 / 1.54 | 4.2 to 5.1 (largest of five calls, five runs) |
+  | 5,000 invented | 2.43 / 2.52 / 2.79 | 8.1 to 11.6 |
+  | 10,000 invented | 4.97 / 5.17 / 5.81 | — |
+
+  A clean heap keeps the shipped size near 1.5 ms, but the same call in the perf run's worn heap (and a client's heap is worn) measured past 5 ms, so the generator writes the builder in parts: at most 250 recipes a part (`tools/seeds/recipes.py`'s `PART_SIZE`), plus one part for the `yields()`, `shared()` and `teachers()` rows, eleven parts for the shipped table. A stepped build runs a part at a time and reads the clock after each; over 5,000 invented recipes in parts it took 3 or 4 steps, the largest 5.0 to 5.2 ms, where the one-call builder's first step was 6.7 to 9.2 ms. The whole build in one go measured 14.3 to 18.7 ms there. The figures are `tests/perf.lua`'s `recipes.*` scenarios.
+
+## What this major is
+
+WoW Forever's recipes as data: what each recipe takes and makes, its skill ranks, the item that teaches it, and the gathering nodes a host names a skill for. The client answers a recipe's reagents only for the open profession's learned recipes (`C_TradeSkillUI.GetRecipeSchematic`), so a chain across professions, or a recipe the player has not learned, has no live answer; ForeverDB has no reagent lists. A host's live schematic wins for the open profession; this table answers everything else.
+
+## Lib-level surface
+
+| Member | Answers |
+|---|---|
+| `Build()` | The `wowf` build the table was generated from (`"1.60.1.71139"`), or nil when no table registered (any client but WoW Forever). Builds nothing. |
+| `Get(spell)` | The recipe record, or nil (an unknown spell, or an argument that is not a number). |
+| `ByReagent(item)` | The spells that use `item` as a reagent, in ascending spell order; a fresh empty list when none (since 2; one shared table before). |
+| `ByMade(item)` | The spells whose `made` is `item`, in ascending spell order; a fresh empty list when none (since 2). An enchantment (no `made`) is in no list. |
+| `GatherNode(name)` | `{ prof = "herbalism" \| "mining", skill = n }` for a gathering node's English object name, or nil. Fishing has no per-node skill on this client and no node is listed. |
+| `Count()` | The number of recipes; 0 when no table registered. |
+| `IndexStep(budgetMs)` | Advances the index build one step of about `budgetMs` ms (default 5): `done, reason`, exactly two values: `true, nil` built (or no table), `false, "pending"` while work remains (since 3). Usable as a Stepper step as it is: `step = R.IndexStep`. |
+| `IndexReady()` | `ready, reason`: `true, nil` built (or no table), `false, "pending"` under a stepped build, `false, "unbuilt"` before any. Never builds (since 3). |
+| `StartIndexing(descriptor)` | Starts a `LibKa0s-Stepper-1.0` stepper over `IndexStep` (descriptor: `name`, `budget`, `combat`, `lifecycle`, `onDone`, `debug`, all optional) and answers it; nil when ready already or with no Stepper major (since 3). The build is one shared job: two hosts' steppers advance the same build. |
+
+Every member takes a colon call as well (`R:Get(spell)`).
+
+### The record
+
+```
+{ skillLine, skillLines?, min, yellow, gray, made?, madeMin?, madeMax?, name?, taught?, taughtBy?,
+  reagents = { [item] = count } }
+```
+
+- `skillLine` is the profession's skill line; `skillLines` is set only on a recipe two professions share, every line in `SkillLineAbility` order.
+- `min`, `yellow`, `gray` are `MinSkillLineRank`, `TrivialSkillLineRankLow`, `TrivialSkillLineRankHigh`; green is `floor((yellow + gray) / 2)`.
+- `made` is the item made, nil for a recipe that makes none (an enchantment). `madeMin` and `madeMax` are set exactly when `made` is: 1 and 1 for most recipes. **A host's craft maths reads `madeMin`**, so a count is never optimistic.
+- `name` is the recipe's name, nil when the build has none.
+- `taught` is the item that teaches the recipe (the lowest id), nil for a trainer's recipe; `taughtBy` lists every such item, ascending, set only when more than one teaches it.
+- `reagents` maps each reagent item to its count.
+
+## The rules every member obeys
+
+1. **Lazy.** Nothing is built at file load. The first recipe lookup (`Get`, `ByReagent`, `ByMade`, `Count`) runs `RecipesForever.lua`'s builder once, indexes what it answers and lets the builder go; the first `GatherNode` does the same for `GatherNodes.lua`'s. `Build()`, `IndexReady()` and `StartIndexing()` build nothing in the caller's frame.
+2. **WoW Forever only, decided at load.** `RecipesForever.lua` and `GatherNodes.lua` register their minors on every client (so `MODULES` and the versioning gate read the same everywhere), and their builders only when `LibKa0s-Compat-1.0`'s `IsForever()` answers true at load. On any other client the rows are never kept, and every member answers its empty form: nil, 0, or a fresh empty list. A host vendoring LibKa0s on Retail pays for compiling the file once and keeps nothing.
+3. **Shared and read-only.** `Get` answers the table's own record and `ByReagent` / `ByMade` the index's own list, never a copy: a caller **MUST NOT** edit them. An empty list is the exception: from version 2 it is a fresh table each call, the caller's to keep or fill (version 1's one shared table raised on assignment only, and `table.insert` or `rawset` wrote through it).
+4. **No pcall and no raise on a bad argument**: an id that is not a number, or a name that is not a string, is no answer.
+5. **Stepped, with the lookups as the sync fallback** (since 3). `IndexStep` (or a stepper from `StartIndexing`) builds the index a budget at a time: the builder a part at a time, then the walk into the two indexes, then each list's sort, yielding between entries once the step's budget (`debugprofilestop`, read bare at call time; without it 200 entries a ms) is spent. A lookup before the steps finish finishes the build in its own frame from where the steps were. A data file loaded mid-build (or the kit's fake swapped in or out) drops the build under way, and the next step or lookup starts on the new table. A builder that raises clears the build and raises from the step or lookup that ran it.
+
+## The data seam (internal)
+
+Not host contract (`__`), written here because the kit's fake uses it. A data file sets `lib.__data = { build = "<wowf build>", rows = function() return recipes end, parts = n, part = function(i, t) end }` (`parts` and `part` from version 3: `part(i, t)` fills `t` with part `i` of `n`; a seam with `rows` alone, as the kit's fake installs, is built in one call) and `lib.__gather = function() return nodes end`, and clears `lib.__built` / `lib.__gatherBuilt`, so a newer data file loaded after a lookup is indexed again. Both data files pair on the shell's minor (`__dataMinor` / `__dataShellMinor`, `__gatherMinor` / `__gatherShellMinor`), as `CorePixel.lua` does.
+
+## The data files
+
+- **`RecipesForever.lua`** is GENERATED by `tools/seeds/recipes.py`, its builder in parts of at most 250 recipes from `DATA_MINOR` 2, from a frozen bundle under `docs/seed-research/<date>-forever-recipes/`; its header names the build, the date, the extract's sha256, the bundle and `Minor:` (its `DATA_MINOR`, which `apply` raises whenever the bytes change). `tools/seeds/test_recipes.py` fails when the shipped file differs from the generator's output. The procedure is [`docs/validate-seeds.md`](../../validate-seeds.md), flavor `forever-recipes`.
+- **`GatherNodes.lua`** is HAND-CURATED: 28 herbs, 15 veins and deposits and 6 "Ooze Covered" variants, each at the classic client's minimum skill, moved unchanged from Item Search. No ForeverDB row is copied.
+
+Both are Blizzard game data from the client's own DB2 or the game's own facts; nothing here or in the kit's fake is a ForeverDB row (GPL-3.0).
+
+## What a headless harness answers
+
+`tests/_kit/mock_recipes.lua` (kit revision 70) installs an invented fixture (six recipes plus a two-recipe cycle, ids 990201 to 990401) and two invented nodes into the live major, under either kit profile, and counts the builder's runs: `local fake = dofile("tests/_kit/mock_recipes.lua").install(M)`, then `fake.builds`, `fake.gatherBuilds`, `fake.restore()`. `opts.none = true` installs no source, as on Retail. Without the fake, the real table answers under `KA0S_KIT_CLIENT=forever` and nothing under the default profile.
+
+## Adopting it
+
+```lua
+local R = LibStub("LibKa0s-Recipes-1.0", true)
+local rec = R and R.Get(spellID)
+for _, spell in ipairs(R and R.ByMade(itemID) or {}) do ... end
+```
+
+A host that warms the index ahead of its first lookup (Ka0s TradeCraft's idle warm) starts it stepped, out of the frame it asks in, and cancels it at its stand-down:
+
+```lua
+indexer = R and R.StartIndexing({ name = "TradeCraft recipes", lifecycle = latch,
+  onDone = function() indexed = true end })
+-- standDown: if indexer then indexer:Cancel() end
+-- before a lookup that must not build in this frame: if R.IndexReady() then ... end
+```
+
+A host whose winning copy has no Recipes major gets nil from `LibStub(..., true)`; a host on Retail gets the empty answers. Neither raises.
+
+## What is not here
+
+- No live read: the open profession's `GetRecipeSchematic` is the host's, and wins for that profession.
+- No "known" state: which recipes the character has learned is the host's cache.
+- No source policy: whether an item is gathered, bought or crafted is the host's classification, from `ByMade` and LibKa0s-ForeverDB-1.0.

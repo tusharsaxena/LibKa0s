@@ -339,9 +339,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 78", function()
-  assertEqual(Kit.VERSION, 78, "v1.137.0 ships revision 78: the ForeverDB fake's comments call vendx's s the purchase stack (LibKa0s#146)")
-  assertEqual(T.KIT_VERSION, 78, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 81", function()
+  assertEqual(Kit.VERSION, 81, "v1.138.0 ships revision 81: the diagnostics contract drains a stepped report (LibKa0s#154)")
+  assertEqual(T.KIT_VERSION, 81, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────

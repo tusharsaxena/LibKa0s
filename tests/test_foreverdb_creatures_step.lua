@@ -53,6 +53,15 @@ local function stepAll(budget, cap)
   error("the stepped build never finished")
 end
 
+--- Step one entry at a time until `drops` is mid-build (minor 3 builds `itemNames` first).
+local function stepIntoDrops()
+  for _ = 1, 1000 do
+    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
+    if fdbLib.IndexStatus().drops.pending then return end
+  end
+  error("drops never started")
+end
+
 local CREATURES = { I.gnoll, I.kobold, I.vendor, I.trainer, I.wanderer, I.stalker, I.mentor, I.artisan }
 
 --- Every index-backed answer, as one string: rows in order with their chance, name and origin.
@@ -149,8 +158,7 @@ test("foreverdb step: a combat lockdown advances nothing and keeps the progress"
     straight = fdbLib.IndexStatus().drops.steps
   end)
   with({ loaded = true }, function()
-    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
-    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
+    stepIntoDrops()
     assertTrue(fdbLib.IndexStatus().drops.pending, "drops is mid-build")
     inCombat(function()
       for _ = 1, 3 do
@@ -167,8 +175,7 @@ end)
 
 test("foreverdb step: loading Full mid-build restarts that build on Full's tables", function()
   with({ full = "present", loaded = true }, function()
-    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
-    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
+    stepIntoDrops()
     assertTrue(fdbLib.IndexStatus().drops.pending)
     assertTrue(fdbLib.LoadFull())
     stepAll(0)
@@ -233,12 +240,13 @@ end)
 
 test("foreverdb step: PrepareIndexes still builds in one go after a host stepped", function()
   with({ loaded = true }, function()
-    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
-    assertTrue(fdbLib.IndexStatus().drops.pending)
+    stepIntoDrops()
     assertTrue((fdbLib.PrepareIndexes()))
     local s, overall = fdbLib.IndexStatus()
     for name, e in pairs(s) do
-      assertTrue(e.current, name); assertFalse(e.pending, name); assertEqual(e.steps, 1, name)
+      assertTrue(e.current, name); assertFalse(e.pending, name)
+      -- itemNames builds first (minor 3), so the steps finished it before drops began
+      if name == "itemNames" then assertTrue(e.steps > 1, name) else assertEqual(e.steps, 1, name) end
     end
     assertFalse(overall.pending)
     assertTrue((fdbLib.PrepareIndexesStep(0)), "nothing left to step")
@@ -323,4 +331,131 @@ test("foreverdb step: a packed entry gives back the item, the rate and its origi
       assertEqual(origin, "base", mode .. ": base rows only")
     end)
   end
+end)
+
+-- -- the item-name index (LibKa0s#156) -------------------------------------------------------------
+--
+-- ForeverDBCreatures.lua minor 3: `itemNames` joins the stepped builds, SearchItems reads it once a
+-- host has stepped, and IndexReady(name) says whether a lookup over an index answers from a full one
+-- now, so a host shows "Indexing..." and runs the search again when it is ready.
+
+--- The ids a SearchItems answer names, in order, as one string.
+local function itemIds(query)
+  local out = {}
+  for _, r in ipairs(fdbLib.SearchItems(query)) do out[#out + 1] = r.id end
+  return table.concat(out, ",")
+end
+
+local ITEM_QUERIES = { "fixture", "blade", "invented", "ore", "relic", "zz" }
+
+local function itemAnswers()
+  local out = {}
+  for _, q in ipairs(ITEM_QUERIES) do out[#out + 1] = q .. " " .. itemIds(q) end
+  return table.concat(out, "\n")
+end
+
+test("foreverdb step: itemNames is a stepped index, and IndexReady is a member", function()
+  -- red under minor 2: no itemNames entry in IndexStatus, no IndexReady
+  assertEqual(type(fdbLib.IndexReady), "function")
+  with({ loaded = true }, function()
+    local s = fdbLib.IndexStatus()
+    assertTrue(s.itemNames ~= nil, "IndexStatus names itemNames")
+    assertFalse(s.itemNames.built)
+    stepAll(0)
+    s = fdbLib.IndexStatus()
+    assertTrue(s.itemNames.built); assertTrue(s.itemNames.current)
+    assertEqual(s.itemNames.rows, 14, "every fixture item with a name")
+    assertTrue(s.itemNames.steps > 1, "built over several steps")
+  end)
+end)
+
+test("foreverdb step: once a host steps, SearchItems waits for the stepped index; the id row answers", function()
+  local sync
+  with({ loaded = true }, function() sync = itemAnswers() end)
+  with({ loaded = true }, function()
+    assertEqual(select(2, fdbLib.PrepareIndexesStep(0)), "pending")
+    local ready, reason = fdbLib.IndexReady("itemNames")
+    assertFalse(ready); assertEqual(reason, "pending")
+    assertEqual(select("#", fdbLib.IndexReady("itemNames")), 2, "exactly two values")
+    assertEqual(itemIds("fixture"), "", "no lookup builds the index once a host steps")
+    assertEqual(itemIds(tostring(I.blade)), tostring(I.blade), "the digits query's id row still answers")
+    assertFalse(fdbLib.IndexStatus().itemNames.built, "SearchItems built nothing")
+    stepAll(0)
+    ready, reason = fdbLib.IndexReady("itemNames")
+    assertTrue(ready); assertNil(reason)
+    assertEqual(itemAnswers(), sync, "the stepped answers are exactly the synchronous ones")
+  end)
+end)
+
+test("foreverdb step: a host that never steps keeps SearchItems' build on first use, in combat too", function()
+  with({ loaded = true }, function()
+    local ready, reason = fdbLib.IndexReady("itemNames")
+    assertFalse(ready); assertEqual(reason, "unbuilt")
+    inCombat(function()
+      assertEqual(itemIds("invented"), table.concat({ I.ore, I.fang, I.pelt, I.tonic, I.pattern }, ","),
+        "built on first use, as before minor 3")
+    end)
+    assertTrue((fdbLib.IndexReady("itemNames")), "the shell's build answers")
+    assertFalse(select(2, fdbLib.IndexStatus()).stepping)
+  end)
+end)
+
+test("foreverdb step: PrepareIndexes builds itemNames, which SearchItems then reads, and the reverse", function()
+  with({ loaded = true }, function(fake)
+    assertTrue((fdbLib.PrepareIndexes()))
+    assertTrue((fdbLib.IndexReady("itemNames")))
+    local rows = fdbLib.IndexStatus().itemNames.rows
+    assertEqual(rows, 14)
+    -- drop the item table's rows behind the index's back: an answer from the built index still
+    -- finds the ids (and passes over the gone rows), one from a fresh build would find none
+    local saved = fake.data.item[I.ore]
+    fake.data.item[I.ore] = { "Renamed Thing", 1 }
+    assertEqual(itemIds("invented ore"), tostring(I.ore), "SearchItems read PrepareIndexes' index")
+    fake.data.item[I.ore] = saved
+  end)
+  with({ loaded = true }, function()
+    assertEqual(itemIds("ore"), tostring(I.ore))
+    assertTrue((fdbLib.PrepareIndexes()))
+    assertEqual(fdbLib.IndexStatus().itemNames.rows, 14, "PrepareIndexes took over SearchItems' index")
+  end)
+end)
+
+test("foreverdb step: once a host steps, a swapped item table answers from the last index until rebuilt", function()
+  with({ loaded = true }, function(fake)
+    stepAll(0)
+    local swapped = {}
+    for k, v in pairs(fake.data.item) do swapped[k] = v end
+    swapped[990199] = { "Fixture Newcomer", 1 }
+    fake.data.item = swapped
+    assertTrue((fdbLib.IndexReady("itemNames")), "the last index answers")
+    assertFalse(fdbLib.IndexStatus().itemNames.current)
+    assertEqual(itemIds("newcomer"), "", "not seen until the steps rebuild it")
+    stepAll(0)
+    assertEqual(itemIds("newcomer"), "990199")
+  end)
+end)
+
+test("foreverdb step: IndexReady never loads, and names its reasons", function()
+  with({}, function(fake)
+    local ready, reason = fdbLib.IndexReady("itemNames")
+    assertFalse(ready); assertEqual(reason, "unloaded"); assertEqual(fake.loads, 0)
+  end)
+  with({ preset = "present", client = "retail" }, function(fake)
+    assertEqual(select(2, fdbLib.IndexReady("itemNames")), "client"); assertEqual(fake.loads, 0)
+  end)
+  with({ loaded = true }, function()
+    assertEqual(select(2, fdbLib.IndexReady("nope")), "unknown")
+    assertEqual(select(2, fdbLib.IndexReady(nil)), "unknown")
+    for _, name in ipairs({ "drops", "skins", "vendors", "quests", "npcNames", "questTitles" }) do
+      assertEqual(select(2, fdbLib.IndexReady(name)), "unbuilt", name)
+    end
+    stepAll(0)
+    for _, name in ipairs({ "drops", "skins", "vendors", "quests", "npcNames", "questTitles", "itemNames" }) do
+      assertTrue((fdbLib.IndexReady(name)), name)
+    end
+  end)
+  with({ loaded = true }, function(fake)
+    fake.data.item = nil
+    assertTrue((fdbLib.IndexReady("itemNames")), "no table to index: nothing to wait for")
+  end)
 end)

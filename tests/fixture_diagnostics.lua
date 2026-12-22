@@ -7,7 +7,9 @@
 -- gated on an enabled flag, a `debug` verb that routes through `DebugVerb` and falls back to the
 -- window toggle, and a `diagnostics` verb. Running the contract against it proves the two majors
 -- compose into what the rule asks of an addon: the report is live while disabled through Slash's
--- LIVE_VERBS alone, with no host-side live list.
+-- LIVE_VERBS alone, with no host-side live list. From kit revision 81 the host opts in to
+-- `stepReports` and its report is long enough to step, so the contract is proven against a report
+-- that fills a step a frame (LibKa0s#154).
 
 return function(T)
   local state = { debug = false, disabled = false, chat = {} }
@@ -23,8 +25,14 @@ return function(T)
       isEnabled   = function() return state.debug end,
       setEnabled  = function(on) state.debug = on end,
       print       = function(line) state.chat[#state.chat + 1] = line end,
+      -- Opted in to stepped reports, with a section long enough to step (kit revision 81,
+      -- LibKa0s#154): the contract must hold for a host whose report fills a step a frame.
+      stepReports = true,
       diagnostics = function()
-        return { { "state", function(out) out:add("State", "disabled=%s", state.disabled) end } }
+        return {
+          { "state", function(out) out:add("State", "disabled=%s", state.disabled) end },
+          { "bulk", function(out) for i = 1, 150 do out:add("Bulk", "row %d", i) end end },
+        }
       end,
     })
     local commands = {

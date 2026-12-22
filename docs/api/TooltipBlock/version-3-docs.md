@@ -10,9 +10,9 @@
 | Major | `LibKa0s-TooltipBlock-1.0` |
 | Files and minors | `TooltipBlock.lua` minor **3** |
 | Shipped in | v1.131.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 2](./version-2-docs.md) (v1.129.0 to v1.130.1) — the same surface, with `Guard` bracketing into `perf.Note(perfKey, ms)` and no parent, so the tooltip bucket's placement was never observed |
-| Superseded by | — |
+| Superseded by | [version 4.1](./version-4.1-docs.md) (v1.138.0, unreleased) — TooltipBlockRoles.lua: several rules per tooltip (`Rule`), the heading band (`Band`) and the line-role table (`ROLES`, `SIZES`, `RoleColor`, `RoleText`, `RoleFont`, `AppendRoles`) |
 | Requires | LibStub only. No `NEEDS_*` floor: `LibKa0s-Core-1.0` (`PixelSize`, else `__PixelSize`) and `LibKa0s-Skin-1.0` (`Color`, `IsOwner`, `OnLooksChanged`) are looked up at call time, each optional. Client globals (`TooltipDataProcessor`, `Enum.TooltipDataType`, `C_Timer`, `CreateFont`, `issecretvalue`, `geterrorhandler`, `debugprofilestop`) are existence-checked at call time |
 | Confirm in-game | `LibStub("LibKa0s-TooltipBlock-1.0").MODULES` → `{ TooltipBlock = 3 }` |
 
@@ -240,3 +240,12 @@ New at v1.123.0, so there is nothing to move from before that. **No consumer yet
 the font, hang and width helpers. A host feature-detects with
 `LibStub("LibKa0s-TooltipBlock-1.0", true)` while an older copy without the major can still win
 LibStub.
+
+## Moving to version 4.1
+
+**Take it; nothing to change.** `TooltipBlockRoles.lua` 1 adds several rules per tooltip (`Rule`), the
+heading band (`Band`) and the line-role table (`ROLES`, `SIZES`, `RoleColor`, `RoleText`, `RoleFont`,
+`AppendRoles`); `TooltipBlock.lua` 4 lets the clear, `Repaint` and `ReleaseAll` reach them. A harness
+that loads library files by name adds `TooltipBlockRoles.lua` after `TooltipBlock.lua`, and a suite
+pinning `TooltipBlock` 3 or the `MODULES` table re-pins. To follow the owner's R16, draw tooltip lines
+by role. See [version 4.1](./version-4.1-docs.md).

@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Export-1.0` |
 | Files and minors | `Export.lua` minor **1** · `ExportWindow.lua` minor **2** |
 | Shipped in | v1.134.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 1.1](./version-1.1-docs.md) (v1.129.0) — the export modal showed and hid at once |
-| Superseded by | — |
+| Superseded by | [version 2.3](./version-2.3-docs.md) (v1.138.0) — the stepped export job (`Job`) and the modal's stepped build behind a "Preparing... N%" button with cancel |
 | Requires | LibStub only. No `NEEDS_*` floor. `Export.lua` calls no client API. `ExportWindow.lua` looks up `LibKa0s-Widgets-1.0` (`Dropdown`, `CopyWindow`, `CloseMenu`, `HeaderButtons`), `LibKa0s-Core-1.0` (`ApplySkin`, `MakeCloseButton`), `LibKa0s-Skin-1.0` (`IsOwner`, `For(owner)`: `Header`, `Button`) and `LibKa0s-Compat-1.0` (`CanAccess`) at call time; only `Widgets.Dropdown` and `Widgets.CopyWindow` are required, and only by `Open` |
 | Confirm in-game | `LibStub("LibKa0s-Export-1.0").MODULES` → `{ Export = 1, ExportWindow = 2 }` |
 
@@ -362,3 +362,7 @@ raw columns as numbers; Markdown pastes into Discord as a table, **verify that `
 and the clipboard as single pipes**; tsv's tabs survive the EditBox; an export in combat raises no
 error and no taint report (`/console taintLog 1`). If tabs do not survive, tsv leaves `FORMATS` in a
 later minor rather than being worked around.
+
+## Moving to version 2.3
+
+**Take it; nothing to change.** `Serialize` is now the stepped job run in one call and writes the same bytes. The modal builds an export over `STEP_ROWS` (1000) rows a step a frame through LibKa0s-Stepper-1.0 when it is loaded, so a host suite that clicks the button over more rows and reads the copy window in the same call drains the frames first, or calls `win:Export(key, format)`, which stays synchronous. A suite pinning `MODULES` re-pins `{ Export = 2, ExportWindow = 3 }`. See [version 2.3](./version-2.3-docs.md).

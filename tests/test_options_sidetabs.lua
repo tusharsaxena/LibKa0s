@@ -43,8 +43,8 @@ end
 
 -- ── the version ──────────────────────────────────────────────────────────────────────────────
 
-test("side tabs: OptionsNav is at minor 7 and every instance carries SideTabs", function()
-  assertEqual(lib.MODULES.OptionsNav, 7)
+test("side tabs: OptionsNav is at minor 7 or later and every instance carries SideTabs", function()
+  assertTrue(lib.MODULES.OptionsNav >= 7)
   local O = bench()
   assertEqual(type(O.SideTabs), "function")
 end)
