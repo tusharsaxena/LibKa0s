@@ -1,0 +1,34 @@
+FU-LK-REV review of feat/2026-12-22-ir-followups (FU-LK-VB, FU-LK-POOL, FU-LK-KEEP, FU-LK-163, FU-LK-TIPFONT).
+Lenses: correctness, cross-copy (LibStub) state, frame budget, docs/contract parity, count claims.
+Each finding verified adversarially, fixed test-first (red then green); full gate after.
+
+1. ExportChat.lua:214 listener closure bound to a stale file-local `armed` (medium) - CONFIRMED, narrowed:
+   at login no copy has sent yet, so the last copy makes the frame; the failure needs a send before a
+   later copy loads (load-on-demand addon). Reproduced in tests/test_export_chat.lua (fresh env, send,
+   bumped Export.lua + ExportChat re-run, CHAT_MSG_SYSTEM did not cancel). Fix: `armed` is lib.__chatArmed.
+2. OptionsTabbed.lua:834 part() false while a first visit steps (low) - CONFIRMED (reachable via a
+   beforeGroup/afterSubgroup hook; an afterGroup hook runs in the final step, so not that one).
+   Fix: part() accepts the stepping job's record, lands at resumeAt, advances job.endAt/anchor.
+   Test in tests/test_options_tabbed_step.lua. File kept at 998 lines (under the 1000 band).
+3. ExportWindow.lua:351 refusal crashes without ExportChat.lua (low) - CONFIRMED (fresh env without
+   ExportChat: "attempt to index a nil value"). Fix: extras() answers nil without the row kit.
+4. Export docs `memory` contract vs recall() (low) - CONFIRMED as a doc defect. Fix: docs and memSet
+   comment say the session copy answers only when get answers nil; an older kept value wins.
+5. ExportWindow.lua:506 refusal status line persists after a successful export (low) - CONFIRMED.
+   Fix: refuse() marks state.refused; deliver() clears it, re-reads availability and relayouts.
+6. docs/api/README.md:438 intermediate Widgets key listed as shipping in v1.139.0 (low) - CONFIRMED.
+   Fix (IR-LK-REL precedent): "unreleased (superseded before v1.139.0)" on the row and page; v1.138.0
+   page's Superseded-by and Moving-to point on to ...1.1.2.2. The missing __bandTops on the
+   intermediate page is accurate to that state; not changed.
+7. CHANGELOG.md:47 ExportWindow 939 lines stale (low) - CONFIRMED; now 959 after these fixes; case
+   counts (21, 24, 34) updated too.
+8. WidgetsReorderPool.lua:668 onStep cost outside the step budget (medium) - CONFIRMED with the kit's
+   profile clock (second step 8 ms against 5). Fix: rows get budget minus the previous step's tail
+   (SetHeight + onStep) ms. Test in tests/test_widgets_reorder_pool_ext.lua; perf scenario unchanged
+   (its headless onStep cost is nil; the unit case pins the rule deterministically).
+9. WidgetsReorderPool.lua:679 Release does not re-arm stepping (low) - CONFIRMED (Refresh laid 20 of
+   20). Fix: Release sets stepping = stepBuild. Test in the same suite.
+
+Gate: lua tests/run.lua 7093 passed / 0 failed / 4 skipped on default and KA0S_KIT_CLIENT=forever;
+luacheck 0/0 in 570 files; tests/perf.lua exit 0 (55 checks, 0 over); largest file 1452 lines.
+No minor bumps: every file touched is at a minor unreleased in v1.139.0.
