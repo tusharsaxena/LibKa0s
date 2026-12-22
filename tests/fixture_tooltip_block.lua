@@ -3,7 +3,8 @@
 -- has no tooltip lines, so this fixture models just what the block reads and writes: named lines
 -- whose font strings are the `<name>TextLeft<n>` / `<name>TextRight<n>` globals, reused across
 -- fills as the client's are; a font object per string; textures with points; HookScript / HasScript
--- with OnHide and OnTooltipCleared fired by Hide and ClearLines; the width and spacing setters; and
+-- with OnHide and OnTooltipCleared fired by Hide and ClearLines, and OnShow fired by a Show of a
+-- hidden tooltip (every Show counted in `__showCalls`); the width and spacing setters; and
 -- CreateFont, TooltipDataProcessor and Enum.TooltipDataType installed on demand and restored.
 --
 -- Returns F: F.font(face, size, flags), F.tip(opts), F.install(opts) -> restore, F.counter.
@@ -65,20 +66,21 @@ F.region = region
 
 --- A tooltip named `opts.name` (unique by default). opts: forbidden, noCleared (HasScript answers
 --- false for OnTooltipCleared), unnamed, secretLines (NumLines answers `opts.secretLines`), font
---- (the lines' font object), noCreateTexture.
+--- (the lines' font object), noCreateTexture, hidden (made hidden), showFires (every Show fires
+--- OnShow, a shown tooltip's too, to prove a re-entry guard).
 function F.tip(opts)
   opts = opts or {}
   seq = seq + 1
   local name = opts.name or ("FakeBlockTooltip" .. seq)
   local font = opts.font or F.font("Fonts\\FRIZQT__.TTF", 12, "")
-  local t = { __name = name, __n = 0, __hooks = {}, __shown = true, __textures = {}, __lines = {},
+  local t = { __name = name, __n = 0, __hooks = {}, __shown = not opts.hidden, __textures = {}, __lines = {},
+              __showCalls = 0,
               __minWidth = nil, __spacing = nil, __font = font, forbidden = opts.forbidden }
   function t:GetName() if opts.unnamed then return nil end return opts.secretName or self.__name end
   function t:IsForbidden() return self.forbidden == true end
   function t.GetObjectType(_) return "GameTooltip" end
   function t:GetEffectiveScale() return self.__scale or 1 end
   function t:IsShown() return self.__shown end
-  function t:Show() self.__shown = true end
   function t:NumLines()
     if opts.secretLines then return opts.secretLines end
     return self.__n
@@ -101,7 +103,7 @@ function F.tip(opts)
   end
   function t.HasScript(_, s)
     if s == "OnTooltipCleared" then return not opts.noCleared end
-    return s == "OnHide"
+    return s == "OnHide" or s == "OnShow"
   end
   function t:HookScript(s, fn)
     self.__hooks[s] = self.__hooks[s] or {}
@@ -113,6 +115,12 @@ function F.tip(opts)
   end
   function t:ClearLines() self.__n = 0; self.__lines = {}; fire(self, "OnTooltipCleared") end
   function t:Hide() self.__shown = false; fire(self, "OnHide") end
+  function t:Show()
+    local was = self.__shown
+    self.__shown = true
+    self.__showCalls = self.__showCalls + 1
+    if opts.showFires or not was then fire(self, "OnShow") end
+  end
   if not opts.noCreateTexture then
     function t:CreateTexture(_, layer)
       local tex = region()

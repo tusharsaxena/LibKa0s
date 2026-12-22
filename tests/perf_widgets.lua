@@ -2,7 +2,7 @@
 -- chunk with its budget table and its mocks: `dofile("tests/perf_widgets.lua")(IBB, mocks)`. Peeled out
 -- of tests/perf.lua at IR-LK-161 (Ka0sAddonsCommonTasks docs/2026-12-21-IS_REDESIGN_LK140, LibKa0s#161),
 -- when the pooled reorder list's block took that file past `layout-§1`'s 1500-line cap; the virtual
--- list's block moved unchanged; the virtual band's block joined at IR-LK-162 (LibKa0s#162). Not a suite: the runner never loads it, perf.lua does. What fails the run
+-- list's block moved unchanged; the virtual band's block joined at IR-LK-162 (LibKa0s#162), the extended reorder list's at FU-LK-POOL. Not a suite: the runner never loads it, perf.lua does. What fails the run
 -- is perf.lua's header (BUDGET).
 
 return function(IBB, mocks)
@@ -153,6 +153,120 @@ end
 
 
 -- ---------------------------------------------------------------------------------------------
+-- LibKa0s-Widgets-1.0's extended pooled reorder list (FU-LK-POOL, WidgetsReorderPool 2)
+-- ---------------------------------------------------------------------------------------------
+--
+-- WHAT IT MEASURES, as `budget:` lines, over RX_COUNT invented entries: a 12 px heading every
+-- RX_SECTION entries (a fixed kind, no handle and no box) and rows between, every third one 44 px
+-- and the rest 28 px (a host's create gives a row a label and a mark, its bind sets the label and
+-- answers the ghost's text), and over RX_STEPPED invented rows built a step at a time:
+--   reorderPool.mixedOpen     the mixed list built and bound the first time (an `open`): `rows` the
+--                             rows built, `binds` the binds, `frames` CreateFrame's calls (the list's
+--                             frame, each row's frame, and each data row's handle and box).
+--   reorderPool.mixedRepaint  a Refresh (a `repaint`): no frame made, one bind an entry.
+--   reorderPool.sectionMove   a drag of a section's first row down past the section's end through the
+--                             handle's own scripts, clamped at the heading; its drop calls the host's
+--                             onMove, which moves its data and repaints (a `repaint`).
+--   reorderPool.stepFirst     a RX_STEPPED-row list with `firstRows` 8 built (a `frame`, 16 ms): the
+--                             rows drawn in the frame the page opens in, and no more.
+--   reorderPool.stepRest      the rest of that build, a step at a time (a `step`, 5 ms), each step as
+--                             many rows as fit the budget.
+-- Measured at FU-LK-POOL (2026-12-22, one machine; bytes the same over three runs):
+--   reorderPool.mixedOpen     66 frames, 25 binds   10.7-12.9 ms   2,004,005 bytes
+--   reorderPool.mixedRepaint   0 frames, 25 binds    3.3-3.7 ms       3,328 bytes
+--   reorderPool.sectionMove    0 frames, 25 binds    2.1-2.8 ms       5,152 bytes
+--   reorderPool.stepFirst     25 frames,  8 binds    4.9-5.2 ms     785,894 bytes
+--   reorderPool.stepRest     120 frames, 40 binds    4 steps, the largest 4.8-5.0 ms, 3,841,472 bytes
+-- The open makes no handle or box for a heading (66 frames for 25 entries, 76 for minor 1's 25
+-- rows). The repaint's and the move's ms are the largest of five iterations, each the first Refresh
+-- after a full collection on perf.lua's large heap; the same Refresh in a warm loop runs 0.06-0.14 ms,
+-- as minor 1's does. A timed step stops before the row that would take it past the budget. The
+-- byte ceilings are the after figures plus some 10%; the row, bind and frame counts are exact, and
+-- the step count is a ceiling (a step's rows are timed).
+
+local RX_COUNT, RX_SECTION, RX_STEPPED, RX_FIRST = 25, 6, 48, 8
+local RX_CEILINGS = { mixedOpen = 2205000, mixedRepaint = 3700, sectionMove = 5700, stepFirst = 865000,
+  stepRest = 4230000, steps = 6 }
+
+do
+  local W = mocks.LibStub("LibKa0s-Widgets-1.0")
+  local rl, parent, data
+  local made, create = 0, mocks.CreateFrame
+  mocks.CreateFrame = function(...) made = made + 1; return create(...) end
+  local heads = 0
+  for i = 1, RX_COUNT do if (i - 1) % RX_SECTION == 0 then heads = heads + 1 end end
+  local rows = RX_COUNT - heads
+  -- The headings' titles made once: a bind that made a string would time the client's string table
+  -- growing again after the collector shrank it (Lua 5.1 rehashes it whole), not the list.
+  local titles = {}
+  for i = 1, RX_COUNT do titles[i] = "section " .. i end
+  local function newParent()
+    parent = create("Frame", nil, mocks.UIParent)
+    parent:__setGeom(300, 1200)
+    rl, data = nil, {}
+    for i = 1, RX_STEPPED do data[i] = "row " .. i end
+  end
+  local function dress(row)
+    row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    row.mark = row:CreateTexture(nil, "ARTWORK")
+  end
+  local function build()
+    rl = W.ReorderPool(parent, { stride = 32, rowHeight = 28, count = RX_COUNT,
+      kindOf = function(i) return (i - 1) % RX_SECTION == 0 and "head" or "row" end,
+      kinds = {
+        head = { fixed = true, height = 12, create = dress,
+          bind = function(row, i) row.label:SetText(titles[i]) end },
+        row = { height = function(i) return i % 3 == 0 and 44 or 28 end, create = dress,
+          bind = function(row, i) row.label:SetText(data[i]); return { ghostText = data[i] } end },
+      },
+      onMove = function(from, to)
+        local v = table.remove(data, from)
+        table.insert(data, to, v)
+        rl:Refresh()
+      end })
+  end
+  local function moveOnce()
+    local h = rl:RowFor(2).handle
+    mocks.setMouseDown("LeftButton", true)
+    mocks.setCursor(0, 1000)
+    h:GetScript("OnMouseDown")(h)
+    mocks.setCursor(0, 1000 - 400)
+    W.__DragGhost:GetScript("OnUpdate")(W.__DragGhost, 0.01)
+    mocks.setMouseDown("LeftButton", false)
+    h:GetScript("OnMouseUp")(h)
+  end
+  local function buildStepped()
+    rl = W.ReorderPool(parent, { stride = 32, rowHeight = 28, count = RX_STEPPED, firstRows = RX_FIRST,
+      create = dress, bind = function(row, i) row.label:SetText(data[i]); return { ghostText = data[i] } end })
+  end
+  newParent(); build(); moveOnce()
+  local counters = {
+    rows = function() return rl and rl.built or 0 end,
+    binds = function() return rl and rl.binds or 0 end,
+    frames = function() return made end,
+  }
+  IBB:open("reorderPool.mixedOpen", build, { iters = 5, setup = newParent, counters = counters,
+    exact = { rows = RX_COUNT, binds = RX_COUNT, frames = 1 + RX_COUNT + 2 * rows },
+    ceilings = { bytes = RX_CEILINGS.mixedOpen } })
+  IBB:repaint("reorderPool.mixedRepaint", function() rl:Refresh() end, { iters = 5,
+    setup = function() newParent(); build() end, counters = counters,
+    exact = { rows = 0, binds = RX_COUNT, frames = 0 }, ceilings = { bytes = RX_CEILINGS.mixedRepaint } })
+  IBB:repaint("reorderPool.sectionMove", moveOnce, { iters = 5,
+    setup = function() newParent(); build() end, counters = counters,
+    exact = { rows = 0, binds = RX_COUNT, frames = 0 }, ceilings = { bytes = RX_CEILINGS.sectionMove } })
+  IBB:frame("reorderPool.stepFirst", buildStepped, { iters = 5,
+    setup = function() mocks.__fireTimers(); newParent() end, counters = counters,
+    exact = { rows = RX_FIRST, binds = RX_FIRST, frames = 1 + 3 * RX_FIRST },
+    ceilings = { bytes = RX_CEILINGS.stepFirst } })
+  IBB:stepped("reorderPool.stepRest", function(budget) return rl:Step(budget) end, {
+    start = function() mocks.__fireTimers(); newParent(); buildStepped(); rl.stepper:Cancel() end,
+    counters = counters, exact = { rows = RX_STEPPED - RX_FIRST, binds = RX_STEPPED - RX_FIRST },
+    ceilings = { bytes = RX_CEILINGS.stepRest, steps = RX_CEILINGS.steps } })
+  mocks.__fireTimers()
+  mocks.CreateFrame = create
+end
+
+-- ---------------------------------------------------------------------------------------------
 -- LibKa0s-Widgets-1.0's virtual band (IR-LK-162, LibKa0s#162)
 -- ---------------------------------------------------------------------------------------------
 --
@@ -179,6 +293,11 @@ end
 -- measured entry outside the band goes back to its pool once read: open 513,264 bytes, scroll 8,640
 -- (0.2-0.8 ms), refresh 5,976, the counts unchanged; the scroll and refresh ceilings re-set to those
 -- figures plus some 10%, so a draw that allocates a table again fails the run.
+-- At FU-LK-VB (2026-12-22, WidgetsVirtualBand 2) every public layout or draw runs as a guarded pass
+-- (one pcall, no table unless something waited): refresh 5,976 bytes, unchanged; open 513,960 and
+-- scroll 9,280, each 640-700 bytes over IR-LK-REV, a one-time growth of the harness coroutine's
+-- call-info array under the deeper call (the same with the pcall removed); counts unchanged, ceilings
+-- kept.
 -- The open and the refresh lay all 5,001 entries out (arithmetic, about 0.5 microseconds an entry on
 -- the mock); the scroll lays nothing out and finds the band's first entry by a binary search. The byte
 -- ceilings are the after figures plus some 10%; the row, bind, measure and frame counts are exact.

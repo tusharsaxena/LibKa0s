@@ -1,5 +1,6 @@
 -- tests/test_widgets_virtual_band.lua — LibKa0s-Widgets-1.0: the virtual band (WidgetsVirtualBand
--- minor 1, LibKa0s#162, IR-LK-162 of Ka0sAddonsCommonTasks docs/2026-12-21-IS_REDESIGN_LK140/).
+-- minor 1, LibKa0s#162, IR-LK-162 of Ka0sAddonsCommonTasks docs/2026-12-21-IS_REDESIGN_LK140/;
+-- minor 2, FU-LK-VB of docs/2026-12-22-IR_FOLLOWUPS/: a pass is never re-entered).
 --
 -- The visible band of a host's own scroll frame, drawn first over entries of several kinds and
 -- heights, promoted from Drop Watcher's WindowSpan. Pinned here: the arguments it refuses; a long
@@ -80,9 +81,9 @@ end
 
 local function yOf(f) return -select(5, f:GetPoint(1)) end
 
-test("VirtualBand: WidgetsVirtualBand is at minor 1, paired on the shell", function()
-  assertEqual(W.MODULES.WidgetsVirtualBand, 1)
-  assertEqual(W.__vbandMinor, 1)
+test("VirtualBand: WidgetsVirtualBand is at minor 2, paired on the shell", function()
+  assertEqual(W.MODULES.WidgetsVirtualBand, 2)
+  assertEqual(W.__vbandMinor, 2)
   assertEqual(W.__vbandShellMinor, W.MINOR)
   assertEqual(W.VIRTUAL_BAND.OVERSCAN, 120)
 end)
@@ -374,4 +375,169 @@ test("VirtualBand: a taller view paints the band it shows; watch = false hooks n
   assertEqual(scroll.__hooked, 2, "OnVerticalScroll and OnSizeChanged, hooked")
   local st = vb:Stats()
   assertEqual(st.count, 1000); assertTrue(st.draws >= 2); assertEqual(st.layouts, 1)
+end)
+
+-- ── Re-entry (FU-LK-VB of Ka0sAddonsCommonTasks docs/2026-12-22-IR_FOLLOWUPS/, minor 2) ───────────
+--
+-- The owner's Lua error (2026-12-22, Drop Watcher, looting a skinned item):
+-- `WidgetsVirtualBand.lua:272: attempt to perform arithmetic on field '?' (a nil value)`. SetItems
+-- read the viewport's height; the client resolved the scroll frame's size in that read and fired
+-- OnSizeChanged there and then; Drop Watcher's hook redrew the band, and Redraw painted from tops
+-- and heights the running pass had not laid out yet. The scroll below does what the client did: a
+-- size change armed with `arm()` fires OnSizeChanged from inside the next GetHeight.
+
+--- A scroll whose GetHeight fires OnSizeChanged once `arm()` is called, as a client resolving a
+--- frame's layout during the read does; `hook(fn)` adds a host hook to OnSizeChanged.
+local function sizeScroll(h)
+  local scroll, child = newScroll(h)
+  local armed = false
+  local getHeight = scroll.GetHeight
+  rawset(scroll, "GetHeight", function(self)
+    if armed then
+      armed = false
+      self:__fire("OnSizeChanged", 300, self.__h)
+    end
+    return getHeight(self)
+  end)
+  return scroll, child, function() armed = true end
+end
+
+--- `n` rows of ids 1..n, the kind the re-entry cases draw.
+local function rows(n)
+  local out = {}
+  for i = 1, n do out[i] = { kind = "row", id = i } end
+  return out
+end
+
+test("VirtualBand: a host redraw fired by the size read inside SetItems waits for the pass (owner's error)", function()
+  -- red under minor 1: `attempt to perform arithmetic on field '?' (a nil value)` in firstFrom
+  for _, watch in ipairs({ false, true }) do
+    local scroll, _, arm = sizeScroll(300)
+    local log, answers = {}, {}
+    local vb = W.VirtualBand(scroll, { kinds = kinds(log), watch = watch })
+    scroll:HookScript("OnSizeChanged", function() answers[#answers + 1] = vb:Redraw() or "nil" end)
+    arm()
+    local ok, err = pcall(vb.SetItems, vb, rows(2))
+    assertTrue(ok, "no error (watch " .. tostring(watch) .. "): " .. tostring(err))
+    assertEqual(#answers, 1, "the host's hook ran inside the pass")
+    assertEqual(answers[1], "nil", "and its Redraw drew nothing: the pass draws the band")
+    assertEqual(table.concat(log, ","), "r:1,r:2", "each row bound once")
+    assertEqual(vb:Stats().draws, 1, "the band drawn once")
+    assertEqual(yOf(vb:FrameFor(2)), ROW_H, "at its top")
+    assertEqual(#vb:Pool("row").active, 2)
+  end
+end)
+
+test("VirtualBand: the same during Refresh, and a redraw from inside a bind waits too", function()
+  local scroll, _, arm = sizeScroll(300)
+  local log = {}
+  local vb
+  local k = kinds(log)
+  local nested
+  local rowBind = k.row.bind
+  k.row.bind = function(f, item, ...)
+    if item.id == 3 and nested == nil then nested = vb:Redraw(true) or "nil" end
+    return rowBind(f, item, ...)
+  end
+  vb = W.VirtualBand(scroll, { kinds = k, watch = false })
+  scroll:HookScript("OnSizeChanged", function() vb:Redraw() end)
+  vb:SetItems(rows(40))
+  assertEqual(nested, "nil", "a forced Redraw from a bind waits for the draw it is in")
+  local draws = vb:Stats().draws
+  arm()
+  local ok, err = pcall(vb.Refresh, vb)
+  assertTrue(ok, tostring(err))
+  assertEqual(vb:Stats().draws, draws + 1, "Refresh drew once")
+  for i = 1, 23 do
+    local f = vb:FrameFor(i)
+    assertTrue(f ~= nil and f.bandIndex == i, "row " .. i .. " painted")
+    assertEqual(yOf(f), (i - 1) * ROW_H)
+  end
+  assertEqual(vb:Stats().painted, #vb:Pool("row").active, "no frame painted twice")
+end)
+
+test("VirtualBand: Redraw before the first layout of the current entries lays them out first", function()
+  local scroll = newScroll(300)
+  local log = {}
+  local vb = W.VirtualBand(scroll, { kinds = kinds(log), watch = false })
+  assertEqual(vb:Redraw(), 0, "no entries: nothing to paint")
+  local list = rows(3)
+  vb:SetItems(list)
+  for i = 4, 30 do list[i] = { kind = "row", id = i } end   -- the host's kept list grew
+  local ok, err = pcall(vb.Redraw, vb)
+  assertTrue(ok, "red under minor 1: " .. tostring(err))
+  assertEqual(vb:Stats().layouts, 2, "laid out again")
+  assertEqual(vb:Height(), 30 * ROW_H)
+  assertTrue(vb:FrameFor(10) ~= nil)
+  assertEqual(vb:IndexAt(ROW_H * 5), 6)
+end)
+
+test("VirtualBand: a redraw that waited runs once after the pass, only when the view moved", function()
+  local scroll, _, arm = sizeScroll(300)
+  local vb
+  local k = kinds({})
+  local move = false
+  local rowBind = k.row.bind
+  k.row.bind = function(f, item, ...)
+    if move and item.id == 1 then
+      move = false
+      rawset(scroll, "GetVerticalScroll", function() return 2000 end)   -- the view moves mid-draw
+      vb:Redraw()
+    end
+    return rowBind(f, item, ...)
+  end
+  vb = W.VirtualBand(scroll, { kinds = k, watch = false })
+  scroll:HookScript("OnSizeChanged", function() vb:Redraw() end)
+  arm()
+  vb:SetItems(rows(500))
+  assertEqual(vb:Stats().draws, 1, "the view did not move: no second draw")
+  move = true
+  vb:Refresh()
+  assertEqual(vb:Stats().layouts, 2, "the waiting redraw lays nothing out")
+  local lo = vb:Band()
+  assertEqual(lo, 2000 - 120, "it drew the band the view shows now")
+  assertTrue(vb:FrameFor(math.floor(2000 / ROW_H) + 1) ~= nil)
+  assertEqual(vb:FrameFor(1), nil, "and only that band")
+end)
+
+test("VirtualBand: SetItems, Refresh or Release called inside a pass run after it", function()
+  local scroll, _, arm = sizeScroll(300)
+  local vb
+  local nextList = rows(5)
+  local what
+  vb = W.VirtualBand(scroll, { kinds = kinds({}), watch = false })
+  scroll:HookScript("OnSizeChanged", function()
+    if what == "set" then vb:SetItems(nextList, 10)
+    elseif what == "release" then vb:Release()
+    else vb:Refresh() end
+  end)
+  what = "set"
+  arm()
+  local ok, err = pcall(vb.SetItems, vb, rows(50))
+  assertTrue(ok, tostring(err))
+  assertEqual(vb:Count(), 5, "the list given inside the pass wins")
+  assertEqual(vb:Height(), 10 + 5 * ROW_H)
+  assertEqual(vb:Stats().layouts, 2)
+  what = "refresh"
+  arm()
+  assertTrue(pcall(vb.Refresh, vb))
+  assertEqual(vb:Stats().layouts, 4)
+  what = "release"
+  arm()
+  assertTrue(pcall(vb.Refresh, vb))
+  assertEqual(#vb:Pool("row").active, 0, "the Release asked for inside the pass ran after it")
+end)
+
+test("VirtualBand: a pass that raises leaves the band usable", function()
+  local scroll = newScroll(300)
+  local fail = true
+  local vb = W.VirtualBand(scroll, { kinds = { row = { height = ROW_H, bind = function() end,
+    make = function(content)
+      if fail then error("make failed") end
+      return mocks.CreateFrame("Frame", nil, content)
+    end } }, watch = false })
+  assertFalse(pcall(vb.SetItems, vb, rows(5)), "the host's raise reaches the caller")
+  fail = false
+  assertEqual(vb:SetItems(rows(5)), 5 * ROW_H)
+  assertTrue((vb:Redraw(true) or 0) > 0, "Redraw is not left waiting on a pass that ended")
 end)

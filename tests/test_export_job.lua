@@ -68,10 +68,10 @@ end
 
 -- -- the version ----------------------------------------------------------------------------------
 
-test("export job: Export is at minor 2 and ExportWindow at 3; the job's knobs are published", function()
+test("export job: Export is at minor 2 and ExportWindow at 4; the job's knobs are published", function()
   assertEqual(E.MINOR, 2)
   assertEqual(E.MODULES.Export, 2)
-  assertEqual(E.MODULES.ExportWindow, 3)
+  assertEqual(E.MODULES.ExportWindow, 4)
   assertEqual(type(E.Job), "function")
   assertEqual(E.JOB_ROWS, 1000)
   assertEqual(E.JOB_CHECK, 16)

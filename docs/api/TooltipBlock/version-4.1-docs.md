@@ -10,9 +10,9 @@
 | Major | `LibKa0s-TooltipBlock-1.0` |
 | Files and minors | `TooltipBlock.lua` minor **4** · `TooltipBlockRoles.lua` minor **1** (new; paired on `TooltipBlock.lua`'s minor) |
 | Shipped in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 3](./version-3-docs.md) (v1.131.0 to v1.137.0) — one separator per block per tooltip and no shared line roles, so a tooltip with several sections hung its own rules through `Hang` and every addon kept its own tones and sizes |
-| Superseded by | — |
+| Superseded by | [version 5.2](./version-5.2-docs.md) (v1.139.0, unreleased) — a show puts a held string another addon re-pointed (EllesmereUI's tooltip skin) back on its role font |
 | Requires | LibStub only. No `NEEDS_*` floor: `LibKa0s-Core-1.0` (`PixelSize`, else `__PixelSize`) and `LibKa0s-Skin-1.0` (`Color`, `IsOwner`, `OnLooksChanged`) are looked up at call time, each optional. Client globals (`TooltipDataProcessor`, `Enum.TooltipDataType`, `C_Timer`, `CreateFont`, `issecretvalue`, `geterrorhandler`, `debugprofilestop`) are existence-checked at call time |
 | Confirm in-game | `LibStub("LibKa0s-TooltipBlock-1.0").MODULES` → `{ TooltipBlock = 4, TooltipBlockRoles = 1 }` |
 
@@ -367,3 +367,11 @@ New at v1.123.0, so there is nothing to move from before that. **No consumer yet
 the font, hang and width helpers. A host feature-detects with
 `LibStub("LibKa0s-TooltipBlock-1.0", true)` while an older copy without the major can still win
 LibStub.
+
+## Moving to version 5.2
+
+**Take it; nothing to change.** `TooltipBlock.lua` 5 keeps the role object per held string and hooks a
+watched tooltip's `OnShow` once; `TooltipBlockRoles.lua` 2 puts a held string another addon re-pointed
+on that show back on its role font, re-lays the tooltip out once when one moved, and checks once more
+on the next frame. A suite pinning `TooltipBlock` 4, `TooltipBlockRoles` 1 or the `MODULES` table
+re-pins to 5 and 2.

@@ -1,0 +1,30 @@
+{
+  "major": "LibKa0s-TooltipBlock-1.0",
+  "versionKey": "5.2",
+  "generator": "tools/gen-api-members.lua",
+  "modules": [
+    { "file": "TooltipBlock", "minor": 5 },
+    { "file": "TooltipBlockRoles", "minor": 2 }
+  ],
+  "members": [
+    { "name": "BAND_INSET", "kind": "number" },
+    { "name": "BAND_PAD", "kind": "number" },
+    { "name": "BAND_TOKEN", "kind": "string" },
+    { "name": "CurrencyID", "kind": "function" },
+    { "name": "HookType", "kind": "function" },
+    { "name": "IsComparison", "kind": "function" },
+    { "name": "ItemID", "kind": "function" },
+    { "name": "LeftLine", "kind": "function" },
+    { "name": "NewBlock", "kind": "function" },
+    { "name": "NumLines", "kind": "function" },
+    { "name": "ROLES", "kind": "table" },
+    { "name": "RULE_INSET", "kind": "number" },
+    { "name": "RULE_TEXTURE", "kind": "string" },
+    { "name": "RULE_TOKEN", "kind": "string" },
+    { "name": "RightLine", "kind": "function" },
+    { "name": "SIZES", "kind": "table" },
+    { "name": "ShownItemID", "kind": "function" },
+    { "name": "UnhookType", "kind": "function" },
+    { "name": "Writable", "kind": "function" }
+  ]
+}

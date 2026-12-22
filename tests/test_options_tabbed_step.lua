@@ -267,6 +267,33 @@ test("step: a body moved off the scroll by its host stops the steps", function()
   assertFalse(ctx.__tabJob ~= nil)
 end)
 
+test("step: a host fill held open from a stepped first visit lands between steps and is kept (FU-LK-REV)", function()
+  local O, _, ctx = bench()
+  viewport(O, ctx, VIEW)
+  local part, done
+  O.RenderTabbedSchema(ctx, "big", nil, nil, { keep = true,
+    beforeGroup = { Big = function(c) part, done = O.KeepDefer(c) end } })
+  assertTrue(ctx.__tabJob ~= nil, "the first visit is stepping")
+  assertTrue(part ~= nil, "the hook took the deferral in the click's frame")
+  local landed = part(function() O.TextRow(ctx, "late fill") end)
+  assertTrue(landed, "a part between steps draws into the body")
+  local function late()
+    for _, w in ipairs(Fixture.flatten(ctx.scroll)) do if w.text == "late fill" then return true end end
+    return false
+  end
+  assertTrue(late(), "its row is on the scroll")
+  done()
+  finish(O, ctx)
+  assertEqual(count(ctx, "Big "), BIG, "every row still landed")
+  local want = {}
+  for i = 1, BIG do want[i] = "Big " .. i end
+  assertEqual(table.concat(labels(ctx), ","), table.concat(want, ","), "in declaration order")
+  click(ctx, "Small")
+  assertEqual(creates(function() click(ctx, "Big") end), 0, "kept and re-shown")
+  assertTrue(late(), "with the late fill")
+  assertEqual(count(ctx, "Big "), BIG)
+end)
+
 test("step: minors", function()
   assertTrue(lib.MODULES.OptionsTabbed >= 5, "OptionsTabbed minor 5 steps a first visit")
   assertTrue(lib.MODULES.OptionsFlow >= 5, "OptionsFlow minor 5 draws through a cursor")

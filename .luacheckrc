@@ -149,6 +149,13 @@ files["LibKa0s/WaypointArrowProvider.lua"] = {
   read_globals = { "TomTom" },
 }
 
+-- The chat send (ExportChat.lua, FU-LK-163, LibKa0s#163): the client's senders, the target reads and
+-- the localized "no player named" line, each read at call time and checked for absence. Scoped to
+-- the one file, so no other payload file may send chat unchallenged.
+files["LibKa0s/ExportChat.lua"] = {
+  read_globals = { "C_ChatInfo", "SendChatMessage", "UnitIsPlayer", "GetUnitName", "ERR_CHAT_PLAYER_NOT_FOUND_S" },
+}
+
 -- The fade's headless switch (WidgetsFade.lua, LK-FADE): the test kit's mock sets it to "instant";
 -- the client never defines it, so the fade runs live there. Scoped to the one file that reads it.
 files["LibKa0s/WidgetsFade.lua"] = {

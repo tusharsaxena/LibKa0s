@@ -273,7 +273,7 @@ Total.
 
 ### test_tooltip_block.lua (28)
 
-- tooltip block: the major is published at minor 4 with its module row
+- tooltip block: the major is published at minor 5 with its module row
 - tooltip block: HookType registers one client post call per data type, resolved by name
 - tooltip block: UnhookType swaps the list: the trampoline stays and calls nothing for the removed fn
 - tooltip block: one hook's error reaches the error handler and the next hook still runs
@@ -329,7 +329,7 @@ Total.
 
 ### test_tooltip_block_roles.lua (22)
 
-- tooltip block roles: TooltipBlockRoles is published at minor 1, paired on the shell's minor 4
+- tooltip block roles: TooltipBlockRoles is published at minor 2, paired on the shell's minor 5
 - tooltip block roles: Rule draws one hairline per line asked, each hung from its own line
 - tooltip block roles: Rule beside the separator: both kept, neither takes the other's texture
 - tooltip block roles: Rule defaults to the divider token, the white square and an 8 unit inset
@@ -351,6 +351,22 @@ Total.
 - tooltip block roles: AppendRoles without band draws none; with fonts = false sizes nothing; n paints the first n
 - tooltip block roles: AppendRoles answers true for a secret line count and decorates nothing, false when forbidden
 - tooltip block roles: a repeat fill allocates nothing (rules, bands, role fonts and colors)
+
+### test_tooltip_block_show.lua (13)
+
+- tooltip block show: TooltipBlock is at minor 5 and TooltipBlockRoles at 2, paired
+- tooltip block show: another addon's OnShow repoint is put back on the role fonts, with one re-layout
+- tooltip block show: no repoint, no re-layout
+- tooltip block show: the re-layout's own show is not reasserted again (re-entry guard)
+- tooltip block show: after the clear nothing is reasserted
+- tooltip block show: a skin whose hook runs after the library's is put back on the next frame
+- tooltip block show: a string the host put back itself through RestoreFonts is not reasserted
+- tooltip block show: a role line drawn by AppendRoles is reasserted too
+- tooltip block show: OnShow is hooked once per tooltip, by every block, and never on one no block touched
+- tooltip block show: every block's held strings on the tooltip are put back
+- tooltip block show: a forbidden tooltip is left alone on show
+- tooltip block show: a raising re-layout is swallowed and the guard released
+- tooltip block show: a warm show allocates nothing
 
 ### test_env.lua (9)
 
@@ -3444,7 +3460,7 @@ Total.
 - SearchBox clear: an owned box draws the close art in icon.tint, icon.hot under the pointer, and follows the skin
 - SearchBox clear: an unregistered owner draws what no owner draws
 
-### test_widgets_searchbox_debounce.lua (12)
+### test_widgets_searchbox_debounce.lua (16)
 
 - SearchBox debounce: typing waits SEARCH_BOX.DEBOUNCE, then runs onChange once with the text then
 - SearchBox debounce: the hint and the clear mark follow each keystroke at once
@@ -3458,6 +3474,10 @@ Total.
 - SearchBox debounce: a client with no C_Timer runs onChange at once
 - SearchBox debounce: clear = true keeps the mark on a panel-scoped box
 - SearchBox debounce: the Autocomplete under the box asks its provider once a burst
+- SearchBox re-fire: the insets move only when the clear mark appears or disappears
+- SearchBox re-fire: a re-fire on the next frame never loops, and the typed change still runs once
+- SearchBox re-fire: a re-fire inside SetTextInsets never recurses, nor runs the typed change early
+- SearchBox re-fire: a host's SetText of the text onChange last had is inert; other text runs at once
 
 ### test_widgets_loading.lua (7)
 
@@ -3488,9 +3508,9 @@ Total.
 - VirtualList: an owned list's bar is painted through the owner's ScrollBar
 - VirtualList: a raising bind costs its row alone, reaches the error handler, and the bar still syncs
 
-### test_widgets_virtual_band.lua (16)
+### test_widgets_virtual_band.lua (22)
 
-- VirtualBand: WidgetsVirtualBand is at minor 1, paired on the shell
+- VirtualBand: WidgetsVirtualBand is at minor 2, paired on the shell
 - VirtualBand: refuses a missing scroll, no kinds, a kind with no bind or no height
 - VirtualBand: 5,000 mixed entries lay out whole and paint only the band, a pool a kind
 - VirtualBand: with no viewport height every entry paints (a frame not laid out yet)
@@ -3506,10 +3526,16 @@ Total.
 - VirtualBand: frames go back to their pool hidden, release told; Release hides them all
 - VirtualBand: ScrollTo moves the least, IndexAt finds the entry at a pixel
 - VirtualBand: a taller view paints the band it shows; watch = false hooks nothing
+- VirtualBand: a host redraw fired by the size read inside SetItems waits for the pass (owner's error)
+- VirtualBand: the same during Refresh, and a redraw from inside a bind waits too
+- VirtualBand: Redraw before the first layout of the current entries lays them out first
+- VirtualBand: a redraw that waited runs once after the pass, only when the view moved
+- VirtualBand: SetItems, Refresh or Release called inside a pass run after it
+- VirtualBand: a pass that raises leaves the band usable
 
 ### test_widgets_reorder_pool.lua (18)
 
-- ReorderPool: WidgetsReorderPool is at minor 1 and WidgetsReorder at 8, both paired on the shell
+- ReorderPool: WidgetsReorderPool is at minor 2 and WidgetsReorder at 9, both paired on the shell
 - ReorderList: IsDragging answers false, then true and the row while a drag is in flight, then false
 - ReorderList: Cancel ends a drag in flight, and IsDragging says so
 - ReorderPool: a row, a handle and a box per data row, each made once, bound in order
@@ -3527,6 +3553,43 @@ Total.
 - ReorderPool: rowBox = false draws no box
 - ReorderPool: a raising bind costs its own row; the others still bind
 - ReorderPool: bind is required, and a stride must be a positive number
+
+### test_widgets_reorder_pool_ext.lua (34)
+
+- ReorderPool ext: WidgetsReorder is at minor 9, WidgetsReorderPool at 2, and the band shares its search
+- ReorderPool ext: a list that asks for nothing extended carries neither seam (minor 1's drag)
+- ReorderPool ext: the engine drops where a list's __dropAt says, clamped by its __clamp
+- ReorderPool ext: RowBox puts a box one level below its parent; ReleaseRowBox takes it back once
+- ReorderPool ext: rows of a height function sit at cumulative tops, and Height is the last bottom
+- ReorderPool ext: the gap defaults to stride - rowHeight, so one height lays minor 1's tops
+- ReorderPool ext: a drag over mixed heights lands by tops, not by the stride
+- ReorderPool ext: a measured row is as tall as its bind answers, and the rows under it follow
+- ReorderPool ext: a measured row that answers nothing is its frame's height, else rowHeight
+- ReorderPool ext: each kind has its own pool and create; a heading has no handle and no box
+- ReorderPool ext: DataIndex maps a list index to its data row; headings take none
+- ReorderPool ext: a drag never leaves its section, either way
+- ReorderPool ext: onMove reports data indices, headings left out
+- ReorderPool ext: the insertion line is drawn on a row, never on a heading
+- ReorderPool ext: boundary splits a section once more (list indexes)
+- ReorderPool ext: a repaint with the same kinds makes no frame; a heading moving reuses each pool
+- ReorderPool ext: a kind that is named by no index costs nothing; an unknown kind reaches the error handler
+- ReorderPool ext: the kinds are checked
+- ReorderPool ext: a raising bind costs its own row; the rows under it still lay out
+- ReorderPool ext: Release gives every row's widgets back; the next Refresh dresses each again
+- ReorderPool ext: Release works on minor 1's list too: release told, create again on Refresh
+- ReorderPool ext: Park takes the list off its holder; Attach puts it on another
+- ReorderPool ext: Destroy releases and parks; the list is spent after it
+- ReorderPool ext: restyle runs on every row on Restyle(), and not on a Refresh that moved nothing
+- ReorderPool ext: a Refresh after the panel's colors move restyles every row
+- ReorderPool ext: firstRows builds K rows now and the rest a step a frame
+- ReorderPool ext: a drag during the build lands only on rows built
+- ReorderPool ext: a hide stops the build; the next Refresh goes on from the rows built
+- ReorderPool ext: a show takes the build up again; Cancel (the stand-down) stops it
+- ReorderPool ext: a stand-down latch in step stops the build
+- ReorderPool ext: Step(nil, true) builds every row now; step = true alone defaults firstRows
+- ReorderPool ext: a list shorter than firstRows is built at once and arms nothing
+- ReorderPool ext: a Release after a stepped build steps the next build again (FU-LK-REV)
+- ReorderPool ext: a step's budget takes off what the host's onStep cost the step before (FU-LK-REV)
 
 ### test_widgets_teststrip.lua (21)
 
@@ -3860,7 +3923,7 @@ Total.
 
 ### test_export_job.lua (12)
 
-- export job: Export is at minor 2 and ExportWindow at 3; the job's knobs are published
+- export job: Export is at minor 2 and ExportWindow at 4; the job's knobs are published
 - export job: stepped text is byte for byte Serialize's, every format, table and book layouts
 - export job: Step with no budget runs to the end in one call
 - export job: a step writes at most JOB_ROWS rows when the clock stands still
@@ -3892,7 +3955,7 @@ Total.
 
 ### test_export_window_step.lua (13)
 
-- exportwindow step: ExportWindow is at minor 3, with STEP_ROWS and the Preparing words
+- exportwindow step: ExportWindow is at minor 4 (the build is minor 3's), with STEP_ROWS and the Preparing words
 - exportwindow step: an export over STEP_ROWS rows is built a step a frame, then shown
 - exportwindow step: an export at or under STEP_ROWS is written in the click's frame
 - exportwindow step: the button starts the stepped build, and a second click cancels it
@@ -3905,6 +3968,61 @@ Total.
 - exportwindow step: without the Stepper a large export is written at once
 - exportwindow step: descriptor.stepRows moves the threshold, and the stepper runs in combat
 - exportwindow step: a raising column ends the build and restores the button
+
+### test_export_window_pin.lua (1)
+
+- exportwindow pin: a descriptor with no minor 4 field draws minor 3's modal, call for call
+
+### test_export_chat.lua (21)
+
+- export chat: ExportChat is at minor 1, paired on the shell; the constants are MultiMeters'
+- export chat: ChatDelay staggers 0.3 s and adds 1 s after every 5 lines; 41 lines take 20 s
+- export chat: ChatNeedsHardware is CHANNEL always, SAY and YELL outdoors, nothing else
+- export chat: ChatCut keeps a short line and cuts a long one to 255 bytes on a character boundary
+- export chat: ChatRecipient refuses a blank whisper name and trims a real one
+- export chat: Whisper my target reads the target at the send: none, not a player, Name-Realm
+- export chat: Self only prints every line through `print` and sends nothing
+- export chat: no sender prints locally after one notice; Self only says nothing extra
+- export chat: a party send goes line 1 in the call and the rest on the stagger
+- export chat: Say outdoors goes all at once inside the call, warned above five lines
+- export chat: a client with no C_Timer sends every line at once
+- export chat: a whisper with no name is refused through print and sends nothing
+- export chat: Whisper my target sends to the target's Name-Realm, refusing no target
+- export chat: each line sent is cut to 255 bytes; a printed line is not
+- export chat: a new send handed the last one as supersede cancels its queued tail
+- export chat: Cancel drops the tail and says whether there was one; the latch drops it too
+- export chat: the server's no-such-player line cancels a whisper's tail and says so once
+- export chat: noteSystem auto listens for CHAT_MSG_SYSTEM only while a whisper tail is queued
+- export chat: a later copy's ExportChat keeps the listener's sends: the event still reaches them
+- export chat: the host's strings and its debug sink
+- export chat: the client's sender is C_ChatInfo.SendChatMessage, else the global
+
+### test_export_window_chat.lua (24)
+
+- exportwindow chat: O1, the host rows then Channel then the two buttons; 86 + 32 per row
+- exportwindow chat: Whisper opens its row under Channel and the buttons move down one row
+- exportwindow chat: two datasets and four formats keep both rows above the host rows
+- exportwindow chat: rows only, no chat: one full-width button and no channel
+- exportwindow chat: memory seeds the rows and the channel and takes every pick
+- exportwindow chat: a stored value the view does not offer falls back to the default, then the first
+- exportwindow chat: a refused set leaves the session's copy; format and dataset reach memory
+- exportwindow chat: Print builds the host's lines from the choices and prints Self only
+- exportwindow chat: a group send goes line 1 in the click, is confirmed, and survives a hide
+- exportwindow chat: CancelSend and a second Print drop the queued tail
+- exportwindow chat: a blank whisper is refused before any line is built
+- exportwindow chat: Whisper my target refuses no target and a non-player, then sends to Name-Realm
+- exportwindow chat: lines answering nil and a reason print the reason and send nothing
+- exportwindow chat: Say outdoors warns above five lines and sends them all in the click
+- exportwindow chat: NoteSystemMessage cancels a whisper's tail for a host that feeds it
+- exportwindow chat: the chat path is never stepped, even over a stepped dataset
+- exportwindow chat: available() false disables both buttons and says why; Refresh restores
+- exportwindow chat: a dataset get answering false refuses: nothing exported, the reason said
+- exportwindow chat: a successful export clears a refusal's status line and its row (FU-LK-REV)
+- exportwindow chat: a dataset refusal without ExportChat.lua does not raise and exports nothing (FU-LK-REV)
+- exportwindow chat: the descriptor's chevron reaches every dropdown it makes
+- exportwindow chat: a host makeButton is handed the chat mark for Print to Chat
+- exportwindow chat: a skinned owner paints the whisper row, its caption, its box and the status line
+- exportwindow chat: a payload without ExportChat.lua keeps minor 3's modal whatever the host passes
 
 ### test_widgets_reorder.lua (7)
 
@@ -5217,7 +5335,7 @@ Total.
 - switch: O.ViewSwitch(nil, fn) holds for every page and clears, a raise included
 - switch: minors
 
-### test_options_tabbed_step.lua (13)
+### test_options_tabbed_step.lua (14)
 
 - step: with no viewport height the tab is drawn whole, as at minor 4
 - step: a first visit draws above the fold in its frame and steps the rest, in order
@@ -5231,7 +5349,25 @@ Total.
 - step: a tab switch while stepping keeps nothing half drawn; a finished body is kept
 - step: rows a step draws go above what the host put on the scroll after the render
 - step: a body moved off the scroll by its host stops the steps
+- step: a host fill held open from a stepped first visit lands between steps and is kept (FU-LK-REV)
 - step: minors
+
+### test_options_tabbed_own.lua (14)
+
+- own: OptionsTabbed is at minor 6, paired on the shell, with KeepOwn and KeepDefer
+- own: outside a recorded draw KeepOwn records nothing and KeepDefer runs parts at once
+- own: a tab switch detaches, the click back re-shows, and neither releases
+- own: a re-show after a skin change says so
+- own: every path that lets a body go calls onRelease, once
+- own: a body evicted past KEPT_MAX is released
+- own: a body that is not kept (a secondary strip) still releases its objects on the clear
+- own: a raising hook is reported and the others still run
+- own: a deferred body is kept only after done(), with every part's rows
+- own: a part lands under the body, above what the host put on the scroll after the render
+- own: a ClearScroll before done() lets the body go; a later part draws nothing
+- own: parts and done() inside the draw itself record once and finish at the render's end
+- own: a raising part puts the tail back and propagates
+- own: a page with a reorder list and a stepped fill survives a tab, skin and profile switch
 
 ### test_options_clients.lua (9)
 
@@ -8048,6 +8184,7 @@ Total.
 | test_tooltip_block.lua | 28 |
 | test_tooltip_block_paint.lua | 22 |
 | test_tooltip_block_roles.lua | 22 |
+| test_tooltip_block_show.lua | 13 |
 | test_env.lua | 9 |
 | test_compat.lua | 64 |
 | test_compat_containers.lua | 30 |
@@ -8170,11 +8307,12 @@ Total.
 | test_widgets_autocomplete.lua | 37 |
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_searchbox_clear.lua | 11 |
-| test_widgets_searchbox_debounce.lua | 12 |
+| test_widgets_searchbox_debounce.lua | 16 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
-| test_widgets_virtual_band.lua | 16 |
+| test_widgets_virtual_band.lua | 22 |
 | test_widgets_reorder_pool.lua | 18 |
+| test_widgets_reorder_pool_ext.lua | 34 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_footer.lua | 32 |
@@ -8193,6 +8331,9 @@ Total.
 | test_export_job.lua | 12 |
 | test_export_window.lua | 14 |
 | test_export_window_step.lua | 13 |
+| test_export_window_pin.lua | 1 |
+| test_export_chat.lua | 21 |
+| test_export_window_chat.lua | 24 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 30 |
 | test_widgets_skin_scope.lua | 20 |
@@ -8243,7 +8384,8 @@ Total.
 | test_options_tabbed.lua | 20 |
 | test_options_tabbed_keep.lua | 13 |
 | test_options_tabbed_switch.lua | 15 |
-| test_options_tabbed_step.lua | 13 |
+| test_options_tabbed_step.lua | 14 |
+| test_options_tabbed_own.lua | 14 |
 | test_options_clients.lua | 9 |
 | test_gate_clients.lua | 8 |
 | test_options_banner_acts.lua | 11 |
@@ -8378,4 +8520,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **6980** |
+| **Total** | **7098** |

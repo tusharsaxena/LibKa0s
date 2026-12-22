@@ -68,12 +68,14 @@ end
 
 -- ── the minors ───────────────────────────────────────────────────────────────────────────────
 
-test("ReorderPool: WidgetsReorderPool is at minor 1 and WidgetsReorder at 8, both paired on the shell", function()
-  assertEqual(W.MODULES.WidgetsReorderPool, 1)
-  assertEqual(W.__reorderPoolMinor, 1)
+-- The minor pin moves with the file (minor 2 and 9 at FU-LK-POOL; their own cases are in
+-- tests/test_widgets_reorder_pool_ext.lua). Every other case here is minor 1's, unchanged.
+test("ReorderPool: WidgetsReorderPool is at minor 2 and WidgetsReorder at 9, both paired on the shell", function()
+  assertEqual(W.MODULES.WidgetsReorderPool, 2)
+  assertEqual(W.__reorderPoolMinor, 2)
   assertEqual(W.__reorderPoolShellMinor, W.MINOR)
-  assertEqual(W.MODULES.WidgetsReorder, 8)
-  assertEqual(W.__reorderMinor, 8)
+  assertEqual(W.MODULES.WidgetsReorder, 9)
+  assertEqual(W.__reorderMinor, 9)
 end)
 
 -- ── IsDragging on ReorderList (WidgetsReorder 8) ─────────────────────────────────────────────
