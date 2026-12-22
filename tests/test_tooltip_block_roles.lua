@@ -66,11 +66,11 @@ end
 
 -- ── the file ────────────────────────────────────────────────────────────────────────────────
 
-test("TooltipBlockRoles is published at minor 1, paired on the shell's minor 4", function()
-  assertEqual(TB.MINOR, 4)
-  assertEqual(TB.MODULES.TooltipBlock, 4)
-  assertEqual(TB.MODULES.TooltipBlockRoles, 1)
-  assertEqual(TB.__rolesMinor, 1)
+test("TooltipBlockRoles is published at minor 2, paired on the shell's minor 5", function()
+  assertEqual(TB.MINOR, 5)
+  assertEqual(TB.MODULES.TooltipBlock, 5)
+  assertEqual(TB.MODULES.TooltipBlockRoles, 2)
+  assertEqual(TB.__rolesMinor, 2)
   assertEqual(TB.__rolesShellMinor, TB.MINOR, "attached to the live shell")
   assertEqual(TB.BAND_TOKEN, "list.header.bg")
   assertEqual(TB.BAND_INSET, 4)

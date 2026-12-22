@@ -273,7 +273,7 @@ Total.
 
 ### test_tooltip_block.lua (28)
 
-- tooltip block: the major is published at minor 4 with its module row
+- tooltip block: the major is published at minor 5 with its module row
 - tooltip block: HookType registers one client post call per data type, resolved by name
 - tooltip block: UnhookType swaps the list: the trampoline stays and calls nothing for the removed fn
 - tooltip block: one hook's error reaches the error handler and the next hook still runs
@@ -329,7 +329,7 @@ Total.
 
 ### test_tooltip_block_roles.lua (22)
 
-- tooltip block roles: TooltipBlockRoles is published at minor 1, paired on the shell's minor 4
+- tooltip block roles: TooltipBlockRoles is published at minor 2, paired on the shell's minor 5
 - tooltip block roles: Rule draws one hairline per line asked, each hung from its own line
 - tooltip block roles: Rule beside the separator: both kept, neither takes the other's texture
 - tooltip block roles: Rule defaults to the divider token, the white square and an 8 unit inset
@@ -351,6 +351,22 @@ Total.
 - tooltip block roles: AppendRoles without band draws none; with fonts = false sizes nothing; n paints the first n
 - tooltip block roles: AppendRoles answers true for a secret line count and decorates nothing, false when forbidden
 - tooltip block roles: a repeat fill allocates nothing (rules, bands, role fonts and colors)
+
+### test_tooltip_block_show.lua (13)
+
+- tooltip block show: TooltipBlock is at minor 5 and TooltipBlockRoles at 2, paired
+- tooltip block show: another addon's OnShow repoint is put back on the role fonts, with one re-layout
+- tooltip block show: no repoint, no re-layout
+- tooltip block show: the re-layout's own show is not reasserted again (re-entry guard)
+- tooltip block show: after the clear nothing is reasserted
+- tooltip block show: a skin whose hook runs after the library's is put back on the next frame
+- tooltip block show: a string the host put back itself through RestoreFonts is not reasserted
+- tooltip block show: a role line drawn by AppendRoles is reasserted too
+- tooltip block show: OnShow is hooked once per tooltip, by every block, and never on one no block touched
+- tooltip block show: every block's held strings on the tooltip are put back
+- tooltip block show: a forbidden tooltip is left alone on show
+- tooltip block show: a raising re-layout is swallowed and the guard released
+- tooltip block show: a warm show allocates nothing
 
 ### test_env.lua (9)
 
@@ -8158,6 +8174,7 @@ Total.
 | test_tooltip_block.lua | 28 |
 | test_tooltip_block_paint.lua | 22 |
 | test_tooltip_block_roles.lua | 22 |
+| test_tooltip_block_show.lua | 13 |
 | test_env.lua | 9 |
 | test_compat.lua | 64 |
 | test_compat_containers.lua | 30 |
@@ -8493,4 +8510,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7075** |
+| **Total** | **7088** |
