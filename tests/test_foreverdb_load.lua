@@ -75,9 +75,9 @@ end
 
 -- -- registration ---------------------------------------------------------------------------------
 
-test("foreverdb load: ForeverDBLoad is minor 2, paired on the shell's minor, and loads nothing itself", function()
-  assertEqual(fdbLib.MODULES.ForeverDBLoad, 2)
-  assertEqual(fdbLib.__loadMinor, 2)
+test("foreverdb load: ForeverDBLoad is minor 3, paired on the shell's minor, and loads nothing itself", function()
+  assertEqual(fdbLib.MODULES.ForeverDBLoad, 3)
+  assertEqual(fdbLib.__loadMinor, 3)
   assertEqual(fdbLib.__loadShellMinor, fdbLib.MINOR)
   assertEqual(fdbLib.LOAD_DELAY, 5, "the owner's few seconds")
   local src = Loader.readFile("LibKa0s/ForeverDBLoad.lua")

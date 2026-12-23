@@ -10,9 +10,9 @@
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **10**, `ForeverDBCreatures.lua` minor **3**, `ForeverDBLoad.lua` minor **2** |
 | Shipped in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 9.3.2](./version-9.3.2-docs.md) (v1.138.0, unreleased) — `ItemSources` built every kind of an item's sources, sorted, on every call, and there was no way to count them without building them (LibKa0s#157) |
-| Superseded by | — |
+| Superseded by | [version 10.4.3](./version-10.4.3-docs.md) (v1.140.0) — the scheduled loads and the stepped creature build announce themselves through LibKa0s-Stepper-1.0's load-time announcer |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor (absent, nothing is held or skipped) |
 | Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>` = `10.3.2` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 10, ForeverDBCreatures = 3, ForeverDBLoad = 2 }` |
