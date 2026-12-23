@@ -27,6 +27,12 @@ Versions in this block: `LibKa0s-Stepper-1.0` key **2** (Stepper minor 2); `LibK
 - **Perf:** 40,000 guarded calls with no host registered allocate 0 KB (`tests/test_stepper_announce.lua`); each seam reads only `Announce:Active()` then, so the ForeverDB load frame, the creature step and the recipe job are byte for byte as before. `tests/perf.lua`'s scenarios are unchanged (no host registers there).
 - **What a consumer owes:** at the re-vendor, a suite pinning `Stepper` 1, `ForeverDBCreatures` 3, `ForeverDBLoad` 2, `Recipes` 3 or those majors' `MODULES` sets re-pins, and a host stub of the Stepper table answering `Kit.assertSurfaceParity` adds `Announce`, `ANNOUNCE_LINGER`, `ANNOUNCE_JOBS` and `ANNOUNCE_STRINGS`. Nothing prints until a host registers: the adoption (Ka0s Item Search, Ka0s TradeCraft, Loot History, Drop Watcher) adds the setting, the `Announce:Host` call and, for a host's own load-time stepper, its `announce` field.
 
+Release gate (`docs/automated-tests/20261223-123819/`): lint pass, 0/0 in 572 files;
+tests pass, 7135 tests, 0 failed; perf pass, 12 scenarios; complexity pass,
+0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.139.1 is `Stepper.lua`, `ForeverDBCreatures.lua`, `ForeverDBLoad.lua` and `Recipes.lua`; `Widgets.lua` (`W.TestStrip`), `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, and no host's scenarios or test-mode strips are affected.
+
 ## v1.139.1 — 2026-12-22
 
 Opened 2026-12-22 on `feat/2026-12-22-ir-followups`: a patch to v1.139.0 for the owner's in-game debug log of the same day, item `FU-LK-SBLOOP` of Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`. This block is written ahead of the release (`docs/releasing.md` step 4); `FU-LK-REL2` dates it and adds the release gate.
