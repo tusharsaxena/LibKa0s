@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Stepper-1.0` |
 | Files and minors | `Stepper.lua` minor **1** |
 | Shipped in | v1.137.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | — (the first version of this major) |
-| Superseded by | — |
+| Superseded by | [version 2](./version-2-docs.md) (v1.140.0) — the load-time announcer (`Announce`, `ANNOUNCE_*`) and the descriptor's `announce` and `host` fields |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); a `LibKa0s-Lifecycle-1.0` latch is optional and read through its `IsDown` |
 | Confirm in-game | `LibStub("LibKa0s-Stepper-1.0").MODULES` → `{ Stepper = 1 }` |
 

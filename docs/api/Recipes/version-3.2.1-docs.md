@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Recipes-1.0` |
 | Files and minors | `Recipes.lua` minor **3** · `RecipesForever.lua` minor **2** (`DATA_MINOR`, generated) · `GatherNodes.lua` minor **1** (`GATHER_MINOR`) |
 | Shipped in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 2.1.1](./version-2.1.1-docs.md) (v1.129.0 to v1.137.0) — the index build ran in one go, in whatever frame first asked, and the generated builder was one call |
-| Superseded by | — |
+| Superseded by | [version 4.2.1](./version-4.2.1-docs.md) (v1.140.0) — the index job announces itself through LibKa0s-Stepper-1.0's load-time announcer (`"recipes"`) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0`'s `IsForever`, read once at load by the two data files, with no floor; `LibKa0s-Stepper-1.0`, resolved by `StartIndexing` alone at call time, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Recipes-1.0").MODULES` → `{ Recipes = 3, RecipesForever = 2, GatherNodes = 1 }`; `LibStub("LibKa0s-Recipes-1.0").Build()` → `"1.60.1.71139"` on WoW Forever, nil elsewhere |
 

@@ -556,7 +556,7 @@ Total.
 
 ### test_stepper.lua (19)
 
-- stepper: Stepper is at minor 1, with the owner's 5 ms budget
+- stepper: Stepper is at minor 3, with the owner's 5 ms budget
 - stepper: New refuses a descriptor with no name or no step
 - stepper: Start never steps in the caller's frame, then one step a frame until done
 - stepper: a second Start while armed keeps the one run
@@ -590,6 +590,35 @@ Total.
 - stepper idle: RunIdle runs a queued job now and the idle moment skips it
 - stepper idle: a job that raises reaches the error handler and costs no other job
 - stepper idle: WhenIdle refuses an empty key or a missing fn
+
+### test_stepper_announce.lua (26)
+
+- announce: Stepper is at minor 3 with Announce, its strings, its job keys and a 3 s linger
+- announce: Host refuses a missing key or print, and Active says whether any host is registered
+- announce: one end line with each job's time once all ended, and no start line
+- announce: a job running for many frames prints nothing until its end line
+- announce: a job beginning and ending in one frame prints its end line alone
+- announce: a job chaining on a done one within the linger joins its end line
+- announce: a job beginning after the summary closed opens a new one
+- announce: the linger handle is ANNOUNCE_LINGER seconds, and a Begin within it cancels it
+- announce: a shared job prints once with two hosts, from the first registered that takes part
+- announce: a host is attributed only the shared jobs its `shared` lists
+- announce: a disabled host is silent, and the other host takes the shared job
+- announce: a host turned off before a line is due drops its summary unprinted
+- announce: a raising enabled() reads off and reaches the error handler
+- announce: the time is wall time on debugprofilestop, read with no debug gate
+- announce: without debugprofilestop the time is GetTime's
+- announce: combat starting while a job runs notes it paused; End's paused says the same
+- announce: nothing begins in combat
+- announce: the host's L and label replace the library's words, and an ANNOUNCE_START it carries is never read
+- announce: Drop forgets a job unprinted; a summary left empty closes silently
+- announce: a host's print that raises reaches the error handler and costs nothing else
+- announce: with no host every call is false, prints nothing, arms nothing and allocates nothing
+- announce: New refuses an announce or host that is not a non-empty string
+- announce: a stepper with announce begins at its first real step and ends with its steps
+- announce: a stepper's combat wait is noted paused, and Stats says so
+- announce: a canceled stepper's job is dropped unprinted, and a stepper without announce says nothing
+- announce: a stepper whose shared job key another seam runs does not double it
 
 ### test_bus.lua (30)
 
@@ -892,7 +921,7 @@ Total.
 
 ### test_foreverdb_creatures.lua (28)
 
-- foreverdb creatures: minor 3 pairs on the shell's minor and registers its members
+- foreverdb creatures: minor 4 pairs on the shell's minor and registers its members
 - foreverdb creatures: a shell without the seam gets no creature members
 - foreverdb creatures: the file reads no ForeverDB global and never loads an addon
 - foreverdb creatures: missing, loadfails, reshaped and Retail answer empty
@@ -971,7 +1000,7 @@ Total.
 
 ### test_foreverdb_load.lua (34)
 
-- foreverdb load: ForeverDBLoad is minor 2, paired on the shell's minor, and loads nothing itself
+- foreverdb load: ForeverDBLoad is minor 3, paired on the shell's minor, and loads nothing itself
 - foreverdb load: file load arms no timer and loads nothing; its frame hears only the world
 - foreverdb load: without the load file the shell's members are unchanged
 - foreverdb load: ScheduleLoad and RequestLoad refuse a descriptor with no host or a bad moment
@@ -1033,7 +1062,7 @@ Total.
 
 ### test_recipes_step.lua (13)
 
-- Recipes step: Recipes is at minor 3 with IndexStep, IndexReady and StartIndexing
+- Recipes step: Recipes is at minor 4 with IndexStep, IndexReady and StartIndexing
 - Recipes step: IndexReady reads unbuilt, pending, then ready, and builds nothing
 - Recipes step: a stepped build answers exactly what a build in one go does
 - Recipes step: a lookup mid-build is the sync fallback and goes on from where the steps were
@@ -1046,6 +1075,18 @@ Total.
 - Recipes step: the large invented table, stepped, answers what one go does
 - Recipes step: a builder in parts is run a part a step, and answers what its one call does
 - Recipes step: a seam with its one call alone still builds
+
+### test_announce_seams.lua (9)
+
+- announce seams: ForeverDBLoad is minor 3, and the idle base and Full loads print one end line
+- announce seams: a Full asked for by a window's open is not load-time work and says nothing
+- announce seams: a base another addon loaded first is not announced, and no host means no line
+- announce seams: Recipes is minor 4, and two hosts' steppers on the one job announce it once
+- announce seams: the sync fallback announces the build it finishes, folded into one line
+- announce seams: a recipe job dropped for swapped data, or raising, prints nothing
+- announce seams: ForeverDBCreatures is minor 4; the stepped build is one job with its steps
+- announce seams: combat during the stepped build is noted paused for combat
+- announce seams: with no host the stepped build reads no stale list beyond its own
 
 ### test_forever_aggregate.lua (5)
 
@@ -8193,6 +8234,7 @@ Total.
 | test_lifecycle_debug.lua | 14 |
 | test_stepper.lua | 19 |
 | test_stepper_idle.lua | 12 |
+| test_stepper_announce.lua | 26 |
 | test_bus.lua | 30 |
 | test_schema.lua | 34 |
 | test_schema_write.lua | 41 |
@@ -8210,6 +8252,7 @@ Total.
 | test_fdb_large_fixture.lua | 7 |
 | test_recipes.lua | 12 |
 | test_recipes_step.lua | 13 |
+| test_announce_seams.lua | 9 |
 | test_forever_aggregate.lua | 5 |
 | test_verdict.lua | 8 |
 | test_verdict_classdata.lua | 18 |
@@ -8520,4 +8563,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7098** |
+| **Total** | **7133** |
