@@ -23,6 +23,12 @@ Versions in this block: `LibKa0s-Stepper-1.0` key **3** (Stepper minor 3); every
 - Tests first: `tests/test_stepper_announce.lua` (26 cases, one new: a job running for many frames prints nothing and arms no handle until its end line) and `tests/test_announce_seams.lua` assert no start line ever and the end line unchanged, 20 of the 36 announcer cases red on the old payload (with `tests/test_stepper.lua`'s minor pin).
 - **What a consumer owes:** at the re-vendor, a suite pinning `Stepper` 2 or its `MODULES` set re-pins at 3, and an exact running-majors header expects `Stepper 3`. A host test that asserted the start line (`Indexing: <job>...` as line 1, or two lines a summary) expects the end line alone as line 1; a settings tooltip, smoke check or doc that promises a start line says one end line. Nothing changes in host code.
 
+Release gate (`docs/automated-tests/20261223-150512/`): lint pass, 0/0 in 572 files;
+tests pass, 7136 tests, 0 failed; perf pass, 12 scenarios; complexity pass,
+0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.140.0 is `Stepper.lua` alone; `Widgets.lua` (`W.TestStrip`), `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, and no host's scenarios or test-mode strips are affected.
+
 ## v1.140.0 — 2026-12-23
 
 Opened 2026-12-23 on `feat/2026-12-23-load-notices`: the library half of the owner's request of 2026-12-23 ("whatever indexing is going on at load, give a start and end notification in the chat frame that this activity is happening (also time taken for the activity at the end step) - do this for all addons where this activity is happening"), item `LN-LK-01` of Ka0sAddonsCommonTasks `docs/2026-12-23-LOAD_NOTICES/`. This block is written ahead of the release (`docs/releasing.md` step 4); `LN-LK-REL` dates it.
