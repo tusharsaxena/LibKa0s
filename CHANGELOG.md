@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.140.1 — unreleased
+## v1.140.1 — 2026-12-23
 
 Opened 2026-12-23 on `feat/2026-12-23-load-notices`: a patch to v1.140.0 for the owner's ruling of the same day after the first in-game look ("change the indexing message to just the done message to reduce clutter and spam"), item `LN-LK-02` of Ka0sAddonsCommonTasks `docs/2026-12-23-LOAD_NOTICES/`. This block is written ahead of the release (`docs/releasing.md` step 4); `LN-LK-REL2` dates it.
 
