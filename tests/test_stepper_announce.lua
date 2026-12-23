@@ -1,14 +1,16 @@
--- tests/test_stepper_announce.lua -- LibKa0s-Stepper-1.0 minor 2's load-time announcer (LN-LK-01 of
+-- tests/test_stepper_announce.lua -- LibKa0s-Stepper-1.0's load-time announcer (minor 2, LN-LK-01 of
 -- Ka0sAddonsCommonTasks docs/2026-12-23-LOAD_NOTICES/, the owner's request of 2026-12-23): whatever
--- indexing runs at load says so in chat, one start line and one end line per host, each job's time
--- on an ungated clock, a shared job printed once across hosts, nothing from a disabled host, and the
--- stepper's `announce` field.
+-- indexing runs at load says so in chat, one end line per host with each job's time on an ungated
+-- clock, a shared job printed once across hosts, nothing from a disabled host, and the stepper's
+-- `announce` field. From minor 3 (LN-LK-02, the owner's ruling of 2026-12-23: "change the indexing
+-- message to just the done message to reduce clutter and spam") there is no start line at all.
 --
 -- A "frame" here moves `mocks.__now` and fires the handles armed with no delay; `linger()` fires the
 -- rest too (the summary's ANNOUNCE_LINGER handle), as the kit's queue would at its next pass. The
 -- wall clock is the kit's debugprofilestop (`mocks.__profileMs`), moved by hand.
 --
--- red under: Stepper minor 1 (no Announce, no `announce` field)
+-- red under: Stepper minor 1 (no Announce, no `announce` field); Stepper minor 2 (a start line,
+-- "Indexing: a, b...", the frame after a host's first Begin, and ANNOUNCE_STRINGS.ANNOUNCE_START)
 
 local T = _G.LK_TEST
 local S, mocks = T.stepper, T.mocks
@@ -73,9 +75,9 @@ end
 
 -- -- the version and the registration ------------------------------------------------------------
 
-test("announce: Stepper is at minor 2 with Announce, its strings, its job keys and a 3 s linger", function()
-  assertEqual(S.MINOR, 2)
-  assertEqual(S.MODULES.Stepper, 2)
+test("announce: Stepper is at minor 3 with Announce, its strings, its job keys and a 3 s linger", function()
+  assertEqual(S.MINOR, 3)
+  assertEqual(S.MODULES.Stepper, 3)
   assertEqual(type(S.Announce), "table")
   for _, name in ipairs({ "Host", "Unhost", "Active", "Begin", "End", "Drop" }) do
     assertEqual(type(S.Announce[name]), "function", name)
@@ -86,7 +88,7 @@ test("announce: Stepper is at minor 2 with Announce, its strings, its job keys a
   assertEqual(S.ANNOUNCE_JOBS.CREATURES_REBUILD, "creaturesRebuild")
   assertEqual(S.ANNOUNCE_JOBS.RECIPES, "recipes")
   assertEqual(S.ANNOUNCE_JOBS.FOREVERDB_FULL, "foreverdbFull")
-  assertEqual(S.ANNOUNCE_STRINGS.ANNOUNCE_START, "Indexing: %s...")
+  assertNil(S.ANNOUNCE_STRINGS.ANNOUNCE_START, "minor 3: no start line, so no start string")
   assertEqual(S.ANNOUNCE_STRINGS.ANNOUNCE_DONE, "Indexing done: %s")
 end)
 
@@ -103,46 +105,59 @@ test("announce: Host refuses a missing key or print, and Active says whether any
   end)
 end)
 
--- -- one start line and one end line per host ----------------------------------------------------
+-- -- one end line per host, and never a start line -----------------------------------------------
 
-test("announce: one start line naming the jobs, one end line with each job's time once all ended", function()
+test("announce: one end line with each job's time once all ended, and no start line", function()
   with(function()
     local h = host("IS", { label = function(k) return ({ warm = "history" })[k] end })
     assertTrue(A:Begin("IS", "warm"))
     assertEqual(#h.lines, 0, "nothing inside Begin")
     frame()
-    assertEqual(h.lines[1], "Indexing: history...", "the start line, the frame after")
+    assertEqual(#h.lines, 0, "no start line the frame after")
     assertTrue(A:Begin(nil, "creatures"), "a later job joins the summary")
     ms(1940)
     assertTrue(A:End(nil, "creatures", { steps = 374 }))
     frame()
-    assertEqual(#h.lines, 1, "no second start line, and no end line while a job runs")
+    assertEqual(#h.lines, 0, "no end line while a job runs")
     ms(60)
     assertTrue(A:End("IS", "warm", { steps = 1 }))
     frame()
-    assertEqual(#h.lines, 1, "the end line waits out the linger")
+    assertEqual(#h.lines, 0, "the end line waits out the linger")
     linger()
-    assertEqual(h.lines[2], "Indexing done: history 2.00 s, creatures 1.94 s (374 steps)")
-    assertEqual(#h.lines, 2)
+    assertEqual(h.lines[1], "Indexing done: history 2.00 s, creatures 1.94 s (374 steps)")
+    assertEqual(#h.lines, 1)
     linger()
-    assertEqual(#h.lines, 2, "the summary closed")
+    assertEqual(#h.lines, 1, "the summary closed")
   end)
 end)
 
-test("announce: a job beginning and ending in one frame needs no start line", function()
+test("announce: a job running for many frames prints nothing until its end line", function()
+  with(function()
+    local h = host("IS")
+    A:Begin(nil, "creatures")
+    for _ = 1, 60 do frame() end
+    assertEqual(#h.lines, 0, "no start line, however long the job runs")
+    assertEqual(#mocks.__timers(), 0, "and no handle armed for one")
+    ms(940); A:End(nil, "creatures", { steps = 60 })
+    linger()
+    assertEqual(table.concat(h.lines, " | "), "Indexing done: creatures 0.94 s (60 steps)")
+  end)
+end)
+
+test("announce: a job beginning and ending in one frame prints its end line alone", function()
   with(function()
     local h = host("IS")
     A:Begin(nil, "foreverdb")
     ms(520)
     A:End(nil, "foreverdb")
     frame()
-    assertEqual(#h.lines, 0, "no start line for a job already done")
+    assertEqual(#h.lines, 0, "nothing before the linger")
     linger()
     assertEqual(table.concat(h.lines, " | "), "Indexing done: ForeverDB 0.52 s")
   end)
 end)
 
-test("announce: a job chaining on a done one within the linger joins it, and the start line names both", function()
+test("announce: a job chaining on a done one within the linger joins its end line", function()
   with(function()
     local h = host("IS")
     A:Begin(nil, "foreverdb"); ms(500); A:End(nil, "foreverdb")
@@ -150,10 +165,10 @@ test("announce: a job chaining on a done one within the linger joins it, and the
     assertEqual(#h.lines, 0)
     A:Begin(nil, "creatures")
     frame()
-    assertEqual(h.lines[1], "Indexing: ForeverDB, creatures...")
+    assertEqual(#h.lines, 0, "no start line for the chained job")
     ms(1000); A:End(nil, "creatures", { steps = 60 })
     linger()
-    assertEqual(h.lines[2], "Indexing done: ForeverDB 0.50 s, creatures 1.00 s (60 steps)")
+    assertEqual(table.concat(h.lines, " | "), "Indexing done: ForeverDB 0.50 s, creatures 1.00 s (60 steps)")
   end)
 end)
 
@@ -164,7 +179,7 @@ test("announce: a job beginning after the summary closed opens a new one", funct
     linger()
     A:Begin(nil, "creaturesRebuild"); frame(); ms(250); A:End(nil, "creaturesRebuild", { steps = 9 })
     linger()
-    assertEqual(table.concat(h.lines, " | "), "Indexing done: recipes 0.03 s | Indexing: creature rebuild... | "
+    assertEqual(table.concat(h.lines, " | "), "Indexing done: recipes 0.03 s | "
       .. "Indexing done: creature rebuild 0.25 s (9 steps)")
   end)
 end)
@@ -176,7 +191,7 @@ test("announce: the linger handle is ANNOUNCE_LINGER seconds, and a Begin within
     local delays = {}
     for _, t in ipairs(mocks.__timers()) do delays[#delays + 1] = tostring(t.delay) end
     table.sort(delays)
-    assertEqual(table.concat(delays, ","), "0,3", "the start line's next frame and the linger")
+    assertEqual(table.concat(delays, ","), "3", "the linger alone: no next-frame handle for a start line")
     A:Begin(nil, "creatures")
     local live = 0
     for _, t in ipairs(mocks.__timers()) do if t.delay == 3 then live = live + 1 end end
@@ -235,15 +250,16 @@ test("announce: a host turned off before a line is due drops its summary unprint
     local h = host("IS")
     A:Begin("IS", "warm")
     h.on = false
-    frame()
-    assertEqual(#h.lines, 0, "no start line")
-    assertFalse(A:End("IS", "warm"), "the summary is gone")
+    A:End("IS", "warm")
+    linger()
+    assertEqual(#h.lines, 0, "no end line once off")
+    assertTrue(next(S.__announce.sums) == nil, "the summary is dropped")
     h.on = true
     A:Begin("IS", "warm"); frame()
     A:End("IS", "warm")
     h.on = false
     linger()
-    assertEqual(table.concat(h.lines, " | "), "Indexing: warm...", "no end line once off")
+    assertEqual(#h.lines, 0, "turned off during the linger: still no end line")
   end)
 end)
 
@@ -272,7 +288,7 @@ test("announce: the time is wall time on debugprofilestop, read with no debug ga
     ms(1234)
     A:End("IS", "warm", { steps = 3 })
     linger()
-    assertEqual(h.lines[2], "Indexing done: warm 1.23 s (3 steps)")
+    assertEqual(table.concat(h.lines, " | "), "Indexing done: warm 1.23 s (3 steps)")
   end)
 end)
 
@@ -284,7 +300,8 @@ test("announce: without debugprofilestop the time is GetTime's", function()
     mocks.__now = mocks.__now + 2
     A:End("IS", "warm")
     linger()
-    assertTrue(h.lines[2]:find("^Indexing done: warm 2%.0%d s$") ~= nil, h.lines[2])
+    assertEqual(#h.lines, 1)
+    assertTrue(h.lines[1]:find("^Indexing done: warm 2%.0%d s$") ~= nil, h.lines[1])
   end)
 end)
 
@@ -299,9 +316,10 @@ test("announce: combat starting while a job runs notes it paused; End's paused s
     A:End("IS", "warm")
     assertFalse(f:IsEventRegistered("PLAYER_REGEN_DISABLED"), "and only then")
     linger()
-    assertEqual(h.lines[2], "Indexing done: creatures 0.00 s (4 steps, paused for combat), warm 0.00 s (paused for combat)")
+    assertEqual(h.lines[1], "Indexing done: creatures 0.00 s (4 steps, paused for combat), warm 0.00 s (paused for combat)")
     A:Begin("IS", "warm"); A:End("IS", "warm", { paused = true }); linger()
-    assertEqual(h.lines[3], "Indexing done: warm 0.00 s (paused for combat)")
+    assertEqual(h.lines[2], "Indexing done: warm 0.00 s (paused for combat)")
+    assertEqual(#h.lines, 2)
   end)
 end)
 
@@ -316,17 +334,18 @@ test("announce: nothing begins in combat", function()
   end)
 end)
 
-test("announce: the host's L and label replace the library's words", function()
+test("announce: the host's L and label replace the library's words, and an ANNOUNCE_START it carries is never read", function()
   with(function()
     local L = setmetatable({ ANNOUNCE_START = "Indexation : %s...", ANNOUNCE_DONE = "Indexation finie : %s",
       ANNOUNCE_SECONDS = "%.2f s", ANNOUNCE_STEPS = "%d pas", ANNOUNCE_JOB_FOREVERDB = "Base" },
       { __index = function(_, k) return k end })   -- an AceLocale table answers its key on a miss
     local h = host("IS", { L = L, label = function(k) if k == "warm" then return "historique" end end })
     A:Begin(nil, "foreverdb"); A:Begin("IS", "warm"); A:Begin(nil, "recipes"); frame()
-    assertEqual(h.lines[1], "Indexation : Base, historique, recipes...", "a key the host has not got reads English")
+    assertEqual(#h.lines, 0, "the host's start string prints nothing")
     A:End(nil, "foreverdb"); A:End("IS", "warm", { steps = 2 }); A:End(nil, "recipes")
     linger()
-    assertEqual(h.lines[2], "Indexation finie : Base 0.00 s, historique 0.00 s (2 pas), recipes 0.00 s")
+    assertEqual(table.concat(h.lines, " | "), "Indexation finie : Base 0.00 s, historique 0.00 s (2 pas), recipes 0.00 s",
+      "a key the host has not got reads English")
   end)
 end)
 
@@ -341,7 +360,7 @@ test("announce: Drop forgets a job unprinted; a summary left empty closes silent
     A:Begin("IS", "warm"); A:Begin(nil, "recipes"); frame()
     A:End("IS", "warm"); A:Drop(nil, "recipes")
     linger()
-    assertEqual(h.lines[2], "Indexing done: warm 0.00 s", "the dropped job is left out")
+    assertEqual(table.concat(h.lines, " | "), "Indexing done: warm 0.00 s", "the dropped job is left out")
   end)
 end)
 
@@ -411,11 +430,12 @@ test("announce: a stepper with announce begins at its first real step and ends w
     assertEqual(#h.lines, 0)
     assertNil(S.__announce.sums.LH, "nothing begins inside Start")
     frame()                                     -- step 1, and the job begins
-    frame()                                     -- step 2, and the start line
-    assertEqual(h.lines[1], "Indexing: warm...")
+    frame()                                     -- step 2: no start line
+    assertEqual(#h.lines, 0)
+    assertTrue(S.__announce.sums.LH ~= nil, "the job is running")
     frame()                                     -- step 3: done
     linger()
-    assertEqual(h.lines[2], "Indexing done: warm 0.03 s (3 steps)")
+    assertEqual(table.concat(h.lines, " | "), "Indexing done: warm 0.03 s (3 steps)")
   end)
 end)
 
@@ -432,7 +452,7 @@ test("announce: a stepper's combat wait is noted paused, and Stats says so", fun
     frame()
     assertTrue(s.st:Stats().paused)
     linger()
-    assertEqual(h.lines[#h.lines], "Indexing done: warm 0.02 s (2 steps, paused for combat)")
+    assertEqual(table.concat(h.lines, " | "), "Indexing done: warm 0.02 s (2 steps, paused for combat)")
   end)
 end)
 
@@ -443,10 +463,10 @@ test("announce: a canceled stepper's job is dropped unprinted, and a stepper wit
     s.st:Start(); frame(); frame()
     s.st:Cancel()
     linger()
-    assertEqual(table.concat(h.lines, " | "), "Indexing: warm...", "no end line for a canceled run")
+    assertEqual(#h.lines, 0, "no line at all for a canceled run")
     local quiet = stepHost(1)
     quiet.st:Start(); frame(); linger()
-    assertEqual(#h.lines, 1)
+    assertEqual(#h.lines, 0)
   end)
 end)
 
@@ -458,6 +478,6 @@ test("announce: a stepper whose shared job key another seam runs does not double
     s.st:Start(); frame()
     A:End(nil, "recipes", { steps = 7 })
     linger()
-    assertEqual(table.concat(h.lines, " | "), "Indexing: recipes... | Indexing done: recipes 0.01 s (7 steps)")
+    assertEqual(table.concat(h.lines, " | "), "Indexing done: recipes 0.01 s (7 steps)")
   end)
 end)

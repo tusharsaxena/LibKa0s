@@ -57,9 +57,9 @@ end
 
 -- ── the version and the descriptor ───────────────────────────────────────────────────────────
 
-test("stepper: Stepper is at minor 2, with the owner's 5 ms budget", function()
-  assertEqual(S.MINOR, 2)
-  assertEqual(S.MODULES.Stepper, 2)
+test("stepper: Stepper is at minor 3, with the owner's 5 ms budget", function()
+  assertEqual(S.MINOR, 3)
+  assertEqual(S.MODULES.Stepper, 3)
   assertEqual(S.BUDGET_MS, 5)
   assertEqual(S.OVER_FACTOR, 2)
 end)

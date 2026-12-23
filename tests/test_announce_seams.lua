@@ -1,5 +1,5 @@
--- tests/test_announce_seams.lua -- the library's own seams into LibKa0s-Stepper-1.0 minor 2's
--- load-time announcer (LN-LK-01 of Ka0sAddonsCommonTasks docs/2026-12-23-LOAD_NOTICES/): the ForeverDB
+-- tests/test_announce_seams.lua -- the library's own seams into LibKa0s-Stepper-1.0's
+-- load-time announcer (from minor 3 the end line alone, LN-LK-02) (LN-LK-01 of Ka0sAddonsCommonTasks docs/2026-12-23-LOAD_NOTICES/): the ForeverDB
 -- load frame (ForeverDBLoad minor 3), the recipe index job (Recipes minor 4) and the stepped creature
 -- index build (ForeverDBCreatures minor 4) each announce their shared job once, however many hosts
 -- wished it or stepped it, and a host's chat sees one summary.
@@ -9,7 +9,7 @@
 -- linger), as tests/test_stepper_announce.lua has it.
 --
 -- red under: ForeverDBLoad minor 2, Recipes minor 3 and ForeverDBCreatures minor 3 (no seam), and
--- Stepper minor 1 (no Announce)
+-- Stepper minor 1 (no Announce); Stepper minor 2 (a start line before each stepped job's end line)
 
 local T = _G.LK_TEST
 local S, fdbLib, mocks = T.stepper, T.foreverdb, T.mocks
@@ -178,9 +178,8 @@ test("announce seams: Recipes is minor 4, and two hosts' steppers on the one job
     end
     assertTrue(lib.IndexReady())
     later()
-    assertEqual(is.lines[1], "Indexing: recipes...")
-    assertTrue(is.lines[2]:find("^Indexing done: recipes %d+%.%d%d s %(%d+ steps%)$") ~= nil, tostring(is.lines[2]))
-    assertEqual(#is.lines, 2)
+    assertTrue(is.lines[1]:find("^Indexing done: recipes %d+%.%d%d s %(%d+ steps%)$") ~= nil, tostring(is.lines[1]))
+    assertEqual(#is.lines, 1, "the end line alone, no start line")
     assertEqual(#tc.lines, 0)
   end)
 end)
@@ -233,16 +232,15 @@ test("announce seams: ForeverDBCreatures is minor 4; the stepped build is one jo
     local is, tc = host("IS"), host("TC")
     local calls = stepAll()
     later()
-    assertEqual(is.lines[1], "Indexing: creatures...")
-    local steps = tonumber(is.lines[2]:match("^Indexing done: creatures %d+%.%d%d s %((%d+) steps%)$"))
-    assertEqual(steps, calls, "every step that did work, the last one included")
+    local steps = tonumber(is.lines[1]:match("^Indexing done: creatures %d+%.%d%d s %((%d+) steps%)$"))
+    assertEqual(steps, calls, "every step that did work, the last one included; no start line before it")
     assertEqual(#tc.lines, 0)
     fdbLib.PrepareIndexesStep(0); later()
-    assertEqual(#is.lines, 2, "a step with nothing to build announces nothing")
+    assertEqual(#is.lines, 1, "a step with nothing to build announces nothing")
     assertTrue(fdbLib.LoadFull())
     stepAll(); later()
-    assertTrue(is.lines[3] == "Indexing: creature rebuild...", tostring(is.lines[3]))
-    assertTrue(is.lines[4]:find("^Indexing done: creature rebuild ") ~= nil, tostring(is.lines[4]))
+    assertTrue(is.lines[2]:find("^Indexing done: creature rebuild ") ~= nil, tostring(is.lines[2]))
+    assertEqual(#is.lines, 2)
   end)
 end)
 
@@ -255,7 +253,8 @@ test("announce seams: combat during the stepped build is noted paused for combat
     local f = S.__announce.frame
     f:GetScript("OnEvent")(f, "PLAYER_REGEN_DISABLED")
     stepAll(); later()
-    assertTrue(is.lines[2]:find("paused for combat%)$") ~= nil, tostring(is.lines[2]))
+    assertEqual(#is.lines, 1)
+    assertTrue(is.lines[1]:find("paused for combat%)$") ~= nil, tostring(is.lines[1]))
   end)
 end)
 

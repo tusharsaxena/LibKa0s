@@ -556,7 +556,7 @@ Total.
 
 ### test_stepper.lua (19)
 
-- stepper: Stepper is at minor 2, with the owner's 5 ms budget
+- stepper: Stepper is at minor 3, with the owner's 5 ms budget
 - stepper: New refuses a descriptor with no name or no step
 - stepper: Start never steps in the caller's frame, then one step a frame until done
 - stepper: a second Start while armed keeps the one run
@@ -591,13 +591,14 @@ Total.
 - stepper idle: a job that raises reaches the error handler and costs no other job
 - stepper idle: WhenIdle refuses an empty key or a missing fn
 
-### test_stepper_announce.lua (25)
+### test_stepper_announce.lua (26)
 
-- announce: Stepper is at minor 2 with Announce, its strings, its job keys and a 3 s linger
+- announce: Stepper is at minor 3 with Announce, its strings, its job keys and a 3 s linger
 - announce: Host refuses a missing key or print, and Active says whether any host is registered
-- announce: one start line naming the jobs, one end line with each job's time once all ended
-- announce: a job beginning and ending in one frame needs no start line
-- announce: a job chaining on a done one within the linger joins it, and the start line names both
+- announce: one end line with each job's time once all ended, and no start line
+- announce: a job running for many frames prints nothing until its end line
+- announce: a job beginning and ending in one frame prints its end line alone
+- announce: a job chaining on a done one within the linger joins its end line
 - announce: a job beginning after the summary closed opens a new one
 - announce: the linger handle is ANNOUNCE_LINGER seconds, and a Begin within it cancels it
 - announce: a shared job prints once with two hosts, from the first registered that takes part
@@ -609,7 +610,7 @@ Total.
 - announce: without debugprofilestop the time is GetTime's
 - announce: combat starting while a job runs notes it paused; End's paused says the same
 - announce: nothing begins in combat
-- announce: the host's L and label replace the library's words
+- announce: the host's L and label replace the library's words, and an ANNOUNCE_START it carries is never read
 - announce: Drop forgets a job unprinted; a summary left empty closes silently
 - announce: a host's print that raises reaches the error handler and costs nothing else
 - announce: with no host every call is false, prints nothing, arms nothing and allocates nothing
@@ -8233,7 +8234,7 @@ Total.
 | test_lifecycle_debug.lua | 14 |
 | test_stepper.lua | 19 |
 | test_stepper_idle.lua | 12 |
-| test_stepper_announce.lua | 25 |
+| test_stepper_announce.lua | 26 |
 | test_bus.lua | 30 |
 | test_schema.lua | 34 |
 | test_schema_write.lua | 41 |
@@ -8562,4 +8563,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7132** |
+| **Total** | **7133** |

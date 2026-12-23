@@ -10,6 +10,19 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.140.1 — unreleased
+
+Opened 2026-12-23 on `feat/2026-12-23-load-notices`: a patch to v1.140.0 for the owner's ruling of the same day after the first in-game look ("change the indexing message to just the done message to reduce clutter and spam"), item `LN-LK-02` of Ka0sAddonsCommonTasks `docs/2026-12-23-LOAD_NOTICES/`. This block is written ahead of the release (`docs/releasing.md` step 4); `LN-LK-REL2` dates it.
+
+Versions in this block: `LibKa0s-Stepper-1.0` key **3** (Stepper minor 3); every file not named here at its v1.140.0 minor, and the test kit at its v1.140.0 revision.
+
+### The load-time notice is the end line alone (LN-LK-02)
+
+- **Stepper minor 3** ([docs](docs/api/Stepper/version-3-docs.md)): a host's summary prints its end line alone (`Indexing done: ForeverDB 0.52 s, creatures 1.94 s (374 steps), recipes 0.03 s`) and never the start line (`Indexing: ...`). One summary per host, a shared job printed once across hosts, the 3 s linger, `paused for combat` and a disabled host's summary dropped unprinted are as v1.140.0 had them, and the end line's words and form are unchanged.
+- **Removed (a contract change to `ANNOUNCE_STRINGS`' contents, not a member):** `ANNOUNCE_STRINGS.ANNOUNCE_START` (`"Indexing: %s..."`), which nothing reads now; a host `L` entry for it is never read, and a host that read the key itself gets nil. Also removed: the start line's next-frame handle and the private `Stepper.__announceFlush` it called, so a `Begin` arms no timer and a summary's one handle is its linger. The member list (`docs/api/Stepper/members-3.json`) is unchanged from minor 2. No released host reads the key: the four adopters of v1.140.0 (Ka0s Item Search, Ka0s TradeCraft, Loot History, Drop Watcher) are on unmerged branches.
+- Tests first: `tests/test_stepper_announce.lua` (26 cases, one new: a job running for many frames prints nothing and arms no handle until its end line) and `tests/test_announce_seams.lua` assert no start line ever and the end line unchanged, 20 of the 36 announcer cases red on the old payload (with `tests/test_stepper.lua`'s minor pin).
+- **What a consumer owes:** at the re-vendor, a suite pinning `Stepper` 2 or its `MODULES` set re-pins at 3, and an exact running-majors header expects `Stepper 3`. A host test that asserted the start line (`Indexing: <job>...` as line 1, or two lines a summary) expects the end line alone as line 1; a settings tooltip, smoke check or doc that promises a start line says one end line. Nothing changes in host code.
+
 ## v1.140.0 — 2026-12-23
 
 Opened 2026-12-23 on `feat/2026-12-23-load-notices`: the library half of the owner's request of 2026-12-23 ("whatever indexing is going on at load, give a start and end notification in the chat frame that this activity is happening (also time taken for the activity at the end step) - do this for all addons where this activity is happening"), item `LN-LK-01` of Ka0sAddonsCommonTasks `docs/2026-12-23-LOAD_NOTICES/`. This block is written ahead of the release (`docs/releasing.md` step 4); `LN-LK-REL` dates it.

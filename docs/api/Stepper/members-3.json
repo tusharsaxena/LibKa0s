@@ -1,0 +1,26 @@
+{
+  "major": "LibKa0s-Stepper-1.0",
+  "versionKey": "3",
+  "generator": "tools/gen-api-members.lua",
+  "modules": [
+    { "file": "Stepper", "minor": 3 }
+  ],
+  "members": [
+    { "name": "ANNOUNCE_JOBS", "kind": "table" },
+    { "name": "ANNOUNCE_LINGER", "kind": "number" },
+    { "name": "ANNOUNCE_STRINGS", "kind": "table" },
+    { "name": "Announce", "kind": "table" },
+    { "name": "BUDGET_MS", "kind": "number" },
+    { "name": "FrameFree", "kind": "function" },
+    { "name": "Hold", "kind": "function" },
+    { "name": "Holds", "kind": "function" },
+    { "name": "IDLE_DELAY", "kind": "number" },
+    { "name": "IdleState", "kind": "function" },
+    { "name": "New", "kind": "function" },
+    { "name": "OVER_FACTOR", "kind": "number" },
+    { "name": "Release", "kind": "function" },
+    { "name": "RunIdle", "kind": "function" },
+    { "name": "SkipFrame", "kind": "function" },
+    { "name": "WhenIdle", "kind": "function" }
+  ]
+}

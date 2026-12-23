@@ -378,7 +378,8 @@ load or step the build. A host calls nothing for them.
 
 The load runs in one frame, so its `Begin` and `End` fall in the same frame and the host's summary names
 it with no start line of its own (`Indexing done: ForeverDB 0.52 s`); the creature build's steps span
-many frames and get the start line (`Indexing: ForeverDB, creatures...`). When `Begin` found no host
+many frames and got the start line (`Indexing: ForeverDB, creatures...`) under Stepper 2; from Stepper 3
+(v1.140.1, `LN-LK-02`) no job gets a start line and the host sees the end line alone. When `Begin` found no host
 to attribute the creature job to, the cycle is not retried until it is done.
 
 ## The field mapping

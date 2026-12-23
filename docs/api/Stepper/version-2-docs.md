@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Stepper-1.0` |
 | Files and minors | `Stepper.lua` minor **2** |
 | Shipped in | v1.140.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 1](./version-1-docs.md) (v1.137.0 to v1.139.1) — no load-time notice: a host's indexing at load ran with nothing in chat to say so or what it cost |
-| Superseded by | — |
+| Superseded by | [version 3](./version-3-docs.md) (v1.140.1) — the end line alone: no start line, and `ANNOUNCE_STRINGS.ANNOUNCE_START` removed (`LN-LK-02`) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); a `LibKa0s-Lifecycle-1.0` latch is optional and read through its `IsDown` |
 | Confirm in-game | `LibStub("LibKa0s-Stepper-1.0").MODULES` → `{ Stepper = 2 }` |
 
@@ -306,3 +306,17 @@ SavedVariables walk):
 - **No budget enforcement.** The stepper cannot stop a step that runs long; it measures, counts and
   says so. The offline perf scenarios (`tests/perf.lua`) hold the largest step to its ceiling.
 - **No load.** Loading data is LibKa0s#150's scheduler's job; the stepper only keeps out of its frame.
+
+## Moving to version 3
+
+Version 3 (v1.140.1, `LN-LK-02`, the owner's ruling of 2026-12-23: "change the indexing message to
+just the done message to reduce clutter and spam") prints a host's end line alone and never the start
+line. Nothing in host code has to change: every member, the descriptor and the end line are as they
+are here. What moves is what a host's tests and docs say:
+
+1. A test that asserted `"Indexing: <job>..."`, or counted two lines a summary, expects the end line
+   alone, as line 1.
+2. A test that counted the handles a `Begin` arms counts the linger alone (no next-frame handle).
+3. A host `L` entry for `ANNOUNCE_START` is never read and may go; a host that read
+   `ANNOUNCE_STRINGS.ANNOUNCE_START` gets nil.
+4. A settings tooltip, smoke check or doc that promises a start line says one end line.
