@@ -1500,7 +1500,7 @@ Total.
 
 ### test_toast.lua (55)
 
-- toast: the major loads at minor 5 and reports its one file
+- toast: the major loads at minor 6 and reports its one file
 - toast: without Core the major is absent (no NewLibrary)
 - toast: New refuses a descriptor without a builder, naming it
 - toast: a method called on something that is not an instance raises
@@ -1594,6 +1594,18 @@ Total.
 - toast stack: Preview shows at the head, and a full stack sends its tail back to wait
 - toast stack: Clear takes the whole stack down
 - toast stack: without the stack field (or with 1) it is the v1 toast: one frame, one at a time
+
+### test_toast_coverage.lua (9)
+
+- toast coverage: Toast is at minor 6 and publishes the sound channels
+- toast coverage: with no d.alpha a toast shows fully opaque
+- toast coverage: d.alpha, a value or a getter, is the toast's opacity as it shows
+- toast coverage: SetAlpha applies to each of a stack of three
+- toast coverage: d.alpha clamps to 10% .. 100%, and anything that is no number reads as 1
+- toast coverage: Refresh re-reads d.alpha and ends an earlier SetAlpha
+- toast coverage: with no d.channel the alert plays on Master, file and kit alike
+- toast coverage: d.channel, a value or a getter, is the channel both paths play on
+- toast coverage: a channel outside the list plays on Master
 
 ### test_feed.lua (29)
 
@@ -8316,6 +8328,7 @@ Total.
 | test_glow.lua | 15 |
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
+| test_toast_coverage.lua | 9 |
 | test_feed.lua | 29 |
 | test_feed_model.lua | 37 |
 | test_feed_style.lua | 49 |
@@ -8608,4 +8621,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7166** |
+| **Total** | **7175** |

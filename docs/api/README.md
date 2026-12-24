@@ -289,7 +289,8 @@ From v1.138.0 this major's files load from the second aggregate, `LibKa0sForever
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [5](./Toast/version-5-docs.md) | **`Toast.lua` 5** (every positive-number read asks `issecretvalue` first: a secret builder size or descriptor field takes the default; no member moves; LKA-25) | v1.129.0 | **Current** |
+| [6](./Toast/version-6-docs.md) | **`Toast.lua` 6** (the toast's opacity, `d.alpha` and `SetAlpha`, and its sound channel, `d.channel`; `ALPHA_MIN`, `ALPHA_MAX`, `CHANNELS`, `DEFAULT_CHANNEL`; settings coverage SC-2, SC-50) | v1.142.0 | **Current** |
+| [5](./Toast/version-5-docs.md) | **`Toast.lua` 5** (every positive-number read asks `issecretvalue` first: a secret builder size or descriptor field takes the default; no member moves; LKA-25) | v1.129.0 | Superseded |
 | [4](./Toast/version-4-docs.md) | **`Toast.lua` 4** (the stack, opt-in: `stack`, `stackGrow`, `stackGap`, `SetStack`, `Visible`, `FrameFor`) | v1.88.0 – v1.128.0 | Superseded |
 | [3](./Toast/version-3-docs.md) | **`Toast.lua` 3** (no title band on a toast, `R5-L2`) | v1.85.0 – v1.87.0 | Superseded |
 | [2](./Toast/version-2-docs.md) | **`Toast.lua` 2** (`soundFile`, additive) | v1.85.0 | Superseded |
