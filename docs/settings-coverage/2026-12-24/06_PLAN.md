@@ -53,6 +53,12 @@ schema path, and the split is recorded here.
   WaypointArrowSettings 4; Toast 6; Feed 6 and FeedModel 10), with a new version document and members
   manifest and a `CHANGELOG.md` entry (`docs/releasing.md`). The release prep for v1.142.0 follows the
   builds; no tag (a library release is the owner's go-ahead).
+- **SF-4 is not folded into SC-42's register row.** 03's note says the loading indicator's 8 px top offset is
+  the one position a host cannot pass. The code says otherwise: `LOADING_STATE.TOP_Y` (WidgetsLoading.lua) is
+  only the default of the host's `y` under `anchor = "TOP"` (`place`, WidgetsLoading.lua:61), so the offset is
+  covered by a spec field and is not a register row. `docs/fixed-by-design.md` says so under *What is not here*.
+- **The register's *Where* cells** carry each line as of v1.142.0; the rows for the four files this run
+  changed (WaypointArrow.lua, Callout.lua, Toast.lua, Feed.lua) were re-measured and name the constant.
 
 ## Later
 
@@ -78,4 +84,4 @@ schema path, and the split is recorded here.
 | SC-2, SC-50 (toast) | build | done (Toast 6) | `PIL-BLD-LK: the toast's opacity and sound channel` |
 | SC-3 (feed) | build | done (Feed 6, FeedModel 10) | `PIL-BLD-LK: the feed's opacity` |
 | SC-7 | later | handed off: issue owed (run lead) | none |
-| SC-8 to SC-49, SC-51 to SC-53 (register) | fixed | pending | |
+| SC-8 to SC-49, SC-51 to SC-53 (register) | fixed | done (45 rows in `docs/fixed-by-design.md`; SF-4 not folded, see Claude's calls) | `PIL-BLD-LK: the fixed-by-design register` |

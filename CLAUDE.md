@@ -199,7 +199,7 @@ in the place a library keeps its registers — this file.
 
 **Every `.md` under `docs/` appears below.** Frozen and generated directories are named once each and
 never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/`,
-`docs/adoption/`, `docs/superpowers/`, `docs/seed-research/`.
+`docs/adoption/`, `docs/superpowers/`, `docs/seed-research/`, `docs/settings-coverage/`.
 
 | Doc | Covers |
 |---|---|
@@ -214,6 +214,7 @@ never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests
 | [`docs/adoption-report.md`](docs/adoption-report.md) | The collection-wide adoption state — which consumer has taken which major, and what each declined |
 | [`docs/skins/README.md`](docs/skins/README.md) | The skin mockups: a standalone browser page and its Design-canvas sources, kept as the design reference for the nine skins and the starting point for `LibKa0s/SkinDefs.lua`'s token tables |
 | [`docs/measurements.md`](docs/measurements.md) | The record of `layout-§1`'s line-count measurements, peels and band re-rulings through v1.128.0, and the full text of the register rows `LKA-6` reduced; history, never a ruling (the live census is *Files over the 1500-line cap* above) |
+| [`docs/fixed-by-design.md`](docs/fixed-by-design.md) | The living fixed-by-design register (options-ui-§27): every element the library draws and every knob it decides that no host can pass, with its reason and the trigger that would reopen it. Edited in place; the frozen `docs/settings-coverage/<date>/` bundles hold the rulings that fed it |
 | [`docs/test-cases.md`](docs/test-cases.md) | The generated case inventory; regenerate with `lua tests/run.lua --list`, never by hand |
 | [`docs/automated-tests/README.md`](docs/automated-tests/README.md) | The four out-of-game suites, what each gates at which checkpoint, and where the frozen bundles live |
 | [`docs/automated-tests/RESULTS.md`](docs/automated-tests/RESULTS.md) | One row per run; generated, never hand-edited |

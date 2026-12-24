@@ -42,6 +42,11 @@ Versions in this block: `LibKa0s-Callout-1.0` key **9.1.1.8** (Callout minor 9, 
 - Tests first: `tests/test_feed_opacity.lua` (new, 6 cases, 4 red under the old minors). `tests/test_feed.lua` pins the shell 6 and the model 10.
 - **What a consumer owes:** nothing unless it adopts. An adopter passes `alpha` in its `layout` group, draws an opacity slider whose `onChange` calls `Refresh`, adds the default `1` (a new key, no migration) and a smoke row with a blank Result. A suite pinning Feed 5 or FeedModel 9 re-pins 6 and 10. The consumers are Loot History and the Skin Tester's showroom; the test-mode follow-up is handed to `/dev-copilot:wow-test-sim-mode-data`.
 
+### The fixed-by-design register (SC-8 to SC-49, SC-51 to SC-53)
+
+- New living [`docs/fixed-by-design.md`](docs/fixed-by-design.md) (options-ui-§27): the 45 elements and knobs the owner ruled **fixed** on 2026-12-24, each with where it is drawn or decided, its value, why it stays fixed and the trigger that would reopen it. Indexed in `CLAUDE.md`'s documentation table, with `docs/settings-coverage/` named there as a frozen store. No code moves.
+- **Later:** SC-7 (the library's tool windows under the host's master scale) is ruled *later*; its GitHub issue is owed by the run lead.
+
 ## v1.141.0 — 2026-12-24
 
 Opened 2026-12-24 on `feat/2026-12-24-is-toys`: the library half of the owner's request of 2026-12-24 ("Add toys") to Ka0s Item Search's Still need, item `LK-TOY-1` of Ka0sAddonsCommonTasks `docs/2026-12-24-IS_TOYS/`. This block is written ahead of the release (`docs/releasing.md` step 4); `LK-TOY-REL` dates it.
