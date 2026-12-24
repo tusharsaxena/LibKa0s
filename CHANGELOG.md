@@ -47,6 +47,13 @@ Versions in this block: `LibKa0s-Callout-1.0` key **9.1.1.8** (Callout minor 9, 
 - New living [`docs/fixed-by-design.md`](docs/fixed-by-design.md) (options-ui-§27): the 45 elements and knobs the owner ruled **fixed** on 2026-12-24, each with where it is drawn or decided, its value, why it stays fixed and the trigger that would reopen it. Indexed in `CLAUDE.md`'s documentation table, with `docs/settings-coverage/` named there as a frozen store. No code moves.
 - **Later:** SC-7 (the library's tool windows under the host's master scale) is ruled *later*; its GitHub issue is owed by the run lead.
 
+Release gate (`docs/automated-tests/20261224-232914/`): lint pass, 0/0 in 578 files;
+tests pass, 7184 tests, 0 failed; perf fail, 12 scenarios (46 of 55 budget checks within, the 9 over
+on wall clock alone under a loaded machine, bytes and counts within every ceiling; the tag needs a
+re-run with perf pass); complexity pass, 0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.141.0 is Callout.lua, CalloutSettings.lua, WaypointArrow.lua, WaypointArrowSettings.lua, Toast.lua, Feed.lua and FeedModel.lua; `Widgets.lua` (`W.TestStrip`), `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, and the feed's opacity in a host's test mode is handed to `/dev-copilot:wow-test-sim-mode-data`.
+
 ## v1.141.0 — 2026-12-24
 
 Opened 2026-12-24 on `feat/2026-12-24-is-toys`: the library half of the owner's request of 2026-12-24 ("Add toys") to Ka0s Item Search's Still need, item `LK-TOY-1` of Ka0sAddonsCommonTasks `docs/2026-12-24-IS_TOYS/`. This block is written ahead of the release (`docs/releasing.md` step 4); `LK-TOY-REL` dates it.
