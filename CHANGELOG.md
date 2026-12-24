@@ -47,10 +47,11 @@ Versions in this block: `LibKa0s-Callout-1.0` key **9.1.1.8** (Callout minor 9, 
 - New living [`docs/fixed-by-design.md`](docs/fixed-by-design.md) (options-ui-§27): the 45 elements and knobs the owner ruled **fixed** on 2026-12-24, each with where it is drawn or decided, its value, why it stays fixed and the trigger that would reopen it. Indexed in `CLAUDE.md`'s documentation table, with `docs/settings-coverage/` named there as a frozen store. No code moves.
 - **Later:** SC-7 (the library's tool windows under the host's master scale) is ruled *later*; its GitHub issue is owed by the run lead.
 
-Release gate (`docs/automated-tests/20261225-002523/`): lint pass, 0/0 in 578 files;
-tests pass, 7188 tests, 0 failed; perf fail, 12 scenarios (55 of 55 budget checks within; the offline
-`prepareIndexesStep` scenario's largest step 10.005 ms against its 10 ms line, wall clock in a surface
-this release does not touch; the tag needs a re-run with perf pass); complexity pass, 0 over CCN 15.
+Release gate (`docs/automated-tests/20261225-003448/`): lint pass, 0/0 in 578 files;
+tests pass, 7188 tests, 0 failed; perf fail, 12 scenarios (53 of 55 budget checks within, the 2 over
+on wall clock alone in surfaces this release does not touch, bytes and counts within every ceiling;
+the run before it, `20261225-002523`, had 55 of 55 within; the tag needs a re-run with perf pass);
+complexity pass, 0 over CCN 15.
 
 Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.141.0 is Callout.lua, CalloutSettings.lua, WaypointArrow.lua, WaypointArrowSettings.lua, Toast.lua, Feed.lua, FeedModel.lua and FeedInput.lua; `Widgets.lua` (`W.TestStrip`), `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, and the feed's opacity in a host's test mode is handed to `/dev-copilot:wow-test-sim-mode-data`.
 
