@@ -7,7 +7,9 @@ because there is no register yet. It has no `/` marks because no library value i
 verb. Kinds: **look**, **size** (size, position, scale, opacity), **shows** (what shows), **geometry**
 (inside a complex window), **behavior**. `hot` marks a value read on a hot path.
 
-Every row exists on both clients. Nothing in the library's drawing differs by client in the values below.
+Every row exists on both clients. One value differs by client: the verdict decision rule (H8), `ilvlFirst` on
+Retail and `scoreFirst` on WoW Forever. The score tie margin (H7) is read only under `scoreFirst`, so by
+default only Forever reaches it, though a host on either client may name that mode (Verdict.lua:50).
 
 ## A. HUD displays
 
@@ -34,7 +36,7 @@ Every row exists on both clients. Nothing in the library's drawing differs by cl
 | A19 | Toast resume floor after hover | Toast.lua:87 | 1 s | behavior | — | |
 | A20 | Toast close mark inset, hover poll | Toast.lua:88, :89 | 4 px, 0.2 s | geometry | — | |
 | A21 | Feed look: row ground, edge, title, sub, count, badge, bar | FeedRow.lua | skin tokens and style | look | T:feed style tokens through `d.owner` | |
-| A22 | Feed rows shown, width, row height, padding, gap, icon size, grow, slot, nudge | FeedModel.lua:181..:187 | 5, 320, 48, 6, 5, 36 | size | L:Feed.layout.* | |
+| A22 | Feed rows shown, width, row height, padding, gap, icon size, align, icon side, scale, grow, slot, nudge | FeedModel.lua:181..:194 | 5, 320, 48, 6, 5, 36, left, left, 1 | size | L:Feed.layout.* (`scale`, `align`, `iconSide` at FeedModel.lua:191..:194) | |
 | A23 | Feed life bar height, position, direction | FeedModel.lua:158 | 2 px, bottom | size | L:Feed.style.barHeight/barPosition/barDirection | |
 | A24 | Feed enter, hold, fade, merge window, exit, pulse on or off | FeedModel.lua:198..:203 | 0.25, 5, 1, 3 s | behavior | L:Feed.motion.* | |
 | A25 | Feed opacity | Feed.lua (never set) | 1 | size | — | |
@@ -43,7 +45,7 @@ Every row exists on both clients. Nothing in the library's drawing differs by cl
 | A28 | Feed most rows | Feed.lua:107 | 10 | behavior | — | |
 | A29 | Waypoint arrow look: style, far and near colors, font group | WaypointArrow.lua:132 | raised, skin colors | look | T:`text.accent`/`sem.good`/`hud.font` (`useSkinColors`, `fontFromSkin`, `fontColorFromSkin`, `fontShadowFromSkin`) | |
 | A30 | Waypoint arrow scale, font size, text position, label, distance units, X and Y | WaypointArrow.lua:136..:142 | 1, 12, BELOW, off, yards, 0, 200 | size | L:WaypointArrow.scale/fontSize/textPosition/showLabel/distanceUnits/x/y (composed) | |
-| A31 | Waypoint arrow opacity | WaypointArrow.lua (no row) | 1 | size | — | |
+| A31 | Waypoint arrow opacity | WaypointArrow.lua:880, :896 (no row; `W.FadeShow`/`W.FadeHide` end at the fader's resting alpha, WidgetsFade.lua:383, :409) | 1 | size | — | |
 | A32 | Waypoint arrival, near and far edges | WaypointArrow.lua:151 | 5, 30, 300 yd | behavior | L:WaypointArrow.arrive/near/far | hot |
 | A33 | Waypoint label dim while no distance | WaypointArrow.lua:168 | 0.6 | size | — | |
 | A34 | Waypoint compact units threshold | WaypointArrow.lua:125 | 1000 yd | shows | — | |
@@ -60,6 +62,7 @@ Every row exists on both clients. Nothing in the library's drawing differs by cl
 | A45 | Snap reach (opt-in) | WidgetsDragPlace.lua:106 | 24 | behavior | L:Widgets.place.snap.radius | |
 | A46 | Snap glow width, drag throttle | WidgetsDragPlace.lua:106 | 3 px, 0.05 s | geometry | — | hot |
 | A47 | Loading indicator text and spot | WidgetsLoading.lua:45, :49 | "Loading...", 8 px | shows | L:Widgets.text/anchor (text); spot — | |
+| A48 | Toast sound channel | Toast.lua:409, :416 | Master | behavior | — | |
 
 ## B. Charts
 
@@ -137,6 +140,11 @@ Every row exists on both clients. Nothing in the library's drawing differs by cl
 | F4 | Id suggest rows, minimum characters, debounce, index cap | OptionsIdSuggest.lua:49..:57 | 10, 2, 0.1 s, 2000 | behavior | — | |
 | F5 | Wheel rows per notch | WidgetsVirtualList.lua:68 | 3 | behavior | L:Widgets.opts.wheel | |
 | F6 | Internal polls (skin picker lock wake, color throttle, sim gate poll) | OptionsSkinPicker.lua:238, OptionsWidgets.lua:116, SimTimeline.lua:105 | 0.25, 0.05, 0.25 s | behavior | — | |
+| F7 | Reorder list look: handle at rest and hover, insertion line, ghost ground, text and icon, row box | WidgetsReorder.lua:93..:109, SkinDefs.lua:272, :442 | skin tokens | look | T:`handle.rest`/`text.accent`/`list.dropLine`/`list.ghostBg`/`list.ghostIcon`/`list.box*`/`gtip.value` | |
+| F8 | Reorder list drag chrome: ghost size, opacity and icon, insertion line, handle gutter, box edge | WidgetsReorder.lua:186, :190, :198, :333, :168..:169 | 300 x 30, 0.9, 18 px; 3 px; 30 px, 1 px | geometry | — | |
+| F9 | Frame picker outline, name and hint colors | WidgetsFramePick.lua:200..:212 | `sem.info`, `text.accent`, `cover.text` | look | T:`sem.info`/`text.accent`/`cover.text`, and L:FramePick.edge (the outline's token) | |
+| F10 | Frame picker outline thickness and label offset | WidgetsFramePick.lua:74 | 2, 16 | geometry | — | |
+| F11 | Frame picker strata | WidgetsFramePick.lua:74, :298 | TOOLTIP | size | n/a (frame-layering: it must sit over the picked frame's own GameTooltip) | |
 
 ## G. Chat lines and load-time work
 
@@ -149,41 +157,55 @@ Every row exists on both clients. Nothing in the library's drawing differs by cl
 | G5 | Step budget and frame budgets | Stepper.lua:73, DebugLogTiming.lua:57 | 5 ms; 16, 50, 16, 5 ms | behavior | n/a (performance-§13 fixes the budgets) | |
 | G6 | Icon crop | CoreIcon.lua:45 | 0.08 | look | n/a (skinning-§11 fixes it) | |
 
+## H. Verdict (loot judgment)
+
+| # | Element | Where | Today | Kind | Control | |
+|---|---|---|---|---|---|---|
+| H1 | Score with | VerdictSettings.lua:114, :187 | auto | behavior | L:Settings.scorer (composed, *Score with*) | |
+| H2 | Sidegrade band | VerdictSettings.lua:116, :165, :189 | 0 item levels (0..20 step 1) | behavior | L:Settings.sidegradeBand (composed, *Sidegrade band*) | |
+| H3 | Compare against items in my bags | VerdictSettings.lua:117, :192 | off | behavior | L:Settings.compareOwned (composed) | |
+| H4 | Protect heirlooms | VerdictSettings.lua:118, :194 | on | behavior | L:Settings.heirloomProtect (composed) | |
+| H5 | Stat weights | VerdictSettings.lua:115, :196 | empty | behavior | L:Settings.weights (composed map, *Stat weights*) | |
+| H6 | Unwanted item types | VerdictSettings.lua:119, :198 | empty | shows | L:Settings.undesired (composed map, *Unwanted item types*) | |
+| H7 | Score tie margin (`scoreFirst` only) | VerdictEvaluate.lua:319, :323 | 1% of the worn score | behavior | — | |
+| H8 | Verdict decision rule, per client | VerdictEvaluate.lua:26, :332; Verdict.lua:192, :219 | Retail: `ilvlFirst` (item level decides by the band; with a score, the two must agree in sign, else a sidegrade, VerdictEvaluate.lua:306); Forever: `scoreFirst` (the score decides, item level breaks a tie or stands in with no score) | behavior | L:Verdict.config.verdictMode (the host's config names it, Verdict.lua:50; absent, `VerdictModeFor(client)`; no composed row) | |
+
 ## Totals
 
-Counted over the 105 rows above. A row with two marks counts once, under its first mark. A47 is counted
+Counted over the 119 rows above. A row with two marks counts once, under its first mark. A47 is counted
 as `L`: its text is covered and its spot is not.
 
 | Mark | Rows | |
 |---|---|---|
-| `T` (skin token) | 13 | every look the library draws, except B7 and D18 |
-| `L` (spec field or composed row) | 35 | |
+| `T` (skin token) | 15 | every look the library draws, except B7 and D18 |
+| `L` (spec field or composed row) | 42 | |
 | `K` | 0 | `Kit.skinValues` is unset in the library |
 | `F` | 0 | no register yet |
 | `/` | 0 | |
-| `—` (gap) | 49 | see 03_GAP_LIST.md |
-| `n/a` | 8 | strata, values the standard fixes, the player's own drag and resize |
-| **Covered (`T` + `L`)** | **48 of 97 applicable (49%)** | |
+| `—` (gap) | 53 | see 03_GAP_LIST.md |
+| `n/a` | 9 | strata (A12, F11), values the standard fixes, the player's own drag and resize |
+| **Covered (`T` + `L`)** | **57 of 110 applicable (52%)** | |
 
-By kind, the 49 `—` rows are:
+By kind, the 53 `—` rows are:
 
-- 19 geometry: A8, A20, A40, A42, A44, A46, B2, B3, B6, C4, C6, D3, D4, D9, D13, D15, D17, D23 and E4.
-- 16 behavior: A6, A11, A19, A26, A28, A35, D10, D11, D16, D21, F2, F3, F4, F6, G3 and G4.
+- 21 geometry: A8, A20, A40, A42, A44, A46, B2, B3, B6, C4, C6, D3, D4, D9, D13, D15, D17, D23, E4, F8 and F10.
+- 18 behavior: A6, A11, A19, A26, A28, A35, A48, D10, D11, D16, D21, F2, F3, F4, F6, G3, G4 and H7.
 - 9 size: A7, A9, A18, A25, A27, A31, A33, C3 and D5.
 - 3 what-shows: A34, B4 and C9.
 - 2 look: B7 and D18.
 
-Of the 49, 19 are geometry options-ui-§25's carve-out allows to stay fixed. The totals are the same on
-both clients.
+Of the 53, 21 are geometry options-ui-§25's carve-out allows to stay fixed. The totals are the same on
+both clients: H8 carries both clients' values in one row, and H7 exists on both because a host on either
+client may name `scoreFirst`.
 
 ## 1.5 The standards check
 
 | Rule | Status |
 |---|---|
-| options-ui-§25, *Look goes through the skin* | **Compliant.** Every color, face, flag, shadow, texture, border and background in the library resolves through a token for an owned element (A1, A13, A21, A29, A37, A38, B1, B5, C1, D1, E1, F1). The typed values left are the unowned fallbacks equal to Ka0s Default's token values, and the white base art. Two dims (B7's fill opacity, D18's locked-step dim) are skinning-§9's Leave class ("fades, dims"), so no token is owed. They go on the register as fixed values. |
+| options-ui-§25, *Look goes through the skin* | **Compliant.** Every color, face, flag, shadow, texture, border and background in the library resolves through a token for an owned element (A1, A13, A21, A29, A37, A38, B1, B5, C1, D1, E1, F1, F7, F9). The typed values left are the unowned fallbacks equal to Ka0s Default's token values, and the white base art. Two dims (B7's fill opacity, D18's locked-step dim) are skinning-§9's Leave class ("fades, dims"), so no token is owed. They go on the register as fixed values. |
 | options-ui-§25, *Size, position and what shows are rows* | **Mostly compliant.** Every HUD display's size and position reach the host through a spec field or a composed row. The gaps: **opacity on the toast, the feed and the waypoint arrow** (A18, A25, A31) and on the call-out (A9), **scale on the tool windows** (D5), and the call-out's tag line size (A7). |
-| options-ui-§25, *Behavior knobs are settings* | **Mostly compliant.** Durations, holds, sounds, queues, stacks, edges and the step delay are all spec fields or composed rows. The knobs left are fine timings (A6, A19, A26), internal polls (A20, A35, A40, A46, F6), input latency and list limits (F2..F4), memory and report caps (D10, D11) and load-time pacing (G3, G4). |
-| options-ui-§25, *Where coverage stops* | The chart layout (B2, B3, B6), the tooltip block insets (C4), every tool window's inner layout (D9, D13, D15, D17, D23) and the chrome geometry (A8, A20, A40, A42, A44, D3, D4, E4) are geometry inside a complex window. Each is drafted as one register row (04_FIXED_BY_DESIGN.md). The windows' own size and position are covered. Their scale is not (D5). |
+| options-ui-§25, *Behavior knobs are settings* | **Mostly compliant.** Durations, holds, sounds, queues, stacks, edges and the step delay are all spec fields or composed rows. The verdict's judgment knobs are composed rows (H1..H6) and its decision rule a host config field (H8). The knobs left are the toast's sound channel (A48, which the call-out already exposes), the verdict's score tie margin (H7), fine timings (A6, A19, A26), internal polls (A20, A35, A40, A46, F6), input latency and list limits (F2..F4), memory and report caps (D10, D11) and load-time pacing (G3, G4). |
+| options-ui-§25, *Where coverage stops* | The chart layout (B2, B3, B6), the tooltip block insets (C4), every tool window's inner layout (D9, D13, D15, D17, D23) the reorder list's and frame picker's drag-time chrome (F8, F10) and the chrome geometry (A8, A20, A40, A42, A44, D3, D4, E4) are geometry inside a complex window. Each is drafted as one register row (04_FIXED_BY_DESIGN.md). The windows' own size and position are covered. Their scale is not (D5). |
 | options-ui-§26, *Defaults keep today* | Every proposed build in 03_GAP_LIST.md defaults to today's literal, so no consumer changes until it passes the field. |
 | options-ui-§27, *The register* | **Missing.** `docs/fixed-by-design.md` does not exist. Phase 2 creates it from the rows the owner rules *fixed*. It must hold no `K` literal. The library has none to exclude, and it holds no element that no longer exists. |
 | options-ui-§25, *The library first* | This bundle **is** the library-first pass. An element a consumer cannot reach is a library gap here, and it is built here. |

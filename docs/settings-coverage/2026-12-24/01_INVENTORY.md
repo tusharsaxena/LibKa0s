@@ -23,7 +23,8 @@ panel of its own. Its register is `docs/fixed-by-design.md` (options-ui-§27), w
 | CurseForge journal | Not applicable. The library is not a CurseForge project (#3). |
 | `## Documented deviations` | The library keeps it in `CLAUDE.md` (no `docs/ARCHITECTURE.md`, per library-stack-§7). No row there allows a shape that would look like a coverage gap. |
 | Vendored surfaces | LibKa0s mode reads the library itself, at v1.141.0, the working tree. |
-| Clients value | The library is not in the roster (`roster_clients.py`: "not in the roster"). It ships both clients. Every element below exists on both clients unless its row says otherwise. |
+| Completeness check | A critic's pass over the first draft found seven misses (CC-LK-1..7). Each was checked against the code and all seven hold. They are folded in here and in files 02 to 06: SC-1's apply path, the verdict surface (H1..H8, SC-51), the reorder list and the frame picker (F7..F11, SC-52, SC-53), the toast's sound channel (A48, SC-50) and the feed's `scale`, `align` and `iconSide` (A22). |
+| Clients value | The library is not in the roster (`roster_clients.py`: "not in the roster"). It ships both clients. Every element below exists on both clients unless its row says otherwise. One value differs by client: the verdict decision rule, `ilvlFirst` on Retail and `scoreFirst` on WoW Forever (VerdictEvaluate.lua:26, :332; Verdict.lua:192, :219). |
 
 ## 1.1 What the player sees: the element inventory
 
@@ -46,8 +47,11 @@ owner (`S.Color`, `S.Token`, `S.Font`, `S.Shell`, `S.ScrollBar`, `S.Divider`, th
   tokens in SkinDefs.lua:451 and are painted through SkinPaintExtras.lua:373), the menu palette
   (WidgetsDropdown.lua:77, repainted from `menu.*`), the autocomplete palette
   (WidgetsAutocomplete.lua:98, repainted from `menu.text` and `menu.hover`), the line chart palette
-  (WidgetsLineChart.lua:91, replaced by the owner's palette from minor 4) and the bar fallback
-  (WidgetsBar.lua `lib.__barFallback`, pinned to Ka0s Default by tests/test_widgets_bar.lua).
+  (WidgetsLineChart.lua:91, replaced by the owner's palette from minor 4), the bar fallback
+  (WidgetsBar.lua `lib.__barFallback`, pinned to Ka0s Default by tests/test_widgets_bar.lua) and the
+  reorder list's palette (WidgetsReorder.lua:83..:88: `GHOST_BG`, `GHOST_TEXT`, `HANDLE_REST`,
+  `HANDLE_HOVER`, `LINE_COLOR`, repainted from `list.ghostBg`, `text.accent`, `handle.rest` and
+  `list.dropLine` by `skinPalette`, :93..:109).
 - **White base art for tinting.** These are `SetVertexColor(1, 1, 1)` and `SetColorTexture(1, 1, 1, 1)`
   on art a later call tints (FeedRow.lua:546, OptionsTabs.lua:236, 294, SkinPaint.lua:401 and others).
   They draw no look of their own.
@@ -66,9 +70,9 @@ repaints them (`T`). That they are ungated is a side finding (03_GAP_LIST.md).
 | Surface | Module | What the host can pass (spec field or composed row) | Literals left in the library |
 |---|---|---|---|
 | Call-out (the big word and countdown) | Callout.lua, CalloutSettings.lua | Composed rows: font, size (`lib.SIZE_MIN`..`lib.SIZE_MAX`), outline, shadow and offsets, glow (on, color, class color, intensity, thickness, offsets), anim, hold, voice, channel, speak-from, TTS, texts, mutes, unlock and position (`point`) | width 900 (Callout.lua:192), height factor 1.5 (:243), end fade 0.25 s (:244), handle gap 2 (:245), tag line at 0.45 of the word (:247), countdown at most 20 (:168), strata `FULLSCREEN` (:191) |
-| Toast | Toast.lua | `d.duration`, `d.scale`, `d.sound`, `d.soundKit`, `d.soundFile`, `d.stack`, `d.stackGrow`, `d.stackGap`, `d.maxQueue`, `d.draggable`, `d.getPosition`, `d.setPosition`, `d.defaultPosition`, `d.width`, `d.height`, `d.build` (all content), `d.owner` | no opacity at all (the frame is never given an alpha); resume floor 1 s (:87); close inset 4 (:88); hover poll 0.2 s (:89); fallback duration 8 s (:78), queue 5 (:79), point TOP -160 (:81), stack gap 6 (:84) |
-| Feed (stacked rows) | Feed.lua, FeedModel.lua, FeedRow.lua | `layout.shown`, `layout.width`, `layout.grow`, `layout.rowHeight`, `layout.padding`, `layout.gap`, `layout.iconSize`, `layout.countEdge`, slot and nudge; `motion.enter`, `enterTime`, `hold`, `fadeTime`, `mergeWindow`, `exit`, `exitTime`, `pulse`, `smooth`, `pin`, `rightDismiss`; style: bar height (1..12), bar position, direction, badge, title, sub, count and prefix styles; `d.strata`, `d.maxQueue` | no whole-feed opacity; slot inset 20 px (Feed.lua:113); pulse 0.6 s (:120); slide 0.15 s (:121); drop fade 0.2 s (:122); at most 10 rows (:107) |
-| Waypoint arrow | WaypointArrow.lua, WaypointArrowSettings.lua | Composed rows: style, skin colors, far and near colors, scale, font group, text position, show label, distance units, lock, X and Y offset. Spec: `arrive`, `near`, `far` (yards), `strata`, `point`, `menuItems`, `format`, `label`, `icon` | no opacity row; label alpha 0.6 while no distance shows (:168); compact units from 1000 yd (:125); measure throttle 0.03 s (:152); art box and hit padding (:98..:104) |
+| Toast | Toast.lua | `d.duration`, `d.scale`, `d.sound`, `d.soundKit`, `d.soundFile`, `d.stack`, `d.stackGrow`, `d.stackGap`, `d.maxQueue`, `d.draggable`, `d.getPosition`, `d.setPosition`, `d.defaultPosition`, `d.width`, `d.height`, `d.build` (all content), `d.owner` | no opacity at all (the frame is never given an alpha); sound channel `"Master"` (:409, :416); resume floor 1 s (:87); close inset 4 (:88); hover poll 0.2 s (:89); fallback duration 8 s (:78), queue 5 (:79), point TOP -160 (:81), stack gap 6 (:84) |
+| Feed (stacked rows) | Feed.lua, FeedModel.lua, FeedRow.lua | `layout.shown`, `layout.width`, `layout.grow`, `layout.rowHeight`, `layout.padding`, `layout.gap`, `layout.iconSize`, `layout.align`, `layout.iconSide`, `layout.countEdge`, `layout.scale` (FeedModel.lua:191..:194; the scale is set on the container, Feed.lua:333), slot and nudge; `motion.enter`, `enterTime`, `hold`, `fadeTime`, `mergeWindow`, `exit`, `exitTime`, `pulse`, `smooth`, `pin`, `rightDismiss`; style: bar height (1..12), bar position, direction, badge, title, sub, count and prefix styles; `d.strata`, `d.maxQueue` | no whole-feed opacity; slot inset 20 px (Feed.lua:113); pulse 0.6 s (:120); slide 0.15 s (:121); drop fade 0.2 s (:122); at most 10 rows (:107) |
+| Waypoint arrow | WaypointArrow.lua, WaypointArrowSettings.lua | Composed rows: style, skin colors, far and near colors, scale, font group, text position, show label, distance units, lock, X and Y offset. Spec: `arrive`, `near`, `far` (yards), `strata`, `point`, `menuItems`, `format`, `label`, `icon` | no opacity row (the frame shows and hides through the fader, `W.FadeShow`/`W.FadeHide` at :880, :896, which end at the fader's resting alpha); label alpha 0.6 while no distance shows (:168); compact units from 1000 yd (:125); measure throttle 0.03 s (:152); art box and hit padding (:98..:104) |
 | Glow | Glow.lua | Every LibCustomGlow knob and `color` (the host's whole config), owner's `glow.color` | none; the library deliberately sets no defaults |
 | Bar | WidgetsBar.lua | `W.BarStyle(key, overrides)`: height, fontSize, textAnchor, border (show, style, size, from skin), gloss from skin, alpha, reverse, segmented, showTimer, spark, the text `template`, every color as a token name | timer width 38 (`lib.BAR.TIMER_W`), timer redraw 0.2 s (`TIMER_TICK`), fill inset 1 (:65) |
 | Charts (bars, strips, ranges, lists, cards) | Charts.lua, ChartsRender.lua | The data, the fonts, the owner | the `lib.K` layout table (Charts.lua:113..:139): bar heights, gaps, columns 108 and 92 px, label caps 16 and 13 glyphs, list at most 10 rows, card height |
@@ -84,6 +88,9 @@ repaints them (`T`). That they are ungated is a side finding (03_GAP_LIST.md).
 | Perf panel, Sim panel | PerfPanel.lua, SimPanel.lua, SimPanelRender.lua | scenarios, slash, `d.ring` (captures kept, default 10), `d.stepDelay` (default 2 s, the host's *Simulation step delay* row) | column and title geometry; float spot 420 and center -320; locked dot alpha 0.35 |
 | Icon browser, icon chooser, first-run skin picker | IconBrowser*.lua, OptionsIconChooser.lua, OptionsSkinPicker*.lua | `width`, `height`, title, tabs and sources | search offset, preview 44, label 18, swatch 10, height share 0.75 |
 | Options chrome | Options*.lua | Every row is the host's schema; the composers emit the composed rows | nav rail 120 and entry 20, tab insets, drawer header 26, gutter 20 and the rest of the layout constants options-ui-§8 states exactly; media picker preview face 12 and play mark 14 |
+| Reorder list (drag a row to a new place) | WidgetsReorder.lua | the host's rows, `owner` (the skin), the row box dim pair | ghost 300 x 30 at alpha 0.9 with an 18 px icon (:186, :190, :198), strata `TOOLTIP` (:185); insertion line 3 px (:333); handle gutter 30 and box edge 1 (`lib.ROW_BOX`, :168..:169) |
+| Frame picker overlay | WidgetsFramePick.lua | `owner`, `edge` (the outline's token, default `sem.info`), `spec.L` words | `lib.FRAME_PICK` (:73..:75): outline edge 2, label 16 from the cursor, strata `TOOLTIP`, walk 32 hops |
+| Verdict (loot judgment) | Verdict.lua, VerdictEvaluate.lua, VerdictSettings.lua | Composed rows (VerdictSettings.lua:186..:199): *Score with*, *Sidegrade band* (0..20, default 0), *Compare against items in my bags*, *Protect heirlooms*, *Stat weights*, *Unwanted item types*; host config `verdictMode` (Verdict.lua:50) | score tie margin 1% of the worn score (`SCORE_TIE`, VerdictEvaluate.lua:319), used under `scoreFirst` only |
 | Search, autocomplete, id suggest, dropdown menu | WidgetsSearchBox.lua, WidgetsAutocomplete.lua, OptionsIdSuggest.lua, WidgetsDropdown.lua, WidgetsVirtualList.lua | `opts.wheel` (rows per wheel notch, default 3), list contents | search debounce 0.15 s; autocomplete at most 8 rows, 18 px rows, 1 character to start, 0.15 s debounce; id suggest 10 rows, 2 characters, 0.1 s debounce, index cap 2000 |
 | Loading indicator | WidgetsLoading.lua | `text`, `anchor` | "Loading..." 8 px from the top |
 | Chat lines | Slash.lua, DebugLog.lua, Stepper.lua (Announce), ExportChat.lua | Announce: the host's `print`, `enabled()` (its per-addon load-notice setting) and `L`; Slash: the host's verbs and words | line shapes slash-commands and debug-logging fix |
@@ -92,8 +99,9 @@ repaints them (`T`). That they are ungated is a side finding (03_GAP_LIST.md).
 
 These are marked as geometry and may stay fixed: the `lib.K` chart layout, the line chart's margins and
 ticks, the tooltip block's insets, the debug console's, export window's, perf panel's, sim panel's,
-icon browser's and skin picker's inner layout, the window header, footer and drag handle geometry, and
-the options chrome's constants (which options-ui-§8 fixes outright). A window's **own** size, position,
+icon browser's and skin picker's inner layout, the window header, footer and drag handle geometry, the
+reorder list's drag chrome (ghost, insertion line, handle gutter), the frame picker's outline and label
+offset, and the options chrome's constants (which options-ui-§8 fixes outright). A window's **own** size, position,
 scale and opacity are not geometry. Size and position are covered for each tool window (resize grip,
 drag, `width` and `height` spec fields). **Scale is reachable on none of them** (SC-7).
 
@@ -109,6 +117,7 @@ indices. The knobs a player could reasonably want different are listed here.
 | Toast resume floor after hover | Toast.lua:87 | 1 | seconds | hover pause | `—` |
 | Toast hover poll | Toast.lua:89 | 0.2 | seconds | `watchLeave` | `—` (internal) |
 | Toast sound | Toast.lua | host | kit id or file | Show | `L:Toast.sound/soundKit/soundFile` |
+| Toast sound channel | Toast.lua:409, :416 | Master | sound channel | `playSound` | `—` (the call-out's sound has `channel`, Callout.lua:186, :210) |
 | Call-out hold | Callout.lua:210 | 1.5 | seconds | each call-out | composed row `hold` |
 | Call-out end fade | Callout.lua:244 | 0.25 | seconds | end of hold | `—` |
 | Call-out voice, channel, speak-from, TTS | Callout.lua:211..:213 | male-arena-john, Master, 5, off | | countdown | composed rows |
@@ -138,6 +147,12 @@ indices. The knobs a player could reasonably want different are listed here.
 | Skin picker lock wake, color throttle, sim gate poll | OptionsSkinPicker.lua:238, OptionsWidgets.lua:116, SimTimeline.lua:105 | 0.25, 0.05, 0.25 | seconds | internal | `—` (internal) |
 | Sim crowd | Sim.lua:505 | 64 | people | sample crowd | `—` |
 | Launcher extra menu entries | Launcher.lua:179 | 2 | entries | options menu | `—` |
+| Verdict scorer | VerdictSettings.lua:114, :187 | auto | auto, pawn, weights, none | every verdict | `L:Settings.scorer` (*Score with*) |
+| Verdict sidegrade band | VerdictSettings.lua:116, :165, :189 | 0 (0..20 step 1) | item levels | every verdict | `L:Settings.sidegradeBand` (*Sidegrade band*) |
+| Verdict compare owned, heirloom protection | VerdictSettings.lua:117..:118, :192..:195 | off, on | | every verdict | `L:Settings.compareOwned/heirloomProtect` |
+| Verdict stat weights, unwanted item types | VerdictSettings.lua:115, :119, :196..:199 | empty maps | per spec | every verdict | `L:Settings.weights/undesired` (*Stat weights*, *Unwanted item types*) |
+| Verdict decision rule | VerdictEvaluate.lua:26, :332; Verdict.lua:192, :219 | `ilvlFirst` on Retail, `scoreFirst` on Forever | | every verdict | `L:Verdict.config.verdictMode` (host config, Verdict.lua:50; no composed row) |
+| Verdict score tie margin | VerdictEvaluate.lua:319 | 0.01 | share of the worn score | `scoreFirst` only | `—` |
 
 ## 1.4 The settings already there
 

@@ -9,8 +9,8 @@ reason). **The owner's rulings are owed. Nothing here is built.**
 |---|---|---|---|---|
 | P1, asked for | 0 | 0 | 0 | 0 |
 | P2, what players see and meet | 4 | 4 | 0 | 0 |
-| P3, fine knobs | 45 | 2 | 42 | 1 |
-| **Total** | **49** | **6** | **42** | **1** |
+| P3, fine knobs | 49 | 3 | 45 | 1 |
+| **Total** | **53** | **7** | **45** | **1** |
 
 No open issue or comment names a library element (01_INVENTORY.md), so P1 is empty.
 
@@ -18,7 +18,7 @@ No open issue or comment names a library element (01_INVENTORY.md), so P1 is emp
 
 | ID | Matrix | Priority | Element (today's value) | Recommend | Proposed control, in one line |
 |---|---|---|---|---|---|
-| SC-1 | A31 | P2 | Waypoint arrow opacity (1, never set; WaypointArrow.lua:132) | **build** | Composed row *Arrow opacity (%)*, slider 10..100 step 5, default 100, after *Arrow scale* in the arrow's look rows; `lib.DEFAULTS.alpha = 1` |
+| SC-1 | A31 | P2 | Waypoint arrow opacity (1, never set; WaypointArrow.lua:132, shown through the fader at :880, :896) | **build** | Composed row *Arrow opacity (%)*, slider 10..100 step 5, default 100, after *Arrow scale* in the arrow's look rows; `lib.DEFAULTS.alpha = 1`, applied as the fader's resting alpha (`W.Fader(frame, { alpha = fn })`), never a plain `SetAlpha` |
 | SC-2 | A18 | P2 | Toast opacity (1, never set; Toast.lua) | **build** | Spec field `d.alpha` (value or getter, 0.1..1), default 1, applied to each toast frame on show and on `SetAlpha` |
 | SC-3 | A25 | P2 | Feed opacity (1, never set; Feed.lua) | **build** | Spec field `layout.alpha` (0.1..1), default 1, set once on the feed's container when its layout applies |
 | SC-4 | A9 | P2 | Call-out opacity (1; Callout.lua:735) | **build** | Composed row *Opacity (%)*, slider 10..100 step 5, default 100, in the call-out's *Look* section after *Size*; the end fade runs from it to 0 |
@@ -67,10 +67,14 @@ No open issue or comment names a library element (01_INVENTORY.md), so P1 is emp
 | SC-47 | F6 | P3 | Internal polls: skin picker lock wake, color throttle, sim gate poll (0.25, 0.05, 0.25 s) | fixed | Register: internal, a value with no player meaning |
 | SC-48 | G3 | P3 | Load notice linger (3 s) | fixed | Register: waits for a chained job, so it decides one line or two |
 | SC-49 | G4 | P3 | Idle load delay after login (5 s) | fixed | Register: it keeps load-time work off the login frames that performance-§13 budgets |
+| SC-50 | A48 | P3 | Toast sound channel (Master; Toast.lua:409, :416) | **build** | Spec field `d.channel` (value or getter), one of Master, SFX, Dialog, default Master, read in `playSound` for both the file and the kit path |
+| SC-51 | H7 | P3 | Verdict score tie margin under `scoreFirst` (1% of the worn score; VerdictEvaluate.lua:319) | fixed | Register: the score-side "equal", inside which item level and the player's *Sidegrade band* decide |
+| SC-52 | F8 | P3 | Reorder list drag chrome: ghost 300 x 30 at 0.9 with an 18 px icon, insertion line 3 px, handle gutter 30, box edge 1 | fixed | Register: a drag-time cue and chrome geometry |
+| SC-53 | F10 | P3 | Frame picker outline thickness and label offset (2, 16) | fixed | Register: a pick-time cue, seen only while picking |
 
 ## The proposed controls
 
-All six builds are LibKa0s-mode surfaces. Each is a new minor of its file, with its own version document
+All seven builds are LibKa0s-mode surfaces. Each is a new minor of its file, with its own version document
 and members manifest (`docs/releasing.md`). No consumer changes until it passes the field or composes
 the row. Every default is today's literal (options-ui-§26).
 
@@ -78,19 +82,19 @@ the row. Every default is today's literal (options-ui-§26).
 
 | Field | Holds |
 |---|---|
-| Element | The waypoint arrow and its text, drawn at full opacity. WaypointArrow.lua:132 (`lib.DEFAULTS` has no alpha), and the frame is never given one. |
+| Element | The waypoint arrow and its text, drawn at full opacity. WaypointArrow.lua:132 (`lib.DEFAULTS` has no alpha). The frame shows and hides through the fader (`W.FadeShow` at :880, `W.FadeHide` at :896), and a fade-in ends at the fader's resting alpha (WidgetsFade.lua:168, `restOf`). So a plain `S.frame:SetAlpha` in `Apply` is overwritten by the next show. |
 | Kind | composed row (and a `lib.DEFAULTS` field) |
-| Control | slider, through WaypointArrowSettings' row list, kept in `lib.SETTINGS` |
+| Control | slider, through WaypointArrowSettings' row list, kept in `lib.SETTINGS`; the value goes to the fader's display-opacity hook |
 | Label | *Arrow opacity (%)*. Tooltip: "How see-through the arrow and its distance are. 100% is fully opaque. Default: 100%." |
 | Default | 100% (alpha 1), today's draw |
 | Range and units | 10 to 100, step 5, (%). The floor keeps a placed arrow findable. |
 | Scope | profile (the host's `get` and `set`) |
 | Placement | the arrow's look rows, directly after *Arrow scale* (WaypointArrowSettings.lua:170). The host's section grows by one. Each consumer checks options-ui-§34 at adoption. |
-| Hot path | no. It is applied in `Apply` with the scale, never per measure. |
-| Apply | live |
+| Hot path | no. The fader reads it at each show and on `SetRestingAlpha`, never per measure. |
+| Apply | live. The arrow attaches its fader with a display opacity, `W.Fader(S.frame, { alpha = function() return S.alpha end })` (WidgetsFade.lua:409), before the first `FadeShow`; a change in `Apply` calls the fader's `SetRestingAlpha(a)` (:383), which a shown frame takes at once and a fade-in under way ends at. With no Widgets major resolved (the `S.frame:Show()` branch at :880), `Apply` sets the alpha directly. |
 | Stored key | new (`<prefix>alpha`), additive |
-| Test | `test_waypoint_arrow_settings`: the row exists with 10..100 step 5 and default 100. `test_waypoint_arrow`: an arrow with no stored alpha draws at alpha 1 (red under: none, pins today). A stored 50 reaches the frame as 0.5 (red under: the read missing). A `set` of 5 clamps to 10. |
-| Smoke | In each consumer: set *Arrow opacity* to 40%. The arrow and its distance fade. At 100% the arrow looks exactly as before. |
+| Test | `test_waypoint_arrow_settings`: the row exists with 10..100 step 5 and default 100. `test_waypoint_arrow`: an arrow with no stored alpha draws at alpha 1 (red under: none, pins today). Under a fade-enabled owner, a stored 50 gives `W.FaderOf(frame):RestingAlpha() == 0.5`, and after a hide, a show and `W.FadeFinish()` the frame's alpha is 0.5 (red under: a plain `SetAlpha` in `Apply`, which the fade-in ends at 1). A live change while shown reaches the frame at once. A `set` of 5 clamps to 10. |
+| Smoke | In each consumer: set *Arrow opacity* to 40%. The arrow and its distance fade at once. Clear the waypoint and set a new one: the arrow fades in to 40%, not to full. At 100% the arrow looks exactly as before. |
 | Clients | both |
 | Follow-ups | Consumers CharacterLedger, ItemSearch and TradeCraft. Each composes the arrow rows from `lib.SETTINGS`, so the row appears at re-vendor. Each adds `alpha = 1` to its AceDB defaults and a smoke row (options-ui-§28). test-sim: none, because test mode draws the arrow at its stored look. |
 
@@ -194,6 +198,26 @@ the row. Every default is today's literal (options-ui-§26).
 | Clients | both |
 | Follow-ups | CombatTrail. The *Look* split goes to the rework. |
 
+### SC-50: Toast sound channel
+
+| Field | Holds |
+|---|---|
+| Element | The toast's sound, played on the Master channel. Toast.lua:409 (`PlaySoundFile(file, "Master")`) and :416 (`PlaySound(id, "Master")`). The call-out already lets the host pick its channel (`lib.CHANNELS`, Callout.lua:186; `channel = "Master"`, :210). |
+| Kind | spec |
+| Control | `d.channel`, a value or a getter like `d.sound`. A host draws it as a dropdown. |
+| Label | Host row, the call-out's words: *Sound channel*. Tooltip: "The game sound channel toast sounds play on. Master plays even when sound effects are off. Default: Master." |
+| Default | "Master" (absent or unknown reads as Master), today's sound |
+| Range and units | one of Master, SFX, Dialog (the call-out's `lib.CHANNELS`) |
+| Scope | the host's (profile by default) |
+| Placement | the host's toast rows, directly after its toast sound row |
+| Hot path | no. It is read once per sound in `playSound`. |
+| Apply | live (the next toast) |
+| Stored key | new in each host, additive |
+| Test | `test_toast`: with no `d.channel`, a file sound and a kit sound both play on "Master" (pins today). A getter answering "SFX" plays both on "SFX" (red under: the literal still passed). "Bogus" plays on "Master". |
+| Smoke | In a consumer that exposes it: set the channel to SFX, turn sound effects off in the game's sound options and trigger a toast. It is silent. Set Master: it plays. |
+| Clients | both |
+| Follow-ups | Consumers CharacterLedger, CombatTrail, DropWatcher, QuickComms and TradeCraft. Each needs a host row, its default and a smoke row to expose it. |
+
 ## Upstream items
 
 None. This is the library, and every library element is built here. The consumers' adoptions are follow-ups
@@ -204,8 +228,10 @@ at their next re-vendor (`/dev-copilot:wow-revendor-libka0s`), listed per build 
 - **SF-1: the library's typed look fallbacks are ungated.** tests/run.lua:143 leaves `Kit.skinValues` unset,
   so `Core.SKIN`, the debug console's scrollbar fallback (DebugLogWindow.lua:491, 493), the combat cover
   (OptionsCombat.lua:396, 399), the menu, autocomplete and line chart palettes and the bar fallback are
-  checked by no gate. Each equals the token that repaints an owned element today, but nothing stops one from drifting
-  from its token. A run that wires `Kit.skinValues` with a row per fallback (cause: "unowned
+  checked by no gate. So are the reorder list's ghost ground and text, handle tints and insertion line
+  (`GHOST_BG`, `GHOST_TEXT`, `HANDLE_REST`, `HANDLE_HOVER`, `LINE_COLOR`, WidgetsReorder.lua:83..:88).
+  Each equals the token that repaints an owned element today, but nothing stops one from drifting from
+  its token. A run that wires `Kit.skinValues` with a row per fallback (cause: "unowned
   fallback, equals Ka0s Default") would close it.
 - **SF-2: the call-out *Look* main section is near the density ceiling** (10 of 12) before any addition. SC-6
   is marked `rework` for that reason.

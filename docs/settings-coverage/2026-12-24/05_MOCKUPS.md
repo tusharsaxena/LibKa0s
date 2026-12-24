@@ -72,8 +72,10 @@ TradeCraft) composes them into its own tab.
 ```
 
 The floor of 10% keeps a placed arrow findable. 0 would hide it, and *Clear waypoint* already does that.
+The opacity is the fader's resting alpha, so the arrow's fade-in ends at it: a new waypoint fades in to
+40%, never to full and then down.
 
-## Toast and feed opacity, as a host row (SC-2, SC-3)
+## Toast opacity, toast sound channel and feed opacity, as host rows (SC-2, SC-50, SC-3)
 
 These are spec fields. A host that adopts one draws it beside its existing toast or feed size rows:
 
@@ -81,6 +83,8 @@ These are spec fields. A host that adopts one draws it beside its existing toast
  Toasts
   Toast scale                [=====o---------]  1.00      (existing in the host)
   Toast opacity (%)  [NEW]   [==============o] 100        SC-2 -> d.alpha
+  Toast sound                [x]                          (the host's own d.sound row)
+  Sound channel      [NEW]   [Master           v]         SC-50 -> d.channel (Master, SFX, Dialog)
 
  Loot feed: Size and position
   Width (px)                 [====o----------]  320       (existing in the host)
@@ -100,5 +104,5 @@ These are spec fields. A host that adopts one draws it beside its existing toast
 
 ## Nothing else gains a row
 
-The 42 *fixed* recommendations add nothing to any page. SC-7 (*later*) adds nothing until its design
+The 45 *fixed* recommendations add nothing to any page. SC-7 (*later*) adds nothing until its design
 exists.
