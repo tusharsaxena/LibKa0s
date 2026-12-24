@@ -35,10 +35,10 @@ local function lastFile(m)
   return f and f.file or ""
 end
 
-test("callout tag: the major loads at minor 8", function()
+test("callout tag: the tag line ships in minor 8; the major loads at minor 9", function()
   local _, _, _, _, Callout = newCallout()
-  assertEqual(Callout.MINOR, 8)
-  assertEqual(Callout.MODULES.Callout, 8)
+  assertEqual(Callout.MINOR, 9)
+  assertEqual(Callout.MODULES.Callout, 9)
 end)
 
 test("callout tag: Show(key, { tag }) draws the tag under the word and keeps the stock voice line", function()

@@ -73,7 +73,7 @@ schema path, and the split is recorded here.
 
 | Item | Ruling | Status | Commit |
 |---|---|---|---|
-| SC-4, SC-5, SC-6 (call-out) | build | pending | |
+| SC-4, SC-5, SC-6 (call-out) | build | done (Callout 9, CalloutSettings 8; no split) | `PIL-BLD-LK: the call-out's opacity, tag line size and fade-out duration` |
 | SC-1 (waypoint arrow) | build | pending | |
 | SC-2, SC-50 (toast) | build | pending | |
 | SC-3 (feed) | build | pending | |

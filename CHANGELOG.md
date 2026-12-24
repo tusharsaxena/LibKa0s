@@ -10,6 +10,19 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.142.0 — unreleased
+
+Opened 2026-12-24 on `feat/2026-12-24-settings-release`: the library's first settings coverage pass (LibKa0s#164, WowAddonStandards v2.138.0's options-ui-§25 to options-ui-§30), its gap list ruled by the owner on 2026-12-24 (`docs/settings-coverage/2026-12-24/`), built as item `PIL-BLD-LK` of Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/`. This block is written ahead of the release (`docs/releasing.md` step 4).
+
+Versions in this block: `LibKa0s-Callout-1.0` key **9.1.1.8** (Callout minor 9, CalloutSettings minor 8); every file not named here at its v1.141.0 minor, and the test kit at its v1.141.0 revision (81).
+
+### The call-out's opacity, tag line size and fade-out duration (SC-4, SC-5, SC-6)
+
+- **Callout minor 9** ([docs](docs/api/Callout/version-9.1.1.8-docs.md)): three settings, each defaulting to minor 8's literal, so nothing a player sees changes until a host stores one (options-ui-§26). `alpha` (0.1 to 1, default 1) is the call-out's opacity at its peak, and the end fade runs from it to 0; a write reaches a shown call-out at once. `tagScale` (0.2 to 1, default 0.45, the old private `TAG_SCALE`) is the tag line's share of the word's size. `fade` (0 to 2 seconds, default 0.25, the old private `FADE`) is the end fade's length, set each time it starts; 0 hides the call-out at its hold's end with no fade. New constants `ALPHA_MIN`, `ALPHA_MAX`, `TAG_SCALE_MIN`, `TAG_SCALE_MAX` and `FADE_MAX`; `Look()` answers the three.
+- **CalloutSettings minor 8**: Look's main section gains Opacity and Tag line size (%) (percent readouts, a line of their own after Size) and Fade-out duration (seconds, 0 = no fade) after Hold, worded from options-ui-§33's glossary with a default sentence (options-ui-§32). The section is 12 rows, options-ui-§34's ceiling, so no row moves and the *Text* / *Animation* split the bundle held in reserve is not needed (`06_PLAN.md`).
+- Tests first: `tests/test_callout_coverage.lua` (new, 16 cases; 13 red under minor 8, the 3 that pin today's draw green there). `tests/test_callout.lua` and `tests/test_callout_tag.lua` pin Callout 9; `tests/test_callout_settings.lua` and `tests/test_callout_layout.lua` pin CalloutSettings 8.
+- **What a consumer owes:** a host seeding its call-out profile from `Callout.DEFAULTS` and registering `SchemaRows` gets the three rows with no code change; one with its own defaults adds `alpha = 1`, `tagScale = 0.45` and `fade = 0.25` (new keys, no migration). A smoke row per setting with a blank Result (options-ui-§28). A suite pinning Callout 8 or CalloutSettings 7 re-pins 9 and 8. Combat Trail is the one consumer.
+
 ## v1.141.0 — 2026-12-24
 
 Opened 2026-12-24 on `feat/2026-12-24-is-toys`: the library half of the owner's request of 2026-12-24 ("Add toys") to Ka0s Item Search's Still need, item `LK-TOY-1` of Ka0sAddonsCommonTasks `docs/2026-12-24-IS_TOYS/`. This block is written ahead of the release (`docs/releasing.md` step 4); `LK-TOY-REL` dates it.

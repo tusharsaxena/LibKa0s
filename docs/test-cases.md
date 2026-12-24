@@ -1842,7 +1842,7 @@ Total.
 
 ### test_callout.lua (52)
 
-- callout: the major loads at minor 8 and reports its primary file
+- callout: the major loads at minor 9 and reports its primary file
 - callout: without Core the major is absent (no NewLibrary)
 - callout: New refuses a descriptor without a db, naming it
 - callout: a method called on something that is not an instance raises
@@ -1965,7 +1965,7 @@ Total.
 
 ### test_callout_settings.lua (34)
 
-- callout settings: CalloutSettings is at minor 7, paired on the Callout shell's minor
+- callout settings: CalloutSettings is at minor 8, paired on the Callout shell's minor
 - callout settings: the rows are Look, Sound then Texts, each path-less and bound to the instance
 - callout settings: the Texts tab has a color per kind, and a text box and a mute per stock key
 - callout settings: text to speech rows are there only while the client lists a voice
@@ -2030,7 +2030,7 @@ Total.
 
 ### test_callout_layout.lua (18)
 
-- callout layout: CalloutSettings is at minor 7, and an instance carries SettingsTab
+- callout layout: CalloutSettings is at minor 8, and an instance carries SettingsTab
 - callout layout: SettingsTab answers one host tab, Callout, that draws the side layout
 - callout layout: a Preview heading over the preview block, then side tabs Look and Sound
 - callout layout: Look holds the face rows and the Colors section; no Sound rows, no stock texts
@@ -2070,7 +2070,7 @@ Total.
 
 ### test_callout_tag.lua (10)
 
-- callout tag: the major loads at minor 8
+- callout tag: the tag line ships in minor 8; the major loads at minor 9
 - callout tag: Show(key, { tag }) draws the tag under the word and keeps the stock voice line
 - callout tag: the tag is drawn in the word's kind color, smaller than the word
 - callout tag: a following Show with no tag hides the tag line
@@ -2080,6 +2080,25 @@ Total.
 - callout tag: a custom entry's own tag is drawn, and opts.tag overrides it
 - callout tag: Stats().tag reflects the current entry, and Hide and the fade clear it
 - callout tag: the unlocked sample draws no tag
+
+### test_callout_coverage.lua (16)
+
+- callout coverage: Callout is at minor 9 and CalloutSettings at minor 8
+- callout coverage: the three defaults are minor 8's literals
+- callout coverage: with nothing stored the call-out shows at full opacity and fades from 1
+- callout coverage: a stored opacity shows at it, and the end fade runs from it to 0
+- callout coverage: an opacity below 10% or above 100% reads as the default
+- callout coverage: an opacity change reaches a shown call-out at once
+- callout coverage: the unlocked sample shows at the stored opacity
+- callout coverage: with nothing stored the tag line is 0.45 of the word, rounded
+- callout coverage: a stored tag line size draws the tag at that share of the word
+- callout coverage: with nothing stored the end fade takes 0.25 seconds
+- callout coverage: a stored fade-out duration is the end fade's length
+- callout coverage: a fade-out of 0 hides the call-out at the hold's end, with no fade
+- callout coverage: Look answers the three settings
+- callout coverage: the three rows carry their bounds, step, readout and default sentence
+- callout coverage: Look's main section is 12 rows, Opacity and Tag line size after Size, Fade-out after Hold
+- callout coverage: the schema rows default to minor 8's values and validate the ranges
 
 ### test_waypoint_arrow.lua (37)
 
@@ -8305,6 +8324,7 @@ Total.
 | test_callout_layout.lua | 18 |
 | test_callout_glow.lua | 16 |
 | test_callout_tag.lua | 10 |
+| test_callout_coverage.lua | 16 |
 | test_waypoint_arrow.lua | 37 |
 | test_waypoint_arrow_settings.lua | 15 |
 | test_waypoint_arrow_text.lua | 17 |
@@ -8575,4 +8595,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7141** |
+| **Total** | **7157** |
