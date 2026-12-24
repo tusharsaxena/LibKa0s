@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-Callout-1.0` |
 | Files and minors | `Callout.lua` minor **8** · `CalloutRoute.lua` minor **1** · `CalloutSound.lua` minor **1** · `CalloutSettings.lua` minor **7** (each paired on `Callout.lua`'s minor; `CalloutSettings.lua` minor 3 needs the shell at 2, minors 4 to 7 at 3, and reads the private readers `CalloutRoute.lua` carries) |
-| Shipped in | v1.130.0 |
+| Shipped in | v1.130.0 – v1.141.0 |
 | Status | Superseded |
 | Supersedes | [version 7.1.1.7](./version-7.1.1.7-docs.md) (v1.129.0) — the same members, with no tag line |
 | Superseded by | [version 9.1.1.8](./version-9.1.1.8-docs.md) (v1.142.0) |

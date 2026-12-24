@@ -9,7 +9,7 @@
 |---|---|
 | Major | `LibKa0s-WaypointArrow-1.0` |
 | Files and minors | `WaypointArrow.lua` minor **5** · `WaypointArrowSettings.lua` minor **3** · `WaypointArrowProvider.lua` minor **1** (new; both secondary files paired on `WaypointArrow.lua`'s minor: each guard reads the shell's minor) |
-| Shipped in | v1.138.0 to v1.141.0 |
+| Shipped in | v1.138.0 – v1.141.0 |
 | Status | Superseded |
 | Supersedes | [version 5.3](./version-5.3-docs.md) (v1.134.0 to v1.137.0) — each consumer carried its own TomTom adapter, provider choice and chat line |
 | Superseded by | [version 6.4.1](./version-6.4.1-docs.md) (v1.142.0) |

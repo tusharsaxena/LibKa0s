@@ -11,7 +11,7 @@
 | Files and minors | `Callout.lua` minor **9** · `CalloutRoute.lua` minor **1** · `CalloutSound.lua` minor **1** · `CalloutSettings.lua` minor **8** (each paired on `Callout.lua`'s minor; `CalloutSettings.lua` minor 3 needs the shell at 2, minors 4 to 7 at 3, minor 8 at 9, and reads the private readers `CalloutRoute.lua` carries) |
 | Shipped in | v1.142.0 |
 | Status | **Current** |
-| Supersedes | [version 8.1.1.7](./version-8.1.1.7-docs.md) (v1.130.0) — three fewer settings (`alpha`, `tagScale`, `fade`) and five fewer constants (`ALPHA_MIN`, `ALPHA_MAX`, `TAG_SCALE_MIN`, `TAG_SCALE_MAX`, `FADE_MAX`) |
+| Supersedes | [version 8.1.1.7](./version-8.1.1.7-docs.md) (v1.130.0 – v1.141.0) — three fewer settings (`alpha`, `tagScale`, `fade`) and five fewer constants (`ALPHA_MIN`, `ALPHA_MAX`, `TAG_SCALE_MIN`, `TAG_SCALE_MAX`, `FADE_MAX`) |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called) |
 | Optional at call time | the host's write seam and prefix (`d.set`, `d.path`, from 2), the host's `LibKa0s-Options-1.0` instance, handed to `BuildSettings` (`EnsureScroll`, `TextRow`, `InlineButtonPair`, `RenderRows`, all four checked before anything is drawn, and the `Ka0sMedia_Font` picker through its row; from 4, for the side layout, `Section` and `SideTabs` (Options' OptionsNav minor 7), each presence-checked), `LibKa0s-Media-1.0` (`Font`, `FONTS`, the bundled faces), `LibKa0s-Skin-1.0` (`IsOwner`, `For(owner).GetFont`, the "Skin font" choice), `LibKa0s-Widgets-1.0` (`DragHandle`, the strip over an unlocked frame; from 5 its `onClose` and `onSettings`, which minor 15 of its `WidgetsDragHandle.lua` reads), from `Callout.lua` 3 the skin facade's `GlowColor` (Use the skin's color) and `LibKa0s-Core-1.0`'s `ClassColor` (Use class color, `RAID_CLASS_COLORS`), `LibSharedMedia-3.0` (`Fetch`, `List`), `PlaySoundFile`, `C_VoiceChat.GetTtsVoices` and `C_VoiceChat.SpeakText`, each presence-checked |
@@ -31,7 +31,7 @@ A stored value outside its range reads as the default and is never rewritten, an
 
 **The rows (CalloutSettings 8).** Look's main section gains three sliders, worded from options-ui-§33's glossary, each tooltip ending with its default (options-ui-§32):
 
-- **Opacity** (`alpha`), 10 – 100% in 5% steps (`isPercent`), and **Tag line size (%)** (`tagScale`), 20 – 100% in 5% steps (`isPercent`), on a line of their own after Size.
+- **Opacity** (`alpha`), 10 – 100% in 5% steps (`isPercent`), and **Tag line scale** (`tagScale`), 20 – 100% in 5% steps (`isPercent`), its tooltip "Scales the smaller line under a call-out's word, as a share of the word's size. Default: 45%." (options-ui-§33's Scale pattern; PBR-LK-5 of the v1.142.0 review renamed it from *Tag line size (%)* before the tag), on a line of their own after Size.
 - **Fade-out duration (seconds, 0 = no fade)** (`fade`), 0 – 2 in 0.05 s steps, after Hold, opening its line.
 
 Look's main section is then 12 rows, options-ui-§34's soft ceiling, so no row moves and the section is not split (`docs/settings-coverage/2026-12-24/06_PLAN.md`). The Glow and Colors subsections are unchanged.
@@ -751,7 +751,7 @@ and **Reset position** (`ResetPosition`).
 
 | Tab | Rows |
 |---|---|
-| Look | Font, Size, Opacity and Tag line size (%) (from 9.1.1.8, a line of their own, each a percent), Outline (led by From skin from 5.6), Shadow, Use the skin's shadow (from 5.6; Shadow and its offsets are disabled while it is on), Shadow X offset, Shadow Y offset (disabled with no shadow), Animation, Hold, Fade-out duration (seconds, 0 = no fade) (from 9.1.1.8, opening its line); then (from 3.4, where 2.3 had a Glow choice after Outline) the **Glow** subgroup in AuraMaster's two columns: Glow behind the text and Glow color; Color (the swatch) and Use class color, options-ui-§17's adjacent pair, neither ever dimmed; Use the skin's color; Intensity (a percent) and Thickness (px); X offset and Y offset. Every Glow row but the toggle and the pair is disabled while the glow is off. The plain build shows Intensity as a percent |
+| Look | Font, Size, Opacity and Tag line scale (from 9.1.1.8, a line of their own, each a percent), Outline (led by From skin from 5.6), Shadow, Use the skin's shadow (from 5.6; Shadow and its offsets are disabled while it is on), Shadow X offset, Shadow Y offset (disabled with no shadow), Animation, Hold, Fade-out duration (seconds, 0 = no fade) (from 9.1.1.8, opening its line); then (from 3.4, where 2.3 had a Glow choice after Outline) the **Glow** subgroup in AuraMaster's two columns: Glow behind the text and Glow color; Color (the swatch) and Use class color, options-ui-§17's adjacent pair, neither ever dimmed; Use the skin's color; Intensity (a percent) and Thickness (px); X offset and Y offset. Every Glow row but the toggle and the pair is disabled while the glow is off. The plain build shows Intensity as a percent |
 | Sound | Voice, Sound channel, Speak numbers from; with a client that lists a text to speech voice, Text to speech voice, Speech rate, Speech volume (disabled unless the voice is text to speech, and absent with no voice listed) |
 | Texts | Colors: one swatch per kind, from 5.6 Use the skin's color beside Numbers. Stock texts: per key, a text box for the player's own words (empty is the stock text) and **Mute** (the `muted` setting) |
 

@@ -105,7 +105,7 @@ if not lib or type(lib.__methods) ~= "table" or type(lib.__validFor) ~= "functio
 -- longer sits flush on the Test countdown / Play pair under it. An older Options copy draws it flush.
 -- Minor 8 (SC-4, SC-5 and SC-6 of docs/settings-coverage/2026-12-24/, the owner's rulings of 2026-12-24):
 -- three Look rows for the shell's minor-9 settings, in Look's main section. Opacity (`alpha`, a percent
--- readout, 10 to 100%) and Tag line size (%) (`tagScale`, 20 to 100%) after Size, on a line of their
+-- readout, 10 to 100%) and Tag line scale (`tagScale`, 20 to 100%) after Size, on a line of their
 -- own; Fade-out duration (seconds, 0 = no fade) (`fade`, 0 to 2) after Hold, opening its line. The
 -- section is 12 rows, options-ui-§34's soft ceiling, so no row moves. Paired on the shell's minor, so
 -- an older shell (with no such settings) never draws them.
@@ -168,8 +168,8 @@ lib.SETTINGS_STRINGS = {
   HOLD = "Hold (seconds)", HOLD_TIP = "How long a call-out stays before it fades, 0.2 to 10 seconds.",
   -- Minor 8: the three coverage rows (options-ui's glossary words, each tooltip ending with its default).
   ALPHA = "Opacity", ALPHA_TIP = "Opacity of the call-out at its peak; its end fade runs from here. Default: 100%.",
-  TAG_SCALE = "Tag line size (%)",
-  TAG_SCALE_TIP = "The size of the smaller line under a call-out's word, as a share of the call-out's size. Default: 45%.",
+  TAG_SCALE = "Tag line scale",
+  TAG_SCALE_TIP = "Scales the smaller line under a call-out's word, as a share of the word's size. Default: 45%.",
   FADE = "Fade-out duration (seconds, 0 = no fade)",
   FADE_TIP = "How long the fade at the end of a call-out's hold lasts. 0 hides it at once. Default: 0.25 seconds.",
   VOICE = "Voice",
@@ -411,7 +411,7 @@ local function lookRows(B, L, out)
   row(out, "look", g, nil, bind(B, "font", { type = "string", label = word(L, "FONT"), tooltip = word(L, "FONT_TIP"),
     dialogControl = "Ka0sMedia_Font", values = fontChoices, startsLine = true }, nil, { skinValue = skinFace }))
   row(out, "look", g, nil, slider(B, word(L, "SIZE"), word(L, "SIZE_TIP"), "size", lib.SIZE_MIN, lib.SIZE_MAX, 1))
-  -- Minor 8: Opacity and Tag line size (%), a line of their own after Size, each a percent readout.
+  -- Minor 8: Opacity and Tag line scale, a line of their own after Size, each a percent readout.
   local alpha = row(out, "look", g, nil, slider(B, word(L, "ALPHA"), word(L, "ALPHA_TIP"), "alpha",
     lib.ALPHA_MIN, lib.ALPHA_MAX, 0.05))
   local tag = row(out, "look", g, nil, slider(B, word(L, "TAG_SCALE"), word(L, "TAG_SCALE_TIP"), "tagScale",

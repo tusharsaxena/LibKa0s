@@ -1130,6 +1130,10 @@ local function sampleStrip(S)
   local ok, strip = pcall(W.TestStrip, S.frame, stripOpts(S, spec))
   if not ok then return debugOut(S, "sample strip failed: " .. tostring(strip)) end
   S.strip = type(strip) == "table" and strip or nil
+  -- Minor 6: the strip keeps full opacity under the arrow's `alpha`, so the line that marks the
+  -- sample stays readable (preview-mode, frame-layering-§2; PBR-LK-3). It still shows and hides
+  -- with the frame.
+  if S.strip and type(S.strip.SetIgnoreParentAlpha) == "function" then S.strip:SetIgnoreParentAlpha(true) end
   return S.strip
 end
 

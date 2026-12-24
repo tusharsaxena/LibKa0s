@@ -370,6 +370,9 @@ local function decorate(R, f)
   if type(core.MakeCloseButton) ~= "function" then return end
   local close = core.MakeCloseButton(f, function() dismiss(R) end, owner)
   if not close then return end
+  -- The close mark keeps full opacity under d.alpha: it is the one way to dismiss a sticky toast
+  -- (frame-layering-§2; PBR-LK-4, minor 6).
+  if type(close.SetIgnoreParentAlpha) == "function" then close:SetIgnoreParentAlpha(true) end
   close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -CLOSE_INSET, -CLOSE_INSET)
   hookPointer(R, close, false)
   f.close = close

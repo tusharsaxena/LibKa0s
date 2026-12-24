@@ -23,6 +23,7 @@ local function newToast(d)
     local f = create(...)
     f.SetAlpha = function(self, a) self.__alpha = a end
     f.GetAlpha = function(self) return self.__alpha or 1 end
+    f.SetIgnoreParentAlpha = function(self, b) self.__ignoreParentAlpha = b and true or false end
     return f
   end
   return t, m, built, Toast
@@ -98,6 +99,17 @@ test("toast coverage: Refresh re-reads d.alpha and ends an earlier SetAlpha", fu
   t:Refresh()
   near(t:FrameFor("a"):GetAlpha(), 0.9, "the descriptor answers again")
   near(t:FrameFor("b"):GetAlpha(), 0.9)
+end)
+
+test("toast coverage: at 10% the close mark ignores the toast's alpha", function()
+  local t = newToast({ alpha = 0.1 })
+  t:Show("a")
+  local f = t:Frame()
+  near(f:GetAlpha(), 0.1, "the toast itself is at 10%")
+  assertTrue(f.close ~= nil, "the close mark is built")
+  -- red under: Toast minor 6 as first written (the close mark inherits the toast's opacity,
+  -- frame-layering-§2; PBR-LK-4)
+  assertEqual(rawget(f.close, "__ignoreParentAlpha"), true, "the close mark draws at full opacity")
 end)
 
 -- ── SC-50: the sound channel ─────────────────────────────────────────────────────────────────

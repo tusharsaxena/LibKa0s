@@ -22,7 +22,7 @@ test("feed: the major loads at shell minor 6 and reports its six files", functio
   assertEqual(Feed.MODULES.FeedModel, 10)
   assertEqual(Feed.MODULES.FeedRow, 9)
   assertEqual(Feed.MODULES.FeedRowFit, 3)
-  assertEqual(Feed.MODULES.FeedInput, 3)
+  assertEqual(Feed.MODULES.FeedInput, 4)
   assertEqual(Feed.MODULES.FeedPreview, 4)
   assertEqual(T.feed, T.mocks.LibStub(MAJOR), "the runner's whole-payload load carries it too")
 end)
@@ -107,7 +107,7 @@ test("feed: the five secondaries are paired on the shell's minor", function()
   for _, name in ipairs({ "JoinAll", "FitRow", "WidthOf" }) do
     assertEqual(type(Feed.__fit[name]), "function", "__fit." .. name)
   end
-  assertEqual(Feed.__inputMinor, 3)
+  assertEqual(Feed.__inputMinor, 4)
   assertEqual(Feed.__inputShellMinor, Feed.MINOR, "the input attached to the live shell")
   assertEqual(type(Feed.__model), "table")
   assertEqual(type(Feed.__row), "table")

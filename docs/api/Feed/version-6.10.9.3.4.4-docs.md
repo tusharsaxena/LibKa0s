@@ -1,4 +1,4 @@
-# `LibKa0s-Feed-1.0` — version 6.10.9.3.3.4
+# `LibKa0s-Feed-1.0` — version 6.10.9.3.4.4
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Feed surface points here rather than restating it. It describes the
@@ -8,19 +8,19 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Feed-1.0` |
-| Files and minors | `Feed.lua` minor **6** · `FeedModel.lua` minor **10** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor 9 (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor 4 (paired on `Feed.lua`'s minor) |
+| Files and minors | `Feed.lua` minor **6** · `FeedModel.lua` minor **10** (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor 9 (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor **4** (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor 4 (paired on `Feed.lua`'s minor) |
 | Shipped in | v1.142.0 |
 | Status | **Current** |
-| Supersedes | [version 5.9.9.3.3.4](./version-5.9.9.3.3.4-docs.md) (v1.138.0 to v1.141.0) — the feed drew fully opaque, with no `layout.alpha` |
+| Supersedes | [version 5.9.9.3.3.4](./version-5.9.9.3.3.4-docs.md) (v1.138.0 – v1.141.0) — the feed drew fully opaque, with no `layout.alpha` |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
-| Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 6, FeedModel = 10, FeedRow = 9, FeedRowFit = 3, FeedInput = 3, FeedPreview = 4 }` |
+| Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 6, FeedModel = 10, FeedRow = 9, FeedRowFit = 3, FeedInput = 4, FeedPreview = 4 }` |
 
 ## What changed at this version: the feed's opacity (SC-3)
 
-`Feed.lua` 5 -> **6** and `FeedModel.lua` 9 -> **10**; the other four files do not move and re-attach
-on the shell's minor. This is the library's settings coverage item SC-3
+`Feed.lua` 5 -> **6**, `FeedModel.lua` 9 -> **10** and `FeedInput.lua` 3 -> **4**; the other three files do
+not move and re-attach on the shell's minor. This is the library's settings coverage item SC-3
 (`docs/settings-coverage/2026-12-24/`), ruled **build** by the owner on 2026-12-24 (options-ui-§25 to
 options-ui-§28, WowAddonStandards v2.138.0).
 
@@ -29,20 +29,25 @@ options-ui-§28, WowAddonStandards v2.138.0).
   (options-ui-§26). It is in the layout snapshot like `scale`.
 - **The container takes it** (Feed **6**): set where the container anchors, so on the build and on every
   `Refresh`, never per tick. The rows' own enter, fade, drop and pulse alphas run inside it, so a held row
-  is still at its own full alpha, and the drag handle and strips docked on the container follow it.
-- **Lib-level members** (Feed **6**): `ALPHA_MIN`, `ALPHA_MAX` (`members-6.10.9.3.3.4.json`).
+  is still at its own full alpha.
+- **The edit chrome keeps full opacity** (FeedInput **4**): the drag handle is built with the
+  DragHandle's `ignoreParentAlpha`, and each test or sim strip calls `SetIgnoreParentAlpha(true)`
+  (presence-checked), so a feed at 10% still shows the handle and the strip a player needs to find and
+  place it (frame-layering-§2, as the call-out's handle; PBR-LK-2 of the v1.142.0 review).
+- **Lib-level members** (Feed **6**): `ALPHA_MIN`, `ALPHA_MAX` (`members-6.10.9.3.4.4.json`).
 
-Cases: `tests/test_feed_opacity.lua` (new, six cases: the minors and the range, the default 1, the
-clamp, the container fully opaque with no field, the build and `Refresh` reach, and the rows untouched;
-four red under version 5.9.9.3.3.4). `tests/test_feed.lua` pins the shell 6 and the model 10. The
+Cases: `tests/test_feed_opacity.lua` (new, eight cases: the minors and the range, the default 1, the
+clamp, the container fully opaque with no field, the build and `Refresh` reach, the rows untouched,
+FeedInput 4, and the handle and both strips ignoring the container's alpha at 10%; six red under
+version 5.9.9.3.3.4). `tests/test_feed.lua` pins the shell 6, the model 10 and the input 4. The
 allocation suite (`tests/test_feed_alloc.lua`) and `tests/perf.lua` stay inside their ceilings: the read
 is on the anchor, not the tick.
 
 **What a consumer owes at its re-vendor:** nothing unless it adopts. A host exposing the row adds an
 opacity slider (10 to 100%, `isPercent`, step 0.05, "<Feed> opacity" in options-ui-§33's words) whose
 `onChange` calls `Refresh`, passes `alpha` in its `layout` group, adds the default `1` (a new key, no
-migration) and a smoke row with a blank Result. A suite pinning `Feed` 5 or `FeedModel` 9 re-pins 6
-and 10. The consumers are Loot History and the Skin Tester's showroom. A host's own preview row
+migration) and a smoke row with a blank Result. A suite pinning `Feed` 5, `FeedModel` 9 or `FeedInput` 3
+re-pins 6, 10 and 4. The consumers are Loot History and the Skin Tester's showroom. A host's own preview row
 (`PreviewRow`) is a row, not a container, and takes no opacity; the test-mode follow-up is handed to
 `/dev-copilot:wow-test-sim-mode-data`.
 

@@ -136,3 +136,30 @@ test("arrow opacity: a host with no alpha path draws no opacity row", function()
   local rows = Arrow.SettingsRows({ paths = { scale = "w.scale" } })
   assertNil(byKey(rows).alpha)
 end)
+
+-- ── the sample strip keeps full opacity (PBR-LK-3) ───────────────────────────────────────────
+
+test("arrow opacity: at 10% the sample strip ignores the arrow's alpha", function()
+  local strips = {}
+  local arrow = F.newArrow({ sampleStrip = true }, function(mm)
+    local W = mm.LibStub:NewLibrary("LibKa0s-Widgets-1.0", 1)
+    function W.TestStrip(parent)
+      local s = mm.CreateFrame("Frame", nil, parent)
+      s.SetIgnoreParentAlpha = function(self, b) self.__ignoreParentAlpha = b and true or false end
+      s:Hide()
+      strips[#strips + 1] = s
+      return s
+    end
+  end)
+  arrow:Configure({ alpha = 0.1 })
+  assertTrue(arrow:ShowSample())
+  near(arrow:Frame():GetAlpha(), 0.1, "the arrow itself is at 10%")
+  local s = arrow:SampleStrip()
+  assertTrue(s ~= nil and s == strips[1], "the sample strip is built")
+  -- red under: WaypointArrow minor 6 as first written (the strip inherits the arrow's opacity, so
+  -- the line that marks the sample is close to unreadable; preview-mode)
+  assertEqual(rawget(s, "__ignoreParentAlpha"), true, "the strip draws at full opacity")
+  assertTrue(s:IsShown(), "and still shows with the sample")
+  arrow:HideSample()
+  assertTrue(not s:IsShown(), "and hides with it")
+end)

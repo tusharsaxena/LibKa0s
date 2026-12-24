@@ -26,7 +26,9 @@ as at version 5 (options-ui-§26).
 
 - **`d.alpha`** (*value or getter*, **6**): every toast's opacity, clamped to `ALPHA_MIN` .. `ALPHA_MAX`
   (0.1 .. 1); anything that is no plain number (a secret is asked about first) is `1`, today's draw.
-  It is set on each toast's frame as it shows.
+  It is set on each toast's frame as it shows. The close mark ignores it (`SetIgnoreParentAlpha(true)`,
+  presence-checked) and stays at full opacity, since it is the one way to dismiss a sticky toast
+  (frame-layering-§2; PBR-LK-4 of the v1.142.0 review).
 - **`SetAlpha(a)`** (instance, **6**): the opacity at runtime, for a host's settings row. `a` replaces
   `d.alpha` until the next `Refresh`, clamped the same way, and reaches every toast on screen at once;
   `nil` goes back to `d.alpha`. Answers the opacity now in force. **`Refresh()`** drops it and re-reads
@@ -38,9 +40,10 @@ as at version 5 (options-ui-§26).
   (`members-6.json`). A settings row for the channel reads `CHANNELS` for its choices; its tooltip in
   options-ui-§33's glossary words is "The game's volume slider the sound follows."
 
-Cases: `tests/test_toast_coverage.lua` (new, nine cases: the defaults reproduce version 5, each field
+Cases: `tests/test_toast_coverage.lua` (new, ten cases: the defaults reproduce version 5, each field
 as a value and a getter, the clamp, `SetAlpha` on each of a stack of three and on the next to show,
-`Refresh` ending it, and an unknown channel on Master; every reach case red under version 5).
+`Refresh` ending it, the close mark at full opacity under `d.alpha` 0.1, and an unknown channel on
+Master; every reach case red under version 5).
 `tests/test_toast.lua` pins `Toast` 6.
 
 **What a consumer owes at its re-vendor:** nothing unless it adopts. A host that exposes the rows passes

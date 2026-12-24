@@ -70,3 +70,47 @@ test("feed opacity: the rows' own alphas are untouched by the feed's", function(
   local row = F.row(feed, "a")
   near(row:GetAlpha(), 1, "a held row is at its full alpha inside the container's")
 end)
+
+-- == the edit chrome keeps full opacity (PBR-LK-2, FeedInput minor 4) ===========================
+
+--- The container's children: its drag handle (the child with ApplyWidth) and its strips, by kind.
+local function chromeOf(feed)
+  local handle, strips = nil, {}
+  for _, f in ipairs({ feed:Frame():GetChildren() }) do
+    if type(rawget(f, "ApplyWidth")) == "function" then handle = f end
+    local kind = rawget(f, "kind")
+    if kind == "test" or kind == "sim" then strips[kind] = f end
+  end
+  return handle, strips
+end
+
+test("feed opacity: FeedInput is at minor 4", function()
+  local _, Feed = F.env()
+  -- red under: FeedInput minor 3
+  assertEqual(Feed.MODULES.FeedInput, 4)
+end)
+
+test("feed opacity: at 10% the drag handle and the test and sim strips ignore the container's alpha", function()
+  -- Each frame records the flag itself: the universal frame answers IsIgnoringParentAlpha with
+  -- itself, which would make the assertions vacuous.
+  local function before(m)
+    local create = m.CreateFrame
+    m.CreateFrame = function(...)
+      local f = create(...)
+      rawset(f, "SetIgnoreParentAlpha", function(self, b) rawset(self, "__ignoreParentAlpha", b and true or false) end)
+      return f
+    end
+  end
+  local feed = F.feed({ strings = { HANDLE = "Move" }, layout = { alpha = 0.1 } }, { widgets = true, before = before })
+  feed:SetStrip("test", "Test mode")
+  F.push(feed, "a")
+  feed:SetStrip("sim", "Simulation")
+  feed:SetLocked(false)
+  near(feed:Frame():GetAlpha(), 0.1, "the feed itself is at 10%")
+  local handle, strips = chromeOf(feed)
+  assertTrue(handle ~= nil and strips.test ~= nil and strips.sim ~= nil, "the handle and both strips are built")
+  -- red under: FeedInput minor 3 (the chrome inherits the feed's opacity, frame-layering-§2)
+  assertTrue(rawget(handle, "__ignoreParentAlpha") == true, "the drag handle draws at full opacity")
+  assertTrue(rawget(strips.test, "__ignoreParentAlpha") == true, "the test strip draws at full opacity")
+  assertTrue(rawget(strips.sim, "__ignoreParentAlpha") == true, "the sim strip draws at full opacity")
+end)

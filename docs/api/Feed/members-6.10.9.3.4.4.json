@@ -1,13 +1,13 @@
 {
   "major": "LibKa0s-Feed-1.0",
-  "versionKey": "6.10.9.3.3.4",
+  "versionKey": "6.10.9.3.4.4",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Feed", "minor": 6 },
     { "file": "FeedModel", "minor": 10 },
     { "file": "FeedRow", "minor": 9 },
     { "file": "FeedRowFit", "minor": 3 },
-    { "file": "FeedInput", "minor": 3 },
+    { "file": "FeedInput", "minor": 4 },
     { "file": "FeedPreview", "minor": 4 }
   ],
   "members": [

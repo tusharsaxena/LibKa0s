@@ -1595,7 +1595,7 @@ Total.
 - toast stack: Clear takes the whole stack down
 - toast stack: without the stack field (or with 1) it is the v1 toast: one frame, one at a time
 
-### test_toast_coverage.lua (9)
+### test_toast_coverage.lua (10)
 
 - toast coverage: Toast is at minor 6 and publishes the sound channels
 - toast coverage: with no d.alpha a toast shows fully opaque
@@ -1603,6 +1603,7 @@ Total.
 - toast coverage: SetAlpha applies to each of a stack of three
 - toast coverage: d.alpha clamps to 10% .. 100%, and anything that is no number reads as 1
 - toast coverage: Refresh re-reads d.alpha and ends an earlier SetAlpha
+- toast coverage: at 10% the close mark ignores the toast's alpha
 - toast coverage: with no d.channel the alert plays on Master, file and kit alike
 - toast coverage: d.channel, a value or a getter, is the channel both paths play on
 - toast coverage: a channel outside the list plays on Master
@@ -1840,7 +1841,7 @@ Total.
 - feed preview: a repaint with the look unchanged takes no new snapshot, and a change takes one
 - feed preview: a getter is read at every paint, and only a new answer re-snapshots
 
-### test_feed_opacity.lua (6)
+### test_feed_opacity.lua (8)
 
 - feed opacity: the shell is at minor 6 and the model at minor 10, with the range published
 - feed opacity: an empty layout snapshots alpha 1, today's draw
@@ -1848,6 +1849,8 @@ Total.
 - feed opacity: with no layout.alpha the container is fully opaque
 - feed opacity: layout.alpha reaches the container on the build, and a Refresh re-reads it
 - feed opacity: the rows' own alphas are untouched by the feed's
+- feed opacity: FeedInput is at minor 4
+- feed opacity: at 10% the drag handle and the test and sim strips ignore the container's alpha
 
 ### test_secret_first.lua (2)
 
@@ -2118,7 +2121,7 @@ Total.
 - callout coverage: a fade-out of 0 hides the call-out at the hold's end, with no fade
 - callout coverage: Look answers the three settings
 - callout coverage: the three rows carry their bounds, step, readout and default sentence
-- callout coverage: Look's main section is 12 rows, Opacity and Tag line size after Size, Fade-out after Hold
+- callout coverage: Look's main section is 12 rows, Opacity and Tag line scale after Size, Fade-out after Hold
 - callout coverage: the schema rows default to minor 8's values and validate the ranges
 
 ### test_waypoint_arrow.lua (37)
@@ -2270,7 +2273,7 @@ Total.
 - provider: MigrateProvider takes a host's own map table or function, and checks its answer
 - provider: the named maps are published for the three addons
 
-### test_waypoint_arrow_opacity.lua (9)
+### test_waypoint_arrow_opacity.lua (10)
 
 - arrow opacity: WaypointArrow is at minor 6 and WaypointArrowSettings at minor 4
 - arrow opacity: alpha defaults to 1, today's draw, and is the setting after scale
@@ -2281,6 +2284,7 @@ Total.
 - arrow opacity: a live change through the fader reaches the shown arrow and the next fade-in
 - arrow opacity: the Arrow opacity row follows Arrow scale, a percent 10 to 100 defaulting to 100
 - arrow opacity: a host with no alpha path draws no opacity row
+- arrow opacity: at 10% the sample strip ignores the arrow's alpha
 
 ### test_charts.lua (15)
 
@@ -8337,7 +8341,7 @@ Total.
 | test_glow.lua | 15 |
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
-| test_toast_coverage.lua | 9 |
+| test_toast_coverage.lua | 10 |
 | test_feed.lua | 29 |
 | test_feed_model.lua | 37 |
 | test_feed_style.lua | 49 |
@@ -8348,7 +8352,7 @@ Total.
 | test_feed_input.lua | 23 |
 | test_feed_close.lua | 11 |
 | test_feed_preview.lua | 15 |
-| test_feed_opacity.lua | 6 |
+| test_feed_opacity.lua | 8 |
 | test_secret_first.lua | 2 |
 | test_secret_readers.lua | 4 |
 | test_callout.lua | 52 |
@@ -8367,7 +8371,7 @@ Total.
 | test_waypoint_arrow_menu.lua | 14 |
 | test_waypoint_arrow_sample_strip.lua | 9 |
 | test_waypoint_arrow_provider.lua | 25 |
-| test_waypoint_arrow_opacity.lua | 9 |
+| test_waypoint_arrow_opacity.lua | 10 |
 | test_charts.lua | 15 |
 | test_charts_draw.lua | 15 |
 | test_charts_host.lua | 15 |
@@ -8631,4 +8635,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7181** |
+| **Total** | **7185** |

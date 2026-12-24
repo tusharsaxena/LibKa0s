@@ -191,7 +191,7 @@ test("callout coverage: the three rows carry their bounds, step, readout and def
   local by = rowsByKey(c:SettingsRows())
   local want = {
     alpha = { 0.1, 1, 0.05, true, "Opacity", "Default: 100%." },
-    tagScale = { 0.2, 1, 0.05, true, "Tag line size (%)", "Default: 45%." },
+    tagScale = { 0.2, 1, 0.05, true, "Tag line scale", "Default: 45%." },   -- options-ui-§33 (PBR-LK-5)
     fade = { 0, 2, 0.05, nil, "Fade-out duration (seconds, 0 = no fade)", "Default: 0.25 seconds." },
   }
   for key, w in pairs(want) do
@@ -203,9 +203,11 @@ test("callout coverage: the three rows carry their bounds, step, readout and def
     assertEqual(r.label, w[5], key .. "'s label")
     assertEqual(r.tooltip:sub(-#w[6]), w[6], key .. "'s tooltip ends with its default")
   end
+  -- options-ui-§33's Scale pattern: the tooltip opens 'Scales <the object>.'
+  assertEqual(by.tagScale.tooltip:sub(1, #"Scales the smaller line"), "Scales the smaller line", "tagScale's tooltip pattern")
 end)
 
-test("callout coverage: Look's main section is 12 rows, Opacity and Tag line size after Size, Fade-out after Hold", function()
+test("callout coverage: Look's main section is 12 rows, Opacity and Tag line scale after Size, Fade-out after Hold", function()
   local c = newCallout()
   local keys = {}
   for _, r in ipairs(c:SettingsRows()) do
