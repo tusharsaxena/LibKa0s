@@ -267,6 +267,12 @@ Most of the 165 fall into four groups. The rows below give each export's own rea
 
 ## What moved since v1.66.0
 
+**v1.141.0, not in the census (2026-12-24), toys.** `ForeverDB.lua` minor 11 adds `IsToy(itemID)`, whether ForeverDB's
+`toy` table lists the item ([the document](ForeverDB/version-11.4.3.1-docs.md)), for Ka0s Item Search's Still need
+(`IS-TOY-2` of Ka0sAddonsCommonTasks `docs/2026-12-24-IS_TOYS/`); until that lands it has no consumer. `WorldToMap` and
+`Spots` move to a fourth file, `ForeverDBSpots.lua`, with their contracts unchanged, so no row moves: their callers
+(Ka0s Item Search's spots, through the reader it holds) read the same members off the same table.
+
 **v1.137.0, not in the census (2026-12-19), `vendorInfo`'s limit from `vlim`.** `ForeverDB.lua` minor 8 adds no member and
 changes what `ItemSources`' and `ItemVendors`' `vendorInfo` mean: `limited`, `stock` and the new `restock` come from `vlim`
 alone, and the purchase stack is the new `stack` (LibKa0s#146, [the document](ForeverDB/version-8.2.1-docs.md)). No row

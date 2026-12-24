@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261224-124253`](20261224-124253/) | `e26471e9` | clean | 1.140.1 → 1.141.0 | 0/0 | 574 | 7140/4/7144 | pass (budgets 55/55) | 167799 | 23914 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261223-150512`](20261223-150512/) | `b5490300` | clean | 1.140.0 → 1.140.1 | 0/0 | 572 | 7132/4/7136 | pass (budgets 55/55) | 167670 | 23888 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261223-123819`](20261223-123819/) | `afe69995` | clean | 1.139.1 → 1.140.0 | 0/0 | 572 | 7131/4/7135 | pass (budgets 55/55) | 167680 | 23890 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261222-230226`](20261222-230226/) | `a8a57746` | clean | 1.139.0 → 1.139.1 | 0/0 | 570 | 7097/4/7101 | pass (budgets 55/55) | 166640 | 23731 | 6.9 | 2.2 | 15 | 0 | **green** |
@@ -278,18 +279,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**7136 cases** — 7132 passed, 0 failed, 4 skipped. The generated inventory
-[`20261223-150512/test-cases.md`](20261223-150512/test-cases.md) is the authority on which cases existed at this run;
+**7144 cases** — 7140 passed, 0 failed, 4 skipped. The generated inventory
+[`20261224-124253/test-cases.md`](20261224-124253/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **7135 → 7136** since the previous run.
+Moved **7136 → 7144** since the previous run.
 
 **4 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 572 files** (`luacheck .`).
+**0 warnings / 0 errors over 574 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 1 path(s) from it — `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -299,22 +300,22 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **12 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261223-150512/perf.json`](20261223-150512/perf.json).
+[`20261224-124253/perf.json`](20261224-124253/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `rows/iter` | `bytes/iter` | `steps/iter` | `maxstep_ms` |
 |---|---|---|---|---|---|---|
-| `prepareIndexes` | 3 | 343.501 | 308000 | 32150368.0 | 1.0 | 288.692 |
-| `index.itemNames` | 1 | 49.756 | 40000 | 5954720.0 | 1.0 | 49.756 |
-| `index.drops` | 1 | 103.794 | 185000 | 7638824.0 | 1.0 | 103.794 |
-| `index.skins` | 1 | 7.444 | 12000 | 1596968.0 | 1.0 | 7.444 |
-| `index.vendors` | 1 | 16.489 | 18000 | 4630808.0 | 1.0 | 16.489 |
-| `index.quests` | 1 | 50.724 | 24000 | 7897648.0 | 1.0 | 50.724 |
-| `index.npcNames` | 1 | 21.415 | 20000 | 2533280.0 | 1.0 | 21.415 |
-| `index.questTitles` | 1 | 9.290 | 9000 | 1200848.0 | 1.0 | 9.290 |
-| `prepareIndexesStep` | 3 | 456.238 | 308000 | 29964208.0 | 75.3 | 7.438 |
-| `itemNamesStep` | 3 | 66.346 | 40000 | 4224272.0 | 13.7 | 6.450 |
-| `verdict.judgeGear` | 200 | 0.507 | 1 | 7781.9 | 2.6 | 1.225 |
-| `verdict.judgeGear.noTree` | 200 | 1.246 | 1 | 8840.1 | 7.6 | 2.779 |
+| `prepareIndexes` | 3 | 324.772 | 308000 | 32147808.0 | 1.0 | 279.145 |
+| `index.itemNames` | 1 | 43.522 | 40000 | 5954720.0 | 1.0 | 43.522 |
+| `index.drops` | 1 | 99.650 | 185000 | 7638824.0 | 1.0 | 99.650 |
+| `index.skins` | 1 | 7.541 | 12000 | 1596968.0 | 1.0 | 7.541 |
+| `index.vendors` | 1 | 14.626 | 18000 | 4630808.0 | 1.0 | 14.626 |
+| `index.quests` | 1 | 55.407 | 24000 | 7897648.0 | 1.0 | 55.407 |
+| `index.npcNames` | 1 | 25.707 | 20000 | 2533280.0 | 1.0 | 25.707 |
+| `index.questTitles` | 1 | 13.412 | 9000 | 1200848.0 | 1.0 | 13.412 |
+| `prepareIndexesStep` | 3 | 400.113 | 308000 | 29958984.0 | 65.3 | 5.289 |
+| `itemNamesStep` | 3 | 69.170 | 40000 | 4222968.0 | 14.0 | 6.350 |
+| `verdict.judgeGear` | 200 | 0.452 | 1 | 7781.9 | 2.6 | 1.553 |
+| `verdict.judgeGear.noTree` | 200 | 1.217 | 1 | 8840.1 | 7.6 | 2.177 |
 
 **Frame budgets: 55 of 55 checks within budget** (`performance-§13`; the kit's
 `perf_budget.lua`: ms against the budget times the machine factor, the other figures against
@@ -322,68 +323,68 @@ their ceilings).
 
 | Check | Kind | Result | Figures |
 |---|---|---|---|
-| `iconBrowser.firstOpen` | open | ok | `ms=5.833/100 bytes=1523157/1670000 frames=107` |
-| `iconBrowser.gameTab` | transition | ok | `ms=29.102/32 bytes=7527036/8270000` |
-| `iconBrowser.searchWarm` | step | ok | `ms=5.245/10 bytes=3901768/4300000 steps=8/12` |
-| `iconBrowser.searchBurst` | repaint | ok | `ms=6.739/32 bytes=16273/18100 searches=1/=1` |
-| `iconBrowser.searchPerKey` | repaint | ok | `ms=27.118/32 bytes=1791108/1970000 searches=4/=4` |
-| `options.tabBuild` | transition | ok | `ms=11.370/32 bytes=4095755/4510000 widgets=428/=428` |
-| `options.tabBuildKeep` | transition | ok | `ms=5.195/32 bytes=4287784/4700000 widgets=428/=428` |
-| `options.tabReshow` | transition | ok | `ms=1.628/32 bytes=100640/111000 widgets=0/=0` |
-| `options.sweepShown` | repaint | ok | `ms=7.841/32 bytes=4815808/5300000 widgets=428/=428` |
-| `options.sweepHidden` | repaint | ok | `ms=0.049/32 bytes=0/2000 widgets=0/=0` |
-| `options.tabFirstFold` | transition | ok | `ms=1.819/32 bytes=466056/512000 widgets=46/=46` |
-| `options.tabFirstSteps` | step | ok | `ms=5.119/10 bytes=3569568/3930000 steps=2 widgets=382/=382` |
-| `options.profileSwitch` | repaint | ok | `ms=1.344/32 bytes=103864/115000 widgets=0/=0` |
-| `options.railBack` | transition | ok | `ms=1.339/32 bytes=99664/110000 widgets=0/=0` |
-| `skin.repaintAll` | repaint | ok | `ms=23.230/32 bytes=2160148/2380000 prims=372/=372` |
-| `skin.repaintShown` | repaint | ok | `ms=10.168/32 bytes=2048772/2240000 prims=75/=75` |
-| `skin.repaintAgain` | repaint | ok | `ms=8.425/32 bytes=224564/248000 prims=75/=75` |
-| `skin.showPending` | transition | ok | `ms=2.904/32 bytes=176260/194000 prims=27/=27` |
-| `feed.previewRepaint` | repaint | ok | `ms=0.251/32 bytes=5776/6400` |
-| `fdbSearch.npcsFirst` | repaint | ok | `ms=12.144/32 bytes=547328/602000 rows=50/=50 finds=20002/=20002` |
-| `fdbSearch.npcsTyping` | repaint | ok | `ms=4.672/32 bytes=547344/602000 rows=50/=50 finds=20002/=20002` |
-| `fdbSearch.itemsFirst` | repaint | ok | `ms=7.562/32 bytes=678256/746000 rows=50/=50 finds=40002/=40002` |
-| `fdbSearch.itemsTyping` | repaint | ok | `ms=4.368/32 bytes=285120/314000 rows=50/=50 finds=23279/=23279` |
-| `fdbSources.whole` | frame | ok | `ms=1.194/32 bytes=64360/70800 rows=300/=300` |
-| `fdbSources.oneKind` | frame | ok | `ms=0.298/32 bytes=26360/29000 rows=150/=150` |
-| `fdbSources.counts` | frame | ok | `ms=0.072/32 bytes=384/430 rows=0/=0` |
-| `recipes.rows` | step | ok | `ms=7.776/10 bytes=2354632/2600000 rows=2494/=2494` |
-| `recipes.rows2x` | frame | ok | `ms=13.408/32 bytes=4719608/5200000 rows=5000/=5000` |
-| `recipes.indexOneGo` | frame | ok | `ms=28.859/32 bytes=6015688/6620000 rows=5000/=5000` |
-| `recipes.indexStep` | step | ok | `ms=8.986/10 bytes=6017224/6620000 rows=5000/=5000 steps=4/8` |
-| `export.start` | frame | ok | `ms=2.469/32 bytes=6985/7700 rows=0/=0 calls=0/=0` |
-| `export.csvStep` | step | ok | `ms=6.237/10 bytes=37866405/41700000 rows=20000/=20000 steps=82/160` |
-| `export.textStep` | step | ok | `ms=7.233/10 bytes=30060856/33100000 rows=20000/=20000 steps=96/180` |
-| `virtualList.open` | open | ok | `ms=10.743/100 bytes=119072/131000 rows=20/=20 binds=20/=20 frames=23/=23` |
-| `virtualList.scroll` | repaint | ok | `ms=0.078/32 bytes=1056/1170 rows=0/=0 binds=20/=20 frames=0/=0` |
-| `virtualList.resize` | transition | ok | `ms=0.853/32 bytes=102208/112500 rows=20/=20 binds=40/=40 frames=20/=20` |
-| `reorderPool.open` | open | ok | `ms=24.485/100 bytes=2416278/2660000 rows=25/=25 binds=25/=25 frames=76/=76` |
-| `reorderPool.repaint` | repaint | ok | `ms=0.162/32 bytes=3848/4250 rows=0/=0 binds=25/=25 frames=0/=0` |
-| `reorderPool.move` | repaint | ok | `ms=0.253/32 bytes=5032/5550 rows=0/=0 binds=25/=25 frames=0/=0` |
-| `reorderPool.mixedOpen` | open | ok | `ms=18.762/100 bytes=2004005/2205000 rows=25/=25 binds=25/=25 frames=66/=66` |
-| `reorderPool.mixedRepaint` | repaint | ok | `ms=7.550/32 bytes=3328/3700 rows=0/=0 binds=25/=25 frames=0/=0` |
-| `reorderPool.sectionMove` | repaint | ok | `ms=4.647/32 bytes=5152/5700 rows=0/=0 binds=25/=25 frames=0/=0` |
-| `reorderPool.stepFirst` | frame | ok | `ms=6.223/32 bytes=786270/865000 rows=8/=8 binds=8/=8 frames=25/=25` |
-| `reorderPool.stepRest` | step | ok | `ms=4.883/10 bytes=3841520/4230000 rows=40/=40 steps=5/6 binds=40/=40 frames=120` |
-| `virtualBand.open` | open | ok | `ms=6.209/100 bytes=513960/565000 rows=22/=22 binds=22/=22 frames=22/=22 measures=1/=1` |
-| `virtualBand.scroll` | repaint | ok | `ms=0.335/32 bytes=9280/9500 rows=0/=0 binds=36/=36 frames=0/=0 measures=0/=0` |
-| `virtualBand.refresh` | repaint | ok | `ms=2.910/32 bytes=5976/6600 rows=0/=0 binds=22/=22 frames=0/=0 measures=1/=1` |
-| `options.fontShow` | transition | ok | `ms=0.062/32 bytes=4384/4600 faces=0/=0` |
-| `options.fontPreload` | step | ok | `ms=5.092/10 bytes=32480/36000 steps=6/9 faces=60/=60` |
-| `skinPicker.firstOpen` | open | ok | `ms=8.561/100 bytes=364425/400000 faces=1/=1 frames=14/=14` |
-| `skinPicker.warm` | step | ok | `ms=5.105/10 bytes=180668/199000 steps=2/3 faces=8/=8 frames=0` |
-| `skinPicker.listOpen` | transition | ok | `ms=2.198/32 bytes=154398/172000 faces=0/=0 frames=9/=9` |
-| `skinPicker.reopen` | open | ok | `ms=2.188/100 bytes=64706/71500 faces=0/=0 frames=0/=0` |
-| `debuglog.reportLong` | frame | ok | `ms=1.392/32 bytes=98592/108000 rows=394 lines=1/=1` |
-| `debuglog.reportFill` | step | ok | `ms=3.553/10 bytes=113208/125000 steps=8/8 lines=393/=393` |
+| `iconBrowser.firstOpen` | open | ok | `ms=5.410/100 bytes=1523157/1670000 frames=107` |
+| `iconBrowser.gameTab` | transition | ok | `ms=24.931/32 bytes=7527036/8270000` |
+| `iconBrowser.searchWarm` | step | ok | `ms=5.997/10 bytes=3901768/4300000 steps=10/12` |
+| `iconBrowser.searchBurst` | repaint | ok | `ms=7.075/32 bytes=16273/18100 searches=1/=1` |
+| `iconBrowser.searchPerKey` | repaint | ok | `ms=17.478/32 bytes=1791108/1970000 searches=4/=4` |
+| `options.tabBuild` | transition | ok | `ms=10.894/32 bytes=4095755/4510000 widgets=428/=428` |
+| `options.tabBuildKeep` | transition | ok | `ms=4.843/32 bytes=4287784/4700000 widgets=428/=428` |
+| `options.tabReshow` | transition | ok | `ms=1.289/32 bytes=100640/111000 widgets=0/=0` |
+| `options.sweepShown` | repaint | ok | `ms=7.221/32 bytes=4815808/5300000 widgets=428/=428` |
+| `options.sweepHidden` | repaint | ok | `ms=0.028/32 bytes=0/2000 widgets=0/=0` |
+| `options.tabFirstFold` | transition | ok | `ms=1.928/32 bytes=466056/512000 widgets=46/=46` |
+| `options.tabFirstSteps` | step | ok | `ms=5.021/10 bytes=3569568/3930000 steps=2 widgets=382/=382` |
+| `options.profileSwitch` | repaint | ok | `ms=2.434/32 bytes=103864/115000 widgets=0/=0` |
+| `options.railBack` | transition | ok | `ms=1.372/32 bytes=99664/110000 widgets=0/=0` |
+| `skin.repaintAll` | repaint | ok | `ms=28.641/32 bytes=2160148/2380000 prims=372/=372` |
+| `skin.repaintShown` | repaint | ok | `ms=8.108/32 bytes=2048772/2240000 prims=75/=75` |
+| `skin.repaintAgain` | repaint | ok | `ms=9.529/32 bytes=224564/248000 prims=75/=75` |
+| `skin.showPending` | transition | ok | `ms=2.891/32 bytes=176260/194000 prims=27/=27` |
+| `feed.previewRepaint` | repaint | ok | `ms=0.274/32 bytes=5776/6400` |
+| `fdbSearch.npcsFirst` | repaint | ok | `ms=12.990/32 bytes=547328/602000 rows=50/=50 finds=20002/=20002` |
+| `fdbSearch.npcsTyping` | repaint | ok | `ms=5.537/32 bytes=547344/602000 rows=50/=50 finds=20002/=20002` |
+| `fdbSearch.itemsFirst` | repaint | ok | `ms=7.255/32 bytes=678256/746000 rows=50/=50 finds=40002/=40002` |
+| `fdbSearch.itemsTyping` | repaint | ok | `ms=4.405/32 bytes=285120/314000 rows=50/=50 finds=23279/=23279` |
+| `fdbSources.whole` | frame | ok | `ms=1.548/32 bytes=64360/70800 rows=300/=300` |
+| `fdbSources.oneKind` | frame | ok | `ms=0.454/32 bytes=26360/29000 rows=150/=150` |
+| `fdbSources.counts` | frame | ok | `ms=0.068/32 bytes=384/430 rows=0/=0` |
+| `recipes.rows` | step | ok | `ms=6.387/10 bytes=2354632/2600000 rows=2494/=2494` |
+| `recipes.rows2x` | frame | ok | `ms=16.305/32 bytes=4719608/5200000 rows=5000/=5000` |
+| `recipes.indexOneGo` | frame | ok | `ms=26.486/32 bytes=6015688/6620000 rows=5000/=5000` |
+| `recipes.indexStep` | step | ok | `ms=8.426/10 bytes=6017224/6620000 rows=5000/=5000 steps=4/8` |
+| `export.start` | frame | ok | `ms=1.595/32 bytes=6985/7700 rows=0/=0 calls=0/=0` |
+| `export.csvStep` | step | ok | `ms=6.151/10 bytes=37871781/41700000 rows=20000/=20000 steps=96/160` |
+| `export.textStep` | step | ok | `ms=7.775/10 bytes=30064312/33100000 rows=20000/=20000 steps=105/180` |
+| `virtualList.open` | open | ok | `ms=10.606/100 bytes=119072/131000 rows=20/=20 binds=20/=20 frames=23/=23` |
+| `virtualList.scroll` | repaint | ok | `ms=0.061/32 bytes=1056/1170 rows=0/=0 binds=20/=20 frames=0/=0` |
+| `virtualList.resize` | transition | ok | `ms=1.359/32 bytes=102208/112500 rows=20/=20 binds=40/=40 frames=20/=20` |
+| `reorderPool.open` | open | ok | `ms=22.435/100 bytes=2416278/2660000 rows=25/=25 binds=25/=25 frames=76/=76` |
+| `reorderPool.repaint` | repaint | ok | `ms=0.209/32 bytes=3848/4250 rows=0/=0 binds=25/=25 frames=0/=0` |
+| `reorderPool.move` | repaint | ok | `ms=0.305/32 bytes=5032/5550 rows=0/=0 binds=25/=25 frames=0/=0` |
+| `reorderPool.mixedOpen` | open | ok | `ms=17.100/100 bytes=2004005/2205000 rows=25/=25 binds=25/=25 frames=66/=66` |
+| `reorderPool.mixedRepaint` | repaint | ok | `ms=7.027/32 bytes=3328/3700 rows=0/=0 binds=25/=25 frames=0/=0` |
+| `reorderPool.sectionMove` | repaint | ok | `ms=4.881/32 bytes=5152/5700 rows=0/=0 binds=25/=25 frames=0/=0` |
+| `reorderPool.stepFirst` | frame | ok | `ms=6.416/32 bytes=786270/865000 rows=8/=8 binds=8/=8 frames=25/=25` |
+| `reorderPool.stepRest` | step | ok | `ms=5.044/10 bytes=3841520/4230000 rows=40/=40 steps=5/6 binds=40/=40 frames=120` |
+| `virtualBand.open` | open | ok | `ms=5.327/100 bytes=513960/565000 rows=22/=22 binds=22/=22 frames=22/=22 measures=1/=1` |
+| `virtualBand.scroll` | repaint | ok | `ms=0.336/32 bytes=9280/9500 rows=0/=0 binds=36/=36 frames=0/=0 measures=0/=0` |
+| `virtualBand.refresh` | repaint | ok | `ms=2.876/32 bytes=5976/6600 rows=0/=0 binds=22/=22 frames=0/=0 measures=1/=1` |
+| `options.fontShow` | transition | ok | `ms=0.071/32 bytes=4384/4600 faces=0/=0` |
+| `options.fontPreload` | step | ok | `ms=5.301/10 bytes=32480/36000 steps=7/9 faces=60/=60` |
+| `skinPicker.firstOpen` | open | ok | `ms=7.537/100 bytes=364425/400000 faces=1/=1 frames=14/=14` |
+| `skinPicker.warm` | step | ok | `ms=6.000/10 bytes=180668/199000 steps=2/3 faces=8/=8 frames=0` |
+| `skinPicker.listOpen` | transition | ok | `ms=1.990/32 bytes=154398/172000 faces=0/=0 frames=9/=9` |
+| `skinPicker.reopen` | open | ok | `ms=2.132/100 bytes=64706/71500 faces=0/=0 frames=0/=0` |
+| `debuglog.reportLong` | frame | ok | `ms=0.930/32 bytes=98592/108000 rows=394 lines=1/=1` |
+| `debuglog.reportFill` | step | ok | `ms=3.413/10 bytes=113208/125000 steps=8/8 lines=393/=393` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261223-150512`](20261223-150512/) — **this run's measurement, not its diff.** Max CCN **15** across 23888
+Current as of [`20261224-124253`](20261224-124253/) — **this run's measurement, not its diff.** Max CCN **15** across 23914
 functions, **0** of them warned on; 20 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -406,7 +407,7 @@ None.
 | 1000–1500 (on notice) | `LibKa0s/Callout.lua` | 1149 | **Tracked as `FX-LK-SIZE`, the `automated-tests-§4` register row of `CLAUDE.md` § *Documented deviations* (re-ruled 2026-12-08); that row names the file and defers its seam and trigger to this cell.** Accepted 2026-11-21 with the peel (`FU-LK-CALLOUT`): 1416 -> 1113 at minor 6, when both named seams peeled (the write route and the setting verbs to `LibKa0s/CalloutRoute.lua`, the sound to `LibKa0s/CalloutSound.lua`); that acceptance outlived three release runs and joined the row on 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`). Seam left: the animations section (`ANIM_STEPS` through `stopAnims`), to a secondary paired on the Callout shell. **Re-check trigger: 1250 lines, or the next Callout minor that adds a function.** |
 | 1000–1500 (on notice) | `LibKa0s/Core.lua` | 1047 | **Accepted 2026-12-16 (`R8B-LK1` of Ka0sAddonsCommonTasks `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`): the secret-safe seam, the window chrome and the resize grip, a peel is a release.** New to the band at minor 22: 999 -> 1047 with the grip's lock (`lockGrip`, `syncGrip`, `gripLocked`, `SyncResizeGrips`) and its doc lines. Seam: the resize grip section (`GRIP_SIZE` through `lib.MakeResizable`, about 330 lines), to a secondary paired on the Core shell as `CorePixel.lua` is. **Re-check trigger: 1100 lines, or the next Core minor that adds a function to the grip section, which peels it.** |
 | 1000–1500 (on notice) | `LibKa0s/FeedRow.lua` | 1012 | **Accepted 2026-12-22 (`IR-LK-REV` of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`): one row's build, place and paint, a peel is a release.** New to the band at minor 9 (v1.138.0, unreleased, `IR-LK-ICON` of the same bundle): 999 -> 1012 with the icon drawn through Core's `ICON_CROP` and its minor note, and no band row was written in that change; this is its first ruling. Seam: the paint section (`hideSkinPart` through the font helpers, `BG` with `paintFill`, `paintBorder` and `fontFor`), to a secondary paired on the Feed shell. **Re-check trigger: 1100 lines, or the next FeedRow minor that adds a function.** |
-| 1000–1500 (on notice) | `LibKa0s/ForeverDB.lua` | 1452 | **Accepted 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): data tables and their readers, not tangle; a peel is a release and buys nothing a reader needs today.** New to the band at minor 4 (`ISR3-LK-01`): 687 -> 1050 with the world-to-map section and the ForeverDB_Full section, 1120 at minor 5 (v1.127.0), which fired the old trigger's minor half. 1133 -> 1170 at minor 7 (v1.136.0, `NS-LK-01` of Ka0sAddonsCommonTasks `docs/2026-12-18-NPC_SEARCH/`): the creature lookups went to a new secondary, `LibKa0s/ForeverDBCreatures.lua` (773 lines), rather than into this file, and the shell grew only by `lib.__fdbKit`, the private readers that secondary reads through, and the `__reset` and index-peek lines; no public member, so neither half of the trigger has fired (re-read 2026-12-18). 1170 -> 1185, still minor 7 (unreleased), with `NS-FIX-2` of the same bundle: the kit's `availableNow` (Available()'s answer without a load, for the stepped index build) and `CHANCE_SCALE`; still no public member and under 1200, so the trigger has not fired (re-read 2026-12-18; `ForeverDBCreatures.lua` 773 -> 977, outside the band). 1185 -> 1217, still minor 7 (unreleased), with `NS-FIX-5` of the same bundle: `QuestsSourcingItem`, a public member (the quests whose `qx` source item, position 18, is the item), indexed in the same pass as `QuestsForItem` through a shared row builder. That fires both halves of the trigger at once (over 1200, and a public member at minor 7). **Re-ruled 2026-12-18 (`NS-FIX-5`), accepted, not peeled:** the 32 lines are the member's index and its doc comment beside the reader they share, which is where a reader looks; the named seam (world-to-map) is untouched by them and would move none of them; and a peel is a release with a re-vendor, for a file still 283 lines under the cap. Seam: the world-to-map section (`UMAA_BOUNDS` through `worldSpots`), to a secondary paired on the ForeverDB shell. 1217 -> 1237, still minor 7 (unreleased), with `NS-FIX-11` of the same bundle (LibKa0s#151): `ItemVendors`, an item's vendors alone, a thin public member over the `vendorsFor` reader `ItemSources` already uses, and its doc comment; under 1300 and a minor 7 member, so neither half of the re-ruled trigger has fired (re-read 2026-12-19). 1237 -> 1294 at minor 8 (v1.137.0, `PL-LK-146` and `PL-LK-150` of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`): `vendorInfoFor`, the private builder that reads `vendorInfo`'s limit from `vlim` and its purchase stack, and the base load measured as Full's is (`clockNow`, `skipFrame`, `via`, the private `loadCosts`). No public member was added to this file: the load scheduler's six members went to a new secondary, `LibKa0s/ForeverDBLoad.lua` (454 lines, outside the band), because this file promises no frames and no events. Under 1300 and no public member at minor 8, so neither half has fired (re-read 2026-12-19, `PL-LK-REL`); at 6 lines under the line trigger, the next change that adds to this file peels the world-to-map seam first or re-rules this cell. 1294 -> 1295, still minor 8 (unreleased), with `PL-LK-R` of the same bundle: the private item -> quests builder takes the stepped build's tick (and `fileQuest` files a table's ids, to keep the builder under CCN 15). **Re-ruled 2026-12-19 (`PL-LK-R`), accepted, not peeled:** one line of a private builder, no public member; the world-to-map seam would move none of it, and a peel is a release with a re-vendor. 1295 -> 1354, still minor 8 (unreleased), with `PL-LK-X5` of the same bundle (X-5 of its `01_AUDIT.md`): the private name matcher split into `scan` (the last query's hits reused when typing on), `keepSmallest` (a bounded heap) and `rankInto`, so a search orders only the rows it answers; no public member. That fires the 1300-line half of the trigger. **Re-ruled 2026-12-20 (`PL-LK-X5`), accepted, not peeled:** the lines are the matcher beside `SearchItems` and `__fdbKit`, which the creature searches read it through; the world-to-map seam would move none of them, and a peel is a release with a re-vendor, for a file 146 lines under the cap. **Re-check trigger: 1400 lines, or the next ForeverDB minor after 8 that adds a public member.** 1354 -> 1369, still minor 8 (unreleased), with `PL-LK-R2` of the same bundle: the private `fillRows` on `__fdbKit` (a top-K answer refilled over every hit when a kept hit's row is gone), which `SearchItems` and the creature searches share; no public member and under 1400, so neither half has fired (re-read 2026-12-20, `PL-LK-R2`). 1369 -> 1373 at minor 9 (v1.138.0, unreleased, `IR-LK-155` of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, LibKa0s#155): `FullStatus()` answers `"failed"` after a failed Full load, one line and its doc comment; the new member, `WithdrawLoad`, went to `LibKa0s/ForeverDBLoad.lua` (534 lines, outside the band), so no public member was added here and the file is under 1400: neither half has fired (re-read 2026-12-21, `IR-LK-155`). 1373 -> 1378, still minor 9 (unreleased), with `IR-LK-156` of the same bundle (LibKa0s#156): `SearchItems` asks the creature file's private `__itemNamesIndex` hook which item-name index to read, and `__fdbKit` gains the private `nameIndexNow`; the new member, `IndexReady`, went to `LibKa0s/ForeverDBCreatures.lua`, so no public member was added here and the file is under 1400: neither half has fired (re-read 2026-12-21, `IR-LK-156`). 1378 -> 1452 at minor 10 (v1.138.0, unreleased, `IR-LK-157` of the same bundle, LibKa0s#157): `ItemSources`' `kinds` and the new public `ItemSourceCounts`, with their private readers (`askedKinds`, `finish`, `countRow`) beside `vendorsFor` and `sources`, which they share. That fires both halves of the trigger at once (over 1400, and a public member at a minor after 8). **Re-ruled 2026-12-21 (`IR-LK-157`), accepted, not peeled:** the lines are `ItemSources`' own readers, which the world-to-map seam would move none of, and the peel is a new shipped file, a `LibKa0sForever.xml` row, a `tests/majors.lua` pairing and a fourth number on the version key, a change of its own beyond LibKa0s#157. The file is 48 lines under the cap. **Re-check trigger: any line added to this file. The next change that adds one peels the world-to-map seam (`UMAA_BOUNDS` through `worldSpots`) to a secondary paired on the ForeverDB shell first.** |
+| 1000–1500 (on notice) | `LibKa0s/ForeverDB.lua` | 1201 | **Accepted 2026-12-08 (`LKA-3` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`): data tables and their readers, not tangle; a peel is a release and buys nothing a reader needs today.** New to the band at minor 4 (`ISR3-LK-01`): 687 -> 1050 with the world-to-map section and the ForeverDB_Full section, 1120 at minor 5 (v1.127.0), which fired the old trigger's minor half. 1133 -> 1170 at minor 7 (v1.136.0, `NS-LK-01` of Ka0sAddonsCommonTasks `docs/2026-12-18-NPC_SEARCH/`): the creature lookups went to a new secondary, `LibKa0s/ForeverDBCreatures.lua` (773 lines), rather than into this file, and the shell grew only by `lib.__fdbKit`, the private readers that secondary reads through, and the `__reset` and index-peek lines; no public member, so neither half of the trigger has fired (re-read 2026-12-18). 1170 -> 1185, still minor 7 (unreleased), with `NS-FIX-2` of the same bundle: the kit's `availableNow` (Available()'s answer without a load, for the stepped index build) and `CHANCE_SCALE`; still no public member and under 1200, so the trigger has not fired (re-read 2026-12-18; `ForeverDBCreatures.lua` 773 -> 977, outside the band). 1185 -> 1217, still minor 7 (unreleased), with `NS-FIX-5` of the same bundle: `QuestsSourcingItem`, a public member (the quests whose `qx` source item, position 18, is the item), indexed in the same pass as `QuestsForItem` through a shared row builder. That fires both halves of the trigger at once (over 1200, and a public member at minor 7). **Re-ruled 2026-12-18 (`NS-FIX-5`), accepted, not peeled:** the 32 lines are the member's index and its doc comment beside the reader they share, which is where a reader looks; the named seam (world-to-map) is untouched by them and would move none of them; and a peel is a release with a re-vendor, for a file still 283 lines under the cap. Seam: the world-to-map section (`UMAA_BOUNDS` through `worldSpots`), to a secondary paired on the ForeverDB shell. 1217 -> 1237, still minor 7 (unreleased), with `NS-FIX-11` of the same bundle (LibKa0s#151): `ItemVendors`, an item's vendors alone, a thin public member over the `vendorsFor` reader `ItemSources` already uses, and its doc comment; under 1300 and a minor 7 member, so neither half of the re-ruled trigger has fired (re-read 2026-12-19). 1237 -> 1294 at minor 8 (v1.137.0, `PL-LK-146` and `PL-LK-150` of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`): `vendorInfoFor`, the private builder that reads `vendorInfo`'s limit from `vlim` and its purchase stack, and the base load measured as Full's is (`clockNow`, `skipFrame`, `via`, the private `loadCosts`). No public member was added to this file: the load scheduler's six members went to a new secondary, `LibKa0s/ForeverDBLoad.lua` (454 lines, outside the band), because this file promises no frames and no events. Under 1300 and no public member at minor 8, so neither half has fired (re-read 2026-12-19, `PL-LK-REL`); at 6 lines under the line trigger, the next change that adds to this file peels the world-to-map seam first or re-rules this cell. 1294 -> 1295, still minor 8 (unreleased), with `PL-LK-R` of the same bundle: the private item -> quests builder takes the stepped build's tick (and `fileQuest` files a table's ids, to keep the builder under CCN 15). **Re-ruled 2026-12-19 (`PL-LK-R`), accepted, not peeled:** one line of a private builder, no public member; the world-to-map seam would move none of it, and a peel is a release with a re-vendor. 1295 -> 1354, still minor 8 (unreleased), with `PL-LK-X5` of the same bundle (X-5 of its `01_AUDIT.md`): the private name matcher split into `scan` (the last query's hits reused when typing on), `keepSmallest` (a bounded heap) and `rankInto`, so a search orders only the rows it answers; no public member. That fires the 1300-line half of the trigger. **Re-ruled 2026-12-20 (`PL-LK-X5`), accepted, not peeled:** the lines are the matcher beside `SearchItems` and `__fdbKit`, which the creature searches read it through; the world-to-map seam would move none of them, and a peel is a release with a re-vendor, for a file 146 lines under the cap. **Re-check trigger: 1400 lines, or the next ForeverDB minor after 8 that adds a public member.** 1354 -> 1369, still minor 8 (unreleased), with `PL-LK-R2` of the same bundle: the private `fillRows` on `__fdbKit` (a top-K answer refilled over every hit when a kept hit's row is gone), which `SearchItems` and the creature searches share; no public member and under 1400, so neither half has fired (re-read 2026-12-20, `PL-LK-R2`). 1369 -> 1373 at minor 9 (v1.138.0, unreleased, `IR-LK-155` of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, LibKa0s#155): `FullStatus()` answers `"failed"` after a failed Full load, one line and its doc comment; the new member, `WithdrawLoad`, went to `LibKa0s/ForeverDBLoad.lua` (534 lines, outside the band), so no public member was added here and the file is under 1400: neither half has fired (re-read 2026-12-21, `IR-LK-155`). 1373 -> 1378, still minor 9 (unreleased), with `IR-LK-156` of the same bundle (LibKa0s#156): `SearchItems` asks the creature file's private `__itemNamesIndex` hook which item-name index to read, and `__fdbKit` gains the private `nameIndexNow`; the new member, `IndexReady`, went to `LibKa0s/ForeverDBCreatures.lua`, so no public member was added here and the file is under 1400: neither half has fired (re-read 2026-12-21, `IR-LK-156`). 1378 -> 1452 at minor 10 (v1.138.0, unreleased, `IR-LK-157` of the same bundle, LibKa0s#157): `ItemSources`' `kinds` and the new public `ItemSourceCounts`, with their private readers (`askedKinds`, `finish`, `countRow`) beside `vendorsFor` and `sources`, which they share. That fires both halves of the trigger at once (over 1400, and a public member at a minor after 8). **Re-ruled 2026-12-21 (`IR-LK-157`), accepted, not peeled:** the lines are `ItemSources`' own readers, which the world-to-map seam would move none of, and the peel is a new shipped file, a `LibKa0sForever.xml` row, a `tests/majors.lua` pairing and a fourth number on the version key, a change of its own beyond LibKa0s#157. The file is 48 lines under the cap. **Re-check trigger: any line added to this file. The next change that adds one peels the world-to-map seam (`UMAA_BOUNDS` through `worldSpots`) to a secondary paired on the ForeverDB shell first.** **Acted on 2026-12-24 (`LK-TOY-1` of Ka0sAddonsCommonTasks `docs/2026-12-24-IS_TOYS/`): peeled on the named seam.** The next change to add a line was minor 11's public `IsToy`, so the world-to-map section moved first to a new secondary, `LibKa0s/ForeverDBSpots.lua` (`SPOTS_MINOR` 1, 324 lines, outside the band), paired on the shell, with `Spots` and the three map-point readers only `Spots` used, which no other shell code read; every answer unchanged. 1452 -> 1181 with the peel, -> 1201 with `IsToy` and its doc comment. Seam: the minor 2 Item Search lookups (`questBrief` through `SkinnedFrom`, with the name matcher `scan`, `keepSmallest` and `rankInto` that `SearchItems` and `__fdbKit` share), to a secondary paired on the shell. **Re-check trigger: 1300 lines, or the next ForeverDB minor after 11 that adds a public member.** |
 | 1000–1500 (on notice) | `LibKa0s/ForeverDBCreatures.lua` | 1133 | **Accepted 2026-12-19 (`PL-LK-R` of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`).** New to the band at minor 2 (v1.137.0): 978 -> 1030 with the stepped build's run sort (`mergeRuns`, `sortIds`) and the stepped item -> quests job (`advanceQuests`), all private, so that no step holds a sort of every id or a whole build (the owner's 5 ms a step, an independent review's finding against v1.137.0). The file is one data set's reverse indexes and lookups beside the stepper that builds them, 470 lines under the cap, and a peel is a release with a re-vendor. Seam: the stepped build (`spent` through `PrepareIndexesStep`, with `sortIds` and `mergeRuns`), to a secondary paired on the ForeverDB shell. **Re-check trigger: 1100 lines, or the next public member.** 1030 -> 1025, still minor 2 (unreleased), with `PL-LK-R2` of the same bundle: `search` hands its matches to the shell's `fillRows`; no trigger fired (re-read 2026-12-20). 1025 -> 1096 at minor 3 (v1.138.0, unreleased, `IR-LK-156` of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, LibKa0s#156): the `itemNames` index entry, the private `__itemNamesIndex` hook the shell's `SearchItems` reads, and `IndexReady`, a public member, which fires the member half of the trigger. **Re-ruled 2026-12-21 (`IR-LK-156`), accepted, not peeled:** `IndexReady` and the hook read the same private state as `indexFor` and `IndexStatus` (`built`, `stepping`, `INDEXES`, `sameKeys`), so a peel on the named seam would publish that state across the cut for a file still 404 lines under the cap; the seam is unchanged. **Re-check trigger: 1150 lines, or the next public member.** |
 | 1000–1500 (on notice) | `LibKa0s/IconBrowser.lua` | 1147 | **Accepted 2026-12-08 (`LK-128` of Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, issue #128).** 1205 -> 1052 at the #128 peel, when the stored pick and the lease (`IB.FALLBACK_ICON`, `IB.Resolve`, `IB.Lease`) peeled unchanged to `LibKa0s/IconBrowserLease.lua`, a seam that shares no file local with the browser (the census's older seam, the build half, reads about ten of them); then 1052 -> 1104 with `LIB-ORB-17` and `LIB-QCS-15` (the per-request `fileIdOnly` and the pool-safe swatch picker). Both landed in minor 4 (v1.129.0). Seam left: the build half (`buildToolbar` through `buildHint`), to a secondary paired on the IconBrowser shell and handed its locals as `lib.__browserKit`. Its minor half fired 2026-12-15 at minor 5 (`LK-FADE` and `LK-REL` of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`: the window opens through the fader, and v1.134.0's release gate split `Browser:Open` from CCN 17 under 15 into two file locals, `requestColor` and `fadeOpen`, 1104 -> 1126) and is **re-ruled 2026-12-15**: both locals are pieces of `Open` that read no build state, so neither belongs on the build-half seam, and a peel is a release of its own. Seam unchanged. Its minor half fired again at minor 6 (v1.137.0, `PL-LK-X2` of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`: the search box became the Widgets `SearchBox`, which removed `applyInsets`, `paintGlyph` and `glyph` and added `flushSearch` and `warmSearch`, 1126 -> 1147) and is **re-ruled 2026-12-20 (`PL-LK-REL2`)**, accepted, not peeled: one function fewer than before, both new locals are the search's and read no build state, so neither belongs on the build-half seam, and 3 lines under the line half a peel is a release of its own. Seam unchanged. **Re-check trigger: 1200 lines, or the next IconBrowser minor (minor 7 onward) that adds a function.** |
 | 1000–1500 (on notice) | `LibKa0s/Options.lua` | 1363 | **Tracked as the `automated-tests-§4` register row of 2026-10-07 (`LK-17d`), `CLAUDE.md` § *Documented deviations*; that row names the file and defers its seam and trigger to this cell.** Peeled 2026-09-26 (`LK-ATS-04`) to `LibKa0s/OptionsRegistry.lua`, then accepted at 1261 and re-ruled at v1.65.0; that acceptance outlived its shelf life and is not renewed. Seam: the reset walk (`runBulk`, `O.RestoreDefaults` and `O.RestoreAllDefaults`). Its member half fired 2026-12-09 at minor 41 (`LG-07` of Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`: `O.RefuseInCombat`, 1285 -> 1297) and is **re-ruled 2026-12-09**: the member is an alias of the existing `O.__combatRefused`, one assignment and its doc comment, with no logic to move, and a peel is a release of its own. Seam unchanged. **Re-check trigger: the next member added to `Options.lua` that is not an alias of one already there, or 1400 lines.** 1297 -> 1339, still minor 42 (v1.137.0, `PL-LK-X1`, `PL-LK-X7` and `PL-LK-X8` of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`): `ClearScroll` asks the tabbed page first, and `lib:New` reads the `fontPreload` and `skinPickerWarm` descriptor fields; `O.ViewSwitch` and `O.ForgetTabs` went to `LibKa0s/OptionsTabbed.lua`, so no member was added here and neither half has fired (re-read 2026-12-20, `PL-LK-REL2`). 1339 -> 1363 at minor 43 (v1.138.0, `IR-LK-160` of Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, LibKa0s#160): the soft dirty mark (`markDirty`), the switch-aware `renderCtx`, `keepScroll`'s carried offset and `O.SelectTab` as a switch; `O.KeepProbe` and the instance-wide `O.ViewSwitch` went to `LibKa0s/OptionsTabbed.lua`, so no member was added here and neither half has fired (re-read 2026-12-22). |

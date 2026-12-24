@@ -10,6 +10,25 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.141.0 — 2026-12-24
+
+Opened 2026-12-24 on `feat/2026-12-24-is-toys`: the library half of the owner's request of 2026-12-24 ("Add toys") to Ka0s Item Search's Still need, item `LK-TOY-1` of Ka0sAddonsCommonTasks `docs/2026-12-24-IS_TOYS/`. This block is written ahead of the release (`docs/releasing.md` step 4); `LK-TOY-REL` dates it.
+
+Versions in this block: `LibKa0s-ForeverDB-1.0` key **11.4.3.1** (ForeverDB minor 11, ForeverDBSpots minor 1, ForeverDBCreatures and ForeverDBLoad at their v1.140.1 minors); every file not named here at its v1.140.1 minor, and the test kit at its v1.140.1 revision (81).
+
+### Toys in ForeverDB (LK-TOY-1)
+
+- **ForeverDB minor 11** ([docs](docs/api/ForeverDB/version-11.4.3.1-docs.md)): `IsToy(itemID)`, `true` when ForeverDB's `toy` table lists the item (an entry that is a number or `true`), else `false`, never nil. It reads the base's table, and ForeverDB_Full's only when the base has none and Full is loaded; a bad id is `false` and loads nothing, and off Forever, without ForeverDB, after a failed load or with a reshaped global it is `false`. Item Search asks it because ForeverDB's item class files a toy with lockboxes and junk; whether the player has the toy stays the host's to read from the client (LibKa0s-Verdict-1.0's collection part does).
+- **ForeverDBSpots minor 1** (new, paired on the ForeverDB shell, `__spotsMinor` / `__spotsShellMinor`, loaded by `LibKa0sForever.xml` after `ForeverDBLoad.lua`): `WorldToMap` and `Spots` moved out of `ForeverDB.lua` unchanged, with the map-point readers only `Spots` used. `ForeverDB.lua`'s band cell in `docs/automated-tests/RESULTS.md` (re-ruled 2026-12-21 at 1452 lines) set its trigger at any line added to the file and named this seam to peel first; the shell is 1201 lines after the peel and `IsToy`. No member is added or removed by the move and every answer is unchanged; `__reset()` forgets the moved geometry and memo through the private `__resetSpots`.
+- Tests first: `tests/test_foreverdb_toys.lua` (new, 7 cases, every one red under minor 10) over the kit's fake with a `toy` table of invented ids added per case (the kit's fixture carries none, so the kit stays at revision 81); `tests/test_foreverdb.lua` pins minor 11, the four-file `MODULES` set and the member list with `IsToy`, and proves the shell alone has neither `WorldToMap` nor `Spots` (red under minor 10). `tests/majors.lua` pairs the new file and `tests/test_forever_aggregate.lua` lists it.
+- **What a consumer owes:** a host whose tests load the library's files by name (rather than through the kit's `Loader.libKa0sFiles`, which reads `LibKa0sForever.xml`) adds `ForeverDBSpots.lua` after `ForeverDBLoad.lua`, or its payload has neither `WorldToMap` nor `Spots`. A suite pinning `ForeverDB` 10, the key `10.4.3` or the `MODULES` set re-pins at 11, `11.4.3.1` and the four-file set, and an exact running-majors header expects `ForeverDB 11` and `ForeverDBSpots 1`. A host stub of the ForeverDB table adds `IsToy` (answering `false`). Nothing else changes in host code.
+
+Release gate (`docs/automated-tests/20261224-124253/`): lint pass, 0/0 in 574 files;
+tests pass, 7144 tests, 0 failed; perf pass, 12 scenarios; complexity pass,
+0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.140.1 is `ForeverDB.lua`, the new `ForeverDBSpots.lua` and `LibKa0sForever.xml`; `Widgets.lua` (`W.TestStrip`), `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, and no host's scenarios or test-mode strips are affected.
+
 ## v1.140.1 — 2026-12-23
 
 Opened 2026-12-23 on `feat/2026-12-23-load-notices`: a patch to v1.140.0 for the owner's ruling of the same day after the first in-game look ("change the indexing message to just the done message to reduce clutter and spam"), item `LN-LK-02` of Ka0sAddonsCommonTasks `docs/2026-12-23-LOAD_NOTICES/`. This block is written ahead of the release (`docs/releasing.md` step 4); `LN-LK-REL2` dates it.
