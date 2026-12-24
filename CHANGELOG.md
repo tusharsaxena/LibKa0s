@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-12-24 on `feat/2026-12-24-settings-release`: the library's first settings coverage pass (LibKa0s#164, WowAddonStandards v2.138.0's options-ui-§25 to options-ui-§30), its gap list ruled by the owner on 2026-12-24 (`docs/settings-coverage/2026-12-24/`), built as item `PIL-BLD-LK` of Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/`. This block is written ahead of the release (`docs/releasing.md` step 4).
 
-Versions in this block: `LibKa0s-Callout-1.0` key **9.1.1.8** (Callout minor 9, CalloutSettings minor 8), `LibKa0s-WaypointArrow-1.0` key **6.4.1** (WaypointArrow minor 6, WaypointArrowSettings minor 4), `LibKa0s-Toast-1.0` key **6** (Toast minor 6); every file not named here at its v1.141.0 minor, and the test kit at its v1.141.0 revision (81).
+Versions in this block: `LibKa0s-Callout-1.0` key **9.1.1.8** (Callout minor 9, CalloutSettings minor 8), `LibKa0s-WaypointArrow-1.0` key **6.4.1** (WaypointArrow minor 6, WaypointArrowSettings minor 4), `LibKa0s-Toast-1.0` key **6** (Toast minor 6), `LibKa0s-Feed-1.0` key **6.10.9.3.3.4** (Feed minor 6, FeedModel minor 10); every file not named here at its v1.141.0 minor, and the test kit at its v1.141.0 revision (81).
 
 ### The call-out's opacity, tag line size and fade-out duration (SC-4, SC-5, SC-6)
 
@@ -35,6 +35,12 @@ Versions in this block: `LibKa0s-Callout-1.0` key **9.1.1.8** (Callout minor 9, 
 - **Toast minor 6** ([docs](docs/api/Toast/version-6-docs.md)): `d.alpha` (a value or a getter, clamped to 0.1 .. 1, `1` for anything that is no plain number) is every toast's opacity, set as each shows; `SetAlpha(a)` changes it at runtime on every toast on screen until the next `Refresh`, which re-reads `d.alpha`. `d.channel` (a value or a getter) is the alert's sound channel for the file and the kit path alike, one of `CHANNELS` (`"Master"`, `"SFX"`, `"Dialog"`), anything else `DEFAULT_CHANNEL` `"Master"`. New lib-level members `ALPHA_MIN`, `ALPHA_MAX`, `CHANNELS`, `DEFAULT_CHANNEL`. Without either field a toast draws and sounds exactly as at minor 5.
 - Tests first: `tests/test_toast_coverage.lua` (new, 9 cases, 6 red under minor 5; its frames record their alpha, since the kit's universal frame answers `GetAlpha` with itself). `tests/test_toast.lua` pins Toast 6.
 - **What a consumer owes:** nothing unless it adopts. An adopter passes `alpha` and `channel` as getters of its profile, calls `SetAlpha` from its opacity row, adds the defaults (`1`, `"Master"`; new keys, no migration) and smoke rows with blank Results; a degradation stub gains `SetAlpha`. A suite pinning Toast 5 re-pins 6. The consumers are Character Ledger, Combat Trail, Drop Watcher, Quick Comms and Trade Craft.
+
+### The feed's opacity (SC-3)
+
+- **Feed minor 6, FeedModel minor 10** ([docs](docs/api/Feed/version-6.10.9.3.3.4-docs.md)): `layout.alpha`, the whole feed's opacity, clamped to `ALPHA_MIN` .. `ALPHA_MAX` (0.1 .. 1, new lib-level members), `1` (today's draw) for anything that is no finite number. The container takes it where it anchors, so on the build and on every `Refresh`, never per tick; the rows' own enter, fade, drop and pulse alphas run inside it. The other four files re-attach on the shell's minor.
+- Tests first: `tests/test_feed_opacity.lua` (new, 6 cases, 4 red under the old minors). `tests/test_feed.lua` pins the shell 6 and the model 10.
+- **What a consumer owes:** nothing unless it adopts. An adopter passes `alpha` in its `layout` group, draws an opacity slider whose `onChange` calls `Refresh`, adds the default `1` (a new key, no migration) and a smoke row with a blank Result. A suite pinning Feed 5 or FeedModel 9 re-pins 6 and 10. The consumers are Loot History and the Skin Tester's showroom; the test-mode follow-up is handed to `/dev-copilot:wow-test-sim-mode-data`.
 
 ## v1.141.0 — 2026-12-24
 

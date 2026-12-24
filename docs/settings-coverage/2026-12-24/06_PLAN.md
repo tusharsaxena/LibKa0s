@@ -76,6 +76,6 @@ schema path, and the split is recorded here.
 | SC-4, SC-5, SC-6 (call-out) | build | done (Callout 9, CalloutSettings 8; no split) | `PIL-BLD-LK: the call-out's opacity, tag line size and fade-out duration` |
 | SC-1 (waypoint arrow) | build | done (WaypointArrow 6, WaypointArrowSettings 4) | `PIL-BLD-LK: the waypoint arrow's opacity` |
 | SC-2, SC-50 (toast) | build | done (Toast 6) | `PIL-BLD-LK: the toast's opacity and sound channel` |
-| SC-3 (feed) | build | pending | |
+| SC-3 (feed) | build | done (Feed 6, FeedModel 10) | `PIL-BLD-LK: the feed's opacity` |
 | SC-7 | later | handed off: issue owed (run lead) | none |
 | SC-8 to SC-49, SC-51 to SC-53 (register) | fixed | pending | |

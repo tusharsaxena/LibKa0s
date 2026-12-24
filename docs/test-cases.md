@@ -1609,7 +1609,7 @@ Total.
 
 ### test_feed.lua (29)
 
-- feed: the major loads at shell minor 5 and reports its six files
+- feed: the major loads at shell minor 6 and reports its six files
 - feed: the published defaults are the design's numbers
 - feed: d.strata absent builds the container at lib.STRATA, frame-layering's T5 HIGH
 - feed: d.strata = "DIALOG" builds the container at DIALOG, and every client strata is taken
@@ -1839,6 +1839,15 @@ Total.
 - feed preview: a preview row never touches a feed's machinery
 - feed preview: a repaint with the look unchanged takes no new snapshot, and a change takes one
 - feed preview: a getter is read at every paint, and only a new answer re-snapshots
+
+### test_feed_opacity.lua (6)
+
+- feed opacity: the shell is at minor 6 and the model at minor 10, with the range published
+- feed opacity: an empty layout snapshots alpha 1, today's draw
+- feed opacity: layout.alpha clamps to 10% .. 100%, and anything that is no finite number is 1
+- feed opacity: with no layout.alpha the container is fully opaque
+- feed opacity: layout.alpha reaches the container on the build, and a Refresh re-reads it
+- feed opacity: the rows' own alphas are untouched by the feed's
 
 ### test_secret_first.lua (2)
 
@@ -8339,6 +8348,7 @@ Total.
 | test_feed_input.lua | 23 |
 | test_feed_close.lua | 11 |
 | test_feed_preview.lua | 15 |
+| test_feed_opacity.lua | 6 |
 | test_secret_first.lua | 2 |
 | test_secret_readers.lua | 4 |
 | test_callout.lua | 52 |
@@ -8621,4 +8631,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7175** |
+| **Total** | **7181** |

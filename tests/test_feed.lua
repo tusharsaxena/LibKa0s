@@ -14,12 +14,12 @@ local MAJOR = F.MAJOR
 
 -- == load and construction ====================================================================
 
-test("feed: the major loads at shell minor 5 and reports its six files", function()
+test("feed: the major loads at shell minor 6 and reports its six files", function()
   local _, Feed = F.env()
   assertEqual(Feed.MAJOR, MAJOR)
-  assertEqual(Feed.MINOR, 5)
-  assertEqual(Feed.MODULES.Feed, 5)
-  assertEqual(Feed.MODULES.FeedModel, 9)
+  assertEqual(Feed.MINOR, 6)
+  assertEqual(Feed.MODULES.Feed, 6)
+  assertEqual(Feed.MODULES.FeedModel, 10)
   assertEqual(Feed.MODULES.FeedRow, 9)
   assertEqual(Feed.MODULES.FeedRowFit, 3)
   assertEqual(Feed.MODULES.FeedInput, 3)
@@ -94,7 +94,7 @@ end)
 
 test("feed: the five secondaries are paired on the shell's minor", function()
   local m, Feed = F.env()
-  assertEqual(Feed.__modelMinor, 9)
+  assertEqual(Feed.__modelMinor, 10)
   assertEqual(Feed.__modelShellMinor, Feed.MINOR, "the model attached to the live shell")
   assertEqual(Feed.__rowMinor, 9)
   assertEqual(Feed.__rowShellMinor, Feed.MINOR, "the rows attached to the live shell")
@@ -132,16 +132,16 @@ test("feed: the five secondaries are paired on the shell's minor", function()
   assertTrue(Feed.__row == row, "the rows are not rebuilt")
   assertTrue(Feed.__input == input, "the input is not rebuilt")
   -- A shell at another minor makes the same secondaries attach again.
-  Feed.MINOR = 6
+  Feed.MINOR = 7
   Loader.load("LibKa0s/FeedModel.lua", nil, m)
   Loader.load("LibKa0s/FeedRow.lua", nil, m)
   Loader.load("LibKa0s/FeedInput.lua", nil, m)
   assertTrue(Feed.__model ~= model, "the model re-attaches to a newer shell")
   assertTrue(Feed.__row ~= row, "the rows re-attach to a newer shell")
   assertTrue(Feed.__input ~= input, "the input re-attaches to a newer shell")
-  assertEqual(Feed.__modelShellMinor, 6)
-  assertEqual(Feed.__rowShellMinor, 6)
-  assertEqual(Feed.__inputShellMinor, 6)
+  assertEqual(Feed.__modelShellMinor, 7)
+  assertEqual(Feed.__rowShellMinor, 7)
+  assertEqual(Feed.__inputShellMinor, 7)
 end)
 
 test("feed: the secondaries load to nothing without the shell", function()
