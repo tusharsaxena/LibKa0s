@@ -23,6 +23,12 @@ Versions in this block: `LibKa0s-ForeverDB-1.0` key **11.4.3.1** (ForeverDB mino
 - Tests first: `tests/test_foreverdb_toys.lua` (new, 7 cases, every one red under minor 10) over the kit's fake with a `toy` table of invented ids added per case (the kit's fixture carries none, so the kit stays at revision 81); `tests/test_foreverdb.lua` pins minor 11, the four-file `MODULES` set and the member list with `IsToy`, and proves the shell alone has neither `WorldToMap` nor `Spots` (red under minor 10). `tests/majors.lua` pairs the new file and `tests/test_forever_aggregate.lua` lists it.
 - **What a consumer owes:** a host whose tests load the library's files by name (rather than through the kit's `Loader.libKa0sFiles`, which reads `LibKa0sForever.xml`) adds `ForeverDBSpots.lua` after `ForeverDBLoad.lua`, or its payload has neither `WorldToMap` nor `Spots`. A suite pinning `ForeverDB` 10, the key `10.4.3` or the `MODULES` set re-pins at 11, `11.4.3.1` and the four-file set, and an exact running-majors header expects `ForeverDB 11` and `ForeverDBSpots 1`. A host stub of the ForeverDB table adds `IsToy` (answering `false`). Nothing else changes in host code.
 
+Release gate (`docs/automated-tests/20261224-124253/`): lint pass, 0/0 in 574 files;
+tests pass, 7144 tests, 0 failed; perf pass, 12 scenarios; complexity pass,
+0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.140.1 is `ForeverDB.lua`, the new `ForeverDBSpots.lua` and `LibKa0sForever.xml`; `Widgets.lua` (`W.TestStrip`), `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, and no host's scenarios or test-mode strips are affected.
+
 ## v1.140.1 — 2026-12-23
 
 Opened 2026-12-23 on `feat/2026-12-23-load-notices`: a patch to v1.140.0 for the owner's ruling of the same day after the first in-game look ("change the indexing message to just the done message to reduce clutter and spam"), item `LN-LK-02` of Ka0sAddonsCommonTasks `docs/2026-12-23-LOAD_NOTICES/`. This block is written ahead of the release (`docs/releasing.md` step 4); `LN-LK-REL2` dates it.
