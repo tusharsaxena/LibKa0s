@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.141.0 — unreleased
+## v1.141.0 — 2026-12-24
 
 Opened 2026-12-24 on `feat/2026-12-24-is-toys`: the library half of the owner's request of 2026-12-24 ("Add toys") to Ka0s Item Search's Still need, item `LK-TOY-1` of Ka0sAddonsCommonTasks `docs/2026-12-24-IS_TOYS/`. This block is written ahead of the release (`docs/releasing.md` step 4); `LK-TOY-REL` dates it.
 
