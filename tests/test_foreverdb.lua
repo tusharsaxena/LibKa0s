@@ -80,18 +80,21 @@ end
 -- LoadLine, LoadMoment, LoadStats, RequestLoad, ScheduleLoad, and from its minor 2 WithdrawLoad) are
 -- ForeverDBLoad.lua's (LibKa0s#150, #155), in tests/test_foreverdb_load.lua. IndexReady is
 -- ForeverDBCreatures.lua's minor 3 (LibKa0s#156), in tests/test_foreverdb_creatures_step.lua.
--- ItemSourceCounts is minor 10's (LibKa0s#157), in tests/test_foreverdb_lookups.lua.
-test("foreverdb: registers minor 10 with exactly its public members", function()
+-- ItemSourceCounts is minor 10's (LibKa0s#157), in tests/test_foreverdb_lookups.lua. From minor 11
+-- WorldToMap and Spots are ForeverDBSpots.lua's, minor 1 (LK-TOY-1), moved unchanged, and the shell
+-- adds IsToy (tests/test_foreverdb_toys.lua).
+test("foreverdb: registers minor 11 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
-  assertEqual(fdbLib.MINOR, 10)
-  assertEqual(fdbLib.MODULES.ForeverDB, 10)
+  assertEqual(fdbLib.MINOR, 11)
+  assertEqual(fdbLib.MODULES.ForeverDB, 11)
   assertEqual(fdbLib.MODULES.ForeverDBCreatures, 4)
+  assertEqual(fdbLib.MODULES.ForeverDBSpots, 1)
   local names = {}
   for _, member in ipairs(T.publicMembers(fdbLib)) do
     names[#names + 1] = member.name .. ":" .. member.kind
   end
   assertEqual(table.concat(names, ","), "Available:function,DropsOf:function,FullCost:function,"
-    .. "FullStatus:function,IndexReady:function,IndexStatus:function,IsLoaded:function,Item:function,ItemPrice:function,"
+    .. "FullStatus:function,IndexReady:function,IndexStatus:function,IsLoaded:function,IsToy:function,Item:function,ItemPrice:function,"
     .. "ItemSourceCounts:function,ItemSources:function,ItemVendors:function,LOAD_DELAY:number,LoadFull:function,LoadLine:function,"
     .. "LoadMoment:function,LoadStats:function,Meta:function,Money:function,NPC:function,"
     .. "Object:function,PrepareIndexes:function,PrepareIndexesStep:function,Quest:function,QuestInfo:function,QuestsForItem:function,"
@@ -100,6 +103,24 @@ test("foreverdb: registers minor 10 with exactly its public members", function()
     .. "SearchQuests:function,Services:function,SkinnedFrom:function,SkinsInto:function,Spots:function,"
     .. "StartsQuest:function,Status:function,TrainerSpells:function,Trains:function,"
     .. "VendorItems:function,VendorPrice:function,VendorPriceAt:function,WithdrawLoad:function,WorldToMap:function")
+end)
+
+-- red under minor 10: the shell defined WorldToMap and Spots, and read `umaa`, `zbord` and `spw` itself.
+test("foreverdb: WorldToMap and Spots are ForeverDBSpots.lua's; the shell alone has neither (minor 11)", function()
+  local src = Loader.readFile("LibKa0s/ForeverDB.lua")
+  for _, needle in ipairs({ "function lib.WorldToMap", "function lib.Spots", '"umaa"', '"zbord"', '"spw"', '"spz"' }) do
+    assertFalse(src:find(needle, 1, true), "the shell no longer carries " .. needle)
+  end
+  local M = freshEnv({ preset = "present", client = "forever" }, { "Core", "Compat", "ForeverDB" })
+  local lib = M.LibStub("LibKa0s-ForeverDB-1.0")
+  assertNil(lib.WorldToMap, "no WorldToMap without ForeverDBSpots.lua")
+  assertNil(lib.Spots, "no Spots without ForeverDBSpots.lua")
+  local M2 = freshEnv({ preset = "present", client = "forever" }, { "Core", "Compat", "ForeverDB", "ForeverDBSpots" })
+  local lib2 = M2.LibStub("LibKa0s-ForeverDB-1.0")
+  assertEqual(type(lib2.WorldToMap), "function", "WorldToMap with it")
+  assertEqual(type(lib2.Spots), "function", "Spots with it")
+  assertEqual(lib2.MODULES.ForeverDBSpots, 1)
+  assertEqual(lib2.__spotsShellMinor, lib2.MINOR, "paired on the shell's minor")
 end)
 
 test("foreverdb: the Core floor keeps the major absent from a payload without Core", function()
@@ -559,7 +580,7 @@ test("foreverdb: the diagnostics report prints the ForeverDB line and never load
     local line = lineWith(reportLines(), "ForeverDB: ")
     assertEqual(line, "ForeverDB: present=yes loaded=no version=" .. FDB.VERSION, "not loaded")
     assertEqual(fake.loads, 0, "the report loads nothing")
-    assertTrue(lineWith(reportLines(), "ForeverDB 10") ~= nil, "the major among the running minors")
+    assertTrue(lineWith(reportLines(), "ForeverDB 11") ~= nil, "the major among the running minors")
     assertTrue(lineWith(reportLines(), "ForeverDBCreatures 4") ~= nil, "its creature lookups too")
   end)
   with({ loaded = true }, function(fake)

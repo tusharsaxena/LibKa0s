@@ -69,7 +69,7 @@ the file you need:
 | `LibKa0s-Schema-1.0` | `<Schema>` | `LibStub("LibKa0s-Schema-1.0").MODULES` |
 | `LibKa0s-Pool-1.0` | `<Pool>` | `LibStub("LibKa0s-Pool-1.0").MODULES` |
 | `LibKa0s-Item-1.0` | `<Item>` | `LibStub("LibKa0s-Item-1.0").MODULES` |
-| `LibKa0s-ForeverDB-1.0` | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>` (one number through 6, two at 7.1) | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` |
+| `LibKa0s-ForeverDB-1.0` | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>.<ForeverDBSpots>` (one number through 6, two at 7.1, three from 8.2.1, four from 11.4.3.1) | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` |
 | `LibKa0s-Verdict-1.0` | `<Verdict>.<VerdictConstants>.<VerdictClassData>.<VerdictTierTokens>.<VerdictEvaluate>.<VerdictReads>.<VerdictCollect>.<VerdictFacts>.<VerdictScore>.<VerdictGear>.<VerdictSettings>` | `LibStub("LibKa0s-Verdict-1.0").MODULES` |
 | `LibKa0s-Glow-1.0` | `<Glow>` | `LibStub("LibKa0s-Glow-1.0").MODULES` |
 | `LibKa0s-Toast-1.0` | `<Toast>` | `LibStub("LibKa0s-Toast-1.0").MODULES` |
@@ -241,7 +241,8 @@ From v1.138.0 this major's files load from the second aggregate, `LibKa0sForever
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [10.4.3](./ForeverDB/version-10.4.3-docs.md) | `ForeverDB.lua` 10 · **`ForeverDBCreatures.lua` 4** (the stepped build announces itself, `creatures` or `creaturesRebuild`, through LibKa0s-Stepper-1.0's load-time announcer) · **`ForeverDBLoad.lua` 3** (the load frame announces the base load, `foreverdb`, and an idle ForeverDB_Full load, `foreverdbFull`; no member moves; `LN-LK-01`) | v1.140.0 | **Current** |
+| [11.4.3.1](./ForeverDB/version-11.4.3.1-docs.md) | **`ForeverDB.lua` 11** (`IsToy(itemID)`: whether ForeverDB's `toy` table, the base's or else ForeverDB_Full's, lists the item, true or false; for Item Search's Still need) · `ForeverDBCreatures.lua` 4 · `ForeverDBLoad.lua` 3 · **`ForeverDBSpots.lua` 1** (new: `WorldToMap` and `Spots` moved out of the shell unchanged, the band trigger's named seam; `LK-TOY-1`) | v1.141.0 | **Current** |
+| [10.4.3](./ForeverDB/version-10.4.3-docs.md) | `ForeverDB.lua` 10 · **`ForeverDBCreatures.lua` 4** (the stepped build announces itself, `creatures` or `creaturesRebuild`, through LibKa0s-Stepper-1.0's load-time announcer) · **`ForeverDBLoad.lua` 3** (the load frame announces the base load, `foreverdb`, and an idle ForeverDB_Full load, `foreverdbFull`; no member moves; `LN-LK-01`) | v1.140.0 – v1.140.1 | Superseded |
 | [10.3.2](./ForeverDB/version-10.3.2-docs.md) | **`ForeverDB.lua` 10** (`ItemSources(id, { kinds })` builds only the kinds asked, the others absent; `ItemSourceCounts(id)`, each kind's count with no row built or sorted, for a host's tab labels; LibKa0s#157, `IR-LK-157`) · `ForeverDBCreatures.lua` 3 · `ForeverDBLoad.lua` 2 | v1.138.0 – v1.139.1 | Superseded |
 | [9.3.2](./ForeverDB/version-9.3.2-docs.md) | `ForeverDB.lua` 9 (`SearchItems` reads the stepped `itemNames` once a host steps) · **`ForeverDBCreatures.lua` 3** (`itemNames`, the item-name index, joins the stepped builds, first in their order; `IndexReady(name)`, whether a lookup over an index answers from a whole one now, for a host's "Indexing..."; LibKa0s#156, `IR-LK-156`) · `ForeverDBLoad.lua` 2 | unreleased (superseded before v1.138.0) | Superseded |
 | [9.2.2](./ForeverDB/version-9.2.2-docs.md) | **`ForeverDB.lua` 9** (`FullStatus()` answers `"failed"` after a failed `LoadFull()`) · `ForeverDBCreatures.lua` 2 · **`ForeverDBLoad.lua` 2** (`WithdrawLoad(host)`: a host's pending `RequestLoad` waiters removed, keyed by host, and the armed load canceled when no waiter and no idle wish remain; the host's `ScheduleLoad` wish kept; LibKa0s#155, `IR-LK-155`) | unreleased (superseded before v1.138.0) | Superseded |

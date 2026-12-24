@@ -21,7 +21,7 @@ local buildMocks = dofile("tests/wow_mock.lua")
 -- The Forever majors and their files, in load order: what `LibKa0sForever.xml` must list.
 local FOREVER_MAJORS = { "LibKa0s-ForeverDB-1.0", "LibKa0s-Recipes-1.0" }
 local FOREVER_FILES = {
-  "ForeverDB.lua", "ForeverDBCreatures.lua", "ForeverDBLoad.lua",
+  "ForeverDB.lua", "ForeverDBCreatures.lua", "ForeverDBLoad.lua", "ForeverDBSpots.lua",
   "Recipes.lua", "RecipesForever.lua", "GatherNodes.lua",
 }
 

@@ -811,9 +811,10 @@ Total.
 - item: LoadItem fires the callback once the item is loaded
 - item: LoadItem is inert without an id or without the API
 
-### test_foreverdb.lua (35)
+### test_foreverdb.lua (36)
 
-- foreverdb: registers minor 10 with exactly its public members
+- foreverdb: registers minor 11 with exactly its public members
+- foreverdb: WorldToMap and Spots are ForeverDBSpots.lua's; the shell alone has neither (minor 11)
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
 - foreverdb: loading the library loads nothing; the first lookup is the load
@@ -918,6 +919,16 @@ Total.
 - foreverdb spots: LoadFull's refusals and failures
 - foreverdb spots: LoadFull with Full already loaded by another addon loads nothing
 - foreverdb spots: Status carries the Full state and cost, and never loads
+
+### test_foreverdb_toys.lua (7)
+
+- foreverdb toys: IsToy is a minor 11 member
+- foreverdb toys: an item the base's toy table lists is a toy; any other item is not
+- foreverdb toys: a value that is neither a number nor true is not a listing
+- foreverdb toys: a bad id answers false, never nil, and nothing raises
+- foreverdb toys: without ForeverDB, off Forever or reshaped, IsToy answers false
+- foreverdb toys: a base with no toy table answers false until ForeverDB_Full is loaded
+- foreverdb toys: a toy table that is not a table is no table
 
 ### test_foreverdb_creatures.lua (28)
 
@@ -8241,9 +8252,10 @@ Total.
 | test_schema_batch.lua | 22 |
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
-| test_foreverdb.lua | 35 |
+| test_foreverdb.lua | 36 |
 | test_foreverdb_lookups.lua | 42 |
 | test_foreverdb_spots.lua | 22 |
+| test_foreverdb_toys.lua | 7 |
 | test_foreverdb_creatures.lua | 28 |
 | test_foreverdb_creatures_step.lua | 19 |
 | test_foreverdb_search_topk.lua | 6 |
@@ -8563,4 +8575,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7133** |
+| **Total** | **7141** |

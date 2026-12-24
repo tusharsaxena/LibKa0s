@@ -10,9 +10,9 @@
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **10**, `ForeverDBCreatures.lua` minor **4**, `ForeverDBLoad.lua` minor **3** |
 | Shipped in | v1.140.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 10.3.2](./version-10.3.2-docs.md) (v1.138.0 to v1.139.1) — the scheduled loads and the stepped creature build said nothing in chat |
-| Superseded by | — |
+| Superseded by | [version 11.4.3.1](./version-11.4.3.1-docs.md) (v1.141.0) — `WorldToMap` and `Spots` move to a fourth file, `ForeverDBSpots.lua`, unchanged, and the shell adds `IsToy` |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor (absent, nothing is held or skipped) |
 | Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>` = `10.4.3` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 10, ForeverDBCreatures = 4, ForeverDBLoad = 3 }` |
@@ -1161,3 +1161,11 @@ a table:
 - **Events and timers.** ForeverDB is static data; nothing here watches anything, and nothing here
   schedules a frame. A host that loads ForeverDB_Full steps (or calls `PrepareIndexes()`) again
   itself; the library does not notice the load until the next call.
+
+## Moving to version 11.4.3.1
+
+**Take it.** `ForeverDB.lua` moves to 11 and a fourth file, `ForeverDBSpots.lua`, arrives at 1, so the
+key is 11.4.3.1. `WorldToMap` and `Spots` move to the new file with every answer unchanged, and the
+shell adds `IsToy(itemID)`, whether ForeverDB's `toy` table lists the item. A host whose tests load the
+library's files by name adds `ForeverDBSpots.lua` after `ForeverDBLoad.lua`; a suite pinning
+`ForeverDB` 10 re-pins it at 11. See [version 11.4.3.1](./version-11.4.3.1-docs.md).
