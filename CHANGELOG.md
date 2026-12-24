@@ -10,9 +10,9 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.142.0 — unreleased
+## v1.142.0 — 2026-12-24
 
-Opened 2026-12-24 on `feat/2026-12-24-settings-release`: the library's first settings coverage pass (LibKa0s#164, WowAddonStandards v2.138.0's options-ui-§25 to options-ui-§30), its gap list ruled by the owner on 2026-12-24 (`docs/settings-coverage/2026-12-24/`), built as item `PIL-BLD-LK` of Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/`. This block is written ahead of the release (`docs/releasing.md` step 4).
+Opened 2026-12-24 on `feat/2026-12-24-settings-release`: the library's first settings coverage pass (LibKa0s#164, WowAddonStandards v2.138.0's options-ui-§25 to options-ui-§30), its gap list ruled by the owner on 2026-12-24 (`docs/settings-coverage/2026-12-24/`), built as item `PIL-BLD-LK` of Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/`. This block is written ahead of the release (`docs/releasing.md` step 4); `PIL-BLD-LK`'s release prep dates it. It adds no payload file, no major and no `NEEDS_*` floor.
 
 Versions in this block: `LibKa0s-Callout-1.0` key **9.1.1.8** (Callout minor 9, CalloutSettings minor 8), `LibKa0s-WaypointArrow-1.0` key **6.4.1** (WaypointArrow minor 6, WaypointArrowSettings minor 4), `LibKa0s-Toast-1.0` key **6** (Toast minor 6), `LibKa0s-Feed-1.0` key **6.10.9.3.3.4** (Feed minor 6, FeedModel minor 10); every file not named here at its v1.141.0 minor, and the test kit at its v1.141.0 revision (81).
 
