@@ -37,10 +37,10 @@ local function stripShown(rec)
   return s ~= nil and s.frame:IsShown() == true
 end
 
-test("arrow strip: the major loads at minor 5", function()
+test("arrow strip: the sample strip ships in minor 4; the major loads at minor 6", function()
   local _, _, Arrow = stripArrow()
-  assertEqual(Arrow.MINOR, 5)
-  assertEqual(Arrow.MODULES.WaypointArrow, 5)
+  assertEqual(Arrow.MINOR, 6)
+  assertEqual(Arrow.MODULES.WaypointArrow, 6)
   assertEqual(Arrow.STRINGS.SAMPLE_STRIP, "Test mode: the waypoint arrow shows a sample")
 end)
 

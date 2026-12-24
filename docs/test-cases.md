@@ -2102,7 +2102,7 @@ Total.
 
 ### test_waypoint_arrow.lua (37)
 
-- arrow: the major loads at minor 5 and reports its two files
+- arrow: the major loads at minor 6 and reports its two files
 - arrow: without Core the major is absent (no NewLibrary)
 - arrow: New refuses a descriptor that does not say where the art sits
 - arrow: a method called on something that is not an instance raises
@@ -2211,7 +2211,7 @@ Total.
 
 ### test_waypoint_arrow_sample_strip.lua (9)
 
-- arrow strip: the major loads at minor 5
+- arrow strip: the sample strip ships in minor 4; the major loads at minor 6
 - arrow strip: with sampleStrip unset, ShowSample builds no strip (existing hosts unchanged)
 - arrow strip: sampleStrip = true docks one hud test strip on the frame, with the default text
 - arrow strip: a string is the strip's text, and d.strings.SAMPLE_STRIP wins over the default
@@ -2248,6 +2248,18 @@ Total.
 - provider: MigrateProvider folds Character Ledger's provider and method into one value
 - provider: MigrateProvider takes a host's own map table or function, and checks its answer
 - provider: the named maps are published for the three addons
+
+### test_waypoint_arrow_opacity.lua (9)
+
+- arrow opacity: WaypointArrow is at minor 6 and WaypointArrowSettings at minor 4
+- arrow opacity: alpha defaults to 1, today's draw, and is the setting after scale
+- arrow opacity: an opacity under 10% or over 100% reads as the default
+- arrow opacity: with no stored value the shown arrow is fully opaque
+- arrow opacity: with no Widgets major a stored opacity sets the frame's alpha, live
+- arrow opacity: through the fader a stored opacity is the resting alpha a fade-in ends at
+- arrow opacity: a live change through the fader reaches the shown arrow and the next fade-in
+- arrow opacity: the Arrow opacity row follows Arrow scale, a percent 10 to 100 defaulting to 100
+- arrow opacity: a host with no alpha path draws no opacity row
 
 ### test_charts.lua (15)
 
@@ -8332,6 +8344,7 @@ Total.
 | test_waypoint_arrow_menu.lua | 14 |
 | test_waypoint_arrow_sample_strip.lua | 9 |
 | test_waypoint_arrow_provider.lua | 25 |
+| test_waypoint_arrow_opacity.lua | 9 |
 | test_charts.lua | 15 |
 | test_charts_draw.lua | 15 |
 | test_charts_host.lua | 15 |
@@ -8595,4 +8608,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7157** |
+| **Total** | **7166** |

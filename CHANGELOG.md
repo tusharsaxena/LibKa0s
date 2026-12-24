@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-12-24 on `feat/2026-12-24-settings-release`: the library's first settings coverage pass (LibKa0s#164, WowAddonStandards v2.138.0's options-ui-§25 to options-ui-§30), its gap list ruled by the owner on 2026-12-24 (`docs/settings-coverage/2026-12-24/`), built as item `PIL-BLD-LK` of Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/`. This block is written ahead of the release (`docs/releasing.md` step 4).
 
-Versions in this block: `LibKa0s-Callout-1.0` key **9.1.1.8** (Callout minor 9, CalloutSettings minor 8); every file not named here at its v1.141.0 minor, and the test kit at its v1.141.0 revision (81).
+Versions in this block: `LibKa0s-Callout-1.0` key **9.1.1.8** (Callout minor 9, CalloutSettings minor 8), `LibKa0s-WaypointArrow-1.0` key **6.4.1** (WaypointArrow minor 6, WaypointArrowSettings minor 4); every file not named here at its v1.141.0 minor, and the test kit at its v1.141.0 revision (81).
 
 ### The call-out's opacity, tag line size and fade-out duration (SC-4, SC-5, SC-6)
 
@@ -22,6 +22,13 @@ Versions in this block: `LibKa0s-Callout-1.0` key **9.1.1.8** (Callout minor 9, 
 - **CalloutSettings minor 8**: Look's main section gains Opacity and Tag line size (%) (percent readouts, a line of their own after Size) and Fade-out duration (seconds, 0 = no fade) after Hold, worded from options-ui-§33's glossary with a default sentence (options-ui-§32). The section is 12 rows, options-ui-§34's ceiling, so no row moves and the *Text* / *Animation* split the bundle held in reserve is not needed (`06_PLAN.md`).
 - Tests first: `tests/test_callout_coverage.lua` (new, 16 cases; 13 red under minor 8, the 3 that pin today's draw green there). `tests/test_callout.lua` and `tests/test_callout_tag.lua` pin Callout 9; `tests/test_callout_settings.lua` and `tests/test_callout_layout.lua` pin CalloutSettings 8.
 - **What a consumer owes:** a host seeding its call-out profile from `Callout.DEFAULTS` and registering `SchemaRows` gets the three rows with no code change; one with its own defaults adds `alpha = 1`, `tagScale = 0.45` and `fade = 0.25` (new keys, no migration). A smoke row per setting with a blank Result (options-ui-§28). A suite pinning Callout 8 or CalloutSettings 7 re-pins 9 and 8. Combat Trail is the one consumer.
+
+### The waypoint arrow's opacity (SC-1)
+
+- **WaypointArrow minor 6** ([docs](docs/api/WaypointArrow/version-6.4.1-docs.md)): the `alpha` setting (0.1 to 1, default 1, today's draw), the arrow's and its distance text's opacity, in `DEFAULTS` and in `SETTINGS` after `scale`; `ALPHA_MIN`, `ALPHA_MAX`. It is the fader's display opacity: the arrow attaches its fader with `alpha` as a getter and calls `SetRestingAlpha` on every `Apply`, so a shown arrow takes a change at once and every fade-in ends at it (a plain `SetAlpha` would be undone by the next `FadeShow`). With no Widgets major the frame's alpha is set directly.
+- **WaypointArrowSettings minor 4**: the Arrow opacity row after Arrow scale, a percent readout 10 to 100% in 5% steps (`ALPHA_STEP`), default 100%, for a host whose `paths` names `alpha`.
+- Tests first: `tests/test_waypoint_arrow_opacity.lua` (new, 9 cases; the live-change case red under a plain `SetAlpha`, seven red under minor 5). `tests/test_waypoint_arrow.lua` and `tests/test_waypoint_arrow_sample_strip.lua` pin WaypointArrow 6 and WaypointArrowSettings 4.
+- **What a consumer owes:** a host building its `paths` from `SETTINGS` gets the row; it adds `alpha = 1` to its defaults (a new key, no migration) and a smoke row with a blank Result. A suite pinning WaypointArrow 5 or WaypointArrowSettings 3 re-pins 6 and 4. The consumers are Character Ledger, Item Search and Trade Craft.
 
 ## v1.141.0 — 2026-12-24
 
