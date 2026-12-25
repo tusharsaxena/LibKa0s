@@ -29,12 +29,12 @@ end
 
 -- ── load and construction ────────────────────────────────────────────────────────────────────
 
-test("arrow: the major loads at minor 5 and reports its two files", function()
+test("arrow: the major loads at minor 6 and reports its two files", function()
   local _, Arrow = F.env()
   assertEqual(Arrow.MAJOR, MAJOR)
-  assertEqual(Arrow.MINOR, 5)
-  assertEqual(Arrow.MODULES.WaypointArrow, 5)
-  assertEqual(Arrow.MODULES.WaypointArrowSettings, 3)
+  assertEqual(Arrow.MINOR, 6)
+  assertEqual(Arrow.MODULES.WaypointArrow, 6)
+  assertEqual(Arrow.MODULES.WaypointArrowSettings, 4)
   assertEqual(T.arrow, T.mocks.LibStub(MAJOR), "the runner's whole-payload load carries it too")
 end)
 

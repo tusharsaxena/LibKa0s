@@ -9,10 +9,10 @@
 |---|---|
 | Major | `LibKa0s-Callout-1.0` |
 | Files and minors | `Callout.lua` minor **8** · `CalloutRoute.lua` minor **1** · `CalloutSound.lua` minor **1** · `CalloutSettings.lua` minor **7** (each paired on `Callout.lua`'s minor; `CalloutSettings.lua` minor 3 needs the shell at 2, minors 4 to 7 at 3, and reads the private readers `CalloutRoute.lua` carries) |
-| Shipped in | v1.130.0 |
-| Status | **Current** |
+| Shipped in | v1.130.0 – v1.141.0 |
+| Status | Superseded |
 | Supersedes | [version 7.1.1.7](./version-7.1.1.7-docs.md) (v1.129.0) — the same members, with no tag line |
-| Superseded by | — |
+| Superseded by | [version 9.1.1.8](./version-9.1.1.8-docs.md) (v1.142.0) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called) |
 | Optional at call time | the host's write seam and prefix (`d.set`, `d.path`, from 2), the host's `LibKa0s-Options-1.0` instance, handed to `BuildSettings` (`EnsureScroll`, `TextRow`, `InlineButtonPair`, `RenderRows`, all four checked before anything is drawn, and the `Ka0sMedia_Font` picker through its row; from 4, for the side layout, `Section` and `SideTabs` (Options' OptionsNav minor 7), each presence-checked), `LibKa0s-Media-1.0` (`Font`, `FONTS`, the bundled faces), `LibKa0s-Skin-1.0` (`IsOwner`, `For(owner).GetFont`, the "Skin font" choice), `LibKa0s-Widgets-1.0` (`DragHandle`, the strip over an unlocked frame; from 5 its `onClose` and `onSettings`, which minor 15 of its `WidgetsDragHandle.lua` reads), from `Callout.lua` 3 the skin facade's `GlowColor` (Use the skin's color) and `LibKa0s-Core-1.0`'s `ClassColor` (Use class color, `RAID_CLASS_COLORS`), `LibSharedMedia-3.0` (`Fetch`, `List`), `PlaySoundFile`, `C_VoiceChat.GetTtsVoices` and `C_VoiceChat.SpeakText`, each presence-checked |
 | Confirm in-game | `LibStub("LibKa0s-Callout-1.0").MODULES` → `{ Callout = 8, CalloutRoute = 1, CalloutSound = 1, CalloutSettings = 7 }` |
@@ -912,3 +912,7 @@ load-list change in the host.
 **Consumer census.** Not measured: the major is new at v1.96.0, after the v1.83.0 stamp of
 [`CONSUMERS.md`](../CONSUMERS.md). Ka0s Combat Trail is its one planned consumer (LibKa0s#85); every
 export's verdict is *zero — planned at v1.96.0* until the next re-run.
+
+## Moving to 9.1.1.8
+
+Re-vendor. Nothing in a host changes unless it adopts the three new settings, `alpha`, `tagScale` and `fade` (the call-out's opacity, its tag line's size and its end fade's length, each defaulting to this version's literal), which `SchemaRows` answers as three Look rows. A host with its own defaults table adds `alpha = 1`, `tagScale = 0.45` and `fade = 0.25`. A suite pinning `MODULES.Callout` 8 or `CalloutSettings` 7 re-pins 9 and 8. See [version 9.1.1.8](./version-9.1.1.8-docs.md).

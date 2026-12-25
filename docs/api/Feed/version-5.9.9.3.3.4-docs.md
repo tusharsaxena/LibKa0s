@@ -9,10 +9,10 @@
 |---|---|
 | Major | `LibKa0s-Feed-1.0` |
 | Files and minors | `Feed.lua` minor 5 · `FeedModel.lua` minor 9 (paired on `Feed.lua`'s minor) · `FeedRow.lua` minor 9 (paired on `Feed.lua`'s minor) · `FeedRowFit.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedInput.lua` minor 3 (paired on `Feed.lua`'s minor) · `FeedPreview.lua` minor **4** (paired on `Feed.lua`'s minor) |
-| Shipped in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Shipped in | v1.138.0 – v1.141.0 |
+| Status | Superseded |
 | Supersedes | [version 5.8.8.3.3.4](./version-5.8.8.3.3.4-docs.md) (v1.137.0) — the icon cropped at 0.07 by default, and a looser `iconZoom` drew game icon art looser still |
-| Superseded by | — |
+| Superseded by | [version 6.10.9.3.4.4](./version-6.10.9.3.4.4-docs.md) (v1.142.0) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 20 (`NEEDS_CORE = 20`, for `ClassColor`) |
 | Optional at call time | `LibKa0s-Skin-1.0` (through Core's `__SkinFacade`), `LibKa0s-Widgets-1.0` (the drag handle and the strips) and LibSharedMedia-3.0 (a named font, bar or background), each resolved at call time behind a type check, with no floor |
 | Confirm in-game | `LibStub("LibKa0s-Feed-1.0").MODULES` → `{ Feed = 5, FeedModel = 9, FeedRow = 9, FeedRowFit = 3, FeedInput = 3, FeedPreview = 4 }` |
@@ -952,3 +952,7 @@ load-list change in the host. The five secondaries are paired on the shell's min
 shell's minor is not the one it attached to. A FeedRow without `FeedRowFit.lua` beside it still draws,
 its parts unjoined and unfitted. A host that vendors the six files alone ahead of a full re-vendor
 lists them in its TOC after `LibKa0s.xml` and records that as a temporary deviation.
+
+## Moving to version 6.10.9.3.4.4
+
+**Take it; nothing to change.** `Feed.lua` 6 and `FeedModel.lua` 10 add `layout.alpha`, the whole feed's opacity, defaulting to `1`, so a host that passes none draws as here; `FeedInput.lua` 4 keeps the drag handle and the strips at full opacity under it. A suite pinning `Feed` 5, `FeedModel` 9 or `FeedInput` 3 re-pins them. See [version 6.10.9.3.4.4](./version-6.10.9.3.4.4-docs.md).

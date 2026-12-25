@@ -9,10 +9,10 @@
 |---|---|
 | Major | `LibKa0s-Toast-1.0` |
 | File | `Toast.lua` minor **5** |
-| Shipped in | v1.129.0 |
-| Status | **Current** |
+| Shipped in | v1.129.0 – v1.141.0 |
+| Status | Superseded |
 | Supersedes | [version 4](./version-4-docs.md) (v1.88.0 – v1.128.0) — a builder's returned width or height, or a size field, was compared before it was asked whether it is secret |
-| Superseded by | — |
+| Superseded by | [version 6](./version-6-docs.md) (v1.142.0) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (`NEEDS_CORE = 1`) |
 | Optional at call time | Core's `ApplySkin` and `MakeCloseButton`, each presence-checked; through them, `LibKa0s-Media-1.0` (the close icon) and `LibKa0s-Skin-1.0` (the owner's skin), neither read by this file |
 | Confirm in-game | `LibStub("LibKa0s-Toast-1.0").MODULES` → `{ Toast = 5 }` |
@@ -289,3 +289,10 @@ with no load-list change in the host. A host vendoring the file alone ahead of a
 - `lib.STRATA`: no consumer as of v1.83.0, kept because it is the alert tier the shell draws at.
 - `lib.WIDTH`: no consumer as of v1.83.0, kept because it is the default a host overrides with `width`.
 - `soundKit`: no consumer as of v1.83.0, kept because it is the numeric alternative to `sound` for a host that plays a sound kit id.
+
+## Moving to 6
+
+**Take it; nothing to change.** Without `d.alpha` or `d.channel` a toast draws fully opaque and plays
+on `"Master"`, as here. A host that adopts the opacity and the channel passes them as getters and calls
+`SetAlpha` from its row; a degradation stub gains `SetAlpha`. A suite pinning `Toast` 5 re-pins it. See
+[version 6](./version-6-docs.md).

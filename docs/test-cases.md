@@ -1500,7 +1500,7 @@ Total.
 
 ### test_toast.lua (55)
 
-- toast: the major loads at minor 5 and reports its one file
+- toast: the major loads at minor 6 and reports its one file
 - toast: without Core the major is absent (no NewLibrary)
 - toast: New refuses a descriptor without a builder, naming it
 - toast: a method called on something that is not an instance raises
@@ -1595,9 +1595,22 @@ Total.
 - toast stack: Clear takes the whole stack down
 - toast stack: without the stack field (or with 1) it is the v1 toast: one frame, one at a time
 
+### test_toast_coverage.lua (10)
+
+- toast coverage: Toast is at minor 6 and publishes the sound channels
+- toast coverage: with no d.alpha a toast shows fully opaque
+- toast coverage: d.alpha, a value or a getter, is the toast's opacity as it shows
+- toast coverage: SetAlpha applies to each of a stack of three
+- toast coverage: d.alpha clamps to 10% .. 100%, and anything that is no number reads as 1
+- toast coverage: Refresh re-reads d.alpha and ends an earlier SetAlpha
+- toast coverage: at 10% the close mark ignores the toast's alpha
+- toast coverage: with no d.channel the alert plays on Master, file and kit alike
+- toast coverage: d.channel, a value or a getter, is the channel both paths play on
+- toast coverage: a channel outside the list plays on Master
+
 ### test_feed.lua (29)
 
-- feed: the major loads at shell minor 5 and reports its six files
+- feed: the major loads at shell minor 6 and reports its six files
 - feed: the published defaults are the design's numbers
 - feed: d.strata absent builds the container at lib.STRATA, frame-layering's T5 HIGH
 - feed: d.strata = "DIALOG" builds the container at DIALOG, and every client strata is taken
@@ -1828,6 +1841,17 @@ Total.
 - feed preview: a repaint with the look unchanged takes no new snapshot, and a change takes one
 - feed preview: a getter is read at every paint, and only a new answer re-snapshots
 
+### test_feed_opacity.lua (8)
+
+- feed opacity: the shell is at minor 6 and the model at minor 10, with the range published
+- feed opacity: an empty layout snapshots alpha 1, today's draw
+- feed opacity: layout.alpha clamps to 10% .. 100%, and anything that is no finite number is 1
+- feed opacity: with no layout.alpha the container is fully opaque
+- feed opacity: layout.alpha reaches the container on the build, and a Refresh re-reads it
+- feed opacity: the rows' own alphas are untouched by the feed's
+- feed opacity: FeedInput is at minor 4
+- feed opacity: at 10% the drag handle and the test and sim strips ignore the container's alpha
+
 ### test_secret_first.lua (2)
 
 - secret first: every payload finite() asks issecretvalue before any comparison
@@ -1842,7 +1866,7 @@ Total.
 
 ### test_callout.lua (52)
 
-- callout: the major loads at minor 8 and reports its primary file
+- callout: the major loads at minor 9 and reports its primary file
 - callout: without Core the major is absent (no NewLibrary)
 - callout: New refuses a descriptor without a db, naming it
 - callout: a method called on something that is not an instance raises
@@ -1965,7 +1989,7 @@ Total.
 
 ### test_callout_settings.lua (34)
 
-- callout settings: CalloutSettings is at minor 7, paired on the Callout shell's minor
+- callout settings: CalloutSettings is at minor 8, paired on the Callout shell's minor
 - callout settings: the rows are Look, Sound then Texts, each path-less and bound to the instance
 - callout settings: the Texts tab has a color per kind, and a text box and a mute per stock key
 - callout settings: text to speech rows are there only while the client lists a voice
@@ -2030,7 +2054,7 @@ Total.
 
 ### test_callout_layout.lua (18)
 
-- callout layout: CalloutSettings is at minor 7, and an instance carries SettingsTab
+- callout layout: CalloutSettings is at minor 8, and an instance carries SettingsTab
 - callout layout: SettingsTab answers one host tab, Callout, that draws the side layout
 - callout layout: a Preview heading over the preview block, then side tabs Look and Sound
 - callout layout: Look holds the face rows and the Colors section; no Sound rows, no stock texts
@@ -2070,7 +2094,7 @@ Total.
 
 ### test_callout_tag.lua (10)
 
-- callout tag: the major loads at minor 8
+- callout tag: the tag line ships in minor 8; the major loads at minor 9
 - callout tag: Show(key, { tag }) draws the tag under the word and keeps the stock voice line
 - callout tag: the tag is drawn in the word's kind color, smaller than the word
 - callout tag: a following Show with no tag hides the tag line
@@ -2081,9 +2105,28 @@ Total.
 - callout tag: Stats().tag reflects the current entry, and Hide and the fade clear it
 - callout tag: the unlocked sample draws no tag
 
+### test_callout_coverage.lua (16)
+
+- callout coverage: Callout is at minor 9 and CalloutSettings at minor 8
+- callout coverage: the three defaults are minor 8's literals
+- callout coverage: with nothing stored the call-out shows at full opacity and fades from 1
+- callout coverage: a stored opacity shows at it, and the end fade runs from it to 0
+- callout coverage: an opacity below 10% or above 100% reads as the default
+- callout coverage: an opacity change reaches a shown call-out at once
+- callout coverage: the unlocked sample shows at the stored opacity
+- callout coverage: with nothing stored the tag line is 0.45 of the word, rounded
+- callout coverage: a stored tag line size draws the tag at that share of the word
+- callout coverage: with nothing stored the end fade takes 0.25 seconds
+- callout coverage: a stored fade-out duration is the end fade's length
+- callout coverage: a fade-out of 0 hides the call-out at the hold's end, with no fade
+- callout coverage: Look answers the three settings
+- callout coverage: the three rows carry their bounds, step, readout and default sentence
+- callout coverage: Look's main section is 12 rows, Opacity and Tag line scale after Size, Fade-out after Hold
+- callout coverage: the schema rows default to minor 8's values and validate the ranges
+
 ### test_waypoint_arrow.lua (37)
 
-- arrow: the major loads at minor 5 and reports its two files
+- arrow: the major loads at minor 6 and reports its two files
 - arrow: without Core the major is absent (no NewLibrary)
 - arrow: New refuses a descriptor that does not say where the art sits
 - arrow: a method called on something that is not an instance raises
@@ -2192,7 +2235,7 @@ Total.
 
 ### test_waypoint_arrow_sample_strip.lua (9)
 
-- arrow strip: the major loads at minor 5
+- arrow strip: the sample strip ships in minor 4; the major loads at minor 6
 - arrow strip: with sampleStrip unset, ShowSample builds no strip (existing hosts unchanged)
 - arrow strip: sampleStrip = true docks one hud test strip on the frame, with the default text
 - arrow strip: a string is the strip's text, and d.strings.SAMPLE_STRIP wins over the default
@@ -2229,6 +2272,19 @@ Total.
 - provider: MigrateProvider folds Character Ledger's provider and method into one value
 - provider: MigrateProvider takes a host's own map table or function, and checks its answer
 - provider: the named maps are published for the three addons
+
+### test_waypoint_arrow_opacity.lua (10)
+
+- arrow opacity: WaypointArrow is at minor 6 and WaypointArrowSettings at minor 4
+- arrow opacity: alpha defaults to 1, today's draw, and is the setting after scale
+- arrow opacity: an opacity under 10% or over 100% reads as the default
+- arrow opacity: with no stored value the shown arrow is fully opaque
+- arrow opacity: with no Widgets major a stored opacity sets the frame's alpha, live
+- arrow opacity: through the fader a stored opacity is the resting alpha a fade-in ends at
+- arrow opacity: a live change through the fader reaches the shown arrow and the next fade-in
+- arrow opacity: the Arrow opacity row follows Arrow scale, a percent 10 to 100 defaulting to 100
+- arrow opacity: a host with no alpha path draws no opacity row
+- arrow opacity: at 10% the sample strip ignores the arrow's alpha
 
 ### test_charts.lua (15)
 
@@ -8285,6 +8341,7 @@ Total.
 | test_glow.lua | 15 |
 | test_toast.lua | 55 |
 | test_toast_stack.lua | 36 |
+| test_toast_coverage.lua | 10 |
 | test_feed.lua | 29 |
 | test_feed_model.lua | 37 |
 | test_feed_style.lua | 49 |
@@ -8295,6 +8352,7 @@ Total.
 | test_feed_input.lua | 23 |
 | test_feed_close.lua | 11 |
 | test_feed_preview.lua | 15 |
+| test_feed_opacity.lua | 8 |
 | test_secret_first.lua | 2 |
 | test_secret_readers.lua | 4 |
 | test_callout.lua | 52 |
@@ -8305,6 +8363,7 @@ Total.
 | test_callout_layout.lua | 18 |
 | test_callout_glow.lua | 16 |
 | test_callout_tag.lua | 10 |
+| test_callout_coverage.lua | 16 |
 | test_waypoint_arrow.lua | 37 |
 | test_waypoint_arrow_settings.lua | 15 |
 | test_waypoint_arrow_text.lua | 17 |
@@ -8312,6 +8371,7 @@ Total.
 | test_waypoint_arrow_menu.lua | 14 |
 | test_waypoint_arrow_sample_strip.lua | 9 |
 | test_waypoint_arrow_provider.lua | 25 |
+| test_waypoint_arrow_opacity.lua | 10 |
 | test_charts.lua | 15 |
 | test_charts_draw.lua | 15 |
 | test_charts_host.lua | 15 |
@@ -8575,4 +8635,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7141** |
+| **Total** | **7185** |

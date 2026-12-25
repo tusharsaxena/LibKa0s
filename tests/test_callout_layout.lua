@@ -63,10 +63,10 @@ end
 
 -- ── the version ──────────────────────────────────────────────────────────────────────────────
 
-test("callout layout: CalloutSettings is at minor 7, and an instance carries SettingsTab", function()
+test("callout layout: CalloutSettings is at minor 8, and an instance carries SettingsTab", function()
   local c, _, _, _, Callout = newCallout()
-  assertEqual(Callout.MODULES.CalloutSettings, 7)
-  assertEqual(Callout.__settingsMinor, 7)
+  assertEqual(Callout.MODULES.CalloutSettings, 8)
+  assertEqual(Callout.__settingsMinor, 8)
   assertEqual(type(c.SettingsTab), "function")
   assertEqual(table.concat(Callout.SETTINGS_SIDE_TABS, ","), "look,sound")
   assertEqual(Callout.PLAY_COUNTDOWN, "countdown10")
