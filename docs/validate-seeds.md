@@ -190,12 +190,12 @@ with it.
 - **The ForeverDB cross-check** (dev time only, counts and spell ids, never a value: ForeverDB is
   GPL-3.0): `python3 tools/seeds/recipes.py crosscheck --bundle B --foreverdb <cache>/foreverdb.json`
   compares yellow and gray with ForeverDB's `sla` positions 3 and 4. A disagreement goes to the owner;
-  the DB2 value ships either way. Item Search's record of the 1.60.1.70938 runs (2,493 of 2,493
+  the DB2 value ships either way. Search Master's record of the 1.60.1.70938 runs (2,493 of 2,493
   agreeing) is in its own `docs/validate-seeds.md`. On 1.60.1.71139 against ForeverDB `v2026.11.27.57`, 2,494 of 2,494
   agree on min, yellow and gray (the bundle's `ANALYSIS.md`).
 - **The bundle** keeps the extract only (about 130 KB gzipped): the seven tables' headers and the
   professions' rows. `docs/seed-research/2026-12-04-forever-recipes/` is the first LibKa0s bundle
-  (1.60.1.71139). Item Search's `docs/seed-research/2026-11-26-forever-recipes-gathering/` (1.60.1.70938)
+  (1.60.1.71139). Search Master's `docs/seed-research/2026-11-26-forever-recipes-gathering/` (1.60.1.70938)
   stays there as the record of the table before the move.
 - **The 1500-line cap binds the file** (`layout-§1`): it ships in the payload. The generator packs its
   rows (`recipes.WRAP`, 400) to keep it under the 1000-line band (817 lines on 1.60.1.71139).
@@ -205,7 +205,7 @@ with it.
 `LibKa0s/GatherNodes.lua` lists 28 herbs, 15 veins and deposits and 6 "Ooze Covered" variants, each
 at the classic client's minimum skill, moved unchanged from Ka0s Item Search. No tool writes it: the
 client gives no static read of a node's required skill and ForeverDB's `oskill` table is empty. A
-change is a hand edit that raises the file's `GATHER_MINOR`, checked in game (Item Search's smoke row
+change is a hand edit that raises the file's `GATHER_MINOR`, checked in game (Search Master's smoke row
 IS-16) before it ships. When a recipe run moves the build, re-read the node names against the
 build's objects if a scratch check is at hand; nothing from ForeverDB is written into the file.
 
@@ -402,7 +402,7 @@ only the changed `RETAIL.WEAPONS` entries, and a second `apply` changes nothing.
 - Write the bundle's `ANALYSIS.md` by hand, in the shape of Drop Watcher's 2026-11-15 bundles: what
   the build says, what was proposed, accepted and rejected and why, and what a later run should
   re-check.
-- Name the consumers that owe a re-vendor and a smoke check (Drop Watcher, Item Search) in the
+- Name the consumers that owe a re-vendor and a smoke check (Drop Watcher, Search Master) in the
   hand-back. A run that changes nothing owes none.
 - Re-resolve any `VerdictClassData.lua:N` citation a ruling or this file makes when the file moved.
 
