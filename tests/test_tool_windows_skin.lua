@@ -102,6 +102,9 @@ end
 --- The tracer's lines for whatever `build(m, owner)` paints, in a fresh client.
 local function traceOf(noSkin, owner, build)
   local m = env(noSkin)
+  -- red under: the real clock, when a second ends between the two traces a case compares (the console stamps its
+  -- lines; the v1.143.0 release run 20261227-005937 failed on it)
+  m.date = function() return "12:00:00" end
   local tr = F.tracer(m)
   tr.start()
   local ok, err = pcall(build, m, owner)
