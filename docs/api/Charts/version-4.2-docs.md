@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Charts-1.0` |
 | Files and minors | `Charts.lua` minor **4** · `ChartsRender.lua` minor **2** |
 | Shipped in | v1.129.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 3.2](./version-3.2-docs.md) (v1.108.0) — the same surface, with its unread receivers declared as an implicit `self` |
-| Superseded by | — |
+| Superseded by | [version 5.3](./version-5.3-docs.md) (v1.143.0) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (`NEEDS_CORE = 1`) |
 | Optional at call time | `LibKa0s-Pool-1.0` (the default `host.pool`), `LibKa0s-Skin-1.0` (`host.owner`), `LibKa0s-Tooltip-1.0` (where a tooltip opens, `ctx:PlaceTip`), `GameTooltip` (the default tooltip) |
 | Confirm in-game | `LibStub("LibKa0s-Charts-1.0").MODULES` → `{ Charts = 4, ChartsRender = 2 }` |
@@ -224,3 +224,7 @@ until it adopts. `ChartsRender.lua` is paired on the shell's minor (`__renderMin
 
 None as of v1.84.0's first cut. Loot History and DPS Race adopt it at their re-vendor
 (Ka0sAddonsCommonTasks `docs/2026-10-31-FINDINGS_REMEDIATION/M2_LIBRARY_RELEASE.md`, step 4).
+
+## Moving to version 5.3
+
+**Take it; no code changes.** A stat card's caption moves over its figure, the figure is white (`figure`) where it was `heading`'s gold, the caption reads `text.muted`, and an owner's card is the skin's `Card` rather than the host's panel. The card's size stays. Re-pin a suite that pins `Charts` 4 or `ChartsRender` 2, and look at the cards in game. See [version 5.3](./version-5.3-docs.md).

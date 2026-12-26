@@ -137,7 +137,8 @@ end)
 test("skin: an owner's context reads its colors and palette from the owner's skin", function()
   local ctx, owner = skinned()
   assertEqual(ctx.colors.track, Skin:Token(owner, "chart.track"))
-  assertEqual(ctx.colors.caption, Skin:Token(owner, "text.disabled"))
+  assertEqual(ctx.colors.caption, Skin:Token(owner, "text.muted"))
+  assertEqual(ctx.colors.figure, Skin:Token(owner, "text.highlight"))
   assertEqual(ctx:paletteColor(1), Skin:Token(owner, "chart.series")[1])
 end)
 
@@ -200,17 +201,59 @@ test("skin: a switch moves the colors in place, repaints both pool lists, then c
   assertEqual(redraws, 1)
 end)
 
+-- red under Charts 4: a card stood on the host's panel, as a list panel does
+test("skin: an owner's card is the skin's Card, whatever panel the host draws for its lists", function()
+  local panels = 0
+  local ctx = skinned({ panel = function(parent)
+    panels = panels + 1
+    return M.CreateFrame("Frame", nil, parent)
+  end })
+  local card = ctx:card(nil, "Cap")
+  assertEqual(panels, 0, "the host's panel is not a card")
+  assertEqual(card.frame.__template, "BackdropTemplate")
+  local rec = Skin.painted[card.frame]
+  assertTrue(rec ~= nil and rec.calls.Card ~= nil, "recorded, so the engine repaints it")
+  assertNil(rec.calls.Card[1], "no token remap: card.bg under card.border")
+  ctx:listPanel(nil, "T")
+  assertEqual(panels, 1, "a list panel is still the host's")
+end)
+
+test("host: with no owner a card stands on the host's panel", function()
+  local m, Charts = F.env()
+  local made
+  local ctx = Charts:New(F.content(m), { panel = function(parent)
+    made = m.CreateFrame("Frame", nil, parent)
+    return made
+  end })
+  assertEqual(ctx:card(nil, "Cap").frame, made)
+end)
+
+-- red under ChartsRender 2, which painted the figure in `heading`
+test("host: a host's heading color is not its cards' figure color, and `figure` is", function()
+  local m, Charts = F.env()
+  local gold = { 1, 0.82, 0 }
+  local ctx = Charts:New(F.content(m), { colors = { heading = gold } })
+  local card = ctx:card(nil, "Cap")
+  ctx:setCard(card, "1")
+  assertEqual(card.value.__color[3], 1, "white, not the heading's gold")
+  local own = Charts:New(F.content(m), { colors = { figure = { 0, 0, 1 }, caption = RED } })
+  local c2 = own:card(nil, "Cap")
+  own:setCard(c2, "1")
+  assertEqual(c2.value.__color[1], 0)
+  assertEqual(c2.label.__color[2], 0, "a host's caption color still wins")
+end)
+
 test("skin: Reskin works for a host with no owner, and a card keeps its caller's color", function()
   local m, Charts = F.env()
   local live = RED
-  local ctx = Charts:New(F.content(m), { colors = { heading = function() return live end } })
+  local ctx = Charts:New(F.content(m), { colors = { figure = function() return live end } })
   local card = ctx:card(nil, "Cap")
   local tinted = ctx:card(nil, "Cap2")
   ctx:setCard(card, "1")
   ctx:setCard(tinted, "2", nil, nil, { 0, 1, 0 })
   live = { 0, 0, 1 }
   ctx:Reskin()
-  assertEqual(card.value.__color[3], 1, "the new heading")
+  assertEqual(card.value.__color[3], 1, "the new figure color")
   assertEqual(tinted.value.__color[2], 1, "the caller's color stays")
   assertFalse(card.value.__color[1] == 1)
 end)
