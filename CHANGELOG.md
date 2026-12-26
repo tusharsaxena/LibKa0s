@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.143.0 — unreleased
+## v1.143.0 — 2026-12-27
 
 Opened 2026-12-26 on `feat/2026-12-26-figure-boxes`: the owner's ruling that every small box showing a figure look like the boxes of Ka0s Loot History's Farm Session panel, in styling and not in size. This block is written ahead of the release (`docs/releasing.md` step 4).
 

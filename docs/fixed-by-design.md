@@ -18,7 +18,7 @@ register lives in this file and nowhere else.
 - **Where the rulings came from.** The dated bundles under `docs/settings-coverage/` record the
   inventory, the coverage matrix, the gap list and the owner's rulings that fed each row; the first is
   `docs/settings-coverage/2026-12-24/` (LibKa0s#164), whose ids (`SC-n`) each row carries. *Where*
-  is a path under `LibKa0s/` with the line as of v1.142.0.
+  is a path under `LibKa0s/` with the line as of v1.143.0.
 
 ## Fixed by design
 
