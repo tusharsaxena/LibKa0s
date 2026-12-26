@@ -10,6 +10,20 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.143.0 — unreleased
+
+Opened 2026-12-26 on `feat/2026-12-26-figure-boxes`: the owner's ruling that every small box showing a figure look like the boxes of Ka0s Loot History's Farm Session panel, in styling and not in size. This block is written ahead of the release (`docs/releasing.md` step 4).
+
+Versions in this block: `LibKa0s-Charts-1.0` key **5.3** (Charts minor 5, ChartsRender minor 3); every file not named here at its v1.142.0 minor, and the test kit at its v1.142.0 revision (81).
+
+### A stat card is the figure box
+
+- **Charts minor 5, ChartsRender minor 3** ([docs](docs/api/Charts/version-5.3-docs.md)): `ctx:card` draws its small caption first, in `text.muted`, and its large figure under it, in white, centered, on the skin's `Card`. It drew a gold figure over its caption, on the host's panel. A new color name, `figure` (`text.highlight`), paints the figure, so a host's `heading` no longer does; `setCard`'s `color` still wins. `host.panel` still draws the list panels, and the cards of a context with no owner. `K.CARD_H` (52) and the font objects do not move.
+- `ctx:setCard` lays the caption and the figure again, so a host that anchors the caption itself first (Ka0s Better Who, for a caption that wraps) needs no change.
+- Looked for elsewhere in the library and found none: the perf and simulator windows are rows and buttons, and the skin tab's preview window is its title, dropdown rows and buttons.
+- Tests first: five new cases and three re-pinned across `tests/test_charts_draw.lua` and `tests/test_charts_host.lua`, seven red under the old minors.
+- **What a consumer owes:** no code. A suite pinning `Charts` 4 or `ChartsRender` 2 re-pins 5 and 3 (Loot History's does), and the cards' look takes a smoke row with a blank Result. The consumers are Better Who, Combat Trail, Drop Watcher, Loot History and Multi Meters.
+
 ## v1.142.0 — 2026-12-24
 
 Opened 2026-12-24 on `feat/2026-12-24-settings-release`: the library's first settings coverage pass (LibKa0s#164, WowAddonStandards v2.138.0's options-ui-§25 to options-ui-§30), its gap list ruled by the owner on 2026-12-24 (`docs/settings-coverage/2026-12-24/`), built as item `PIL-BLD-LK` of Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/`. This block is written ahead of the release (`docs/releasing.md` step 4); `PIL-BLD-LK`'s release prep dates it. It adds no payload file, no major and no `NEEDS_*` floor.

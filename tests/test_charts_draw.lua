@@ -204,7 +204,8 @@ test("draw: a card states its figure and hover, and a later bind undoes a shrink
   ctx:setCard(card, "12,345")
   assertEqual(card.value.__text, "12,345")
   assertEqual(card.frame._tip, "Total:  12,345")
-  assertEqual(card.value.__color[1], ctx.colors.heading[1])
+  assertEqual(card.value.__color[3], 1, "the figure in white, never the heading's gold")
+  assertEqual(card.label.__color[1], ctx.colors.muted[1], "the caption muted")
   card.value.__stringWidth = 400
   ctx:setCard(card, "a long figure", "tip", 200, RED)
   assertEqual(card.value.__fontSize, 12, "half the width, half the size")
@@ -213,6 +214,45 @@ test("draw: a card states its figure and hover, and a later bind undoes a shrink
   card.value.__stringWidth = 10
   ctx:setCard(card, "1", nil, 200)
   assertNil(card.value.__fontSize, "back on the font object")
+end)
+
+-- The one point `fs` holds named `name`, and how many points it holds.
+local function pointOf(fs, name)
+  for _, p in ipairs(fs.__points) do
+    if p[1] == name then return p, #fs.__points end
+  end
+end
+
+-- red under ChartsRender 2, which stood the figure on top of its caption
+test("draw: a card's caption stands first, the figure under it, and the card keeps its height", function()
+  local ctx, _, C = bench()
+  local card = ctx:card(nil, "Total")
+  assertEqual(card.frame.__h, C.K.CARD_H)
+  assertEqual(C.K.CARD_H, 52, "the look moves inside the card, not its size")
+  for _, side in ipairs({ "LEFT", "RIGHT" }) do
+    local top, n = pointOf(card.label, "TOP" .. side)
+    assertTrue(top ~= nil and top[3] == "TOP" .. side, "the caption hangs from the card's top")
+    assertEqual(n, 2)
+    local bottom, m = pointOf(card.value, "BOTTOM" .. side)
+    assertTrue(bottom ~= nil and bottom[3] == "BOTTOM" .. side, "the figure stands on the card's bottom")
+    assertEqual(m, 2)
+  end
+end)
+
+-- red under ChartsRender 2. Better Who wraps a long caption: it anchors card.label itself, where the
+-- caption stood through 2 (at the card's bottom), and calls setCard next.
+test("draw: setCard puts a caption its host moved back over the figure, and leaves its wrap alone", function()
+  local ctx = bench()
+  local card = ctx:card(nil, "Total")
+  card.label:SetWordWrap(true)
+  card.label:ClearAllPoints()
+  card.label:SetPoint("TOPLEFT", card.frame, "TOPLEFT", 4, -35)
+  card.label:SetPoint("TOPRIGHT", card.frame, "TOPRIGHT", -4, -35)
+  ctx:setCard(card, "1")
+  local left, n = pointOf(card.label, "TOPLEFT")
+  assertEqual(left[5], -7, "not where the figure now stands")
+  assertEqual(n, 2, "no point left over")
+  assertTrue(card.label.__set.SetWordWrap[1], "a caption the host wraps stays wrapped")
 end)
 
 test("draw: a divider's rules flank its title", function()

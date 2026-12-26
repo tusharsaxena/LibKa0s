@@ -2304,7 +2304,7 @@ Total.
 - charts: paletteColor cycles, paletteMap keeps a key's color by position
 - charts: a palette function is read at every draw, and a bad answer takes the default
 
-### test_charts_draw.lua (15)
+### test_charts_draw.lua (17)
 
 - draw: a bar section scales to its longest row, leaves the rows alone, and moves the cursor
 - draw: an empty section hides its heading and leaves the cursor
@@ -2320,9 +2320,11 @@ Total.
 - draw: a list panel caps its rows, sizes itself, and a reused row forgets its click
 - draw: an empty list panel still holds one row's height
 - draw: a card states its figure and hover, and a later bind undoes a shrink
+- draw: a card's caption stands first, the figure under it, and the card keeps its height
+- draw: setCard puts a caption its host moved back over the figure, and leaves its wrap alone
 - draw: a divider's rules flank its title
 
-### test_charts_host.lua (15)
+### test_charts_host.lua (18)
 
 - host: a context with no owner draws Ka0s Default's colors and the font object's face
 - host: a host's colors and fonts win, field by field, and a function is read
@@ -2337,6 +2339,9 @@ Total.
 - skin: a bar of data goes through the owner's bar texture, and a panel through its Panel
 - skin: a label is on the owner's face, recorded for the repaint
 - skin: a switch moves the colors in place, repaints both pool lists, then calls onReskin
+- skin: an owner's card is the skin's Card, whatever panel the host draws for its lists
+- host: with no owner a card stands on the host's panel
+- host: a host's heading color is not its cards' figure color, and `figure` is
 - skin: Reskin works for a host with no owner, and a card keeps its caller's color
 - skin: setCard puts the owner's face back on the figure
 
@@ -8373,8 +8378,8 @@ Total.
 | test_waypoint_arrow_provider.lua | 25 |
 | test_waypoint_arrow_opacity.lua | 10 |
 | test_charts.lua | 15 |
-| test_charts_draw.lua | 15 |
-| test_charts_host.lua | 15 |
+| test_charts_draw.lua | 17 |
+| test_charts_host.lua | 18 |
 | test_media.lua | 38 |
 | test_media_fonts.lua | 11 |
 | test_icon_browser_sources.lua | 28 |
@@ -8635,4 +8640,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7185** |
+| **Total** | **7190** |
