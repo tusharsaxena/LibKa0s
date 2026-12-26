@@ -24,6 +24,13 @@ Versions in this block: `LibKa0s-Charts-1.0` key **5.3** (Charts minor 5, Charts
 - Tests first: five new cases and three re-pinned across `tests/test_charts_draw.lua` and `tests/test_charts_host.lua`, seven red under the old minors.
 - **What a consumer owes:** no code. A suite pinning `Charts` 4 or `ChartsRender` 2 re-pins 5 and 3 (Loot History's does), and the cards' look takes a smoke row with a blank Result. The consumers are Better Who, Combat Trail, Drop Watcher, Loot History and Multi Meters.
 
+Release gate (`docs/automated-tests/20261227-010846/`): lint pass, 0/0 in 578 files;
+tests pass, 7189 passed, 0 failed, 4 skipped; perf pass, 12 scenarios, 55 of 55 budget checks within;
+complexity pass, 0 over CCN 15. An earlier run (20261227-005937) was red on one test that read the real
+clock across two traces; the test now holds the clock still, and nothing in the payload changed for it.
+
+Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.142.0 is `Charts.lua` and `ChartsRender.lua`; `Widgets.lua` (`W.TestStrip`), `Sim.lua`, `SimTimeline.lua` and `SimPanel.lua` did not move, and a host's test mode and simulator draw the same cards through the same calls.
+
 ## v1.142.0 — 2026-12-24
 
 Opened 2026-12-24 on `feat/2026-12-24-settings-release`: the library's first settings coverage pass (LibKa0s#164, WowAddonStandards v2.138.0's options-ui-§25 to options-ui-§30), its gap list ruled by the owner on 2026-12-24 (`docs/settings-coverage/2026-12-24/`), built as item `PIL-BLD-LK` of Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/`. This block is written ahead of the release (`docs/releasing.md` step 4); `PIL-BLD-LK`'s release prep dates it. It adds no payload file, no major and no `NEEDS_*` floor.
