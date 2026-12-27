@@ -28,7 +28,7 @@
 - **A text never reaches a bar.** Each keeps its column as its width, so one that outgrows it (a skin's wider face, before the host draws the rows again) is cut by the client. A host's `onReskin` should draw the rows again, as it already must for the rows' own colors.
 - `ctx:bindBarText` is unchanged for a host that lays out a row of its own: it still gives the label and the sublabel `K.LABELW`.
 
-**What a consumer owes at its re-vendor:** no code. A suite pinning `Charts` 5 or `ChartsRender` 3 re-pins 6 and 4, and a golden of draw calls taken with a mock that measures its strings moves (one that answers 0 does not). A host that computes a track's place from `K.LABELW` itself reads `bar.track` instead; none of the five does. A smoke row for the bars' look with a blank Result.
+**What a consumer owes at its re-vendor:** a host whose `onReskin` does not draw its rows again adds that. Multi Meters' `modules/Insights_View.lua` passes no `onReskin`, so an open Insights window keeps the columns fitted to the old face after a skin, font or outline change, and a wider face is cut with an ellipsis until the next draw: give it one that redraws (`View.Refresh(true)`). The other four already redraw. A suite pinning `Charts` 5 or `ChartsRender` 3 re-pins 6 and 4, and a golden of draw calls taken with a mock that measures its strings moves (one that answers 0 does not). A host that computes a track's place from `K.LABELW` itself reads `bar.track` instead; none of the five does. A smoke row for the bars' look with a blank Result.
 
 `tests/test_charts_draw.lua`, ten new cases and three re-pinned, eleven of them red under 5.3 (the other two hold the fallback).
 

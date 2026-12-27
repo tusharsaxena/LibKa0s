@@ -242,4 +242,4 @@ None as of v1.84.0's first cut. Loot History and DPS Race adopt it at their re-v
 
 ## Moving to version 6.4
 
-**Take it; no code changes.** A bar section's label and value columns fit their text, up to the widths they always had, so the bars are longer and a number stands beside its bar. Re-pin a suite that pins `Charts` 5 or `ChartsRender` 3, and look at the bars in game. See [version 6.4](./version-6.4-docs.md).
+**Take it; the one code change is for a host with no `onReskin` that draws its rows again (Multi Meters), which adds one.** A bar section's label and value columns fit their text, up to the widths they always had, so the bars are longer and a number stands beside its bar. Re-pin a suite that pins `Charts` 5 or `ChartsRender` 3, and look at the bars in game. See [version 6.4](./version-6.4-docs.md).

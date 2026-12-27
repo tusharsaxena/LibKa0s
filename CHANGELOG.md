@@ -22,7 +22,7 @@ Versions in this block: `LibKa0s-Charts-1.0` key **6.4** (Charts minor 6, Charts
 - A string whose width cannot be read (0 before a font is loaded or in a headless run, a secret on Retail) takes the old fixed column, so nothing is guessed and no text is drawn over a bar.
 - A range section's scale line, and a legend given no `x0`, start at the track of the section they follow. A legend under anything else starts where it did.
 - Tests first: ten new cases and three re-pinned in `tests/test_charts_draw.lua`, eleven red under the old minors; the other two hold the fallback for a width that cannot be read.
-- **What a consumer owes:** no code. A suite pinning `Charts` 5 or `ChartsRender` 3 re-pins 6 and 4, and the bars' look takes a smoke row with a blank Result. The consumers are Better Who, Combat Trail, Drop Watcher, Loot History and Multi Meters.
+- **What a consumer owes:** a host whose `onReskin` does not draw its rows again adds that. Multi Meters' `modules/Insights_View.lua` passes no `onReskin`, so an open Insights window keeps the columns fitted to the old face after a skin, font or outline change, and a wider face is cut with an ellipsis until the next draw: give it one that redraws (`View.Refresh(true)`). The other four already redraw. A suite pinning `Charts` 5 or `ChartsRender` 3 re-pins 6 and 4, and the bars' look takes a smoke row with a blank Result. The consumers are Better Who, Combat Trail, Drop Watcher, Loot History and Multi Meters.
 
 ## v1.144.0 — 2026-12-27
 
