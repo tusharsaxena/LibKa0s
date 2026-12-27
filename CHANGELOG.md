@@ -24,6 +24,12 @@ Versions in this block: `LibKa0s-Charts-1.0` key **6.4** (Charts minor 6, Charts
 - Tests first: ten new cases and three re-pinned in `tests/test_charts_draw.lua`, eleven red under the old minors; the other two hold the fallback for a width that cannot be read.
 - **What a consumer owes:** a host whose `onReskin` does not draw its rows again adds that. Multi Meters' `modules/Insights_View.lua` passes no `onReskin`, so an open Insights window keeps the columns fitted to the old face after a skin, font or outline change, and a wider face is cut with an ellipsis until the next draw: give it one that redraws (`View.Refresh(true)`). The other four already redraw. A suite pinning `Charts` 5 or `ChartsRender` 3 re-pins 6 and 4, and the bars' look takes a smoke row with a blank Result. The consumers are Better Who, Combat Trail, Drop Watcher, Loot History and Multi Meters.
 
+Release gate (`docs/automated-tests/20261227-112112/`): lint pass, 0/0 in 578 files;
+tests pass, 7201 passed, 0 failed, 4 skipped; perf pass, 12 scenarios, 55 of 55 budget checks within;
+complexity pass, 0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.144.0 is `Charts.lua` and `ChartsRender.lua`, and a host's test mode and simulator draw the same charts through the same calls.
+
 ## v1.144.0 — 2026-12-27
 
 Opened 2026-12-27 on `feat/2026-12-27-webp-binary`: the library half of WowAddonStandards#32. This block is written ahead of the release (`docs/releasing.md` step 4).
