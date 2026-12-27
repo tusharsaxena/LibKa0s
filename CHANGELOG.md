@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.146.0 — unreleased
+## v1.146.0 — 2026-12-27
 
 Opened 2026-12-27 on `feat/2026-12-27-tooltip-header`: the owner's ruling, on a drawing of the blocks Loot History, Search Master and Better Who add to the game's tooltips, that all three open like Loot History's Holdings block: "Make this a standard or reusable thing in LibKa0s". This block is written ahead of the release (`docs/releasing.md` step 4).
 
