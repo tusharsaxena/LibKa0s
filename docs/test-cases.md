@@ -7868,7 +7868,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 81
+- the kit is revision 82
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -7892,7 +7892,7 @@ Total.
 - --list Totals: with no declared skip there is no Skipped row
 - --list preamble: the badge must equal Total, and declared skips are counted apart
 
-### test_kit_eol.lua (26)
+### test_kit_eol.lua (28)
 
 - eol repo kind: a root .toc is the evidence even when a nested one sorts first
 - eol repo kind: with no root .toc, the first nested one in tracked order
@@ -7906,6 +7906,8 @@ Total.
 - eol repo kind: an aggregate XML with no Lua in its folder is not a payload
 - eol repo kind: an XML not named after its folder is not a payload
 - eol repo kind: an aggregate XML below the folder's top is not a payload
+- eol canonical body: WebP is binary in both bodies
+- eol canonical body: a file without the WebP line fails, naming it
 - eol lone CR: a line ending \r\r\n fails, naming path:line
 - eol lone CR: every lone CR is named, including one at end of file
 - eol lone CR: a file with a NUL byte is skipped
@@ -8621,7 +8623,7 @@ Total.
 | test_lintconfig.lua | 4 |
 | test_register.lua | 5 |
 | test_kit_inventory.lua | 42 |
-| test_kit_eol.lua | 26 |
+| test_kit_eol.lua | 28 |
 | test_kit_prose.lua | 20 |
 | test_kit_runner.lua | 26 |
 | test_kit_vendor_sync.lua | 59 |
@@ -8640,4 +8642,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7190** |
+| **Total** | **7192** |

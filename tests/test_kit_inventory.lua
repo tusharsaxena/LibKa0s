@@ -339,9 +339,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 81", function()
-  assertEqual(Kit.VERSION, 81, "v1.138.0 ships revision 81: the diagnostics contract drains a stepped report (LibKa0s#154)")
-  assertEqual(T.KIT_VERSION, 81, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 82", function()
+  assertEqual(Kit.VERSION, 82, "v1.144.0 ships revision 82: the canonical .gitattributes marks WebP binary (WowAddonStandards#32)")
+  assertEqual(T.KIT_VERSION, 82, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────

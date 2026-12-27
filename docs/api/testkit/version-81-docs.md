@@ -9,10 +9,10 @@
 | Payload | `testkit/`, the files [version 80](version-80-docs.md) lists |
 | Version | **81** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
-| First released in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| First released in | v1.138.0 |
+| Status | Superseded |
 | Supersedes | [version 80](version-80-docs.md) — the diagnostics contract read the console's buffer straight after the dispatch, so a host whose report fills a step a frame (`stepReports = true`, from DebugLogDiagnostics 19) saw only the begin marker |
-| Superseded by | — |
+| Superseded by | [version 82](version-82-docs.md) — the canonical `.gitattributes` bodies mark `*.webp` binary (WowAddonStandards#32) |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `81` |
 
@@ -47,3 +47,10 @@ contract to pass; a host's own suite that reads the console straight after `RunD
 opted-in console drains first, with `D.__flushReport()` or by firing the mock timer frame by frame.
 
 No `NEEDS_*` floor moves.
+
+## Moving to revision 82
+
+Copy the whole folder again, and add `*.webp binary` under `*.gif binary` in the repo's own
+`.gitattributes` in the same commit: revision 82's `test_eol.lua` holds the body of WowAddonStandards
+v2.145.0 and fails a file without the line. A suite pinning `KIT_VERSION` at 81 re-pins it at 82. See
+[version 82](version-82-docs.md).

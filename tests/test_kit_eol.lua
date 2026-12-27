@@ -139,6 +139,32 @@ for _, c in ipairs(CASES) do
   end)
 end
 
+-- ── the WebP line (kit revision 82, WowAddonStandards#32) ────────────────────────────────────
+
+test("eol canonical body: WebP is binary in both bodies", function()
+  -- red under: revision 81's bodies, which had no `*.webp binary`
+  local f = assert(io.open("tests/_kit/test_eol.lua", "rb"))
+  local source = f:read("*a")
+  f:close()
+  local _, marks = source:gsub("%*%.gif binary\r?\n%*%.webp binary\r?\n", "")
+  assertEqual(marks, 2, "the client-bound body and the non-client one")
+end)
+
+test("eol canonical body: a file without the WebP line fails, naming it", function()
+  local f = assert(io.open(".gitattributes", "rb"))
+  local body = f:read("*a")
+  f:close()
+  local payload = { "Lib/Lib.xml", "Lib/a.lua" }
+  local whole = gateVerdict({ payload[1], payload[2], { ".gitattributes", body } }, "canonical body")
+  if not whole:find("RESULT ", 1, true) then T.skip("this host cannot drive the gate") end
+  T.assertTrue(whole:find("RESULT OK", 1, true) ~= nil, "this repo's file is the body: " .. whole:sub(1, 200))
+  local short, cut = body:gsub("%*%.webp binary\r?\n", "")
+  assertEqual(cut, 1, "this repo's file carries the line")
+  local out = gateVerdict({ payload[1], payload[2], { ".gitattributes", short } }, "canonical body")
+  T.assertTrue(out:find("RESULT FAIL", 1, true) ~= nil, "without it the case fails")
+  T.assertTrue(out:find("*.webp binary", 1, true) ~= nil, "and names the line: " .. out:sub(1, 300))
+end)
+
 -- ── case one's lone-CR check (kit revision 26) ──────────────────────────────────────────────
 --
 -- A CR that no LF follows is a terminator the old count could not see: it counted LFs and asked how
