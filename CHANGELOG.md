@@ -24,6 +24,12 @@ Versions in this block: `LibKa0s-TooltipBlock-1.0` key **5.3** (TooltipBlockRole
 - Tests first: `tests/test_tooltip_block_header.lua`, new, 17 cases, all red under minor 2; the minor pins in `tests/test_tooltip_block_roles.lua` and `tests/test_tooltip_block_show.lua` move to 3.
 - **What a consumer owes:** nothing in code at the re-vendor. A suite pinning `TooltipBlockRoles` 2 or the TooltipBlock `MODULES` set re-pins to 3, and a TooltipBlock stub answering `Kit.assertSurfaceParity` adds `HEADER`. **To adopt:** Loot History, Search Master and Better Who open their blocks with `Header` in place of their own spacer, name line, separator claim and title font; the look takes a smoke row with a blank Result.
 
+Release gate (`docs/automated-tests/20261227-151500/`): lint pass, 0/0 in 579 files;
+tests pass, 7218 passed, 0 failed, 4 skipped; perf pass, 12 scenarios, 55 of 55 budget checks within;
+complexity pass, 0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.145.0 is `TooltipBlockRoles.lua`, and a host's test mode draws its tooltip block through the same calls until it adopts the header.
+
 ## v1.145.0 — 2026-12-27
 
 Opened 2026-12-27 on `fix/2026-12-27-chart-columns`: the owner's complaint, on Ka0s Better Who's Insights tab, of far too much empty room between a chart's bars and their numbers. This block is written ahead of the release (`docs/releasing.md` step 4).
