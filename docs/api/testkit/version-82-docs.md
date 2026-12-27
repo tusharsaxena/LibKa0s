@@ -9,7 +9,7 @@
 | Payload | `testkit/`, the files [version 81](version-81-docs.md) lists |
 | Version | **82** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
-| First released in | v1.144.0 (unreleased) |
+| First released in | v1.144.0 |
 | Status | **Current** |
 | Supersedes | [version 81](version-81-docs.md) — the canonical `.gitattributes` bodies had no line for WebP, so a repo that added one failed the gate |
 | Superseded by | — |

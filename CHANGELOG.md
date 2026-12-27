@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.144.0 — unreleased
+## v1.144.0 — 2026-12-27
 
 Opened 2026-12-27 on `feat/2026-12-27-webp-binary`: the library half of WowAddonStandards#32. This block is written ahead of the release (`docs/releasing.md` step 4).
 
