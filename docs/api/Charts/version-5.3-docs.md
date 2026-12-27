@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Charts-1.0` |
 | Files and minors | `Charts.lua` minor **5** · `ChartsRender.lua` minor **3** |
 | Shipped in | v1.143.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 4.2](./version-4.2-docs.md) (v1.129.0) — the same surface, with a card's gold figure over its caption, on the host's panel |
-| Superseded by | — |
+| Superseded by | [version 6.4](./version-6.4-docs.md) (v1.145.0) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (`NEEDS_CORE = 1`) |
 | Optional at call time | `LibKa0s-Pool-1.0` (the default `host.pool`), `LibKa0s-Skin-1.0` (`host.owner`), `LibKa0s-Tooltip-1.0` (where a tooltip opens, `ctx:PlaceTip`), `GameTooltip` (the default tooltip) |
 | Confirm in-game | `LibStub("LibKa0s-Charts-1.0").MODULES` → `{ Charts = 5, ChartsRender = 3 }` |
@@ -239,3 +239,7 @@ until it adopts. `ChartsRender.lua` is paired on the shell's minor (`__renderMin
 
 None as of v1.84.0's first cut. Loot History and DPS Race adopt it at their re-vendor
 (Ka0sAddonsCommonTasks `docs/2026-10-31-FINDINGS_REMEDIATION/M2_LIBRARY_RELEASE.md`, step 4).
+
+## Moving to version 6.4
+
+**Take it; the one code change is for a host with no `onReskin` that draws its rows again (Multi Meters), which adds one.** A bar section's label and value columns fit their text, up to the widths they always had, so the bars are longer and a number stands beside its bar. Re-pin a suite that pins `Charts` 5 or `ChartsRender` 3, and look at the bars in game. See [version 6.4](./version-6.4-docs.md).
