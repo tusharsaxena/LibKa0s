@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.145.0 — unreleased
+## v1.145.0 — 2026-12-27
 
 Opened 2026-12-27 on `fix/2026-12-27-chart-columns`: the owner's complaint, on Ka0s Better Who's Insights tab, of far too much empty room between a chart's bars and their numbers. This block is written ahead of the release (`docs/releasing.md` step 4).
 
