@@ -9,10 +9,10 @@
 |---|---|
 | Major | `LibKa0s-TooltipBlock-1.0` |
 | Files and minors | `TooltipBlock.lua` minor **5** · `TooltipBlockRoles.lua` minor **2** (paired on `TooltipBlock.lua`'s minor) |
-| Shipped in | v1.139.0 (unreleased) |
-| Status | **Current** |
+| Shipped in | v1.139.0 to v1.145.0 |
+| Status | Superseded |
 | Supersedes | [version 4.1](./version-4.1-docs.md) (v1.138.0) — a held string another addon re-pointed on the tooltip's show (EllesmereUI's tooltip skin) stayed on that addon's font until the next refill, so a role line flipped between two sizes |
-| Superseded by | — |
+| Superseded by | [version 5.3](./version-5.3-docs.md) (v1.146.0, unreleased) — one header for every block, `block:Header` |
 | Requires | LibStub only. No `NEEDS_*` floor: `LibKa0s-Core-1.0` (`PixelSize`, else `__PixelSize`) and `LibKa0s-Skin-1.0` (`Color`, `IsOwner`, `OnLooksChanged`) are looked up at call time, each optional. Client globals (`TooltipDataProcessor`, `Enum.TooltipDataType`, `C_Timer`, `CreateFont`, `issecretvalue`, `geterrorhandler`, `debugprofilestop`) are existence-checked at call time |
 | Confirm in-game | `LibStub("LibKa0s-TooltipBlock-1.0").MODULES` → `{ TooltipBlock = 5, TooltipBlockRoles = 2 }` |
 
@@ -405,3 +405,10 @@ New at v1.123.0, so there is nothing to move from before that. **No consumer yet
 the font, hang and width helpers. A host feature-detects with
 `LibStub("LibKa0s-TooltipBlock-1.0", true)` while an older copy without the major can still win
 LibStub.
+
+## Moving to version 5.3
+
+**Take it; nothing to change.** `TooltipBlockRoles.lua` 3 adds `block:Header` and `HEADER`, the opening
+every Ka0s block in the game's own tooltips shares; `TooltipBlock.lua` stays at 5. A suite pinning
+`TooltipBlockRoles` 2 or the `MODULES` table re-pins to 3, and a TooltipBlock stub answering
+`Kit.assertSurfaceParity` adds `HEADER`.

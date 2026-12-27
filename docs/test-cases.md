@@ -329,7 +329,7 @@ Total.
 
 ### test_tooltip_block_roles.lua (22)
 
-- tooltip block roles: TooltipBlockRoles is published at minor 2, paired on the shell's minor 5
+- tooltip block roles: TooltipBlockRoles is published at minor 3, paired on the shell's minor 5
 - tooltip block roles: Rule draws one hairline per line asked, each hung from its own line
 - tooltip block roles: Rule beside the separator: both kept, neither takes the other's texture
 - tooltip block roles: Rule defaults to the divider token, the white square and an 8 unit inset
@@ -352,9 +352,29 @@ Total.
 - tooltip block roles: AppendRoles answers true for a secret line count and decorates nothing, false when forbidden
 - tooltip block roles: a repeat fill allocates nothing (rules, bands, role fonts and colors)
 
+### test_tooltip_block_header.lua (17)
+
+- tooltip block header: the defaults are published, the step is the shared title step
+- tooltip block header: a title: the spacer with the separator on it, the title in its color two points up
+- tooltip block header: a right side stays at the line's own size, in the value color or the token asked for
+- tooltip block header: rule is a Separator opts table, or false: no line and no spacer
+- tooltip block header: the separator switched off comes down at once, a plain line count or not
+- tooltip block header: a step from 0 to 6: whole points, held in the range, the default when it is no number
+- tooltip block header: the step is over the size of the font the string came in, not a fixed 14
+- tooltip block header: a step moved to 0 on a tooltip not cleared since draws the title at its own size
+- tooltip block header: AppendRows goes on under it, its own first line the one after the title
+- tooltip block header: two blocks on one tooltip each draw their own header the same
+- tooltip block header: a live size change: LineFont with HEADER.font moves every title of the block
+- tooltip block header: no plain line count: the lines are written, nothing is decorated, no index is guessed
+- tooltip block header: a forbidden tooltip or no title writes nothing
+- tooltip block header: without CreateFont the title keeps the line's own size and the rest stands
+- tooltip block header: the clear puts the font back; the line waits for the sweep, and a refill keeps it
+- tooltip block header: another addon's font on the show is put back on the title, and ReleaseAll takes all of it down
+- tooltip block header: a repeat fill allocates nothing and sets no region again
+
 ### test_tooltip_block_show.lua (13)
 
-- tooltip block show: TooltipBlock is at minor 5 and TooltipBlockRoles at 2, paired
+- tooltip block show: TooltipBlock is at minor 5 and TooltipBlockRoles at 3, paired
 - tooltip block show: another addon's OnShow repoint is put back on the role fonts, with one re-layout
 - tooltip block show: no repoint, no re-layout
 - tooltip block show: the re-layout's own show is not reasserted again (re-entry guard)
@@ -8309,6 +8329,7 @@ Total.
 | test_tooltip_block.lua | 28 |
 | test_tooltip_block_paint.lua | 22 |
 | test_tooltip_block_roles.lua | 22 |
+| test_tooltip_block_header.lua | 17 |
 | test_tooltip_block_show.lua | 13 |
 | test_env.lua | 9 |
 | test_compat.lua | 64 |
@@ -8652,4 +8673,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7202** |
+| **Total** | **7219** |
