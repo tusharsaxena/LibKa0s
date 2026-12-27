@@ -10,7 +10,7 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.147.0 — 2026-12-27
+## v1.147.0 — 2026-12-28
 
 Opened 2026-12-27 on `feat/2026-12-27-tooltip-gaps`: the owner's ruling, on Loot History's and Search Master's blocks in the game's tooltips: a small gap under the main header, the same as the one under a section heading, and a small gap over the key hint, both "standards upstream for all addons that modify the tooltip like this".
 
@@ -23,6 +23,12 @@ Versions in this block: `LibKa0s-TooltipBlock-1.0` key **5.4** (TooltipBlockRole
 - **`block:Hint(tip, text, opts)`** closes a block with its key hint: the gap, then the line in the `hint-action` role's color and size.
 - Tests first: five new cases in `tests/test_tooltip_block_header.lua`, and the line counts of its Header cases; the minor pins in `tests/test_tooltip_block_roles.lua` and `tests/test_tooltip_block_show.lua` move to 4.
 - **What a consumer owes:** a block that calls `Header` gains one line, so its rows start two lines after the title; a host with a gap of its own right under the header drops it. A suite pinning `TooltipBlockRoles` 3 or the TooltipBlock `MODULES` set re-pins to 4, and a TooltipBlock stub answering `Kit.assertSurfaceParity` adds `GAP`. **To adopt:** Loot History, Search Master and Better Who close their blocks with `Hint`; the look takes a smoke row with a blank Result.
+
+Release gate (`docs/automated-tests/20261228-000804/`): lint pass, 0/0 in 579 files;
+tests pass, 7223 passed, 0 failed, 4 skipped; perf pass, 12 scenarios, 55 of 55 budget checks within;
+complexity pass, 0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — no step-5 minor moved: the payload diff since v1.146.0 is `TooltipBlockRoles.lua`, and a host's test mode draws its tooltip block through the same calls.
 
 ## v1.146.0 — 2026-12-27
 
