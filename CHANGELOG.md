@@ -22,6 +22,11 @@ Versions in this block: every file at its v1.143.0 minor, and the test kit at re
 - Tests first: two new cases in `tests/test_kit_eol.lua` and the revision pin, all three red under revision 81.
 - **What a consumer owes:** the line `*.webp binary` under `*.gif binary` in its own `.gitattributes`, in the same commit as the re-vendor. The new gate fails without it, and the old gate fails with it.
 
+Release gate (`docs/automated-tests/20261227-101405/`): lint pass, 0/0 in 578 files;
+tests pass, 7191 passed, 0 failed, 4 skipped; perf pass, 12 scenarios, 55 of 55 budget checks within;
+complexity pass, 0 over CCN 15.
+Preview and simulation re-look: Not applicable — no payload file moved.
+
 ## v1.143.0 — 2026-12-27
 
 Opened 2026-12-26 on `feat/2026-12-26-figure-boxes`: the owner's ruling that every small box showing a figure look like the boxes of Ka0s Loot History's Farm Session panel, in styling and not in size. This block is written ahead of the release (`docs/releasing.md` step 4).
