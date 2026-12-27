@@ -10,6 +10,18 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.144.0 — unreleased
+
+Opened 2026-12-27 on `feat/2026-12-27-webp-binary`: the library half of WowAddonStandards#32. This block is written ahead of the release (`docs/releasing.md` step 4).
+
+Versions in this block: every file at its v1.143.0 minor, and the test kit at revision **82**.
+
+### The test kit's `.gitattributes` bodies mark WebP binary
+
+- **Kit revision 82** ([docs](docs/api/testkit/version-82-docs.md)): `test_eol.lua` holds the two bodies of WowAddonStandards v2.145.0's `line-endings-§5`, which add `*.webp binary` after `*.gif binary`. This repo's own `.gitattributes` takes the line in the same commit, and `vendor_sync.lua` compares WebP files raw.
+- Tests first: two new cases in `tests/test_kit_eol.lua` and the revision pin, all three red under revision 81.
+- **What a consumer owes:** the line `*.webp binary` under `*.gif binary` in its own `.gitattributes`, in the same commit as the re-vendor. The new gate fails without it, and the old gate fails with it.
+
 ## v1.143.0 — 2026-12-27
 
 Opened 2026-12-26 on `feat/2026-12-26-figure-boxes`: the owner's ruling that every small box showing a figure look like the boxes of Ka0s Loot History's Farm Session panel, in styling and not in size. This block is written ahead of the release (`docs/releasing.md` step 4).
