@@ -2,7 +2,9 @@
 -- (TooltipBlockRoles minor 3): the opening every Ka0s block in the game's own tooltips shares, taken
 -- from Ka0s Loot History's Holdings block. A spacer line with the block's separator on it, the title in
 -- the title color two points over the tooltip's own body size, and an optional right side at the size
--- the line came in; no line and another size step where a host has a setting for either.
+-- the line came in; no line and another size step where a host has a setting for either. From minor 4
+-- the small gap under it (lib.GAP, block:Gap) and the closing key hint with the same gap over it
+-- (block:Hint).
 --
 -- The fake tooltip is tests/fixture_tooltip_block.lua's.
 
@@ -78,7 +80,7 @@ test("a title: the spacer with the separator on it, the title in its color two p
   local first, at = blk:Header(t, "Loot History: Holdings")
   assertEqual(first, 3, "the first line it took, as AppendRows answers")
   assertEqual(at, 4, "the title's line")
-  assertEqual(t:NumLines(), 4)
+  assertEqual(t:NumLines(), 5, "the gap under it, and nothing after")
   assertEqual(t.__lines[3].text, " ")
   local l = t.__lines[4]
   assertEqual(l.text, "Loot History: Holdings")
@@ -163,6 +165,77 @@ test("a step moved to 0 on a tooltip not cleared since draws the title at its ow
   assertEqual(sizeOf(t:Left(at)), 12)
 end)
 
+-- ── the gaps (minor 4) ───────────────────────────────────────────────────────────────────────
+
+test("a small gap under the title: a line of its own at GAP points, or none for a title alone", function()
+  assertEqual(TB.GAP, 1)
+  local t, blk = tip(), block()
+  local _, at = blk:Header(t, "Search Master")
+  assertEqual(t.__lines[at + 1].text, " ")
+  -- red under: the first row flush under the title, or a whole blank line
+  assertEqual(sizeOf(t:Left(at + 1)), TB.GAP)
+  assertEqual(sizeOf(t:Left(at)), 14, "the title keeps its own size")
+  t:ClearLines()
+  assertEqual(sizeOf(t:Left(at + 1)), 12, "the clear puts the line's font back")
+  local t2 = tip()
+  local _, at2 = block():Header(t2, "Better Who", "*****", { gap = false })
+  assertEqual(t2:NumLines(), at2, "nothing under a title that stands alone")
+end)
+
+test("Gap writes one gap line and answers it; nothing where it cannot be sized or written", function()
+  local t, blk = tip(), block()
+  assertEqual(blk:Gap(t), 3)
+  assertEqual(t:NumLines(), 3); assertEqual(sizeOf(t:Left(3)), 1)
+  assertFalse(blk:Gap(tip({ secretLines = "secret" })))
+  assertFalse(blk:Gap(tip({ forbidden = true })))
+end)
+
+test("Hint closes the block: the same gap, then the key line in the hint role's color and size", function()
+  local t, blk = tip(), block()
+  blk:Header(t, "Search Master")
+  blk:AppendRows(t, { { left = "Drops", right = "1" } })
+  local n = t:NumLines()
+  local at = blk:Hint(t, blk:RoleText("hint-key", "Ctrl-Alt-S") .. ": open in Search Master")
+  -- red under: the key line flush under the last row
+  assertEqual(at, n + 2); assertEqual(t:NumLines(), at)
+  assertEqual(t.__lines[n + 1].text, " "); assertEqual(sizeOf(t:Left(n + 1)), TB.GAP)
+  local l = t.__lines[at]
+  assertTrue(l.text:find(": open in Search Master", 1, true) ~= nil)
+  assertColor(COLORS["gtip.muted"], l.r, l.g, l.b)
+  assertEqual(sizeOf(t:Left(at)), 11, "one point under the line's own size")
+  assertEqual(sizeOf(t:Left(n)), 12, "the row above keeps its size")
+end)
+
+test("Hint: a base size, no gap when told, no text, a forbidden tooltip and no plain line count", function()
+  local t, blk = tip(), block()
+  assertEqual(blk:Hint(t, "Shift: more", { gap = false, base = 15 }), 3)
+  assertEqual(sizeOf(t:Left(3)), 14)
+  assertFalse(blk:Hint(t, nil)); assertEqual(t:NumLines(), 3)
+  assertFalse(blk:Hint(tip({ forbidden = true }), "x"))
+  local s = tip({ secretLines = "secret" })
+  assertEqual(blk:Hint(s, "x"), true)
+  assertEqual(s.__lines[3].text, "x"); assertNil(s.__lines[4], "the hint alone, no whole blank line")
+end)
+
+test("a repeat fill with a gap and a hint allocates nothing", function()
+  local t, blk = tip(), block()
+  t.AddLine = function(s) s.__n = s.__n + 1 end
+  local function fill()
+    t.__n = 2
+    TB.__clearTip(t)
+    blk:Header(t, "A")
+    blk:Hint(t, "K: open")
+  end
+  for k = 3, 7 do t:Left(k); t:Right(k) end
+  fill(); mocks.__fireTimers(); fill()
+  collectgarbage("collect"); collectgarbage("stop")
+  local before = collectgarbage("count")
+  for _ = 1, 500 do fill() end
+  local grown = collectgarbage("count") - before
+  collectgarbage("restart")
+  assertTrue(grown < 1, "grew " .. string.format("%.2f", grown) .. " KB over 500 warm fills")
+end)
+
 -- ── beside AppendRows ───────────────────────────────────────────────────────────────────────
 
 test("AppendRows goes on under it, its own first line the one after the title", function()
@@ -170,11 +243,11 @@ test("AppendRows goes on under it, its own first line the one after the title", 
   local rows = { { left = "Bags", right = "12" }, { left = nil }, { left = "Total", right = "12" } }
   local _, at = blk:Header(t, "Loot History: Holdings")
   local first = blk:AppendRows(t, rows, nil, 3)
-  assertEqual(first, at + 1)
+  assertEqual(first, at + 2, "after the title and its gap")
   assertEqual(t.__lines[first].text, "Bags")
   assertEqual(t:NumLines(), first + 1)
   assertEqual(sizeOf(t:Left(first)), 12)
-  assertEqual(blk:Held(t), 1, "the title alone is held")
+  assertEqual(blk:Held(t), 2, "the title and the gap are held")
 end)
 
 test("two blocks on one tooltip each draw their own header the same", function()
@@ -201,6 +274,7 @@ test("no plain line count: the lines are written, nothing is decorated, no index
   local first, at = blk:Header(t, "A", "b")
   assertEqual(first, true); assertNil(at)
   assertEqual(t.__lines[3].text, " "); assertEqual(t.__lines[4].text, "A"); assertEqual(t.__lines[4].right, "b")
+  assertNil(t.__lines[5], "no gap that could not be sized: it would be a whole blank line")
   assertEqual(sizeOf(t:Left(4)), 12)
   assertEqual(blk:Held(t), 0); assertNil(blk:RuleOf(t))
 end)
@@ -266,7 +340,7 @@ test("a repeat fill allocates nothing and sets no region again", function()
     TB.__clearTip(t)
     blk:Header(t, "A", "b", OPTS)
   end
-  t:Left(3); t:Left(4); t:Right(4)
+  t:Left(3); t:Left(4); t:Right(4); t:Left(5)
   fill()
   mocks.__fireTimers()
   fill()

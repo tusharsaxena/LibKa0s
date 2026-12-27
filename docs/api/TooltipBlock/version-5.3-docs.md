@@ -9,10 +9,10 @@
 |---|---|
 | Major | `LibKa0s-TooltipBlock-1.0` |
 | Files and minors | `TooltipBlock.lua` minor **5** · `TooltipBlockRoles.lua` minor **3** (paired on `TooltipBlock.lua`'s minor) |
-| Shipped in | v1.146.0 (unreleased) |
-| Status | **Current** |
+| Shipped in | v1.146.0 |
+| Status | Superseded |
 | Supersedes | [version 5.2](./version-5.2-docs.md) (v1.139.0 to v1.145.0) — no shared header, so each block drew its own opening, in its own size and color |
-| Superseded by | — |
+| Superseded by | [version 5.4](./version-5.4-docs.md) (v1.147.0) — the small gap under the header, and the shared key hint |
 | Requires | LibStub only. No `NEEDS_*` floor: `LibKa0s-Core-1.0` (`PixelSize`, else `__PixelSize`) and `LibKa0s-Skin-1.0` (`Color`, `IsOwner`, `OnLooksChanged`) are looked up at call time, each optional. Client globals (`TooltipDataProcessor`, `Enum.TooltipDataType`, `C_Timer`, `CreateFont`, `issecretvalue`, `geterrorhandler`, `debugprofilestop`) are existence-checked at call time |
 | Confirm in-game | `LibStub("LibKa0s-TooltipBlock-1.0").MODULES` → `{ TooltipBlock = 5, TooltipBlockRoles = 3 }` |
 
@@ -468,3 +468,10 @@ New at v1.123.0, so there is nothing to move from before that. **No consumer yet
 the font, hang and width helpers. A host feature-detects with
 `LibStub("LibKa0s-TooltipBlock-1.0", true)` while an older copy without the major can still win
 LibStub.
+
+## Moving to version 5.4
+
+**Take it; count one line more.** `TooltipBlockRoles.lua` 4 adds `GAP`, `block:Gap` and `block:Hint`, and
+`block:Header` writes a small gap under its title (`opts.gap = false` for none), so the rows start at
+`at + 2`; `TooltipBlock.lua` stays at 5. A suite pinning `TooltipBlockRoles` 3 or the `MODULES` table
+re-pins to 4, and a TooltipBlock stub answering `Kit.assertSurfaceParity` adds `GAP`.
