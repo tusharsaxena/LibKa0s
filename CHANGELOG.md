@@ -10,6 +10,20 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.145.0 — unreleased
+
+Opened 2026-12-27 on `fix/2026-12-27-chart-columns`: the owner's complaint, on Ka0s Better Who's Insights tab, of far too much empty room between a chart's bars and their numbers. This block is written ahead of the release (`docs/releasing.md` step 4).
+
+Versions in this block: `LibKa0s-Charts-1.0` key **6.4** (Charts minor 6, ChartsRender minor 4); every file not named here at its v1.144.0 minor, and the test kit at its v1.144.0 revision (82).
+
+### A chart's label and value columns fit their text
+
+- **Charts minor 6, ChartsRender minor 4** ([docs](docs/api/Charts/version-6.4-docs.md)): a bar, stacked or range section makes its label column as wide as its widest label or sublabel and its value column as wide as its widest value, with 6 px on each side of the track, which takes the rest. They were always 108 and 92 (`K.LABELW`, `K.VALW`), which are now the widest each may be. Every bar of a section still shares one track. No member and no signature moves; `K.COLUMN_SLACK` (2) is new.
+- A string whose width cannot be read (0 before a font is loaded or in a headless run, a secret on Retail) takes the old fixed column, so nothing is guessed and no text is drawn over a bar.
+- A range section's scale line, and a legend given no `x0`, start at the track of the section they follow. A legend under anything else starts where it did.
+- Tests first: ten new cases and three re-pinned in `tests/test_charts_draw.lua`, eleven red under the old minors; the other two hold the fallback for a width that cannot be read.
+- **What a consumer owes:** no code. A suite pinning `Charts` 5 or `ChartsRender` 3 re-pins 6 and 4, and the bars' look takes a smoke row with a blank Result. The consumers are Better Who, Combat Trail, Drop Watcher, Loot History and Multi Meters.
+
 ## v1.144.0 — 2026-12-27
 
 Opened 2026-12-27 on `feat/2026-12-27-webp-binary`: the library half of WowAddonStandards#32. This block is written ahead of the release (`docs/releasing.md` step 4).

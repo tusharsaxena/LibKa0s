@@ -350,7 +350,8 @@ From v1.138.0 this major's files load from the second aggregate, `LibKa0sForever
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [5.3](./Charts/version-5.3-docs.md) | **`Charts.lua` 5** (a stat card is the figure box: the skin's Card for an owner, the new color `figure`, `caption` in text.muted) · **`ChartsRender.lua` 3** (the caption over the figure, laid again by every `setCard`) | v1.143.0 | **Current** |
+| [6.4](./Charts/version-6.4-docs.md) | **`Charts.lua` 6** (`K.LABELW` and `K.VALW` are the widest a column may be, `K.COLUMN_SLACK`) · **`ChartsRender.lua` 4** (a bar section's label and value columns fit their text, and a scale line and a legend follow them) | v1.145.0 | **Current** |
+| [5.3](./Charts/version-5.3-docs.md) | **`Charts.lua` 5** (a stat card is the figure box: the skin's Card for an owner, the new color `figure`, `caption` in text.muted) · **`ChartsRender.lua` 3** (the caption over the figure, laid again by every `setCard`) | v1.143.0 – v1.144.0 | Superseded |
 | [4.2](./Charts/version-4.2-docs.md) | **`Charts.lua` 4** · `ChartsRender.lua` 2 (lint only: each unread receiver written `_`, no surface change; LKA-7) | v1.129.0 – v1.142.0 | Superseded |
 | [3.2](./Charts/version-3.2-docs.md) | **`Charts.lua` 3** (a bar of data is drawn only through `barFill`: an owner's S.BarTexture and S.BarGloss, an owner-less context Ka0s Default's bar texture, never the host's `fill`; a context runs Widgets' owner check; LibKa0s#97, `SD-LK-97` Batches B and D) · **`ChartsRender.lua` 2** (a strip column's alpha is set before its fill is painted, so its gloss fades with it) | v1.108.0 | Superseded |
 | [2.1](./Charts/version-2.1-docs.md) | **`Charts.lua` 2** (the default tooltip beside the window group, `ctx:PlaceTip`, `host.group`, the host `tip`'s fourth argument; LibKa0s#92, `LK-92B`) · `ChartsRender.lua` 1 | v1.105.0 – v1.107.0 | Superseded |

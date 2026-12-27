@@ -8,6 +8,12 @@ local F = dofile("tests/fixture_charts.lua")
 
 local RED, BLUE = { 1, 0, 0 }, { 0, 0, 1 }
 
+-- The column a widest string of `n` glyphs takes: the fixture measures 6 a glyph.
+local function col(K, n) return n * 6 + K.COLUMN_SLACK end
+
+-- The track a section 500 wide with a pad of 8 has left beside its two columns.
+local function trackOf(K, labelW, valueW) return 500 - 16 - labelW - valueW - 2 * K.TRACK_GAP end
+
 local function bench(host)
   local m, C = F.env()
   local content = F.content(m)
@@ -25,7 +31,7 @@ test("draw: a bar section scales to its longest row, leaves the rows alone, and 
   assertEqual(y, -10 - K.HEADER_H - 2 * (K.BAR_H + K.BAR_GAP) - K.SECTION_GAP)
   assertEqual(rows[1].frac, 0.5, "the caller's table is not written")
   local a, b = pool.active[1], pool.active[2]
-  local trackW = 500 - 16 - K.LABELW - K.VALW - 12
+  local trackW = trackOf(K, col(K, 3), col(K, 2))
   assertEqual(a.fill.__w, trackW, "the longest fills the track")
   assertEqual(b.fill.__w, trackW / 2)
   assertEqual(a.label.__text, "One")
@@ -87,7 +93,7 @@ test("draw: stacked bars lay their segments end to end and hide the unused ones"
     { frac = 0.5, color = RED, tip = "red" }, { frac = 0.25, color = BLUE, tip = "blue" }, { frac = 0 } } } }
   ctx:renderStackedBarSection(pool, header, rows, 0, 500, 8)
   local bar = pool.active[1]
-  local trackW = 500 - 16 - K.LABELW - K.VALW - 12
+  local trackW = trackOf(K, col(K, 1), col(K, 1))
   assertEqual(bar.segs[1].__w, trackW / 2)
   assertEqual(F.xy(bar.segs[2]), trackW / 2, "the second starts where the first ends")
   assertEqual(bar.segs[2]._tip, "blue")
@@ -103,7 +109,7 @@ test("draw: a range bar spans lo to hi on the rows' scale, with its mark and sca
   local rows = { { label = "A", lo = 100, hi = 200, mark = 150, color = RED, value = "x" },
                  { label = "B", lo = 150, hi = 150, color = BLUE, value = "y" } }
   local y = ctx:renderRangeSection(pool, header, rows, 0, 500, 8, scale, function(v) return "v" .. v end)
-  local trackW = 500 - 16 - K.LABELW - K.VALW - 12
+  local trackW = trackOf(K, col(K, 1), col(K, 1))
   local a, b = pool.active[1], pool.active[2]
   assertEqual(a.fill.__w, trackW)
   assertEqual(F.xy(a.fill), 0)
@@ -253,6 +259,162 @@ test("draw: setCard puts a caption its host moved back over the figure, and leav
   assertEqual(left[5], -7, "not where the figure now stands")
   assertEqual(n, 2, "no point left over")
   assertTrue(card.label.__set.SetWordWrap[1], "a caption the host wraps stays wrapped")
+end)
+
+-- ── the two text columns fit their text (Charts 6, ChartsRender 4) ───────────────────────────
+
+local LONG = "Sixteen glyphs!!"   -- K.LABEL_MAXCHARS of them, 96 px in the fixture
+
+-- A bar's track stands a gap from both of its text columns, which are `labelW` and `valueW` wide.
+local function assertColumns(K, bar, labelW, valueW)
+  assertEqual(bar.label.__w, labelW, "the label column")
+  assertEqual(bar.value.__w, valueW, "the value column")
+  assertEqual(F.xy(bar.track), labelW + K.TRACK_GAP, "the track starts a gap after the labels")
+  assertEqual(bar.track.__w, trackOf(K, labelW, valueW), "and ends a gap before the values")
+end
+
+-- red under: ChartsRender 3, whose columns were 108 and 92 whatever they held, so a value of one
+-- digit stood some 80 px from its bar.
+test("columns: a section's columns are as wide as its widest label and value, on every bar", function()
+  local ctx, _, C, header = bench()
+  local pool = ctx:Pool("bars")
+  ctx:renderBarSection(pool, header, { { label = "Ann", frac = 1, value = "7" },
+                                       { label = "Bertrand", frac = 1, value = "1,234" } }, 0, 500, 8)
+  for i = 1, 2 do assertColumns(C.K, pool.active[i], col(C.K, 8), col(C.K, 5)) end
+end)
+
+-- red under: ChartsRender 3 (fixed columns); a measure that skipped the sublabel would cut it.
+test("columns: a sublabel counts in the label column", function()
+  local ctx, _, C, header = bench()
+  local pool = ctx:Pool("bars")
+  ctx:renderBarSection(pool, header, { { label = "Ann", sublabel = "Stormwind", frac = 1, value = "7" },
+                                       { label = "Bo", frac = 1, value = "7" } }, 0, 500, 8)
+  for i = 1, 2 do assertColumns(C.K, pool.active[i], col(C.K, 9), col(C.K, 1)) end
+  assertEqual(pool.active[1].sub.__w, col(C.K, 9))
+end)
+
+-- red under: a column with no cap, which a wide face or a long value would push over the bar's room.
+test("columns: neither grows past its old fixed width", function()
+  local ctx, _, C, header = bench()
+  local pool = ctx:Pool("bars")
+  ctx:renderBarSection(pool, header, { { label = "A", frac = 1, value = LONG .. LONG } }, 0, 500, 8)
+  assertColumns(C.K, pool.active[1], col(C.K, 1), C.K.VALW)
+  local wide = bench({ text = function(parent)
+    local fs = parent:CreateFontString()
+    fs.__stringWidth = 300
+    return fs
+  end })
+  local widePool = wide:Pool("bars")
+  wide:renderBarSection(widePool, wide:sectionHeader(nil, "H"), { { label = "A", frac = 1, value = "1" } }, 0, 500, 8)
+  assertColumns(C.K, widePool.active[1], C.K.LABELW, C.K.VALW)
+end)
+
+-- A context whose strings all measure `answer`, through the getter called `getter`.
+local function measuring(getter, answer)
+  return bench({ text = function(parent)
+    local fs = parent:CreateFontString()
+    fs[getter] = function() return answer end
+    return fs
+  end })
+end
+
+-- red under: a measure trusted as given: 0 closed both columns and drew the bar over its label.
+test("columns: a string the client cannot measure takes the old fixed width", function()
+  for _, answer in ipairs({ 0, -1, math.huge, 0 / 0, "no", {} }) do
+    local ctx, _, C, header = measuring("GetStringWidth", answer)
+    local pool = ctx:Pool("bars")
+    ctx:renderBarSection(pool, header, { { label = "Ann", frac = 1, value = "7" } }, 0, 500, 8)
+    assertColumns(C.K, pool.active[1], C.K.LABELW, C.K.VALW)
+  end
+end)
+
+-- red under: a measure with no question asked: on Retail a string holding a secret has a secret width,
+-- and comparing one raises. `42` stands for it: marked secret, it must not size a column.
+test("columns: a secret text's width is never read, and takes the old fixed width", function()
+  local ctx, m, C, header = measuring("GetStringWidth", 42)
+  local secret = {}
+  m.issecretvalue = function(v) return v == 42 or rawequal(v, secret) end
+  local pool = ctx:Pool("bars")
+  ctx:renderBarSection(pool, header, { { label = "Ann", frac = 1, value = secret, tip = "Ann" } }, 0, 500, 8)
+  assertColumns(C.K, pool.active[1], C.K.LABELW, C.K.VALW)
+end)
+
+-- red under: GetStringWidth alone, which answers a bounded string's bound and not its text.
+test("columns: the unbounded width is read where the client answers one", function()
+  local ctx, _, C, header = measuring("GetUnboundedStringWidth", 40.2)
+  local pool = ctx:Pool("bars")
+  ctx:renderBarSection(pool, header, { { label = "Ann", frac = 1, value = "7" } }, 0, 500, 8)
+  assertColumns(C.K, pool.active[1], 41 + C.K.COLUMN_SLACK, 41 + C.K.COLUMN_SLACK)
+end)
+
+-- red under: a missing value read as unmeasurable, which kept the whole 92 px empty.
+test("columns: a section with no values keeps no room for them", function()
+  local ctx, _, C, header = bench()
+  local pool = ctx:Pool("bars")
+  ctx:renderBarSection(pool, header, { { label = "Ann", frac = 1 }, { label = "Bo", frac = 1, value = "" } }, 0, 500, 8)
+  assertColumns(C.K, pool.active[1], col(C.K, 3), 1)
+end)
+
+-- red under: columns measured on a reused row still bound to the last section's narrow ones, and a
+-- column kept from a wider section.
+test("columns: a reused row is measured afresh, wider and narrower", function()
+  -- A client with no unbounded getter: a bounded string answers its bound at most.
+  local ctx, _, C, header = bench({ text = function(parent)
+    local fs = parent:CreateFontString()
+    fs.GetStringWidth = function(self) return math.min(self.__w or math.huge, #tostring(self.__text or "") * 6) end
+    return fs
+  end })
+  local pool = ctx:Pool("bars")
+  for _, case in ipairs({ { "Bo", "7" }, { LONG, "123,456" }, { "Bo", "7" } }) do
+    ctx:ReleaseAll()
+    ctx:renderBarSection(pool, header, { { label = case[1], frac = 1, value = case[2] } }, 0, 500, 8)
+    assertColumns(C.K, pool.active[1], col(C.K, #case[1]), col(C.K, #case[2]))
+  end
+end)
+
+-- red under: ChartsRender 3 in the stacked and the range rows and the scale line.
+test("columns: stacked and range sections, and a range's scale line, follow their own text", function()
+  local ctx, _, C, header = bench()
+  local K = C.K
+  local stack, range, scale = ctx:Pool("stack"), ctx:Pool("range"), ctx:Pool("scale")
+  ctx:renderStackedBarSection(stack, header, { { label = "Ann", value = "12", segments = { { frac = 1, color = RED } } } },
+    0, 500, 8)
+  assertColumns(K, stack.active[1], col(K, 3), col(K, 2))
+  assertEqual(stack.active[1].segs[1].__w, stack.active[1].track.__w)
+  ctx:renderRangeSection(range, header, { { label = "Bertrand", lo = 1, hi = 2, value = "50%" } }, 0, 500, 8, scale, tostring)
+  assertColumns(K, range.active[1], col(K, 8), col(K, 3))
+  assertEqual(F.xy(scale.active[1]), 8 + col(K, 8) + K.TRACK_GAP, "the scale starts with the track")
+  assertEqual(scale.active[1].__w, range.active[1].track.__w, "and is as long")
+end)
+
+-- red under: ChartsRender 3's legend, 114 px in whatever the labels were; and, for the second half, a
+-- legend that kept the columns of a section it does not stand under.
+test("columns: a legend starts at the track of the section it follows, else at the old fixed column", function()
+  local ctx, _, C, header = bench()
+  local K = C.K
+  local bars, legend, strip = ctx:Pool("bars"), ctx:Pool("legend"), ctx:strip()
+  local rows, chips = { { label = "Ann", frac = 1, value = "7" } }, { { label = "A", color = RED } }
+  local function legendX()
+    ctx:renderLegend(legend, chips, 0, 500, 8)
+    return (F.xy(legend.active[#legend.active]))
+  end
+  local fixed, fitted = 8 + K.LABELW + K.TRACK_GAP, 8 + col(K, 3) + K.TRACK_GAP
+  local function section() ctx:renderBarSection(bars, header, rows, 0, 500, 8) end
+  assertEqual(legendX(), fixed, "under nothing")
+  ctx:renderBarSection(bars, header, rows, 0, 500, 8, legend)
+  assertEqual(F.xy(legend.active[#legend.active]), fitted, "the section's own legend")
+  assertEqual(legendX(), fitted, "a host's legend after it")
+  for name, other in pairs({
+    ["a strip"] = function() ctx:renderStrip(ctx:Pool("strip"), header, strip, { { count = 1 } }, 0, 400, 8) end,
+    ["an empty strip"] = function() ctx:renderStrip(ctx:Pool("strip"), header, strip, {}, 0, 400, 8) end,
+    ["an empty section"] = function() ctx:renderStackedBarSection(ctx:Pool("s"), header, {}, 0, 500, 8) end,
+    ["a list panel"] = function() ctx:renderListPanel(ctx:Pool("l"), ctx:listPanel(nil, "T"), {}, 0, 300, 8) end,
+    ["a new pass"] = function() ctx:ReleaseAll() end,
+  }) do
+    section()
+    other()
+    assertEqual(legendX(), fixed, "after " .. name)
+  end
 end)
 
 test("draw: a divider's rules flank its title", function()
