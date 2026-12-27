@@ -10,6 +10,20 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.147.0 — 2026-12-27
+
+Opened 2026-12-27 on `feat/2026-12-27-tooltip-gaps`: the owner's ruling, on Loot History's and Search Master's blocks in the game's tooltips: a small gap under the main header, the same as the one under a section heading, and a small gap over the key hint, both "standards upstream for all addons that modify the tooltip like this".
+
+Versions in this block: `LibKa0s-TooltipBlock-1.0` key **5.4** (TooltipBlockRoles minor 4); every file not named here at its v1.146.0 minor, and the test kit at its v1.146.0 revision (82).
+
+### One small gap, and a shared key hint, for every tooltip block
+
+- **TooltipBlockRoles minor 4** ([docs](docs/api/TooltipBlock/version-5.4-docs.md)): **`GAP`** (1 point) and **`block:Gap(tip)`**, the one small gap of a Ka0s block, a spacer line drawn at that size through `LineFont`.
+- **`block:Header`** writes the gap under its title; `opts.gap = false` leaves it out, for a title with nothing under it. Its two answers do not move.
+- **`block:Hint(tip, text, opts)`** closes a block with its key hint: the gap, then the line in the `hint-action` role's color and size.
+- Tests first: five new cases in `tests/test_tooltip_block_header.lua`, and the line counts of its Header cases; the minor pins in `tests/test_tooltip_block_roles.lua` and `tests/test_tooltip_block_show.lua` move to 4.
+- **What a consumer owes:** a block that calls `Header` gains one line, so its rows start two lines after the title; a host with a gap of its own right under the header drops it. A suite pinning `TooltipBlockRoles` 3 or the TooltipBlock `MODULES` set re-pins to 4, and a TooltipBlock stub answering `Kit.assertSurfaceParity` adds `GAP`. **To adopt:** Loot History, Search Master and Better Who close their blocks with `Hint`; the look takes a smoke row with a blank Result.
+
 ## v1.146.0 — 2026-12-27
 
 Opened 2026-12-27 on `feat/2026-12-27-tooltip-header`: the owner's ruling, on a drawing of the blocks Loot History, Search Master and Better Who add to the game's tooltips, that all three open like Loot History's Holdings block: "Make this a standard or reusable thing in LibKa0s". This block is written ahead of the release (`docs/releasing.md` step 4).

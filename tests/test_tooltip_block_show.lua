@@ -76,10 +76,10 @@ local function show(t)
   return t.__showCalls - before
 end
 
-test("TooltipBlock is at minor 5 and TooltipBlockRoles at 3, paired", function()
+test("TooltipBlock is at minor 5 and TooltipBlockRoles at 4, paired", function()
   assertEqual(TB.MINOR, 5)
   assertEqual(TB.MODULES.TooltipBlock, 5)
-  assertEqual(TB.MODULES.TooltipBlockRoles, 3)
+  assertEqual(TB.MODULES.TooltipBlockRoles, 4)
   assertEqual(TB.__rolesShellMinor, 5)
   assertEqual(type(TB.__showTip), "function")
 end)
