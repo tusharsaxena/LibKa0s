@@ -10,6 +10,20 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.146.0 — unreleased
+
+Opened 2026-12-27 on `feat/2026-12-27-tooltip-header`: the owner's ruling, on a drawing of the blocks Loot History, Search Master and Better Who add to the game's tooltips, that all three open like Loot History's Holdings block: "Make this a standard or reusable thing in LibKa0s". This block is written ahead of the release (`docs/releasing.md` step 4).
+
+Versions in this block: `LibKa0s-TooltipBlock-1.0` key **5.3** (TooltipBlockRoles minor 3); every file not named here at its v1.145.0 minor, and the test kit at its v1.145.0 revision (82).
+
+### One header for every tooltip block
+
+- **TooltipBlockRoles minor 3** ([docs](docs/api/TooltipBlock/version-5.3-docs.md)): **`block:Header(tip, title, right, opts)`** writes a spacer line with the block's separator on it, then the title in `gtip.title`, two points over the tooltip's own body size, with an optional right side at the line's own size. It answers the first line it took, as `AppendRows` does, and the title's line. `opts.rule` is a `Separator` opts table, or `false` for no line and no spacer; `opts.step` is another size step, 0 to 6 points; `opts.rt` the right side's token.
+- **`HEADER`**: its defaults (`token`, `step`, `stepMin`, `stepMax`, `font`), for a host's settings to read.
+- It draws through `Separator` and `LineFont`, so the clear, the sweep, the repaint, the show reassert and `ReleaseAll` hold for it, and a repeat hover allocates nothing. No existing member changes.
+- Tests first: `tests/test_tooltip_block_header.lua`, new, 17 cases, all red under minor 2; the minor pins in `tests/test_tooltip_block_roles.lua` and `tests/test_tooltip_block_show.lua` move to 3.
+- **What a consumer owes:** nothing in code at the re-vendor. A suite pinning `TooltipBlockRoles` 2 or the TooltipBlock `MODULES` set re-pins to 3, and a TooltipBlock stub answering `Kit.assertSurfaceParity` adds `HEADER`. **To adopt:** Loot History, Search Master and Better Who open their blocks with `Header` in place of their own spacer, name line, separator claim and title font; the look takes a smoke row with a blank Result.
+
 ## v1.145.0 — 2026-12-27
 
 Opened 2026-12-27 on `fix/2026-12-27-chart-columns`: the owner's complaint, on Ka0s Better Who's Insights tab, of far too much empty room between a chart's bars and their numbers. This block is written ahead of the release (`docs/releasing.md` step 4).
