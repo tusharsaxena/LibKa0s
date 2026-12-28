@@ -22,6 +22,7 @@ local buildMocks = dofile("tests/wow_mock.lua")
 local FOREVER_MAJORS = { "LibKa0s-ForeverDB-1.0", "LibKa0s-Recipes-1.0" }
 local FOREVER_FILES = {
   "ForeverDB.lua", "ForeverDBCreatures.lua", "ForeverDBLoad.lua", "ForeverDBSpots.lua", "ForeverDBStore.lua",
+  "ForeverDBSources.lua",
   "Recipes.lua", "RecipesForever.lua", "GatherNodes.lua",
 }
 

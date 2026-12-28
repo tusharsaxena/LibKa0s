@@ -82,7 +82,8 @@ end
 -- ForeverDBCreatures.lua's minor 3 (LibKa0s#156), in tests/test_foreverdb_creatures_step.lua.
 -- ItemSourceCounts is minor 10's (LibKa0s#157), in tests/test_foreverdb_lookups.lua. From minor 11
 -- WorldToMap and Spots are ForeverDBSpots.lua's, minor 1 (LK-TOY-1), moved unchanged, and the shell
--- adds IsToy (tests/test_foreverdb_toys.lua).
+-- adds IsToy (tests/test_foreverdb_toys.lua). ChanceText, DescribeSources, IsTestSource, MergeNamedObjects
+-- and Readable are ForeverDBSources.lua's, minor 1 (LK-144A), in tests/test_foreverdb_sources.lua.
 test("foreverdb: registers minor 12 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
   assertEqual(fdbLib.MINOR, 12)
@@ -90,16 +91,17 @@ test("foreverdb: registers minor 12 with exactly its public members", function()
   assertEqual(fdbLib.MODULES.ForeverDBCreatures, 5)
   assertEqual(fdbLib.MODULES.ForeverDBSpots, 1)
   assertEqual(fdbLib.MODULES.ForeverDBStore, 1)
+  assertEqual(fdbLib.MODULES.ForeverDBSources, 1)
   local names = {}
   for _, member in ipairs(T.publicMembers(fdbLib)) do
     names[#names + 1] = member.name .. ":" .. member.kind
   end
-  assertEqual(table.concat(names, ","), "Available:function,DropsOf:function,FullCost:function,"
-    .. "FullStatus:function,IndexReady:function,IndexStatus:function,IsLoaded:function,IsToy:function,Item:function,ItemPrice:function,"
+  assertEqual(table.concat(names, ","), "Available:function,ChanceText:function,DescribeSources:function,DropsOf:function,FullCost:function,"
+    .. "FullStatus:function,IndexReady:function,IndexStatus:function,IsLoaded:function,IsTestSource:function,IsToy:function,Item:function,ItemPrice:function,"
     .. "ItemSourceCounts:function,ItemSources:function,ItemVendors:function,LOAD_DELAY:number,LoadFull:function,LoadLine:function,"
-    .. "LoadMoment:function,LoadStats:function,Meta:function,Money:function,NPC:function,"
+    .. "LoadMoment:function,LoadStats:function,MergeNamedObjects:function,Meta:function,Money:function,NPC:function,"
     .. "Object:function,PrepareIndexes:function,PrepareIndexesStep:function,Quest:function,QuestInfo:function,QuestsForItem:function,"
-    .. "QuestsOf:function,QuestsSourcingItem:function,Rare:function,RequestLoad:function,RewardFrom:function,"
+    .. "QuestsOf:function,QuestsSourcingItem:function,Rare:function,Readable:function,RequestLoad:function,RewardFrom:function,"
     .. "ScheduleLoad:function,SearchItems:function,SearchNPCs:function,"
     .. "SearchQuests:function,Services:function,SkinnedFrom:function,SkinsInto:function,Spots:function,"
     .. "StartsQuest:function,Status:function,TrainerSpells:function,Trains:function,UseIndexStore:function,"

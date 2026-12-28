@@ -1064,6 +1064,23 @@ Total.
 - foreverdb store: an index that cannot be written exactly is not saved
 - foreverdb store: a part longer than a chunk is split and read back whole
 
+### test_foreverdb_sources.lua (14)
+
+- foreverdb sources: ChanceText writes one decimal from 1% and two below it
+- foreverdb sources: IsTestSource knows the whole word and the three marks
+- foreverdb sources: rows come most likely first, unknown last, then creature, object, container, then id
+- foreverdb sources: a creature carries level and rank; an unnamed one stays with named false and no name
+- foreverdb sources: a nameless object is dropped and counted
+- foreverdb sources: dropTest leaves out test creatures and objects, never a container
+- foreverdb sources: a canned reader is asked and the library is not
+- foreverdb sources: nil, a bad id and an unreadable ForeverDB answer {}, { unnamed = 0, test = 0 }
+- foreverdb sources: every row is new, never ItemSources' own
+- foreverdb sources: same-named objects become one row
+- foreverdb sources: a merged row keeps the sample of the part whose chance won
+- foreverdb sources: MergeNamedObjects merges objects alone, joins ids and sorts again
+- foreverdb sources: MergeNamedObjects changes none of its input
+- foreverdb sources: Readable says whether ForeverDB is loaded and readable, and never loads it
+
 ### test_foreverdb_search_topk.lua (6)
 
 - foreverdb search: SearchItems answers the reference's top rows at every limit, typing on and back
@@ -8543,6 +8560,7 @@ Total.
 | test_foreverdb_creatures.lua | 29 |
 | test_foreverdb_creatures_step.lua | 26 |
 | test_foreverdb_store.lua | 17 |
+| test_foreverdb_sources.lua | 14 |
 | test_foreverdb_search_topk.lua | 6 |
 | test_foreverdb_npc_rows.lua | 18 |
 | test_foreverdb_load.lua | 34 |
@@ -8870,4 +8888,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7384** |
+| **Total** | **7398** |

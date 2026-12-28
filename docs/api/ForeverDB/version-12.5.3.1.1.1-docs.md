@@ -1,4 +1,4 @@
-# `LibKa0s-ForeverDB-1.0` — version 12.5.3.1.1
+# `LibKa0s-ForeverDB-1.0` — version 12.5.3.1.1.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the ForeverDB surface points here rather than restating it. It describes the
@@ -8,28 +8,31 @@
 | | |
 |---|---|
 | Major | `LibKa0s-ForeverDB-1.0` |
-| Files and minors | `ForeverDB.lua` minor **12**, `ForeverDBCreatures.lua` minor **5**, `ForeverDBLoad.lua` minor **3**, `ForeverDBSpots.lua` minor **1**, `ForeverDBStore.lua` minor **1** |
+| Files and minors | `ForeverDB.lua` minor **12**, `ForeverDBCreatures.lua` minor **5**, `ForeverDBLoad.lua` minor **3**, `ForeverDBSpots.lua` minor **1**, `ForeverDBStore.lua` minor **1**, `ForeverDBSources.lua` minor **1** |
 | Shipped in | v1.148.0 |
 | Status | **Current** |
-| Supersedes | [version 11.4.3.1](./version-11.4.3.1-docs.md) (v1.141.0 to v1.147.0) — the same surface without `UseIndexStore`, over index builds of the creature file's own |
+| Supersedes | [version 11.4.3.1](./version-11.4.3.1-docs.md) (v1.141.0 to v1.147.0) — the same surface without `UseIndexStore` and `ForeverDBSources.lua`'s five members, over index builds of the creature file's own |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor, for the load scheduler and the notices (absent, nothing is held or skipped), and with `Index` (`StepperIndex.lua` 1) at load for the creature lookups |
-| Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>.<ForeverDBSpots>.<ForeverDBStore>` = `12.5.3.1.1` |
-| Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 12, ForeverDBCreatures = 5, ForeverDBLoad = 3, ForeverDBSpots = 1, ForeverDBStore = 1 }` |
+| Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>.<ForeverDBSpots>.<ForeverDBStore>.<ForeverDBSources>` = `12.5.3.1.1.1` |
+| Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 12, ForeverDBCreatures = 5, ForeverDBLoad = 3, ForeverDBSpots = 1, ForeverDBStore = 1, ForeverDBSources = 1 }` |
 
-## What changed at this version: indexes kept, not rebuilt, and samples (`LK-19C`, `LK-19D`, `LK-21`)
+## What changed at this version: indexes kept, not rebuilt, samples, and the source rules (`LK-19C`, `LK-19D`, `LK-21`, `LK-144A`)
 
-`ForeverDBCreatures.lua` moves 4 -> **5**, `ForeverDB.lua` 11 -> **12** (a private hook) and a fifth file,
-`ForeverDBStore.lua`, arrives at **1**, loaded by `LibKa0sForever.xml` after `ForeverDBSpots.lua` and paired on
-the shell's minor. **One member is added, none is removed, and every lookup answers as it did**, but for
-two new optional fields on drop rows. Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, items `LK-19C`
+`ForeverDBCreatures.lua` moves 4 -> **5**, `ForeverDB.lua` 11 -> **12** (a private hook), and a fifth and a
+sixth file, `ForeverDBStore.lua` and `ForeverDBSources.lua`, arrive at **1**, loaded by `LibKa0sForever.xml` in
+that order after `ForeverDBSpots.lua` and paired on the shell's minor. **Six members are added, none is
+removed, and every lookup answers as it did**, but for two new optional fields on drop rows. Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, items `LK-19C`
 and `LK-19D`, for SearchMaster#19: an index that rebuilds only when its data changed, and is not built
-again next session; and `LK-21`, for SearchMaster#21.
+again next session; `LK-21`, for SearchMaster#21; and `LK-144A`, for LibKa0s#144.
 
 - **`UseIndexStore(store)`**, new: the host hands over a table of its SavedVariables and the base's
   indexes are kept in it, read back by a session that starts with the same ForeverDB, and thrown away
   when it is another (*Saved indexes*). A host that never calls it has what it had.
 
+- **`DescribeSources`, `MergeNamedObjects`, `IsTestSource`, `ChanceText` and `Readable`**, new, in
+  `ForeverDBSources.lua`: an item's sources named, ordered, merged and filtered, and the text of a chance,
+  so two addons give one answer (*Source rows*). The rules are Search Master's, moved.
 - **`seen` and `looted`** on `DropsOf`'s rows and on `ItemSources`' `creatures`, `objects` and `items`
   rows: how many times the item dropped, over how many corpses or opens (*How well a chance is known*).
 - **The builds run on [`Stepper.Index`](../Stepper/version-3.1-docs.md)**, one object an index, and the
@@ -46,9 +49,9 @@ again next session; and `LK-21`, for SearchMaster#21.
 - **The load-time notice begins when a builder runs**, so a session that only reads its saved copy prints
   no `creatures` line (*The load-time notice*).
 - **What a host owes.** Nothing in its code. A harness that loads library files by name loads
-  `StepperIndex.lua` before `ForeverDBCreatures.lua` and `ForeverDBStore.lua` after `ForeverDBSpots.lua`; a suite
+  `StepperIndex.lua` before `ForeverDBCreatures.lua` and `ForeverDBStore.lua` and `ForeverDBSources.lua` after `ForeverDBSpots.lua`; a suite
   pinning `ForeverDB` 11, `ForeverDBCreatures` 4 or the `MODULES` set re-pins; a stub of the surface adds
-  `UseIndexStore`.
+  the six members (*Degradation*).
 - **`drops` builds faster.** Its loop packs the common pair (a whole id, a whole rate) in place: over the
   185,000 invented pairs of `tests/perf.lua`, 83.5 ms against 94.1 at minor 4 (medians of eleven
   alternating runs), and 7,639,512 bytes against 7,638,824.
@@ -297,7 +300,7 @@ numbers below are counts and percentages only, never a row.
 | `RewardFrom(itemID)` | function | 2 | A new array of new `{ id, title, level }`: the quests that reward the item, in `rew`'s order, once each. `{}` when none. |
 | `StartsQuest(itemID)` | function | 2 | A new `{ id, title, level }`: the quest the item starts, or nil. |
 | `SkinnedFrom(itemID)` | function | 2 | A new array of new `{ id, name, chance }`: the creatures the item is skinned from, most likely first as `ItemSources` sorts. `{}` when none. |
-| `DropsOf(npcID)` | function | 7.1 | `rows, origin`: a new array of new `{ id, chance, name, quality }` (and `seen`, `looted` where known, from 12.5.3.1.1), what the creature drops, most likely first, and `"full"` or `"base"`; `{}, nil` when no answer can be given. See *The creature indexes* and *Drops, skins and stock*. |
+| `DropsOf(npcID)` | function | 7.1 | `rows, origin`: a new array of new `{ id, chance, name, quality }` (and `seen`, `looted` where known, from 12.5.3.1.1.1), what the creature drops, most likely first, and `"full"` or `"base"`; `{}, nil` when no answer can be given. See *The creature indexes* and *Drops, skins and stock*. |
 | `SkinsInto(npcID)` | function | 7.1 | `rows, origin`, as `DropsOf` without `seen` and `looted`, from the reversed `skin` table. |
 | `VendorItems(npcID)` | function | 7.1 | `rows, origin`: a new array, by item id, of new `{ id, name, quality, price, priceOrigin, stack, limited, stock, restock }`. See *Drops, skins and stock*. |
 | `QuestsOf(npcID)` | function | 7.1 | A new array of new `{ id, title, level, minLevel, races, classes, preQuests, flags, relation, items }`, one per quest and relation (`"gives"`, `"ends"`, `"kill"`, `"drop"`). `{}` when none. See *Quests of a creature*. |
@@ -311,8 +314,13 @@ numbers below are counts and percentages only, never a row.
 | `QuestInfo(questID)` | function | 7.1 | `Quest(id)`'s answer with `races`, `classes`, `preQuests`, `flags`, `objectives` and `rewards`; nil when `Quest` answers nil. See *One quest in full*. |
 | `PrepareIndexes()` | function | 7.1 | `ok, reason` (exactly two values): builds every creature index now; `false, "combat"` in a combat lockdown, `false, <Available()'s reason>` when ForeverDB cannot be read. |
 | `PrepareIndexesStep(budgetMs)` | function | 7.1 | `done, reason` (exactly two values): advances the index builds by about `budgetMs` (default 4) of work; `true, nil` once all are built for the tables read now, else `false, "pending"`, `"combat"`, `"unloaded"` or `<Available()'s reason>`. Never loads ForeverDB. The first call opts the host in: no lookup builds from then on. See *The stepped build*. |
-| `IndexStatus()` | function | 7.1 | `indexes, overall`: a new `{ [name] = { built, current, pending, ms, kb, rows, origin, steps, how } }` (`how` from 12.5.3.1.1) for the six indexes (seven from 9.3.2, `itemNames` added), and a new `{ pending, stepping }`. Never loads or builds. |
-| `UseIndexStore(store)` | function | 12.5.3.1.1 | Keeps the base's indexes in `store`, a table of the host's SavedVariables; nil, or anything that is not a table, for none. Answers nothing, loads nothing. The last call wins. Defined in `ForeverDBStore.lua`. See *Saved indexes*. |
+| `IndexStatus()` | function | 7.1 | `indexes, overall`: a new `{ [name] = { built, current, pending, ms, kb, rows, origin, steps, how } }` (`how` from 12.5.3.1.1.1) for the six indexes (seven from 9.3.2, `itemNames` added), and a new `{ pending, stepping }`. Never loads or builds. |
+| `UseIndexStore(store)` | function | 12.5.3.1.1.1 | Keeps the base's indexes in `store`, a table of the host's SavedVariables; nil, or anything that is not a table, for none. Answers nothing, loads nothing. The last call wins. Defined in `ForeverDBStore.lua`. See *Saved indexes*. |
+| `Readable()` | function | 12.5.3.1.1.1 | `true` when ForeverDB is loaded and readable now, else `false`. Never loads it. This member and the four below are defined in `ForeverDBSources.lua`. See *Source rows*. |
+| `DescribeSources(itemOrSources[, opts])` | function | 12.5.3.1.1.1 | `rows, dropped` (exactly two values): an item's drop sources as new `{ kind, id, ids, name, named, chance, minLevel, maxLevel, rank, seen, looted }`, most likely first, and a new `{ unnamed = n, test = n }`. |
+| `MergeNamedObjects(rows)` | function | 12.5.3.1.1.1 | A new list of new rows, the object rows that share a name as one with `ids`. |
+| `IsTestSource(name)` | function | 12.5.3.1.1.1 | Whether a source's name is test or dev data: `true` or `false`. |
+| `ChanceText(chance)` | function | 12.5.3.1.1.1 | A chance as text (`12.6%`, `0.02%`, `<0.01%`), or nil for an unknown rate. |
 | `IndexReady(name)` | function | 9.3.2 | `ready, reason` (exactly two values): `true, nil` when a lookup over index `name` answers from a whole index now (or none of its tables is there); `false, "pending"` once a host steps and before the steps built it; `false, "unbuilt"` before a host steps and before a build; `false, "unknown"` for a name `IndexStatus()` does not list; `false, <reason>` when ForeverDB cannot be read without a load. Never loads or builds. See *The stepped build*. |
 
 `MAJOR`, `MINOR` and `MODULES` are the usual bookkeeping and are not listed in the member manifest.
@@ -325,8 +333,9 @@ From version 8.2.1 so are `__loadMinor`, `__loadShellMinor`, `__loadState`, `__l
 reset, which `__reset()` calls).
 From version 11.4.3.1 so are `__spotsMinor`, `__spotsShellMinor` and `__resetSpots` (the parsed map
 geometry and the `spw` memo, now `ForeverDBSpots.lua`'s, which `__reset()` forgets through it).
-From version 12.5.3.1.1 so are `__storeMinor`, `__storeShellMinor`, `__indexStore` (what the creature lookups
-call to read and write a part) and `__resetStore`, which forgets the store without emptying it.
+From version 12.5.3.1.1.1 so are `__storeMinor`, `__storeShellMinor`, `__indexStore` (what the creature lookups
+call to read and write a part) and `__resetStore`, which forgets the store without emptying it, and
+`__sourcesMinor` and `__sourcesShellMinor`.
 `__reset()` forgets the cached `Available()` answer and, from version 2, the two session indexes, and
 from version 4 the kept `LoadFull()` answer, its cost, the parsed map geometry and the `spw` memo; it
 is private, for tests, and a host never calls it.
@@ -456,7 +465,7 @@ to attribute the creature job to, the cycle is not retried until it is done.
 | `Item` | `item[id] = { name, quality, reqLevel, itemLevel, class, subclass, inventoryType, icon, ... }` → `name`, `quality`, `requiredLevel`, `itemLevel`, `classID`, `subclassID`, `inventoryType`, `icon`. The positions past the icon (allowable classes, required skill and rank, allowable races, faction and reputation) are not read in this version. |
 | `Object` | `obj[id] = { name, ... }` → `name`; the positions past the name are not read in this version |
 | `Quest` | `quest[id] = { title, level, minLevel }`; `qg[id]` and `qe[id] = { "c<id>", "o<id>", ... }` → `givers`, `enders` (`c` a creature, `kind = "npc"`; `o` an object, `kind = "object"`; any other entry skipped) |
-| `ItemSources` | `drop[id]`, `odrop[id]`, `idrop[id] = { sourceId, chancePer10000, ... }`; `vend[id] = { npcId, ... }`; `world[id]`. `chance` is the per-10000 figure over 10000, and nil (the rate unknown) unless it is above 0 and at most 10000. From version 5 the four source rows are ForeverDB_Full's where Full is loaded and has one (`world` is the base's); `vendorInfo`'s `price` is `VendorPriceAt`'s; from version 8 its `stock` and `restock` are `vlim[npc][item] = { count, restockSeconds }` and its `stack` is `vendx[npc][item].s`, else `vp[npc][item][2]` (versions 5 to 7.1 took `vendx`'s `s` for `stock`); from 12.5.3.1.1 `seen` and `looted` are the base's `seenq["c<id>" \| "o<id>" \| "i<id>"][item] = { seen, looted }`, else `seen`'s |
+| `ItemSources` | `drop[id]`, `odrop[id]`, `idrop[id] = { sourceId, chancePer10000, ... }`; `vend[id] = { npcId, ... }`; `world[id]`. `chance` is the per-10000 figure over 10000, and nil (the rate unknown) unless it is above 0 and at most 10000. From version 5 the four source rows are ForeverDB_Full's where Full is loaded and has one (`world` is the base's); `vendorInfo`'s `price` is `VendorPriceAt`'s; from version 8 its `stock` and `restock` are `vlim[npc][item] = { count, restockSeconds }` and its `stack` is `vendx[npc][item].s`, else `vp[npc][item][2]` (versions 5 to 7.1 took `vendx`'s `s` for `stock`); from 12.5.3.1.1.1 `seen` and `looted` are the base's `seenq["c<id>" \| "o<id>" \| "i<id>"][item] = { seen, looted }`, else `seen`'s |
 | `ItemSourceCounts` | `drop[id]`, `odrop[id]`, `idrop[id]` (the pairs whose source is an id, counted), `vend[id]` (the entries that are ids, counted) and `world[id]`, each source row Full's where Full is loaded and has one, as `ItemSources`' are; no `vendx`, `vp` or `vlim` entry |
 | `ItemVendors` | `vend[id]`, then `vendx`, `vp` and (from version 8) `vlim` for each vendor, exactly as `ItemSources`' `vendors` and `vendorInfo` (the same reader); Full's `vend` row where Full is loaded and has one |
 | `VendorPrice` | `vend[item]` × `VendorPriceAt(npc, item)` for each vendor |
@@ -612,7 +621,7 @@ this library made (a reshaped one included), and nil before one or when another 
 
 - `creatures` (from `drop`), `objects` (`odrop`) and `items` (`idrop`, the containers the item comes
   out of): arrays of `{ id = sourceID, chance = 0..1, seen = n | nil, looted = n | nil }` (the last two
-  from 12.5.3.1.1, *How well a chance is known*). `chance` is the database's per-10000 figure
+  from 12.5.3.1.1.1, *How well a chance is known*). `chance` is the database's per-10000 figure
   over 10000, and **nil where the database says 0**, its "rate unknown". Each array is sorted **most
   likely first**, an unknown rate last, ties by id, so a host that shows the top three takes the first
   three.
@@ -660,7 +669,7 @@ builds only the kinds named, for a host that shows one tab of an item at a time:
 
 ### How well a chance is known
 
-From version 12.5.3.1.1 (`LK-21`) a row of `creatures`, `objects` or `items`, and a row of `DropsOf`, also
+From version 12.5.3.1.1.1 (`LK-21`) a row of `creatures`, `objects` or `items`, and a row of `DropsOf`, also
 has `seen`, how many times the item dropped, and `looted`, over how many corpses or opens. A 100% that
 rests on one corpse can then be told from one that rests on two hundred.
 
@@ -671,6 +680,49 @@ rests on one corpse can then be told from one that rests on two hundred.
   taken the rate from another source than the sample. Compare the two before correcting one by the other.
 - ForeverDB_Full has no such table: a row read from Full has the base's sample when the base has one.
 - `SkinsInto`, `SkinnedFrom`, `VendorItems`, `vendorInfo` and the `items` of a `QuestsOf` row never have them.
+
+### Source rows
+
+From version 12.5.3.1.1.1 (`LK-144A`, LibKa0s#144) `ForeverDBSources.lua` turns `ItemSources`' ids and
+chances into rows a host can draw. It was Ka0s Search Master's code; Ka0s TradeCraft had a thinner copy.
+
+**`DescribeSources(itemOrSources, opts)`** answers `rows, dropped`. A number asks `reader.ItemSources` for the
+three drop kinds; a table is taken as an `ItemSources` answer. Each row is new:
+
+| Field | Meaning |
+|---|---|
+| `kind`, `id` | `"npc"`, `"object"` or `"item"` (a container), and its id |
+| `name`, `named` | the database's name and `true`; with no name, `named` is `false` and there is no `name`, so the host writes its own words |
+| `chance`, `seen`, `looted` | `ItemSources`' (*How well a chance is known*) |
+| `minLevel`, `maxLevel`, `rank` | a named creature's |
+| `ids` | on a merged object row alone: every object id, most likely first |
+
+- **Order:** the most likely first, an unknown rate last; then creatures, objects, containers; then the id.
+- **An object with no name is left out** and counted in `dropped.unnamed`: it has nothing to show. A
+  creature or a container with none stays.
+- `opts.mergeObjects` gives the answer through `MergeNamedObjects`.
+- `opts.dropTest` leaves out a creature or an object whose name is test data and counts it in
+  `dropped.test`. A container stays whatever it is called: it is an item, and items are not judged here.
+- `opts.reader` is a table with `NPC`, `Item`, `Object` and, for a number, `ItemSources`, each called with a
+  dot. It defaults to the library. A host's test mode passes its canned one, and then nothing of the
+  library's is asked. A member it lacks answers nothing.
+- `{}, { unnamed = 0, test = 0 }` for nil, a bad id, an item with no source and an unreadable ForeverDB. An
+  item id asks a lookup, and the first lookup loads ForeverDB: ask `Readable()` first where a load is not wanted.
+
+**`MergeNamedObjects(rows)`** makes the object rows that share a name one row, and changes nothing it is given.
+The first in the list's order stands for them, with `ids`, the highest chance of the parts, and that part's
+`seen` and `looted` (none when it had none). An object no other shares a name with has no `ids`. A host that
+draws a waypoint for a merged row searches every one of its `ids`.
+
+**`IsTestSource(name)`** is true for the whole word "test" in any case ("Contest" and "Testament" are not),
+`(DND)`, `UNUSED` in capitals and `[PH]`.
+
+**`ChanceText(chance)`** writes at most one decimal from 1% up and at most two below it, with no trailing
+zeros: 1 is `100%`, 0.126 `12.6%`, 0.01 `1%`, 0.005 `0.5%`, 0.0002 `0.02%`, and anything under 0.005% is
+`<0.01%`. Nil for nil, 0, a negative figure or no number.
+
+**`Readable()`** is `true` when ForeverDB is loaded and answers now, whoever loaded it. `Available()` is the
+question that loads.
 
 ## Counting an item's sources
 
@@ -689,7 +741,7 @@ rests on one corpse can then be told from one that rests on two hundred.
 It builds no row, sorts nothing and reads `drop`, `odrop`, `idrop`, `vend` and `world` only, never a
 `vendx`, `vp` or `vlim` entry. Offline over an invented item with 300 sources it is 384 bytes and
 some 0.07 ms a call, against 64,360 bytes and some 1 ms for the whole `ItemSources` (93,920 bytes from
-12.5.3.1.1, with a sample on every row).
+12.5.3.1.1.1, with a sample on every row).
 
 ## An item's vendors alone
 
@@ -857,7 +909,7 @@ a seventh, `itemNames` (its own rules are under *Searching by name*):
   it is in progress (`pending`), and of its last build the time (`debugprofilestop`, nil without
   it; for a stepped build the sum of its steps), the Lua heap it added (`collectgarbage`, KB, never
   below 0), the entries it holds, `"full"` when it read a Full table (the three source indexes),
-  else `"base"`, the steps it took (1 for a build in one go), and from 12.5.3.1.1 `how`, `"built"`,
+  else `"base"`, the steps it took (1 for a build in one go), and from 12.5.3.1.1.1 `how`, `"built"`,
   `"kept"` (*The stepped build*) or `"saved"` (*Saved indexes*). All nil before a build. A second
   value, a new `{ pending, stepping }`, says whether any index (or the shell's item -> quests index)
   is not yet built for the tables read now, and whether a host has opted in to stepping; a host
@@ -915,7 +967,7 @@ can be spread across frames:
 - **The tables move under it.** A build whose tables change before it finishes (ForeverDB_Full
   loaded mid-build, a database swapped in) is dropped and starts again on the new tables. A built
   index is replaced only when its rebuild finishes.
-- **Kept when nothing changed** (12.5.3.1.1). When ForeverDB_Full arrives over a base `skins` or `vendors`
+- **Kept when nothing changed** (12.5.3.1.1.1). When ForeverDB_Full arrives over a base `skins` or `vendors`
   index, the step compares Full's table with the base's, every row and every cell, both ways, and keeps
   the index when they are equal. It yields as a build does, and the old index answers (`"base"`) until it
   ends. Any other change of tables, and any difference at all, rebuilds. `PrepareIndexes()` and a
@@ -950,7 +1002,7 @@ is under 300,000 and every rate it carries is a whole number from 0 to 10,000. A
 fractional id or rate) is kept as a small table, so every answer is exactly the flat triples'
 (order, a nil chance for unknown, origin).
 
-**Full arriving over kept indexes** (12.5.3.1.1, `tests/perf_foreverdb_full.lua`: the 185,000-pair invented
+**Full arriving over kept indexes** (12.5.3.1.1.1, `tests/perf_foreverdb_full.lua`: the 185,000-pair invented
 database and an invented Full with twice the drop pairs and the same skins and vendors): 36 to 54 calls
 at 5 ms, the largest 5.0 to 9.2 ms on a busy machine, some 12.8 MB in all, of which the two comparisons
 allocated 1,672 bytes.
@@ -982,7 +1034,7 @@ item -> quests index (some 3 ms, one sort-bound build) in the step of its own it
 98 MB to 33 MB. The answers of fourteen creatures, base and Full, were identical byte for byte
 before and after, in one go and stepped.
 
-From 12.5.3.1.1 a cycle that reads every index from the host's store announces nothing: the notice begins
+From 12.5.3.1.1.1 a cycle that reads every index from the host's store announces nothing: the notice begins
 when the first builder runs, and ends with the last build, before the copy is written.
 
 From 10.4.3 the stepped build announces itself through LibKa0s-Stepper-1.0's load-time announcer
@@ -991,7 +1043,7 @@ the step that answers done; *The load-time notice* above.
 
 ## Saved indexes
 
-`UseIndexStore(store)` (12.5.3.1.1) keeps the indexes between sessions. The host makes an empty table in its
+`UseIndexStore(store)` (12.5.3.1.1.1) keeps the indexes between sessions. The host makes an empty table in its
 SavedVariables, account-wide, and hands it over once, before its first `PrepareIndexesStep`:
 
 ```lua
@@ -1218,7 +1270,7 @@ positions 8 and 9, and `nsvc`, `gold`, `iprice`, `rarenpc`, `trainer`, `recipe`,
 degraded answer, bad ids, fresh tables, the index kept with its table and rebuilt when it is swapped,
 the combat refusal and an index built before combat answering in it, the digit search in combat,
 `PrepareIndexes`, `IndexStatus` with and without `debugprofilestop`, and the Full swap.
-From 12.5.3.1.1 `tests/test_foreverdb_creatures_step.lua` covers Full over the same skins and vendors: both
+From 12.5.3.1.1.1 `tests/test_foreverdb_creatures_step.lua` covers Full over the same skins and vendors: both
 kept with `how`, their origins before, during and after the comparison, every answer equal to a fresh
 build's, one changed cell of four kinds rebuilding, and the comparison stepped.
 `tests/test_foreverdb_store.lua` covers `UseIndexStore`: a second session answering from the copy with no
@@ -1246,9 +1298,12 @@ by `ItemSourceCounts`.
 From 11.4.3.1 `tests/test_foreverdb_toys.lua` covers `IsToy`: the base's table, an entry's value, bad
 ids, every unavailable answer and ForeverDB_Full's table when the base has none, over the kit's fake
 with a `toy` table of invented ids added per case (the kit's fixture carries none).
-From 12.5.3.1.1 the kit's fixture has invented `seen` and `seenq` rows, and the `foreverdb seen:` cases in
+From 12.5.3.1.1.1 the kit's fixture has invented `seen` and `seenq` rows, and the `foreverdb seen:` cases in
 `tests/test_foreverdb_npc_rows.lua` and `tests/test_foreverdb_lookups.lua` cover the two fields: which
 table wins, ten bad entries, Full's rows, the lookups that never have them, and neither table there.
+`tests/test_foreverdb_sources.lua` covers `ForeverDBSources.lua`: the chance text case by case, the test
+names, the order, every field, what is left out and counted, a canned reader in a library that raises, the
+merge and its samples, unchanged input, and `Readable` never loading.
 `ItemVendors`' cases are in `tests/test_foreverdb_lookups.lua` too: the same `vendors` and
 `vendorInfo` as `ItemSources` with Full loaded and not, `origin` both ways, nil for an item that drops
 but has no vendor, a bad id and every unavailable preset, a fresh table each call, and a fixture
@@ -1269,7 +1324,7 @@ and `SkinnedFrom()` → `{}`, and from 7 `QuestsSourcingItem()` → `{}`; `FullS
 `DropsOf()`, `SkinsInto()` and `VendorItems()` → `{}, nil`, `QuestsOf()`, `SearchNPCs()` and
 `SearchQuests()` → `{}`, `PrepareIndexes()` and `PrepareIndexesStep()` → `false, "missing"` and `IndexStatus()` → `{}`, and from 9.3.2 `IndexReady()` → `false, "missing"`; every
 other member (`StartsQuest`, `ItemVendors`, `ItemSourceCounts`, `Object`, `Spots`, `WorldToMap`, `FullCost`, `Services`, `Rare`, `Money`,
-`ItemPrice`, `Trains` and `QuestInfo` among them) → nil, from 11.4.3.1 `IsToy()` → `false`, and from 12.5.3.1.1 `UseIndexStore()` answers nothing. A payload whose shell is 7 or later but which
+`ItemPrice`, `Trains` and `QuestInfo` among them) → nil, from 11.4.3.1 `IsToy()` → `false`, and from 12.5.3.1.1.1 `UseIndexStore()` answers nothing. A payload whose shell is 7 or later but which
 lacks `ForeverDBCreatures.lua` has none of the 7.1 members: resolve each with a type check. Likewise a
 payload whose shell is 11 or later but which lacks `ForeverDBSpots.lua` has neither `Spots` nor
 `WorldToMap`.
@@ -1309,7 +1364,7 @@ a table:
    or later for version 9.2.2's `WithdrawLoad` and `FullStatus()`'s `"failed"`, and for version
    9.3.2's stepped item-name index and `IndexReady`, and version 10.3.2's `ItemSources` kinds and
    `ItemSourceCounts`, v1.141.0 or later for version 11.4.3.1's `IsToy`, v1.148.0 or later for
-   version 12.5.3.1.1's `UseIndexStore` and the drop rows' `seen` and `looted`).
+   version 12.5.3.1.1.1's `UseIndexStore`, `DescribeSources` and its four neighbors, and the drop rows' `seen` and `looted`).
 2. Add `ForeverDB` to the TOC's `## OptionalDeps` (and, if wanted, `forever-db` to `.pkgmeta`'s
    `optional-dependencies`). Never to `## Dependencies`.
 3. Gate the feature on Forever (clients-§4), and make its first lookup where the player asked for it.
