@@ -40,6 +40,10 @@ lib.MODULES.WidgetsToolScale = TOOL_SCALE_MINOR
 --- The row's range, step and default. Read-only: a host's own row reads them rather than copying.
 lib.TOOL_SCALE = { MIN = 0.5, MAX = 2, STEP = 0.05, DEFAULT = 1 }
 
+-- GetScale answers a 32-bit float, so SetScale(1.2) reads back as 1.2000000477. Two scales this close
+-- are the same one; the smallest step a player can take is 500 times it.
+local SAME_SCALE = 1e-4
+
 -- frame -> { owner, factor }: every window the scale was applied to, shared by every copy of this
 -- file in the client, so an upgrade keeps them.
 lib.__toolWindows = lib.__toolWindows or setmetatable({}, { __mode = "k" })
@@ -82,7 +86,7 @@ local function rescale(frame, want, factor)
   if want == 1 and factor == nil and rawget(frame, "__toolScale") == nil then return false end
   local was = type(frame.GetScale) == "function" and number(frame:GetScale()) or nil
   was = was or rawget(frame, "__toolScale") or 1
-  if was == want or type(frame.SetScale) ~= "function" then return false end
+  if math.abs(was - want) < SAME_SCALE or type(frame.SetScale) ~= "function" then return false end
   local cx, cy
   if type(frame.GetCenter) == "function" then cx, cy = frame:GetCenter() end
   cx, cy = number(cx), number(cy)

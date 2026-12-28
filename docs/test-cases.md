@@ -3914,7 +3914,7 @@ Total.
 - widgets marker: a copy window shown again with none hides the strip and moves back
 - widgets marker: a copy window under a payload with no TitleMarker shows its text alone
 
-### test_widgets_tool_scale.lua (14)
+### test_widgets_tool_scale.lua (15)
 
 - tool scale: the published range, and the file's minor
 - tool scale: no source, a nil key and an unusable value all read 1
@@ -3925,6 +3925,7 @@ Total.
 - tool scale: a refreshed window keeps its center, anchored to UIParent's BOTTOMLEFT
 - tool scale: the center holds under a UI scale that is not 1
 - tool scale: a window that cannot say where it is changes scale and keeps its points
+- tool scale: a second apply at the same scale moves nothing, at every step
 - tool scale: a refresh of one addon leaves another's windows alone
 - tool scale: a factor multiplies, is read again on a refresh, and is ignored when unusable
 - tool scale: going back to 1 is applied to a window that was scaled
@@ -4786,7 +4787,7 @@ Total.
 - tool windows scope: every library window passes its owner to its grip
 - tool windows scope: icon.grip is the client's art in Ka0s Default and WoW Default, icon.tint elsewhere
 
-### test_tool_scale_windows.lua (16)
+### test_tool_scale_windows.lua (18)
 
 - tool windows scale: the console opens where it did, at 1, 2 and 0.5
 - tool windows scale: a console shown again takes a scale changed with no refresh
@@ -4794,9 +4795,11 @@ Total.
 - tool windows scale: the copy window is scaled and stays centered on its opener
 - tool windows scale: the export dialog multiplies the host's scale by the tool scale
 - tool windows scale: the export dialog with no host scale leaves onShow the last word
+- tool windows scale: the export dialog stays anchored to its opener
 - tool windows scale: the performance panel opens where it did
 - tool windows scale: the step panel's first build and its float are the same place
 - tool windows scale: a docked step panel keeps the 8 px gap
+- tool windows scale: a docked step panel stays on its anchor at a scale no float holds
 - tool windows scale: the dock side is worked out in UIParent units
 - tool windows scale: a step panel dragged at 1 and shown at 2 is where it was dropped
 - tool windows scale: a dragged step panel remembers where a live change left it
@@ -8698,7 +8701,7 @@ Total.
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_marker.lua | 13 |
-| test_widgets_tool_scale.lua | 14 |
+| test_widgets_tool_scale.lua | 15 |
 | test_widgets_footer.lua | 32 |
 | test_widgets_bar.lua | 24 |
 | test_skin_follow_bars.lua | 15 |
@@ -8740,7 +8743,7 @@ Total.
 | test_tool_windows_layering.lua | 8 |
 | test_tool_windows_skin.lua | 20 |
 | test_tool_windows_scope.lua | 10 |
-| test_tool_scale_windows.lua | 16 |
+| test_tool_scale_windows.lua | 18 |
 | test_slash.lua | 77 |
 | test_slash_parse.lua | 33 |
 | test_slash_disabled.lua | 16 |
@@ -8908,4 +8911,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7414** |
+| **Total** | **7417** |

@@ -25,13 +25,19 @@ local function onScreen(fn, opts)
   if not ok then error(err, 0) end
 end
 
+--- `n` as the client answers a scale: a 32-bit float, so 1.2 reads back as 1.2000000477.
+local function float32(n)
+  local m, e = math.frexp(n)
+  return math.ldexp(math.floor(m * 2 ^ 24 + 0.5) / 2 ^ 24, e)
+end
+
 --- A tracked frame whose scale moves its effective scale, as the client's does, and whose SetScale
 --- calls and points are recorded. `scr.frame`'s own figures stay the frame's own units.
 local function window(scr, spec)
   local f = scr.frame(spec)
   local parent = mocks.UIParent:GetEffectiveScale()
   f.scale, f.calls, f.pts = spec.scale or 1, 0, {}
-  rawset(f, "GetScale", function(self) return self.scale end)
+  rawset(f, "GetScale", function(self) return float32(self.scale) end)
   rawset(f, "GetEffectiveScale", function(self) return self.scale * parent end)
   rawset(f, "SetScale", function(self, s) self.scale, self.calls = s, self.calls + 1 end)
   rawset(f, "ClearAllPoints", function(self) self.pts = {} end)
@@ -145,6 +151,30 @@ test("tool scale: a window that cannot say where it is changes scale and keeps i
     W.ApplyToolScale(f, o)
     assertEqual(f.scale, 2)
     assertEqual(f.pts[1][2], 5)
+  end)
+end)
+
+test("tool scale: a second apply at the same scale moves nothing, at every step", function()
+  -- red under: an exact compare with GetScale, which answers a 32-bit float
+  onScreen(function(scr)
+    for n = 10, 40 do
+      local s = n / 20
+      local store = { toolScale = s }
+      local o = owner(store)
+      local f = window(scr, { left = 100, bottom = 100, width = 400, height = 300 })
+      W.ApplyToolScale(f, o)
+      local calls = f.calls
+      f:ClearAllPoints()
+      f:SetPoint("TOPLEFT", mocks.UIParent, "TOPLEFT", 10, -10)
+      W.ApplyToolScale(f, o)
+      W.RefreshToolScale(o)
+      assertEqual(f.calls, calls, "SetScale at " .. s)
+      assertEqual(#f.pts, 1)
+      assertEqual(f.pts[1][1], "TOPLEFT", "its point at " .. s)
+      store.toolScale = s > 1 and s - 0.05 or s + 0.05
+      W.RefreshToolScale(o)
+      assertEqual(f.calls, calls + 1, "one step is a change, from " .. s)
+    end
   end)
 end)
 

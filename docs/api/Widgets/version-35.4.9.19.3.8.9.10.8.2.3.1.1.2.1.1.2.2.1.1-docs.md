@@ -52,6 +52,8 @@ Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, item `LK-167`. The library
 
 - **Opt-in.** With no `toolScale`, no factor and no scale applied before, `SetScale` is never called: an addon that takes nothing new keeps every window as it is, a scale it set itself included.
 - **A window grows around its own center.** It is anchored `CENTER` to `UIParent`'s `BOTTOMLEFT` at the same place in its new units. A window that cannot say where it is (never laid out) changes scale and keeps its points. **A caller that places its window does so after the call**, and divides an offset it means in screen units by the answered scale.
+- **An apply at the scale the window already has does nothing**: no `SetScale`, and its points stay. The
+  client answers a scale as a 32-bit float, so two within 0.0001 are the same.
 - **`frame.__onToolScale(frame, scale)`**, when a frame carries it, is called by `RefreshToolScale` after that frame's scale moved. The step panel re-reads a dragged point there.
 - Two things keep scale 1: the shared dropdown menu, one frame for every addon parented to `UIParent`, and the icon browser's full-screen click-catcher.
 - `tests/test_widgets_tool_scale.lua` (the helper) and `tests/test_tool_scale_windows.lua` (each window at 1, 2 and 0.5).

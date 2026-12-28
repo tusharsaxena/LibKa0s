@@ -14,13 +14,19 @@ local SimF = dofile("tests/fixture_sim_panel.lua")
 local BrowserF = dofile("tests/fixture_icon_browser.lua")
 local PickerF = dofile("tests/fixture_skin_picker.lua")
 
+--- `n` as the client answers a scale: a 32-bit float, so 1.2 reads back as 1.2000000477.
+local function float32(n)
+  local m, e = math.frexp(n)
+  return math.ldexp(math.floor(m * 2 ^ 24 + 0.5) / 2 ^ 24, e)
+end
+
 --- Scale and points recorded on `f`; `f.center` is what GetCenter answers (nil: nothing, as a frame
 --- that was never laid out).
 local function track(f)
   local pts = {}
   rawset(f, "scale", 1)
   rawset(f, "scaled", 0)
-  rawset(f, "GetScale", function(self) return self.scale end)
+  rawset(f, "GetScale", function(self) return float32(self.scale) end)
   rawset(f, "SetScale", function(self, s) rawset(self, "scale", s); rawset(self, "scaled", self.scaled + 1) end)
   rawset(f, "GetEffectiveScale", function(self) return self.scale end)
   rawset(f, "GetCenter", function(self)
@@ -160,6 +166,28 @@ test("tool windows scale: the export dialog with no host scale leaves onShow the
   end)
 end)
 
+test("tool windows scale: the export dialog stays anchored to its opener", function()
+  -- red under: an exact compare in the second apply, which at 1.2 found a change and moved the window to
+  -- UIParent
+  for _, s in ipairs({ 1.5, 1.2, 1.05 }) do
+    tracked(mocks, function()
+      local opener = mocks.CreateFrame("Frame")
+      opener:Show()
+      local name = host("ScaleExport", s)
+      local f, win = export(name, { scale = function() return 1 end, anchorTo = function() return opener end })
+      for _ = 1, 2 do
+        assertEqual(#f.pts, 1)
+        assertTrue(f.pts[1][2] == opener, "on its opener at " .. s)
+        assertEqual(f.scaled, 1, "one SetScale at " .. s)
+        rawset(f, "center", { 500, 400 })
+        win:Hide()
+        win:Open({ title = "Export", datasets = {
+          { key = "a", label = "A", get = function() return { columns = {}, rows = {} } end } } })
+      end
+    end)
+  end
+end)
+
 -- ── the performance panel ─────────────────────────────────────────────────────────────────────
 
 test("tool windows scale: the performance panel opens where it did", function()
@@ -239,6 +267,25 @@ test("tool windows scale: a docked step panel keeps the 8 px gap", function()
       assertEqual(f.__dock, "right")
       assertTrue(f.pts[1][2] == a)
       near(f.pts[1][4], c[2], "gap")
+    end)
+  end
+end)
+
+test("tool windows scale: a docked step panel stays on its anchor at a scale no float holds", function()
+  -- red under: an exact compare, by which the renderer's own apply, after the dock, took the panel off
+  -- its anchor and left __dock saying "right"
+  for _, s in ipairs({ 1.5, 1.2, 1.05 }) do
+    simBench(s, function(b, _, w)
+      local a = anchorAt(b, 100, 700)
+      local f = simShown(b)
+      b.sim:HidePanel()
+      rawset(f, "center", { 500, 400 })
+      b.sim:ShowPanel()
+      assertEqual(f.__dock, "right")
+      assertTrue(f.pts[1][2] == a, "docked at " .. s)
+      assertEqual(f.scaled, 1, "one SetScale at " .. s)
+      w.RefreshToolScale("Host")
+      assertTrue(f.pts[1][2] == a, "a refresh that changes nothing leaves it docked at " .. s)
     end)
   end
 end)
