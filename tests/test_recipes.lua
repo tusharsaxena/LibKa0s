@@ -94,6 +94,74 @@ test("Recipes: GatherNode by name", function()
   end)
 end)
 
+--- GatherKind's two answers as text, and that there are exactly two.
+local function kind(...)
+  assertEqual(select("#", ...), 2, "two values")
+  local prof, skill = ...
+  return tostring(prof) .. "/" .. tostring(skill)
+end
+
+test("Recipes gather: the name says fishing or mining, the node says herbalism and the skill", function()
+  with(nil, function(lib)
+    for _, name in ipairs({ "Invented School", "Floating Wreckage", "Floating Debris", "Oil Spill",
+        "Patch of Elemental Water" }) do
+      assertEqual(kind(lib.GatherKind(name)), "fishing/nil", name)
+    end
+    for _, name in ipairs({ "Invented Vein", "Invented Deposit", "Obsidian Chunk" }) do
+      assertEqual(kind(lib.GatherKind(name)), "mining/nil", name)
+    end
+    assertEqual(kind(lib.GatherKind("Fixture Vein")), "mining/65", "a curated vein")
+    assertEqual(kind(lib.GatherKind("Fixture Bloom")), "herbalism/1", "a curated herb")
+    assertEqual(kind(lib.GatherKind("Invented Chest")), "nil/nil", "any other object")
+    for _, bad in ipairs({ "", 5, {}, true }) do assertEqual(kind(lib.GatherKind(bad)), "nil/nil", tostring(bad)) end
+    assertEqual(kind(lib.GatherKind(nil)), "nil/nil")
+  end)
+end)
+
+test("Recipes gather: the item tells a pool from a quest's and a herb by its own name", function()
+  with(nil, function(lib)
+    assertEqual(kind(lib.GatherKind("Invented Pool")), "fishing/nil", "no item")
+    assertEqual(kind(lib.GatherKind("Invented Pool", { classID = 7 })), "fishing/nil")
+    assertEqual(kind(lib.GatherKind("Invented Pool", { classID = 12 })), "nil/nil", "a quest item's pool")
+    assertEqual(kind(lib.GatherKind("Invented School", { classID = 12 })), "fishing/nil", "a school is one either way")
+    local herb = { classID = 7, subclassID = 9, name = "Invented Bloom" }
+    assertEqual(kind(lib.GatherKind("Invented Bloom", herb)), "herbalism/nil")
+    herb.name = "Another Bloom"
+    assertEqual(kind(lib.GatherKind("Invented Bloom", herb)), "nil/nil", "another name")
+    assertEqual(kind(lib.GatherKind("Invented Bloom", { classID = 7, subclassID = 5, name = "Invented Bloom" })), "nil/nil")
+    assertEqual(kind(lib.GatherKind("Invented Bloom", "Invented Bloom")), "nil/nil", "an item that is no table")
+  end)
+end)
+
+test("Recipes gather: a node of another profession lends neither its kind nor its skill", function()
+  local nodes = { ["Odd Rock"] = { prof = "mining", skill = 9 }, ["Odd Vein"] = { prof = "herbalism", skill = 9 },
+    ["Bloom School"] = { prof = "herbalism", skill = 9 }, ["Bad Vein"] = { prof = "mining", skill = "x" } }
+  with({ nodes = nodes }, function(lib)
+    assertEqual(kind(lib.GatherKind("Odd Rock")), "nil/nil", "a mining node with none of the words, as in Search Master")
+    assertEqual(kind(lib.GatherKind("Odd Vein")), "mining/nil")
+    assertEqual(kind(lib.GatherKind("Bloom School")), "fishing/nil")
+    assertEqual(kind(lib.GatherKind("Bad Vein")), "mining/nil", "a skill that is no number")
+  end)
+end)
+
+test("Recipes gather: a colon call answers the same", function()
+  with(nil, function(lib)
+    assertEqual(kind(lib:GatherKind("Fixture Vein")), "mining/65")
+    assertEqual(kind(lib:GatherKind("Invented Pool", { classID = 12 })), "nil/nil", "the item comes through")
+    assertEqual(kind(lib:GatherKind()), "nil/nil")
+  end)
+end)
+
+test("Recipes gather: with no data file the name rules still answer, with no skill", function()
+  with({ none = true }, function(lib)
+    assertEqual(kind(lib.GatherKind("Fixture Vein")), "mining/nil")
+    assertEqual(kind(lib.GatherKind("Invented School")), "fishing/nil")
+    assertEqual(kind(lib.GatherKind("Fixture Bloom")), "nil/nil", "the herb list is the data file's")
+    assertEqual(kind(lib.GatherKind("Fixture Bloom", { classID = 7, subclassID = 9, name = "Fixture Bloom" })),
+      "herbalism/nil", "a herb by its item")
+  end)
+end)
+
 test("Recipes: lazy: nothing built before first call", function()
   with(nil, function(lib, fake)
     assertEqual(fake.builds, 0, "installing builds nothing")

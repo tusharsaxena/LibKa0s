@@ -60,7 +60,7 @@ T.assertDegradation(stub, "LibKa0s-ForeverDB-1.0", "MyAddon")    -- and each ans
 `Kit.assertDegradation(stub, major [, label])`, published by `Kit.expose`, calls each documented member the
 stub has with a dot and compares **all** it returns with the "Degradation" table of
 [ForeverDB](../ForeverDB/version-12.5.3.1.1.1-docs.md#degradation) or
-[Recipes](../Recipes/version-5.2.1-docs.md#degradation).
+[Recipes](../Recipes/version-5.2.2-docs.md#degradation).
 
 - A table is compared by its contents, so a missing key and an extra one both count, and so does a second
   value. A trailing nil and no value are the same answer.

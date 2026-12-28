@@ -1,4 +1,4 @@
-# `LibKa0s-Recipes-1.0` — version 5.2.1
+# `LibKa0s-Recipes-1.0` — version 5.2.2
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Recipes surface points here rather than restating it. It describes the
@@ -8,23 +8,24 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Recipes-1.0` |
-| Files and minors | `Recipes.lua` minor **5** · `RecipesForever.lua` minor **2** (`DATA_MINOR`, generated) · `GatherNodes.lua` minor **1** (`GATHER_MINOR`) |
+| Files and minors | `Recipes.lua` minor **5** · `RecipesForever.lua` minor **2** (`DATA_MINOR`, generated) · `GatherNodes.lua` minor **2** (`GATHER_MINOR`) |
 | Shipped in | v1.148.0 |
 | Status | **Current** |
-| Supersedes | [version 4.2.1](./version-4.2.1-docs.md) (v1.140.0) — the same surface and answers, over a stepped build of its own |
+| Supersedes | [version 4.2.1](./version-4.2.1-docs.md) (v1.140.0) — the same surface without `GatherKind`, over a stepped build of its own |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0`'s `IsForever`, read once at load by the two data files, with no floor; `LibKa0s-Stepper-1.0` with `Index` (since 5: `StepperIndex.lua` 1), read at load |
-| Confirm in-game | `LibStub("LibKa0s-Recipes-1.0").MODULES` → `{ Recipes = 5, RecipesForever = 2, GatherNodes = 1 }`; `LibStub("LibKa0s-Recipes-1.0").Build()` → `"1.60.1.71139"` on WoW Forever, nil elsewhere |
+| Confirm in-game | `LibStub("LibKa0s-Recipes-1.0").MODULES` → `{ Recipes = 5, RecipesForever = 2, GatherNodes = 2 }`; `LibStub("LibKa0s-Recipes-1.0").Build()` → `"1.60.1.71139"` on WoW Forever, nil elsewhere |
 
-## What changed at this version: the build runs on `Stepper.Index` (`LK-19B`)
+## What changed at this version: `GatherKind` (`LK-144B`), and the build runs on `Stepper.Index` (`LK-19B`)
 
-`Recipes.lua` moves 4 -> **5**; `RecipesForever.lua` and `GatherNodes.lua` do not move. **No member is added or removed, and no answer changed**: `IndexStep`, `IndexReady`, `StartIndexing`, the sync fallback and every lookup answer as they did. Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, item `LK-19B`, for SearchMaster#19.
+`Recipes.lua` moves 4 -> **5** and `GatherNodes.lua` 1 -> **2** (a comment; its rows are unchanged); `RecipesForever.lua` does not move. **One member is added, none is removed, and no answer changed**: `IndexStep`, `IndexReady`, `StartIndexing`, the sync fallback and every lookup answer as they did. Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, items `LK-19B`, for SearchMaster#19, and `LK-144B`, for LibKa0s#144.
 
+- **`GatherKind(name, item)`**, new: what gathering an object is and the skill it needs (*What gathering an object is*). The rules are Search Master's, moved, so TradeCraft tells the same veins.
 - The slice, the coroutine, the dropped job and the notice are [`Stepper.Index`](../Stepper/version-3.1-docs.md)'s now, and this file's own copies are gone. The index is named `LibKa0s-Recipes index` and steps in combat, as before: pausing is the host's stepper's.
 - **It needs a Stepper with `Index`.** The whole-folder copy brings it. A payload without `StepperIndex.lua` registers no Recipes, so `LibStub("LibKa0s-Recipes-1.0", true)` is nil there.
 - `lib.__built` and `lib.__job` keep their meaning for a test or a perf file that sets them to nil to start over.
 
-**What a consumer owes:** nothing in code. A suite pinning `Recipes` 4 re-pins to 5; a harness that loads library files by name loads `StepperIndex.lua` before `Recipes.lua`.
+**What a consumer owes:** nothing in code. A suite pinning `Recipes` 4 re-pins to 5 and one pinning `GatherNodes` 1 to 2; a stub of the surface adds `GatherKind`; a harness that loads library files by name loads `StepperIndex.lua` before `Recipes.lua`.
 
 ## What changed at version 4.2.1: the index build's load-time notice (`LN-LK-01`)
 
@@ -74,12 +75,27 @@ WoW Forever's recipes as data: what each recipe takes and makes, its skill ranks
 | `ByReagent(item)` | The spells that use `item` as a reagent, in ascending spell order; a fresh empty list when none (since 2; one shared table before). |
 | `ByMade(item)` | The spells whose `made` is `item`, in ascending spell order; a fresh empty list when none (since 2). An enchantment (no `made`) is in no list. |
 | `GatherNode(name)` | `{ prof = "herbalism" \| "mining", skill = n }` for a gathering node's English object name, or nil. Fishing has no per-node skill on this client and no node is listed. |
+| `GatherKind(name[, item])` | `prof, skill` (exactly two values): `"fishing"`, `"mining"`, `"herbalism"` or nil, and the curated node's skill or nil. The one lookup that answers on every client (since 5.2.2). |
 | `Count()` | The number of recipes; 0 when no table registered. |
 | `IndexStep(budgetMs)` | Advances the index build one step of about `budgetMs` ms (default 5): `done, reason`, exactly two values: `true, nil` built (or no table), `false, "pending"` while work remains (since 3). Usable as a Stepper step as it is: `step = R.IndexStep`. |
 | `IndexReady()` | `ready, reason`: `true, nil` built (or no table), `false, "pending"` under a stepped build, `false, "unbuilt"` before any. Never builds (since 3). |
 | `StartIndexing(descriptor)` | Starts a `LibKa0s-Stepper-1.0` stepper over `IndexStep` (descriptor: `name`, `budget`, `combat`, `lifecycle`, `onDone`, `debug`, all optional) and answers it; nil when ready already (since 3). The build is one shared job: two hosts' steppers advance the same build. |
 
 Every member takes a colon call as well (`R:Get(spell)`).
+
+### What gathering an object is
+
+`GatherKind(name, item)` reads the object's English name, then the item it was found under. `item` is optional: `{ name, classID, subclassID }`. The first line that fits answers:
+
+| Answer | When |
+|---|---|
+| `"fishing"` | the name holds "School", or is Floating Wreckage, Floating Debris, Oil Spill or Patch of Elemental Water; or it holds "Pool" and the item is not a quest item (class 12) |
+| `"mining"` | the name holds "Vein", "Deposit" or "Obsidian Chunk" |
+| `"herbalism"` | `GatherNode(name)` is a herb |
+| `"herbalism"` | the item is a herb (class 7, subclass 9) with the object's own name |
+| nil | anything else, such as a chest or a crate |
+
+`skill` is the curated node's, and only when that node is of the profession answered: nil for every fishing node, for a node the list lacks and off WoW Forever. A curated mining node with none of the three words in its name would answer nil; there is none in the list today.
 
 ### The record
 
@@ -98,7 +114,7 @@ Every member takes a colon call as well (`R:Get(spell)`).
 ## The rules every member obeys
 
 1. **Lazy.** Nothing is built at file load. The first recipe lookup (`Get`, `ByReagent`, `ByMade`, `Count`) runs `RecipesForever.lua`'s builder once, indexes what it answers and lets the builder go; the first `GatherNode` does the same for `GatherNodes.lua`'s. `Build()`, `IndexReady()` and `StartIndexing()` build nothing in the caller's frame.
-2. **WoW Forever only, decided at load.** `RecipesForever.lua` and `GatherNodes.lua` register their minors on every client (so `MODULES` and the versioning gate read the same everywhere), and their builders only when `LibKa0s-Compat-1.0`'s `IsForever()` answers true at load. On any other client the rows are never kept, and every member answers its empty form: nil, 0, or a fresh empty list. A host vendoring LibKa0s on Retail pays for compiling the file once and keeps nothing.
+2. **WoW Forever only, decided at load.** `RecipesForever.lua` and `GatherNodes.lua` register their minors on every client (so `MODULES` and the versioning gate read the same everywhere), and their builders only when `LibKa0s-Compat-1.0`'s `IsForever()` answers true at load. On any other client the rows are never kept, and every member answers its empty form: nil, 0, or a fresh empty list. A host vendoring LibKa0s on Retail pays for compiling the file once and keeps nothing. `GatherKind` is the exception: its name rules read no table, so it answers on every client, there without a skill.
 3. **Shared and read-only.** `Get` answers the table's own record and `ByReagent` / `ByMade` the index's own list, never a copy: a caller **MUST NOT** edit them. An empty list is the exception: from version 2 it is a fresh table each call, the caller's to keep or fill (version 1's one shared table raised on assignment only, and `table.insert` or `rawset` wrote through it).
 4. **No pcall and no raise on a bad argument**: an id that is not a number, or a name that is not a string, is no answer.
 5. **Stepped, with the lookups as the sync fallback** (since 3). `IndexStep` (or a stepper from `StartIndexing`) builds the index a budget at a time: the builder a part at a time, then the walk into the two indexes, then each list's sort, yielding between entries once the step's budget (`debugprofilestop`, read bare at call time; without it 200 entries a ms) is spent. A lookup before the steps finish finishes the build in its own frame from where the steps were. A data file loaded mid-build (or the kit's fake swapped in or out) drops the build under way, and the next step or lookup starts on the new table. A builder that raises clears the build and raises from the step or lookup that ran it.
@@ -155,7 +171,7 @@ A host's stand-in for an absent major answers these values. From kit revision 83
 
 | Member | The stand-in's answer |
 |---|---|
-| `Build`, `Get`, `GatherNode`, `StartIndexing` | nil |
+| `Build`, `Get`, `GatherNode`, `GatherKind`, `StartIndexing` | nil |
 | `ByReagent`, `ByMade` | `{}`, a fresh table |
 | `Count` | `0` |
 | `IndexStep`, `IndexReady` | `true, nil` |

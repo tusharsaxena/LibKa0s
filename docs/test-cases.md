@@ -1158,13 +1158,18 @@ Total.
 - fdb large fixture: the shell's item -> quests index is built over several steps
 - fdb large fixture: a generated creature answers its drops from the index
 
-### test_recipes.lua (12)
+### test_recipes.lua (17)
 
 - Recipes: Get returns reagents and madeMin/madeMax
 - Recipes: ByMade reverse index
 - Recipes: ByReagent
 - Recipes: an empty answer survives a host's table.insert, rawset and assignment
 - Recipes: GatherNode by name
+- Recipes gather: the name says fishing or mining, the node says herbalism and the skill
+- Recipes gather: the item tells a pool from a quest's and a herb by its own name
+- Recipes gather: a node of another profession lends neither its kind nor its skill
+- Recipes gather: a colon call answers the same
+- Recipes gather: with no data file the name rules still answer, with no skill
 - Recipes: lazy: nothing built before first call
 - Recipes: Enchanting recipe with no made is absent from ByMade
 - Recipes: Count and the cycle are plain data
@@ -8576,7 +8581,7 @@ Total.
 | test_foreverdb_npc_rows.lua | 18 |
 | test_foreverdb_load.lua | 34 |
 | test_fdb_large_fixture.lua | 7 |
-| test_recipes.lua | 12 |
+| test_recipes.lua | 17 |
 | test_recipes_step.lua | 17 |
 | test_announce_seams.lua | 9 |
 | test_forever_aggregate.lua | 5 |
@@ -8900,4 +8905,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7406** |
+| **Total** | **7411** |

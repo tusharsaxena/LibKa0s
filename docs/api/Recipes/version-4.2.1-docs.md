@@ -12,7 +12,7 @@
 | Shipped in | v1.140.0 – v1.147.0 |
 | Status | Superseded |
 | Supersedes | [version 3.2.1](./version-3.2.1-docs.md) (v1.138.0 to v1.139.1) — the index build said nothing in chat |
-| Superseded by | [version 5.2.1](./version-5.2.1-docs.md) — the same surface and answers, built on `Stepper.Index` |
+| Superseded by | [version 5.2.2](./version-5.2.2-docs.md) — `GatherKind` added, the same answers, built on `Stepper.Index` |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0`'s `IsForever`, read once at load by the two data files, with no floor; `LibKa0s-Stepper-1.0`, resolved at call time with no floor, by `StartIndexing` and (since 4) by the index job's load-time notice |
 | Confirm in-game | `LibStub("LibKa0s-Recipes-1.0").MODULES` → `{ Recipes = 4, RecipesForever = 2, GatherNodes = 1 }`; `LibStub("LibKa0s-Recipes-1.0").Build()` → `"1.60.1.71139"` on WoW Forever, nil elsewhere |
 
@@ -144,6 +144,6 @@ A host whose winning copy has no Recipes major gets nil from `LibStub(..., true)
 - No "known" state: which recipes the character has learned is the host's cache.
 - No source policy: whether an item is gathered, bought or crafted is the host's classification, from `ByMade` and LibKa0s-ForeverDB-1.0.
 
-## Moving to version 5.2.1
+## Moving to version 5.2.2
 
-**Take it; nothing is owed in code.** No member moves and no answer changed. The module now needs a Stepper with `Index`, which the whole-folder copy brings; a harness that loads library files by name loads `StepperIndex.lua` before `Recipes.lua`, or Recipes does not register. See [version 5.2.1](./version-5.2.1-docs.md).
+**Take it; nothing is owed in code.** One member is added, `GatherKind(name, item)`, and no answer changed. The module now needs a Stepper with `Index`, which the whole-folder copy brings; a harness that loads library files by name loads `StepperIndex.lua` before `Recipes.lua`, or Recipes does not register. See [version 5.2.2](./version-5.2.2-docs.md).

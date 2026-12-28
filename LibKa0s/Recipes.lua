@@ -77,7 +77,8 @@ local MAJOR, MINOR = "LibKa0s-Recipes-1.0", 5
 -- stepped index build, IndexStep, IndexReady and StartIndexing.
 -- Minor 4 (LN-LK-01 of Ka0sAddonsCommonTasks docs/2026-12-23-LOAD_NOTICES/): the index build is
 -- announced through LibKa0s-Stepper-1.0's Announce as the shared job "recipes" (THE LOAD-TIME NOTICE).
--- Minor 5 (LK-19B, SearchMaster#19): the build runs on Stepper.Index; no answer changed.
+-- Minor 5 (LK-19B, SearchMaster#19): the build runs on Stepper.Index; no answer changed. And
+-- GatherKind (LK-144B, LibKa0s#144), unreleased between them, so one minor.
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -246,6 +247,65 @@ function lib.GatherNode(...)
   if type(name) ~= "string" then return nil end
   local n = nodes()
   return n and n[name] or nil
+end
+
+local FISHING_NAMES = { ["Floating Wreckage"] = true, ["Floating Debris"] = true, ["Oil Spill"] = true,
+  ["Patch of Elemental Water"] = true }
+local MINING_WORDS = { "Vein", "Deposit", "Obsidian Chunk" }
+local TRADE_CLASS, HERB_SUBCLASS, QUEST_CLASS = 7, 9, 12   -- item classes (Enum.ItemClass) and a subclass
+
+local function isFishing(name, item)
+  if name:find("School", 1, true) or FISHING_NAMES[name] then return true end
+  return name:find("Pool", 1, true) ~= nil and not (item and item.classID == QUEST_CLASS)
+end
+
+local function isMining(name)
+  for _, word in ipairs(MINING_WORDS) do
+    if name:find(word, 1, true) then return true end
+  end
+  return false
+end
+
+local function isHerbItem(name, item)
+  return item ~= nil and item.classID == TRADE_CLASS and item.subclassID == HERB_SUBCLASS and item.name == name
+end
+
+local function professionOf(name, item, node)
+  if isFishing(name, item) then return "fishing" end
+  if isMining(name) then return "mining" end
+  if (node and node.prof == "herbalism") or isHerbItem(name, item) then return "herbalism" end
+  return nil
+end
+
+local function skillOf(node, prof)
+  if not (node and prof and node.prof == prof) then return nil end
+  return type(node.skill) == "number" and node.skill or nil
+end
+
+--- What gathering an object is, and the skill it needs: `prof, skill` (exactly two values). `prof` is
+--- `"fishing"`, `"mining"`, `"herbalism"` or nil for a chest, a crate and anything else; `skill` the
+--- curated node's minimum when the node is of that profession, else nil (LK-144B, LibKa0s#144; the rules
+--- are Ka0s Search Master's).
+---
+--- By the object's English name: fishing for a School, a Floating Wreckage or Debris, an Oil Spill, a
+--- Patch of Elemental Water, or a Pool unless the item is a quest item; mining for a Vein, a Deposit or an
+--- Obsidian Chunk; herbalism for a herb GatherNode knows. `item`, the item it was found under, is
+--- optional: a trade good of the herb subclass with the object's own name makes it herbalism. A curated
+--- mining node with none of the three words in its name is not told apart, and answers nil.
+---
+--- The one lookup that answers on every client: the name rules read no table. Only the herb list and
+--- `skill` need WoW Forever's.
+--- @param name string|nil
+--- @param item table|nil `{ name, classID, subclassID }`
+--- @return string|nil prof, number|nil skill
+function lib.GatherKind(...)
+  local name, item = ...
+  if name == lib then name, item = select(2, ...) end   -- a colon call (unself keeps one argument)
+  if type(name) ~= "string" or name == "" then return nil, nil end
+  if type(item) ~= "table" then item = nil end
+  local node = lib.GatherNode(name)
+  local prof = professionOf(name, item, node)
+  return prof, skillOf(node, prof)
 end
 
 --- The number of recipes in the table; 0 when no data file registered.

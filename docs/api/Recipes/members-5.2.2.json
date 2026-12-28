@@ -1,17 +1,18 @@
 {
   "major": "LibKa0s-Recipes-1.0",
-  "versionKey": "5.2.1",
+  "versionKey": "5.2.2",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Recipes", "minor": 5 },
     { "file": "RecipesForever", "minor": 2 },
-    { "file": "GatherNodes", "minor": 1 }
+    { "file": "GatherNodes", "minor": 2 }
   ],
   "members": [
     { "name": "Build", "kind": "function" },
     { "name": "ByMade", "kind": "function" },
     { "name": "ByReagent", "kind": "function" },
     { "name": "Count", "kind": "function" },
+    { "name": "GatherKind", "kind": "function" },
     { "name": "GatherNode", "kind": "function" },
     { "name": "Get", "kind": "function" },
     { "name": "IndexReady", "kind": "function" },

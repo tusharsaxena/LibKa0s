@@ -265,7 +265,7 @@ From v1.138.0 this major's files load from the second aggregate, `LibKa0sForever
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [5.2.1](./Recipes/version-5.2.1-docs.md) | **`Recipes.lua` 5** (the index build runs on `Stepper.Index`; no answer changed; needs a Stepper with `Index`; `LK-19B`) · `RecipesForever.lua` 2 · `GatherNodes.lua` 1 | v1.148.0 | **Current** |
+| [5.2.2](./Recipes/version-5.2.2-docs.md) | **`Recipes.lua` 5** (the index build runs on `Stepper.Index`; no answer changed; needs a Stepper with `Index`; `LK-19B`; and `GatherKind(name, item)`, what gathering an object is and its skill, `LK-144B`) · `RecipesForever.lua` 2 · **`GatherNodes.lua` 2** (a comment) | v1.148.0 | **Current** |
 | [4.2.1](./Recipes/version-4.2.1-docs.md) | **`Recipes.lua` 4** · `RecipesForever.lua` 2 · `GatherNodes.lua` 1 (the index job announces itself, `recipes`, through LibKa0s-Stepper-1.0's load-time announcer, once however many steppers advance it; no member moves; `LN-LK-01`) | v1.140.0 – v1.147.0 | Superseded |
 | [3.2.1](./Recipes/version-3.2.1-docs.md) | **`Recipes.lua` 3 · `RecipesForever.lua` 2** · `GatherNodes.lua` 1 (the stepped index build: `IndexStep`, `IndexReady`, `StartIndexing`; the lookups the sync fallback; the generated builder in parts of 250 recipes; LibKa0s#158) | v1.138.0 – v1.139.1 | Superseded |
 | [2.1.1](./Recipes/version-2.1.1-docs.md) | **`Recipes.lua` 2** · `RecipesForever.lua` 1 · `GatherNodes.lua` 1 (an empty `ByReagent` / `ByMade` answer is a fresh table each call; no member moves; LKA-20) | v1.129.0 | Superseded |
