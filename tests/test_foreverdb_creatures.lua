@@ -77,9 +77,9 @@ end
 
 -- -- registration -------------------------------------------------------------------------------
 
-test("foreverdb creatures: minor 4 pairs on the shell's minor and registers its members", function()
-  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 4)
-  assertEqual(fdbLib.__creaturesMinor, 4)
+test("foreverdb creatures: minor 5 pairs on the shell's minor and registers its members", function()
+  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 5)
+  assertEqual(fdbLib.__creaturesMinor, 5)
   assertEqual(fdbLib.__creaturesShellMinor, fdbLib.MINOR, "built against the live shell")
   for _, name in ipairs({ "DropsOf", "QuestsOf", "SearchNPCs", "SearchQuests", "VendorItems", "Services",
     "Rare", "Money", "ItemPrice", "Trains", "SkinsInto", "QuestInfo", "PrepareIndexes", "PrepareIndexesStep", "IndexStatus", "IndexReady" }) do
@@ -95,6 +95,18 @@ test("foreverdb creatures: a shell without the seam gets no creature members", f
   Loader.loadSource(Loader.readFile("LibKa0s/ForeverDBCreatures.lua"), "@LibKa0s/ForeverDBCreatures.lua", nil, M)
   assertNil(old.DropsOf, "a minor-6 shell publishes no __fdbKit, so the file stands down")
   assertNil(old.MODULES.ForeverDBCreatures)
+end)
+
+test("foreverdb creatures: a payload whose Stepper has no Index gets no creature members", function()
+  -- red under minor 4, whose stepped build was the file's own
+  local M = buildMocks()
+  Loader.makeEnv(M)
+  for _, name in ipairs({ "Core", "Compat", "Stepper", "ForeverDB", "ForeverDBCreatures" }) do
+    Loader.loadSource(Loader.readFile("LibKa0s/" .. name .. ".lua"), "@LibKa0s/" .. name .. ".lua", nil, M)
+  end
+  local bare = M.LibStub("LibKa0s-ForeverDB-1.0", true)
+  assertTrue(bare ~= nil and bare.ItemSources ~= nil, "the shell stands")
+  assertNil(bare.DropsOf); assertNil(bare.MODULES.ForeverDBCreatures)
 end)
 
 test("foreverdb creatures: the file reads no ForeverDB global and never loads an addon", function()

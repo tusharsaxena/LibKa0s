@@ -974,10 +974,11 @@ Total.
 - foreverdb toys: a base with no toy table answers false until ForeverDB_Full is loaded
 - foreverdb toys: a toy table that is not a table is no table
 
-### test_foreverdb_creatures.lua (28)
+### test_foreverdb_creatures.lua (29)
 
-- foreverdb creatures: minor 4 pairs on the shell's minor and registers its members
+- foreverdb creatures: minor 5 pairs on the shell's minor and registers its members
 - foreverdb creatures: a shell without the seam gets no creature members
+- foreverdb creatures: a payload whose Stepper has no Index gets no creature members
 - foreverdb creatures: the file reads no ForeverDB global and never loads an addon
 - foreverdb creatures: missing, loadfails, reshaped and Retail answer empty
 - foreverdb creatures: absent or reshaped tables answer empty, and build nothing
@@ -1005,7 +1006,7 @@ Total.
 - foreverdb creatures: SearchQuests searches quest titles
 - foreverdb creatures: a search too short to answer loads nothing
 
-### test_foreverdb_creatures_step.lua (19)
+### test_foreverdb_creatures_step.lua (26)
 
 - foreverdb step: PrepareIndexesStep is a member, and a step of one entry finishes over many calls
 - foreverdb step: the stepped answers are exactly the synchronous ones, base and Full
@@ -1019,6 +1020,13 @@ Total.
 - foreverdb step: a host that never steps keeps the build-on-first-use behavior
 - foreverdb step: PrepareIndexesStep never loads ForeverDB
 - foreverdb step: an unloaded ForeverDB answers before a combat lockdown, and combat before work
+- foreverdb step: Full with the same skins and vendors keeps both indexes
+- foreverdb step: a kept index answers origin full, as a rebuilt one does
+- foreverdb step: one changed cell rebuilds
+- foreverdb step: the same version with other rows still rebuilds
+- foreverdb step: the comparison is stepped
+- foreverdb step: the item to quests index is built once and is not listed
+- foreverdb step: a long item list is read whole and ticks inside itself
 - foreverdb step: a packed entry gives back the item, the rate and its origin exactly
 - foreverdb step: itemNames is a stepped index, and IndexReady is a member
 - foreverdb step: once a host steps, SearchItems waits for the stepped index; the id row answers
@@ -1143,7 +1151,7 @@ Total.
 - announce seams: Recipes is minor 5, and two hosts' steppers on the one job announce it once
 - announce seams: the sync fallback announces the build it finishes, folded into one line
 - announce seams: a recipe job dropped for swapped data, or raising, prints nothing
-- announce seams: ForeverDBCreatures is minor 4; the stepped build is one job with its steps
+- announce seams: ForeverDBCreatures is minor 5; the stepped build is one job with its steps
 - announce seams: combat during the stepped build is noted paused for combat
 - announce seams: with no host the stepped build reads no stale list beyond its own
 
@@ -8499,8 +8507,8 @@ Total.
 | test_foreverdb_lookups.lua | 42 |
 | test_foreverdb_spots.lua | 22 |
 | test_foreverdb_toys.lua | 7 |
-| test_foreverdb_creatures.lua | 28 |
-| test_foreverdb_creatures_step.lua | 19 |
+| test_foreverdb_creatures.lua | 29 |
+| test_foreverdb_creatures_step.lua | 26 |
 | test_foreverdb_search_topk.lua | 6 |
 | test_foreverdb_npc_rows.lua | 14 |
 | test_foreverdb_load.lua | 34 |
@@ -8828,4 +8836,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7346** |
+| **Total** | **7354** |

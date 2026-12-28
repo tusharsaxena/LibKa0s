@@ -33,11 +33,19 @@
 -- chooses (never inside a tooltip's post call), and IndexStatus() answers what each build cost.
 --
 -- STEPPED (NS-FIX-2). Over ForeverDB_Full the `drops` build is some 1.7 million pairs, most of a
--- second in one frame. PrepareIndexesStep(budgetMs) runs each build as a coroutine that yields
--- between entries once its step's budget is spent, never loads ForeverDB, and the first call opts
--- the host in: from then on no lookup builds, it answers from the index last built (even one built
--- for older tables) or as unavailable before one. `drops` and `skins` keep one packed number per
--- entry (packPair) rather than three slots, a third of the memory, with every answer unchanged.
+-- second in one frame. PrepareIndexesStep(budgetMs) runs the builds a budget at a time, never loads
+-- ForeverDB, and the first call opts the host in: from then on no lookup builds, it answers from the
+-- index last built (even one built for older tables) or as unavailable before one. `drops` and `skins`
+-- keep one packed number per entry (packPair) rather than three slots, a third of the memory, with
+-- every answer unchanged. The machinery (the identity check, the coroutine, the budget) is
+-- LibKa0s-Stepper-1.0's `Stepper.Index` from minor 5: one object an index, sharing one slice a step.
+--
+-- KEPT (minor 5, SearchMaster#19). In the installed data ForeverDB_Full's `skin` and `vend` hold exactly
+-- the base's rows. When Full arrives over a base index of either, the two tables are compared cell for
+-- cell, stepped, and the index is kept when they are equal: never because a version text matched. A
+-- kept index answers "full" for a creature that has rows, as a rebuilt one would, since each of its
+-- rows is then Full's too. `drops` has no such path and none that adds only Full's new pairs: nine
+-- pairs in ten are new, and checking the rest cost what a rebuild does (docs/api/ForeverDB/).
 --
 -- ITEM NAMES (minor 3, LibKa0s#156). The shell's SearchItems name index over `item` (some 45 ms in
 -- one frame offline) is `itemNames` here, built by the same stepped name index as `npcNames`. Before
@@ -56,14 +64,17 @@
 -- attribute the job to, the cycle is not retried until it is done. PrepareIndexes (one go) and a
 -- lookup's own build are not announced: neither is load-time work.
 --
--- Depends on the ForeverDB shell (ForeverDB.lua minor 7's `lib.__fdbKit`) and on nothing else; a
--- payload without this file has the shell's members and none of these. `debugprofilestop` is read
--- bare at call time, to measure a build and to bound a step.
+-- Depends on the ForeverDB shell (ForeverDB.lua minor 7's `lib.__fdbKit`) and, from minor 5, on
+-- LibKa0s-Stepper-1.0 with `Index`; a payload without this file, or without that one, has the shell's
+-- members and none of these.
 
 local lib = LibStub and LibStub("LibKa0s-ForeverDB-1.0", true)
 if not lib or type(lib.__fdbKit) ~= "table" then return end
 
-local CREATURES_MINOR = 4
+local Stepper = LibStub("LibKa0s-Stepper-1.0", true)
+if not Stepper or type(Stepper.Index) ~= "table" then return end
+
+local CREATURES_MINOR = 5
 -- Minor 1: DropsOf, QuestsOf, SearchNPCs, SearchQuests, VendorItems, Services, Rare, Money,
 -- ItemPrice, Trains, SkinsInto, QuestInfo, PrepareIndexes, PrepareIndexesStep and IndexStatus
 -- (NS-LK-01 and NS-FIX-2, ItemSearch#10; unreleased between them, so one minor).
@@ -76,6 +87,8 @@ local CREATURES_MINOR = 4
 -- lookup over an index answers from a whole one now (a host's "Indexing...").
 -- Minor 4 (LN-LK-01 of Ka0sAddonsCommonTasks docs/2026-12-23-LOAD_NOTICES/): the stepped build is
 -- announced through LibKa0s-Stepper-1.0's Announce (THE LOAD-TIME NOTICE).
+-- Minor 5 (LK-19C of Ka0sAddonsCommonTasks docs/2026-12-28-ISSUE_BATCH/): the builds run on Stepper.Index,
+-- `skins` and `vendors` are kept when Full holds the base's rows (KEPT), and IndexStatus() says `how`.
 -- Paired on the SHELL's minor as well as this file's own, as CalloutRoute.lua is.
 if lib.__creaturesMinor and lib.__creaturesMinor >= CREATURES_MINOR
   and lib.__creaturesShellMinor == lib.MINOR then return end
@@ -132,17 +145,18 @@ end
 
 -- -- the reverse indexes -------------------------------------------------------------------------
 
-local built = {}   -- [index name] = { keys = { table identities }, data = the index }
-local costs = {}   -- [index name] = { ms, kb, rows, origin, steps } of the build that made it
-local jobs = {}    -- [index name] = { keys, co, ms, kb, steps }: a stepped build in progress
-local questJob = nil     -- the shell's item -> quests index, stepped: { qx, co }
+local indexes = {}       -- [index name] = its Stepper.Index; `questIndexer`, private, is the shell's
+local questIndexer
+local origins = {}       -- [index name] = "full" when the build (or the comparison) read Full's table
+local keptOverFull = {}  -- [index name] = true while a base index is kept because Full's rows equal it
 local stepping = false   -- a host called PrepareIndexesStep: from then on no lookup builds
-local slice = nil        -- the running step's budget: { clock, deadline, quota, n, at }
 local notice = nil       -- the stepped cycle's Announce job key, false when no host took it, nil before
 local noticeSteps = 0    -- the steps that did work in the announced cycle
 
 function lib.__resetCreatures()
-  built, costs, jobs, questJob, stepping, slice = {}, {}, {}, nil, false, nil
+  for _, index in pairs(indexes) do index:Reset() end
+  questIndexer:Reset()
+  origins, keptOverFull, stepping = {}, {}, false
   notice, noticeSteps = nil, 0
 end
 
@@ -150,34 +164,8 @@ local floor = math.floor
 local SCALE = kit.CHANCE_SCALE
 local PACK = 32768          -- an entry is item * PACK + chanceCode * 2 + fromFull (0 or 1)
 local PACK_ITEM_MAX = 2 ^ 37  -- every item below it packs exactly (item * PACK < 2^53)
-local CHECK_EVERY = 64      -- entries between clock reads while a step runs
+local TICK_PAIRS = 64       -- pairs of one list read between two ticks
 local SORT_RUN = 256        -- a stepped build sorts runs this long, then merges them a tick an entry
-local ENTRIES_PER_MS = 200  -- with no debugprofilestop, a step of `budgetMs` handles this many per ms
-
---- One unit of a build's work. A stepped build yields here once its step's budget is spent; a
---- synchronous build (no step running) never does. Called only from Lua loop bodies, never from a
---- table.sort comparator or across a C boundary.
-local function tick()
-  local s = slice
-  if not s then return end
-  local n = s.n + 1
-  s.n = n
-  if n < s.at then return end
-  if s.clock then
-    s.at = n + CHECK_EVERY
-    if s.clock() < s.deadline then return end
-  end
-  coroutine.yield()
-end
-
---- Whether two key lists name the same tables (false stands for an absent one).
-local function sameKeys(a, b)
-  if #a ~= #b then return false end
-  for i = 1, #a do
-    if a[i] ~= b[i] then return false end
-  end
-  return true
-end
 
 --- The tables a source index reads: the base table `name` and, while Full is loaded, Full's.
 local function sourceKeys(name)
@@ -206,33 +194,48 @@ local function unpackPair(v)
   return itemID, code > 0 and code / SCALE or nil, rest - code * 2 == 1
 end
 
+--- File one item's flat pair list under each creature in `by`: how many pairs it held.
+---
+--- Nearly every pair is a whole id with a whole rate in 0..CHANCE_SCALE, so that one is packed in place
+--- and packPair keeps the rest (LK-19C; the same number either way, a rate of 0 being unknown). The
+--- longest list holds some 1,800 pairs, so the ticks come inside it, TICK_PAIRS at a time.
+local function filePairs(by, itemID, list, fromFull, tick)
+  local whole = itemID < PACK_ITEM_MAX and itemID % 1 == 0
+  local head = itemID * PACK + (fromFull and 1 or 0)
+  local rows, ticked = 0, 0
+  for i = 1, #list - 1, 2 do
+    local npcID = id(list[i])
+    if npcID then
+      local flat, c = by[npcID], list[i + 1]
+      if not flat then flat = {}; by[npcID] = flat end
+      if whole and type(c) == "number" and c >= 0 and c <= SCALE and c % 1 == 0 then
+        flat[#flat + 1] = head + c * 2
+      else
+        flat[#flat + 1] = packPair(itemID, num(c), fromFull)
+      end
+      rows = rows + 1
+      if rows - ticked == TICK_PAIRS then tick(TICK_PAIRS); ticked = rows end
+    end
+  end
+  if rows > ticked then tick(rows - ticked) end
+  return rows
+end
+
 --- `{ npc = { packed entry, ... } }` from a flat pair table (`drop`, `skin`), Full's row for an item
 --- where Full has one, else the base's: the shell's ItemSources rule, the other way round, and its
 --- eachPair's reading of a pair (a source that is not an id skipped; a rate of 0 or outside
 --- 0..CHANCE_SCALE unknown). One number per entry (packPair), because Full's `drop` holds some 1.7
 --- million pairs; `eachEntry` reads them back.
-local function reversePairs(keys)
+local function reversePairs(keys, tick)
   local base, full = keys[1], keys[2]
   local by, rows = {}, 0
-  local function add(itemID, list, fromFull)
-    for i = 1, #list - 1, 2 do
-      local npcID = id(list[i])
-      if npcID then
-        local flat = by[npcID]
-        if not flat then flat = {}; by[npcID] = flat end
-        flat[#flat + 1] = packPair(itemID, num(list[i + 1]), fromFull)
-        rows = rows + 1
-        tick()
-      end
-    end
-  end
   for itemID, list in pairs(full or {}) do
-    if id(itemID) and type(list) == "table" then add(itemID, list, true) end
+    if id(itemID) and type(list) == "table" then rows = rows + filePairs(by, itemID, list, true, tick) end
     tick()
   end
   for itemID, list in pairs(base or {}) do
     if id(itemID) and type(list) == "table" and not (full and type(full[itemID]) == "table") then
-      add(itemID, list, false)
+      rows = rows + filePairs(by, itemID, list, false, tick)
     end
     tick()
   end
@@ -240,7 +243,7 @@ local function reversePairs(keys)
 end
 
 --- `{ npc = { [item] = fromFull } }` from `vend[item] = { npc, ... }`, Full's row first.
-local function reverseVend(keys)
+local function reverseVend(keys, tick)
   local base, full = keys[1], keys[2]
   local by, rows = {}, 0
   local function add(itemID, list, fromFull)
@@ -267,7 +270,7 @@ end
 
 --- `{ gives, ends, kill }`, each `{ [npc] = { questID, ... } }` ascending: `qg` and `qe` read through
 --- the shell's actor reader, `qx` position 8 the creature objectives.
-local function reverseQuests(keys)
+local function reverseQuests(keys, tick)
   local out, rows = { gives = {}, ends = {}, kill = {} }, 0
   local function add(rel, npcID, questID)
     local list = out[rel][npcID] or {}
@@ -298,7 +301,7 @@ local function reverseQuests(keys)
 end
 
 --- Merge `src`'s sorted runs [lo, mid) and [mid, hi) into `dst`, a tick an entry.
-local function mergeRuns(src, dst, lo, mid, hi)
+local function mergeRuns(src, dst, lo, mid, hi, tick)
   local i, j = lo, mid
   for k = lo, hi - 1 do
     if j >= hi or (i < mid and src[i] <= src[j]) then dst[k], i = src[i], i + 1 else dst[k], j = src[j], j + 1 end
@@ -306,12 +309,12 @@ local function mergeRuns(src, dst, lo, mid, hi)
   end
 end
 
---- `list` (numbers) sorted ascending in place. In one go, one table.sort; while a step runs, runs of
+--- `list` (numbers) sorted ascending in place. In one go, one table.sort; when `stepped`, runs of
 --- SORT_RUN sorted then merged pairwise, so no step holds a sort of the whole list (PL-LK-R: one
 --- sort of every creature id was a 7 ms step, over the owner's 5).
-local function sortIds(list)
+local function sortIds(list, tick, stepped)
   local n = #list
-  if not slice or n <= SORT_RUN then table.sort(list); return end
+  if not stepped or n <= SORT_RUN then table.sort(list); return end
   local run = {}   -- one buffer for every run
   for lo = 1, n, SORT_RUN do
     local len = math.min(SORT_RUN, n - lo + 1)
@@ -323,7 +326,7 @@ local function sortIds(list)
   local src, dst, width = list, {}, SORT_RUN
   while width < n do
     for lo = 1, n, 2 * width do
-      mergeRuns(src, dst, lo, math.min(lo + width, n + 1), math.min(lo + 2 * width, n + 1))
+      mergeRuns(src, dst, lo, math.min(lo + width, n + 1), math.min(lo + 2 * width, n + 1), tick)
     end
     src, dst, width = dst, src, width * 2
   end
@@ -331,13 +334,13 @@ local function sortIds(list)
 end
 
 --- A name index in the shell's search shape: ids in id order, lower-cased names, name lengths.
-local function nameIndex(t)
+local function nameIndex(t, tick, stepped)
   local order = {}
   for k, r in pairs(t or {}) do
     if id(k) and type(r) == "table" and str(r[1]) then order[#order + 1] = k end
     tick()
   end
-  sortIds(order)
+  sortIds(order, tick, stepped)
   local names, lens = {}, {}
   for i, k in ipairs(order) do
     local name = t[k][1]
@@ -360,58 +363,77 @@ local function eachEntry(flat, fn)
   for i = 1, #flat do fn(unpackPair(flat[i])) end
 end
 
-local INDEXES = {
-  drops = { keys = function() return sourceKeys("drop") end, build = reversePairs },
-  skins = { keys = function() return sourceKeys("skin") end, build = reversePairs },
-  vendors = { keys = function() return sourceKeys("vend") end, build = reverseVend },
-  quests = { keys = function() return { tbl("qg") or false, tbl("qe") or false, tbl("qx") or false } end,
-    build = reverseQuests },
-  npcNames = { keys = function() return { tbl("npc") or false } end,
-    build = function(keys) return nameIndex(keys[1]) end },
-  questTitles = { keys = function() return { tbl("quest") or false } end,
-    build = function(keys) return nameIndex(keys[1]) end },
-  -- The shell's own index for this `item` table when it has one (SearchItems built it before a host
-  -- stepped), else a stepped build of the same shape.
-  itemNames = { keys = function() return { tbl("item") or false } end,
-    build = function(keys)
-      local have = shellNameIndex(keys[1])
-      if have then return have, #have.ids end
-      return nameIndex(keys[1])
-    end },
+--- Whether every row of `a` is in `b`, cell for cell; with `rowsOnly`, only whether it is there.
+local function rowsIn(a, b, rowsOnly, tick)
+  for key, r in pairs(a) do
+    local other = b[key]
+    if type(r) ~= "table" or type(other) ~= "table" then return false end
+    if not rowsOnly then
+      local n = #r
+      if n ~= #other then return false end
+      for i = 1, n do
+        if r[i] ~= other[i] then return false end
+      end
+      tick(n)
+    end
+    tick()
+  end
+  return true
+end
+
+--- A base index of `name` is right over Full when Full has come in over that same base table and holds
+--- exactly its rows.
+local function sameAsBase(name)
+  return function(old, new, tick)
+    if old[2] or not new[2] or old[1] ~= new[1] or not new[1] then return false end
+    if not (rowsIn(new[1], new[2], false, tick) and rowsIn(new[2], new[1], true, tick)) then return false end
+    origins[name], keptOverFull[name] = "full", true
+    return true
+  end
+end
+
+-- The indexes that read ForeverDB_Full's table first: the ones whose origin can be "full".
+local SOURCES = { drops = true, skins = true, vendors = true }
+
+--- Index `name` built from `sources()` by `build(keys, tick, stepped)`. Its sources read no table while
+--- ForeverDB is not loaded (the kit's availableNow), so asking after an index never loads it.
+local function define(name, sources, build, same)
+  indexes[name] = Stepper.Index:New{
+    name = "LibKa0s-ForeverDB " .. name, same = same,
+    sources = function() return kit.availableNow() and sources() or {} end,
+    build = function(keys, tick, stepped)
+      local data, rows = build(keys, tick, stepped)
+      origins[name], keptOverFull[name] = SOURCES[name] and keys[2] and "full" or "base", nil
+      return data, rows
+    end,
+  }
+end
+
+define("drops", function() return sourceKeys("drop") end, reversePairs)
+define("skins", function() return sourceKeys("skin") end, reversePairs, sameAsBase("skins"))
+define("vendors", function() return sourceKeys("vend") end, reverseVend, sameAsBase("vendors"))
+define("quests", function() return { tbl("qg") or false, tbl("qe") or false, tbl("qx") or false } end, reverseQuests)
+define("npcNames", function() return { tbl("npc") or false } end,
+  function(keys, tick, stepped) return nameIndex(keys[1], tick, stepped) end)
+define("questTitles", function() return { tbl("quest") or false } end,
+  function(keys, tick, stepped) return nameIndex(keys[1], tick, stepped) end)
+-- The shell's own index for this `item` table when it has one (SearchItems built it before a host
+-- stepped), else a stepped build of the same shape.
+define("itemNames", function() return { tbl("item") or false } end, function(keys, tick, stepped)
+  local have = shellNameIndex(keys[1])
+  if have then return have, #have.ids end
+  return nameIndex(keys[1], tick, stepped)
+end)
+
+-- The shell's item -> quests index (QuestsForItem's), stepped here with the others: it lives in the shell.
+questIndexer = Stepper.Index:New{
+  name = "LibKa0s-ForeverDB item to quests",
+  sources = function() return { kit.availableNow() and tbl("qx") or false } end,
+  build = function(_, tick) kit.questIndexFor(false, tick); return true end,
 }
+
 -- itemNames first: the search box is what a player meets first, so it waits on no reverse index.
 local INDEX_ORDER = { "itemNames", "drops", "skins", "vendors", "quests", "npcNames", "questTitles" }
-
---- Whether any of an index's tables is there.
-local function anyTable(keys)
-  for i = 1, #keys do
-    if keys[i] ~= false then return true end
-  end
-  return false
-end
-
---- Keep a finished build of index `name` from `keys`, and what it cost.
-local function keep(name, keys, data, rows, ms, kb, steps)
-  built[name] = { keys = keys, data = data }
-  local source = name == "drops" or name == "skins" or name == "vendors"
-  costs[name] = {
-    ms = ms, kb = math.max(0, kb), rows = rows, origin = (source and keys[2]) and "full" or "base",
-    steps = steps,
-  }
-  jobs[name] = nil
-end
-
---- Build index `name` from `keys` now, in one go, measured, and keep it with them.
-local function build(name, keys)
-  local clock = debugprofilestop
-  local kb0, t0 = collectgarbage("count"), type(clock) == "function" and clock() or nil
-  local saved = slice
-  slice = nil
-  local data, rows = INDEXES[name].build(keys)
-  slice = saved
-  keep(name, keys, data, rows, t0 and clock() - t0 or nil, collectgarbage("count") - kb0, 1)
-  return data
-end
 
 --- Index `name`, or nil: ForeverDB is unavailable, none of its tables is there, or there is no index
 --- to answer from. Before a host steps, an index not built for the tables it reads is built now
@@ -419,13 +441,10 @@ end
 --- it answers from the index last built, even one built for older tables, or nil before one.
 local function indexFor(name)
   if not lib.Available() then return nil end
-  local keys = INDEXES[name].keys()
-  if not anyTable(keys) then return nil end
-  local have = built[name]
-  if stepping then return have and have.data or nil end
-  if have and sameKeys(have.keys, keys) then return have.data end
+  local data, current = indexes[name]:Get()
+  if current or stepping then return data end
   if kit.inCombat() then return nil end
-  return build(name, keys)
+  return indexes[name]:Finish(true)
 end
 
 --- Build every index now, outside combat: `ok, reason` (exactly two values).
@@ -442,112 +461,43 @@ function lib.PrepareIndexes()
   local ok, reason = lib.Available()
   if not ok then return false, reason end
   if kit.inCombat() then return false, "combat" end
-  for _, name in ipairs(INDEX_ORDER) do
-    local keys = INDEXES[name].keys()
-    local have = built[name]
-    if anyTable(keys) and not (have and sameKeys(have.keys, keys)) then build(name, keys) end
-  end
+  for _, name in ipairs(INDEX_ORDER) do indexes[name]:Finish(true) end
+  questIndexer:Reset()
   kit.questIndexFor()
   return true, nil
 end
 
 -- -- the stepped build (PrepareIndexesStep) ------------------------------------------------------
 
---- Whether this step's budget is spent.
-local function spent()
-  local s = slice
-  if s.clock then return s.clock() >= s.deadline end
-  return s.n >= s.quota
-end
-
---- The job building index `name` from `keys`, started afresh when none runs or the one running
---- reads other tables (Full loaded, or a database swapped in, mid-build).
-local function jobFor(name, keys)
-  local job = jobs[name]
-  if job and sameKeys(job.keys, keys) then return job end
-  local fn = INDEXES[name].build
-  job = { keys = keys, ms = 0, kb = 0, steps = 0, co = coroutine.create(function() return fn(keys) end) }
-  jobs[name] = job
-  return job
-end
-
---- Run one job until it finishes or yields: true when it finished (and is kept).
-local function advance(name, job)
-  local s = slice
-  local kb0, t0 = collectgarbage("count"), s.clock and s.clock() or nil
-  local ok, data, rows = coroutine.resume(job.co)
-  if not ok then jobs[name], slice = nil, nil; error(data, 0) end
-  job.steps, job.kb = job.steps + 1, job.kb + collectgarbage("count") - kb0
-  job.ms = t0 and (job.ms or 0) + s.clock() - t0 or nil
-  if coroutine.status(job.co) ~= "dead" then return false end
-  keep(name, job.keys, data, rows, job.ms, job.kb, job.steps)
-  return true
-end
-
 --- Whether the shell's item -> quests index is not built for the `qx` table read now.
 local function questsStale()
   return tbl("qx") ~= nil and not kit.questIndexFor(true)
 end
 
---- The indexes not built for the tables read now, in build order. Reads no table unless ForeverDB
---- is loaded already (the kit's availableNow), so it never loads anything.
-local function stale()
-  local out = {}
-  if not kit.availableNow() then return out end
+--- Whether any index is not built for the tables read now.
+local function anyStale()
   for _, name in ipairs(INDEX_ORDER) do
-    local keys = INDEXES[name].keys()
-    local have = built[name]
-    if anyTable(keys) and not (have and sameKeys(have.keys, keys)) then out[#out + 1] = { name, keys } end
+    if not select(2, indexes[name]:Get()) then return true end
   end
-  return out
-end
-
---- A step's budget: `budgetMs` of debugprofilestop time, or without the clock that many times
---- ENTRIES_PER_MS entries (at least one).
-local function newSlice(budgetMs)
-  local clock = debugprofilestop
-  clock = type(clock) == "function" and clock or nil
-  local quota = math.max(1, floor(budgetMs * ENTRIES_PER_MS))
-  return {
-    clock = clock, deadline = clock and clock() + budgetMs, n = 0, quota = quota,
-    at = clock and CHECK_EVERY or quota,   -- the entry count at which tick next looks
-  }
+  return questsStale()
 end
 
 --- Advance the shell's item -> quests index one step (the kit's builder, ticking): true when built.
-local function advanceQuests()
-  local qx = tbl("qx")
-  if not (questJob and questJob.qx == qx) then
-    questJob = { qx = qx, co = coroutine.create(function() kit.questIndexFor(false, tick) end) }
-  end
-  local ok, err = coroutine.resume(questJob.co)
-  if not ok then questJob, slice = nil, nil; error(err, 0) end
-  if coroutine.status(questJob.co) ~= "dead" then return false end
-  questJob = nil
-  return not questsStale()
+local function advanceQuests(slice)
+  if not questsStale() then questIndexer:Reset(); return true end
+  -- the shell holds one index: another `qx` table's lookup may have replaced the one built here
+  if questIndexer:Ready() then questIndexer:Reset() end
+  return (questIndexer:Step(slice))
 end
 
---- One step's work under `slice`: drop the jobs no index needs any more, advance the stale indexes
---- in order (always at least one), then the shell's item -> quests index, stepped too (PL-LK-R; it
---- once took a step of its own whole, some 7 ms). True when nothing is left.
-local function runStep()
-  local todo, wanted = stale(), {}
-  for _, t in ipairs(todo) do wanted[t[1]] = true end
-  for name in pairs(jobs) do
-    if not wanted[name] then jobs[name] = nil end
+--- One step's work under `slice`: the indexes in order, each going on only while budget is left (the
+--- first stale one always does), then the shell's item -> quests index, stepped too (PL-LK-R; it once
+--- took a step of its own whole, some 7 ms). True when nothing is left.
+local function runStep(slice)
+  for _, name in ipairs(INDEX_ORDER) do
+    if not indexes[name]:Step(slice) then return false end
   end
-  local started = false
-  for _, t in ipairs(todo) do
-    if started and spent() then return false end
-    started = true
-    if not advance(t[1], jobFor(t[1], t[2])) then return false end
-  end
-  if questsStale() then
-    if started and spent() then return false end
-    return advanceQuests()
-  end
-  questJob = nil
-  return true
+  return advanceQuests(slice)
 end
 
 --- The live announcer when a host is registered, else nil (LibKa0s-Stepper-1.0 minor 2's Announce).
@@ -561,8 +511,8 @@ end
 --- The first step of a cycle: when there is work, begin "creatures" (no index built yet) or
 --- "creaturesRebuild"; `notice` keeps the key, or false when Begin recorded nothing (no host took it).
 local function noticeBegin(A)
-  if #stale() == 0 and not questsStale() then return end
-  local key = next(built) ~= nil and "creaturesRebuild" or "creatures"
+  if not anyStale() then return end
+  local key = next(origins) ~= nil and "creaturesRebuild" or "creatures"
   notice, noticeSteps = A:Begin(nil, key) == true and key or false, 0
 end
 
@@ -586,9 +536,7 @@ function lib.PrepareIndexesStep(budgetMs)
   if kit.inCombat() then return false, "combat" end
   local A = announcer()
   if A and notice == nil then noticeBegin(A) end
-  slice = newSlice(num(budgetMs) or 4)
-  local done = runStep()
-  slice = nil
+  local done = runStep(Stepper.Index.Slice(num(budgetMs) or 4))
   if notice then noticeSteps = noticeSteps + 1 end
   if done then
     if notice and A then A:End(nil, notice, { steps = noticeSteps }) end
@@ -599,31 +547,27 @@ function lib.PrepareIndexesStep(budgetMs)
 end
 
 --- What each index build cost: a new `{ [name] = { built, current, pending, ms, kb, rows, origin,
---- steps } }` with one entry per index (`itemNames` from minor 3, `drops`, `skins`, `vendors`,
+--- steps, how } }` with one entry per index (`itemNames` from minor 3, `drops`, `skins`, `vendors`,
 --- `quests`, `npcNames`, `questTitles`), for a host's diagnostics, and a second value, a new `{ pending, stepping }`.
 --- `built` is whether it is built now; `current` whether that build read the tables read now;
 --- `pending` whether a stepped rebuild of it is in progress. `ms` (when the client has
 --- debugprofilestop), `kb` (the Lua heap it added), `rows`, `origin` (`"full"` when that build read
---- ForeverDB_Full's table, else `"base"`) and `steps` (1 for a build in one go) are its last
---- build's, nil before one. The second value's `pending` is whether any index (or the shell's item
+--- ForeverDB_Full's table, else `"base"`) `steps` (1 for a build in one go) and, from minor 5, `how`
+--- (`"built"`, or `"kept"` when Full came in with the base's rows and the comparison is what is
+--- measured) are its last build's, nil before one. The second value's `pending` is whether any index (or the shell's item
 --- -> quests index) is not yet built for the tables read now, and `stepping` whether a host has
 --- opted in. Never loads or builds; `current` and `pending` read false while ForeverDB is not loaded.
 ---
 --- @return table indexes, table overall
 function lib.IndexStatus()
-  local out, now = {}, {}
-  local loaded = kit.availableNow()
-  for _, todo in ipairs(stale()) do now[todo[1]] = false end
+  local out, loaded = {}, kit.availableNow()
   for _, name in ipairs(INDEX_ORDER) do
-    local c = costs[name]
-    out[name] = {
-      built = built[name] ~= nil, current = loaded and built[name] ~= nil and now[name] == nil,
-      pending = jobs[name] ~= nil, ms = c and c.ms, kb = c and c.kb, rows = c and c.rows,
-      origin = c and c.origin, steps = c and c.steps,
-    }
+    local s = indexes[name]:Status()
+    s.current = loaded and s.built and s.current
+    s.origin = origins[name]
+    out[name] = s
   end
-  local pending = loaded and (next(now) ~= nil or questsStale()) or false
-  return out, { pending = pending, stepping = stepping }
+  return out, { pending = loaded and anyStale() or false, stepping = stepping }
 end
 
 --- Whether a lookup over index `name` answers from a whole index now: `ready, reason` (exactly two
@@ -641,20 +585,14 @@ end
 --- @param name string
 --- @return boolean ready, string|nil reason
 function lib.IndexReady(name)
-  local def = type(name) == "string" and INDEXES[name] or nil
-  if not def then return false, "unknown" end
+  local index = type(name) == "string" and indexes[name] or nil
+  if not index then return false, "unknown" end
   local ok, reason = kit.availableNow()
   if not ok then return false, reason end
-  local keys = def.keys()
-  if not anyTable(keys) then return true, nil end
-  local have = built[name]
-  if stepping then
-    if have then return true, nil end
-    return false, "pending"
-  end
-  if (have and sameKeys(have.keys, keys)) or (name == "itemNames" and shellNameIndex(keys[1])) then
-    return true, nil
-  end
+  local data, current = index:Get()
+  if current or (stepping and data ~= nil) then return true, nil end
+  if stepping then return false, "pending" end
+  if name == "itemNames" and shellNameIndex(tbl("item")) then return true, nil end
   return false, "unbuilt"
 end
 
@@ -664,8 +602,8 @@ end
 --- builds and reads its own, as before minor 3.
 function lib.__itemNamesIndex()
   if stepping then return true, indexFor("itemNames") end
-  local have = built.itemNames
-  if have and lib.Available() and sameKeys(have.keys, INDEXES.itemNames.keys()) then return true, have.data end
+  local data, current = indexes.itemNames:Get()
+  if data and current then return true, data end
   return false
 end
 
@@ -681,7 +619,7 @@ local function reversedRows(name, npcID)
   eachEntry(index[npcID] or {}, function(itemID, chance, f)
     local itemName, quality = itemFacts(itemID)
     out[#out + 1] = { id = itemID, chance = chance, name = itemName, quality = quality }
-    fromFull = fromFull or f
+    fromFull = fromFull or f or keptOverFull[name]
   end)
   table.sort(out, byChance)
   return out, fromFull and "full" or "base"
@@ -759,7 +697,7 @@ function lib.VendorItems(npcID)
   local items, fromFull = {}, false
   for itemID, f in pairs(index[npcID] or {}) do
     items[itemID] = true
-    fromFull = fromFull or f
+    fromFull = fromFull or f or keptOverFull.vendors
   end
   for _, name in ipairs({ "vp", "vendx", "vlim" }) do
     local r = sourceRow(name, npcID, full)

@@ -299,6 +299,165 @@ test("foreverdb step: an unloaded ForeverDB answers before a combat lockdown, an
   end)
 end)
 
+-- -- Full over the same skins and vendors (minor 5, LK-19C) -------------------------------------------
+--
+-- ForeverDB_Full's `skin` and `vend` tables are new tables holding the base's rows, in the installed data;
+-- the kit's own Full fixture has other rows there, so an equal Full is made here by copying the base's.
+-- red under: minor 4, which rebuilt both.
+
+local function copyRows(t)
+  local out = {}
+  for k, r in pairs(t) do
+    if type(r) == "table" then
+      local row = {}
+      for i = 1, #r do row[i] = r[i] end
+      out[k] = row
+    else
+      out[k] = r
+    end
+  end
+  return out
+end
+
+--- A Full whose `drop` is its own and whose `skin` and `vend` are the base's rows, edited by `edit`.
+local function equalFull(base, edit)
+  local F = FDB.fullFixture()
+  F.skin, F.vend = copyRows(base.skin), copyRows(base.vend)
+  if edit then edit(F, base) end
+  return F
+end
+
+--- Step over the base, load an equal Full, step again, then `fn(status, fake)`.
+local function overEqualFull(edit, fn, opts)
+  local base = FDB.fixture()
+  opts = opts or {}
+  opts.data, opts.full, opts.fullData, opts.loaded = base, "present", equalFull(base, edit), true
+  with(opts, function(fake)
+    stepAll(0)
+    if opts.before then opts.before() end
+    assertTrue(fdbLib.LoadFull())
+    if opts.between then opts.between() end
+    local calls = stepAll(0)
+    fn(fdbLib.IndexStatus(), fake, calls)
+  end)
+end
+
+test("foreverdb step: Full with the same skins and vendors keeps both indexes", function()
+  overEqualFull(nil, function(s)
+    assertEqual(s.skins.how, "kept"); assertEqual(s.vendors.how, "kept"); assertEqual(s.drops.how, "built")
+    for _, name in ipairs({ "drops", "skins", "vendors" }) do
+      assertEqual(s[name].origin, "full", name); assertTrue(s[name].current, name)
+    end
+    assertEqual(s.skins.rows, 4); assertEqual(s.vendors.rows, 3, "a kept index keeps its rows")
+    assertEqual(s.quests.how, "built")
+  end)
+end)
+
+test("foreverdb step: a kept index answers origin full, as a rebuilt one does", function()
+  local before, mid, stepped
+  overEqualFull(nil, function()
+    stepped = answers()
+    assertEqual(select(2, fdbLib.SkinsInto(I.gnoll)), "full")
+    local rows, origin = fdbLib.SkinsInto(I.wanderer)
+    assertNil(next(rows)); assertEqual(origin, "base", "no skin rows, no Full row among them")
+  end, {
+    before = function()
+      before = select(2, fdbLib.SkinsInto(I.gnoll))
+      local rows, origin = fdbLib.SkinsInto(I.wanderer)
+      assertNil(next(rows)); assertEqual(origin, "base")
+    end,
+    between = function()
+      for _ = 1, 1000 do
+        if fdbLib.IndexStatus().skins.pending then break end
+        fdbLib.PrepareIndexesStep(0)
+      end
+      assertTrue(fdbLib.IndexStatus().skins.pending, "mid-compare")
+      mid = select(2, fdbLib.SkinsInto(I.gnoll))
+    end,
+  })
+  assertEqual(before, "base"); assertEqual(mid, "base")
+  local base = FDB.fixture()
+  with({ data = base, full = "present", fullData = equalFull(base), loaded = true }, function()
+    assertTrue(fdbLib.LoadFull())
+    assertTrue((fdbLib.PrepareIndexes()))
+    assertEqual(fdbLib.IndexStatus().skins.how, "built")
+    assertEqual(stepped, answers(), "every answer is a fresh library's over Full")
+  end)
+end)
+
+test("foreverdb step: one changed cell rebuilds", function()
+  local cases = {
+    ["a chance differs"] = function(F) F.skin[I.leather][2] = 2501 end,
+    ["an extra pair in a row"] = function(F)
+      F.skin[I.pelt][3], F.skin[I.pelt][4] = I.gnoll, 5
+    end,
+    ["a row only Full has"] = function(F) F.skin[I.ore] = { I.gnoll, 10 } end,
+    ["a row only the base has"] = function(F) F.skin[I.pelt] = nil end,
+  }
+  for name, edit in pairs(cases) do
+    overEqualFull(edit, function(s)
+      assertEqual(s.skins.how, "built", name); assertEqual(s.vendors.how, "kept", name .. ": vendors")
+    end)
+  end
+  overEqualFull(function(F) F.vend[I.blade][2] = I.mentor end, function(s)
+    assertEqual(s.vendors.how, "built"); assertEqual(s.skins.how, "kept")
+  end)
+end)
+
+test("foreverdb step: the same version with other rows still rebuilds", function()
+  overEqualFull(function(F, base)
+    F.meta = { build = base.meta.build, hash = base.meta.hash, counts = base.meta.counts }
+    F.skin[I.hide][2] = 1
+  end, function(s) assertEqual(s.skins.how, "built", "no version text is read") end)
+end)
+
+test("foreverdb step: the comparison is stepped", function()
+  local calls = 0
+  overEqualFull(nil, function(s)
+    assertEqual(s.skins.how, "kept"); assertTrue(s.skins.steps > 1, "over several steps: " .. s.skins.steps)
+  end, { between = function()
+    for _ = 1, 1000 do
+      if fdbLib.IndexStatus().skins.pending then calls = calls + 1 elseif calls > 0 then break end
+      fdbLib.PrepareIndexesStep(0)
+    end
+  end })
+  assertTrue(calls > 1, calls .. " calls found it pending")
+end)
+
+test("foreverdb step: the item to quests index is built once and is not listed", function()
+  with({ loaded = true }, function()
+    stepAll(0)
+    local names = {}
+    for name in pairs((fdbLib.IndexStatus())) do names[#names + 1] = name end
+    table.sort(names)
+    assertEqual(table.concat(names, ","), "drops,itemNames,npcNames,questTitles,quests,skins,vendors")
+    local index = fdbLib.__fdbKit.questIndexFor(true)
+    assertTrue(index ~= nil, "the steps built the shell's")
+    stepAll(0)
+    assertTrue(fdbLib.__fdbKit.questIndexFor(true) == index, "and never again")
+  end)
+end)
+
+-- A reversed pair list longer than one look of the clock, and rates packed one by one (LK-19C's loop):
+-- every pair is there once, in order, whatever step it was read in.
+test("foreverdb step: a long item list is read whole and ticks inside itself", function()
+  local D = FDB.fixture()
+  local long = {}
+  for i = 1, 200 do long[#long + 1] = 990700000 + i; long[#long + 1] = i * 50 end
+  long[7], long[8] = 990700004, 2.5
+  D.drop = { [I.blade] = long }
+  with({ data = D, loaded = true }, function()
+    stepAll(0)
+    local s = fdbLib.IndexStatus().drops
+    assertEqual(s.rows, 200); assertTrue(s.steps >= 4, "steps inside the one list: " .. s.steps)
+    for _, i in ipairs({ 1, 63, 64, 65, 128, 129, 200 }) do
+      local rows = fdbLib.DropsOf(990700000 + i)
+      assertEqual(#rows, 1, "pair " .. i); assertEqual(rows[1].chance, i * 50 / 10000, "pair " .. i)
+    end
+    assertEqual(fdbLib.DropsOf(990700004)[1].chance, 0.00025, "a fractional rate stays exact")
+  end)
+end)
+
 -- -- the packed entries --------------------------------------------------------------------------
 
 local BIG    = 2 ^ 37 - 1   -- the largest item id packed as a number
