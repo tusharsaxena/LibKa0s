@@ -73,6 +73,14 @@ Versions in this block: `LibKa0s-Charts-1.0` key **6.4.1** (ChartsHeatmap minor 
 - Tests first: `tests/test_stepper_index.lua`, new, red without the file, four cases in `tests/test_recipes_step.lua` eight in the two creature suites and `tests/test_foreverdb_store.lua`, new, 17 cases; every older case passes unedited apart from the minors. `tests/perf_foreverdb_full.lua` holds three new `budget:` scenarios.
 - **What a consumer owes:** nothing in code. A suite pinning the Stepper `MODULES` table adds `StepperIndex = 1`; a harness that loads library files by name adds `StepperIndex.lua` after `Stepper.lua` (before `Recipes.lua`, which does not register without it, and `ForeverDBCreatures.lua`, which adds nothing without it). A suite pinning `Recipes` 4 or `ForeverDBCreatures` 4 re-pins to 5, and one pinning `ForeverDB` 11 or its `MODULES` table to 12 and `ForeverDBStore = 1`; a harness also adds `ForeverDBStore.lua` after `ForeverDBSpots.lua`. **To adopt:** a host that steps the creature indexes hands `UseIndexStore` an account-wide table at login, with a smoke row whose Result is blank. An addon that indexes only its own player data need not move.
 
+### A drop says how many kills its chance rests on (SearchMaster#21)
+
+- **ForeverDB minor 12** and **ForeverDBCreatures minor 5**, both still unreleased ([docs](docs/api/ForeverDB/version-12.5.3.1.1-docs.md)): a row of `DropsOf`, and of `ItemSources`' `creatures`, `objects` and `items`, has **`seen`** and **`looted`** where ForeverDB's `seenq` or `seen` says how many times the item dropped over how many corpses or opens. Both or neither; nothing else about a row changes, and `chance` need not equal `seen / looted`.
+- **Kit revision 83** ([docs](docs/api/testkit/version-83-docs.md)): the ForeverDB fixture gains invented `seen` and `seenq` rows.
+- `fdbSources.whole` and `fdbSources.oneKind` in `tests/perf.lua` now measure sources that all have a sample, and their ceilings say why they rose.
+- Tests first: seven `foreverdb seen:` cases, four of them red without the readers.
+- **What a consumer owes:** nothing in code. A suite that compares whole drop rows of the kit's gnoll, stalker, crate or coffer adds the two fields.
+
 ## v1.147.0 — 2026-12-28
 
 Opened 2026-12-27 on `feat/2026-12-27-tooltip-gaps`: the owner's ruling, on Loot History's and Search Master's blocks in the game's tooltips: a small gap under the main header, the same as the one under a section heading, and a small gap over the key hint, both "standards upstream for all addons that modify the tooltip like this".

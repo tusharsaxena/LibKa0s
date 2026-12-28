@@ -685,8 +685,8 @@ end
 
 -- -- drops, skins and stock ------------------------------------------------------------------------
 
---- `rows, origin` from a reversed pair index for one creature.
-local function reversedRows(name, npcID)
+--- `rows, origin` from a reversed pair index for one creature. `sampleOf` is the shell's sampleReader.
+local function reversedRows(name, npcID, sampleOf)
   npcID = id(npcID)
   if not npcID then return {}, nil end
   local index = indexFor(name)
@@ -694,7 +694,9 @@ local function reversedRows(name, npcID)
   local out, fromFull = {}, false
   eachEntry(entriesOf(index, npcID), function(itemID, chance, f)
     local itemName, quality = itemFacts(itemID)
-    out[#out + 1] = { id = itemID, chance = chance, name = itemName, quality = quality }
+    local r = { id = itemID, chance = chance, name = itemName, quality = quality }
+    if sampleOf then r.seen, r.looted = sampleOf(npcID, itemID) end
+    out[#out + 1] = r
     fromFull = fromFull or f or keptOverFull[name]
   end)
   table.sort(out, byChance)
@@ -707,12 +709,12 @@ end
 --- would be built in combat; `{}, "base"` when the creature drops nothing.
 ---
 --- From the reversed `drop[item] = { npcId, chancePer10000, ... }`: `chance` on 0..1 (nil where the
---- database says 0), `name` and `quality` the item's. Full's row for an item replaces the base's.
+--- database says 0), `name` and `quality` the item's, `seen` and `looted` ItemSources'. Full's row wins.
 ---
 --- @param npcID number
 --- @return table rows, string|nil origin
 function lib.DropsOf(npcID)
-  return reversedRows("drops", npcID)
+  return reversedRows("drops", npcID, kit.sampleReader("c"))
 end
 
 --- What a creature is skinned into: as DropsOf, from the reversed `skin` table. `{ id, chance, name,

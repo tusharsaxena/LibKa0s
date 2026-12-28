@@ -17,18 +17,21 @@
 | Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>.<ForeverDBSpots>.<ForeverDBStore>` = `12.5.3.1.1` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 12, ForeverDBCreatures = 5, ForeverDBLoad = 3, ForeverDBSpots = 1, ForeverDBStore = 1 }` |
 
-## What changed at this version: indexes kept, not rebuilt (`LK-19C`, `LK-19D`)
+## What changed at this version: indexes kept, not rebuilt, and samples (`LK-19C`, `LK-19D`, `LK-21`)
 
 `ForeverDBCreatures.lua` moves 4 -> **5**, `ForeverDB.lua` 11 -> **12** (a private hook) and a fifth file,
 `ForeverDBStore.lua`, arrives at **1**, loaded by `LibKa0sForever.xml` after `ForeverDBSpots.lua` and paired on
-the shell's minor. **One member is added, none is removed, and every lookup answers as it did.**
-Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, items `LK-19C` and `LK-19D`, for SearchMaster#19: an
-index that rebuilds only when its data changed, and is not built again next session.
+the shell's minor. **One member is added, none is removed, and every lookup answers as it did**, but for
+two new optional fields on drop rows. Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, items `LK-19C`
+and `LK-19D`, for SearchMaster#19: an index that rebuilds only when its data changed, and is not built
+again next session; and `LK-21`, for SearchMaster#21.
 
 - **`UseIndexStore(store)`**, new: the host hands over a table of its SavedVariables and the base's
   indexes are kept in it, read back by a session that starts with the same ForeverDB, and thrown away
   when it is another (*Saved indexes*). A host that never calls it has what it had.
 
+- **`seen` and `looted`** on `DropsOf`'s rows and on `ItemSources`' `creatures`, `objects` and `items`
+  rows: how many times the item dropped, over how many corpses or opens (*How well a chance is known*).
 - **The builds run on [`Stepper.Index`](../Stepper/version-3.1-docs.md)**, one object an index, and the
   file's own copies of that machinery are gone. A payload with no `Stepper.Index` has the shell's members
   and none of the creature lookups, as a payload without this file does.
@@ -294,8 +297,8 @@ numbers below are counts and percentages only, never a row.
 | `RewardFrom(itemID)` | function | 2 | A new array of new `{ id, title, level }`: the quests that reward the item, in `rew`'s order, once each. `{}` when none. |
 | `StartsQuest(itemID)` | function | 2 | A new `{ id, title, level }`: the quest the item starts, or nil. |
 | `SkinnedFrom(itemID)` | function | 2 | A new array of new `{ id, name, chance }`: the creatures the item is skinned from, most likely first as `ItemSources` sorts. `{}` when none. |
-| `DropsOf(npcID)` | function | 7.1 | `rows, origin`: a new array of new `{ id, chance, name, quality }`, what the creature drops, most likely first, and `"full"` or `"base"`; `{}, nil` when no answer can be given. See *The creature indexes* and *Drops, skins and stock*. |
-| `SkinsInto(npcID)` | function | 7.1 | `rows, origin`, as `DropsOf`, from the reversed `skin` table. |
+| `DropsOf(npcID)` | function | 7.1 | `rows, origin`: a new array of new `{ id, chance, name, quality }` (and `seen`, `looted` where known, from 12.5.3.1.1), what the creature drops, most likely first, and `"full"` or `"base"`; `{}, nil` when no answer can be given. See *The creature indexes* and *Drops, skins and stock*. |
+| `SkinsInto(npcID)` | function | 7.1 | `rows, origin`, as `DropsOf` without `seen` and `looted`, from the reversed `skin` table. |
 | `VendorItems(npcID)` | function | 7.1 | `rows, origin`: a new array, by item id, of new `{ id, name, quality, price, priceOrigin, stack, limited, stock, restock }`. See *Drops, skins and stock*. |
 | `QuestsOf(npcID)` | function | 7.1 | A new array of new `{ id, title, level, minLevel, races, classes, preQuests, flags, relation, items }`, one per quest and relation (`"gives"`, `"ends"`, `"kill"`, `"drop"`). `{}` when none. See *Quests of a creature*. |
 | `SearchNPCs(query, limit)` | function | 7.1 | `SearchItems` over creature names: a new array of new `{ id, name, subname, minLevel, maxLevel, rank }`. |
@@ -453,7 +456,7 @@ to attribute the creature job to, the cycle is not retried until it is done.
 | `Item` | `item[id] = { name, quality, reqLevel, itemLevel, class, subclass, inventoryType, icon, ... }` → `name`, `quality`, `requiredLevel`, `itemLevel`, `classID`, `subclassID`, `inventoryType`, `icon`. The positions past the icon (allowable classes, required skill and rank, allowable races, faction and reputation) are not read in this version. |
 | `Object` | `obj[id] = { name, ... }` → `name`; the positions past the name are not read in this version |
 | `Quest` | `quest[id] = { title, level, minLevel }`; `qg[id]` and `qe[id] = { "c<id>", "o<id>", ... }` → `givers`, `enders` (`c` a creature, `kind = "npc"`; `o` an object, `kind = "object"`; any other entry skipped) |
-| `ItemSources` | `drop[id]`, `odrop[id]`, `idrop[id] = { sourceId, chancePer10000, ... }`; `vend[id] = { npcId, ... }`; `world[id]`. `chance` is the per-10000 figure over 10000, and nil (the rate unknown) unless it is above 0 and at most 10000. From version 5 the four source rows are ForeverDB_Full's where Full is loaded and has one (`world` is the base's); `vendorInfo`'s `price` is `VendorPriceAt`'s; from version 8 its `stock` and `restock` are `vlim[npc][item] = { count, restockSeconds }` and its `stack` is `vendx[npc][item].s`, else `vp[npc][item][2]` (versions 5 to 7.1 took `vendx`'s `s` for `stock`) |
+| `ItemSources` | `drop[id]`, `odrop[id]`, `idrop[id] = { sourceId, chancePer10000, ... }`; `vend[id] = { npcId, ... }`; `world[id]`. `chance` is the per-10000 figure over 10000, and nil (the rate unknown) unless it is above 0 and at most 10000. From version 5 the four source rows are ForeverDB_Full's where Full is loaded and has one (`world` is the base's); `vendorInfo`'s `price` is `VendorPriceAt`'s; from version 8 its `stock` and `restock` are `vlim[npc][item] = { count, restockSeconds }` and its `stack` is `vendx[npc][item].s`, else `vp[npc][item][2]` (versions 5 to 7.1 took `vendx`'s `s` for `stock`); from 12.5.3.1.1 `seen` and `looted` are the base's `seenq["c<id>" \| "o<id>" \| "i<id>"][item] = { seen, looted }`, else `seen`'s |
 | `ItemSourceCounts` | `drop[id]`, `odrop[id]`, `idrop[id]` (the pairs whose source is an id, counted), `vend[id]` (the entries that are ids, counted) and `world[id]`, each source row Full's where Full is loaded and has one, as `ItemSources`' are; no `vendx`, `vp` or `vlim` entry |
 | `ItemVendors` | `vend[id]`, then `vendx`, `vp` and (from version 8) `vlim` for each vendor, exactly as `ItemSources`' `vendors` and `vendorInfo` (the same reader); Full's `vend` row where Full is loaded and has one |
 | `VendorPrice` | `vend[item]` × `VendorPriceAt(npc, item)` for each vendor |
@@ -470,7 +473,7 @@ to attribute the creature job to, the cycle is not retried until it is done.
 | `RewardFrom` | `rew[item] = { questId, ... }`; `quest[id]` → `title`, `level` |
 | `StartsQuest` | `start[item] = questId`; `quest[id]` → `title`, `level` |
 | `SkinnedFrom` | `skin[item] = { npcId, chancePer10000, ... }` (flat pairs, scaled as `ItemSources`' are; ForeverDB_Full's row where Full is loaded and has one, from version 5); `npc[id]` position 1 → `name` |
-| `DropsOf`, `SkinsInto` | `drop` and `skin` reversed: each `[item] = { npcId, chancePer10000, ... }` pair becomes the creature's `{ id = item, chance }`, scaled as `ItemSources`' are; ForeverDB_Full's row for an item replaces the base's while Full is loaded; `item[id]` positions 1 and 2 → `name`, `quality` |
+| `DropsOf`, `SkinsInto` | `drop` and `skin` reversed: each `[item] = { npcId, chancePer10000, ... }` pair becomes the creature's `{ id = item, chance }`, scaled as `ItemSources`' are; ForeverDB_Full's row for an item replaces the base's while Full is loaded; `item[id]` positions 1 and 2 → `name`, `quality`; on `DropsOf` alone `seenq["c<id>"][item]`, else `seen`'s → `seen`, `looted` |
 | `VendorItems` | `vend[item] = { npcId, ... }` reversed (Full's row first), with the keys of `vp[npc]`, `vendx[npc]` and `vlim[npc]`; price as `VendorPriceAt`, else `iprice[item][1]`; `vendx[npc][item].s`, else `vp[npc][item][2]` → `stack`; `vlim[npc] = { [item] = { count, restockSeconds } }` → `stock`, `restock` |
 | `QuestsOf` | `qg` and `qe` reversed (`"c<id>"` entries only); `qx[quest][8] = { npcId, ... }` reversed → `"kill"`; the creature's `DropsOf` items through `QuestsForItem`'s index over `qx` position 10 → `"drop"`; `quest`, `qx` 1 to 4 as `QuestsForItem`; `qflag[quest]` (letters) and `qgone[quest]` → `flags` |
 | `SearchNPCs` | `npc[id]` positions 1 to 5 → `name`, `subname`, `minLevel`, `maxLevel`, `rank` |
@@ -608,7 +611,8 @@ this library made (a reshaped one included), and nil before one or when another 
 `ItemSources(id)` answers:
 
 - `creatures` (from `drop`), `objects` (`odrop`) and `items` (`idrop`, the containers the item comes
-  out of): arrays of `{ id = sourceID, chance = 0..1 }`. `chance` is the database's per-10000 figure
+  out of): arrays of `{ id = sourceID, chance = 0..1, seen = n | nil, looted = n | nil }` (the last two
+  from 12.5.3.1.1, *How well a chance is known*). `chance` is the database's per-10000 figure
   over 10000, and **nil where the database says 0**, its "rate unknown". Each array is sorted **most
   likely first**, an unknown rate last, ties by id, so a host that shows the top three takes the first
   three.
@@ -654,6 +658,20 @@ builds only the kinds named, for a host that shows one tab of an item at a time:
   `ItemSourceCounts`' nil.
 - With no `opts`, or `opts.kinds` not a table, every kind is built, exactly as before.
 
+### How well a chance is known
+
+From version 12.5.3.1.1 (`LK-21`) a row of `creatures`, `objects` or `items`, and a row of `DropsOf`, also
+has `seen`, how many times the item dropped, and `looted`, over how many corpses or opens. A 100% that
+rests on one corpse can then be told from one that rests on two hundred.
+
+- Both are there or neither is. They come from ForeverDB's `seenq["c<id>"][item] = { seen, looted }`,
+  else `seen` in the same shape (`c` a creature, `o` an object, `i` a container). An entry counts only
+  when both are numbers of 1 or more; one of `seenq`'s that does not read leaves `seen`'s.
+- **`chance` is the database's own figure, and `seen / looted` need not equal it.** ForeverDB may have
+  taken the rate from another source than the sample. Compare the two before correcting one by the other.
+- ForeverDB_Full has no such table: a row read from Full has the base's sample when the base has one.
+- `SkinsInto`, `SkinnedFrom`, `VendorItems`, `vendorInfo` and the `items` of a `QuestsOf` row never have them.
+
 ## Counting an item's sources
 
 `ItemSourceCounts(id)` (from 10.3.2, LibKa0s#157) answers a new
@@ -670,7 +688,8 @@ builds only the kinds named, for a host that shows one tab of an item at a time:
 
 It builds no row, sorts nothing and reads `drop`, `odrop`, `idrop`, `vend` and `world` only, never a
 `vendx`, `vp` or `vlim` entry. Offline over an invented item with 300 sources it is 384 bytes and
-some 0.07 ms a call, against 64,360 bytes and some 1 ms for the whole `ItemSources`.
+some 0.07 ms a call, against 64,360 bytes and some 1 ms for the whole `ItemSources` (93,920 bytes from
+12.5.3.1.1, with a sample on every row).
 
 ## An item's vendors alone
 
@@ -1052,10 +1071,10 @@ Lua 5.1 refuses a file with more than 262,143 constants, which nested tables wou
 
 ## Drops, skins and stock
 
-- **`DropsOf(npcID)`** answers the creature's drop table as new `{ id, chance, name, quality }`:
+- **`DropsOf(npcID)`** answers the creature's drop table as new `{ id, chance, name, quality, seen, looted }`:
   `chance` on 0..1 (the database's per-10000 figure over 10000, nil where it says 0, the rate
   unknown), `name` and `quality` from `item`. Most likely first, an unknown rate last, ties by item
-  id, the order `ItemSources` uses.
+  id, the order `ItemSources` uses. `seen` and `looted` as in *How well a chance is known*.
 - **`SkinsInto(npcID)`** is the same over `skin`.
 - **`VendorItems(npcID)`** answers every item `vend` names for the vendor and every item its own `vp`,
   `vendx` and `vlim` rows name, by item id, as new rows:
@@ -1227,6 +1246,9 @@ by `ItemSourceCounts`.
 From 11.4.3.1 `tests/test_foreverdb_toys.lua` covers `IsToy`: the base's table, an entry's value, bad
 ids, every unavailable answer and ForeverDB_Full's table when the base has none, over the kit's fake
 with a `toy` table of invented ids added per case (the kit's fixture carries none).
+From 12.5.3.1.1 the kit's fixture has invented `seen` and `seenq` rows, and the `foreverdb seen:` cases in
+`tests/test_foreverdb_npc_rows.lua` and `tests/test_foreverdb_lookups.lua` cover the two fields: which
+table wins, ten bad entries, Full's rows, the lookups that never have them, and neither table there.
 `ItemVendors`' cases are in `tests/test_foreverdb_lookups.lua` too: the same `vendors` and
 `vendorInfo` as `ItemSources` with Full loaded and not, `origin` both ways, nil for an item that drops
 but has no vendor, a bad id and every unavailable preset, a fresh table each call, and a fixture
@@ -1287,7 +1309,7 @@ a table:
    or later for version 9.2.2's `WithdrawLoad` and `FullStatus()`'s `"failed"`, and for version
    9.3.2's stepped item-name index and `IndexReady`, and version 10.3.2's `ItemSources` kinds and
    `ItemSourceCounts`, v1.141.0 or later for version 11.4.3.1's `IsToy`, v1.148.0 or later for
-   version 12.5.3.1.1's `UseIndexStore`).
+   version 12.5.3.1.1's `UseIndexStore` and the drop rows' `seen` and `looted`).
 2. Add `ForeverDB` to the TOC's `## OptionalDeps` (and, if wanted, `forever-db` to `.pkgmeta`'s
    `optional-dependencies`). Never to `## Dependencies`.
 3. Gate the feature on Forever (clients-§4), and make its first lookup where the player asked for it.

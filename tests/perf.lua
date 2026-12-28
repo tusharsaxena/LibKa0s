@@ -906,30 +906,38 @@ end
 --   whole         0.89-1.04   64,360
 --   oneKind       0.21-0.24   26,360
 --   counts        0.07           384
--- The byte ceilings are those figures plus some 10%. The library's share of Item Search's cold show
+-- Measured again at LK-21 (2026-12-28), when every invented creature, object and container gained a
+-- sample in `seen`, as nearly every real one has: whole 93,920 bytes and oneKind 43,680. The rows hold
+-- two more fields (`seen`, `looted`) and each source's key in that table is a string made to look it up;
+-- `counts` reads neither and did not move. That is the whole reason the first two ceilings rose from
+-- 70,800 and 29,000.
+-- The byte ceilings are the newest figures plus some 10%. The library's share of Item Search's cold show
 -- (13 to 22 ms there, ItemSearch's `itemShowColdMany`) is the whole call's millisecond; the rest is
 -- the host's rows, which #157's kinds and counts let it build for the open tab alone.
 
 local SRC_ITEM, SRC_CREATURES, SRC_OTHERS = 9890000, 150, 50
-local FDB_SOURCE_CEILINGS = { whole = 70800, oneKind = 29000, counts = 430 }
+local FDB_SOURCE_CEILINGS = { whole = 103300, oneKind = 48100, counts = 430 }
 
 do
   lib.__reset()
-  local drop, odrop, idrop, vend = {}, {}, {}, {}
+  local drop, odrop, idrop, vend, seen, seenBefore = {}, {}, {}, {}, {}, data.seen
   for n = 0, SRC_CREATURES - 1 do
     drop[#drop + 1], drop[#drop + 2] = 9100000 + n * 3, (n * 37) % 10001
+    seen["c" .. 9100000 + n * 3] = { [SRC_ITEM] = { 1 + n, 200 } }
   end
   local saved = { drop = data.drop[SRC_ITEM], odrop = data.odrop[SRC_ITEM], idrop = data.idrop[SRC_ITEM],
     vend = data.vend[SRC_ITEM] }
   for n = 0, SRC_OTHERS - 1 do
     odrop[#odrop + 1], odrop[#odrop + 2] = 9400000 + n, (n * 53) % 10001
     idrop[#idrop + 1], idrop[#idrop + 2] = 9200000 + n, (n * 71) % 10001
+    seen["o" .. 9400000 + n], seen["i" .. 9200000 + n] = { [SRC_ITEM] = { 1 + n, 60 } }, { [SRC_ITEM] = { 1, 1 + n } }
     local npc = 9100000 + n * 5
     vend[#vend + 1] = npc
     data.vp[npc] = data.vp[npc] or {}
     data.vp[npc][SRC_ITEM] = { 100 + n, 1 + n % 5 }
   end
   data.drop[SRC_ITEM], data.odrop[SRC_ITEM], data.idrop[SRC_ITEM], data.vend[SRC_ITEM] = drop, odrop, idrop, vend
+  data.seen = seen
   local function rowsIn(t)
     local n = 0
     for _, v in pairs(t or {}) do
@@ -952,6 +960,7 @@ do
   IBB:frame("fdbSources.counts", function() return rowsIn(lib.ItemSourceCounts(SRC_ITEM)) end,
     { iters = 5, exact = { rows = 0 }, ceilings = { bytes = FDB_SOURCE_CEILINGS.counts } })
   for name, v in pairs(saved) do data[name][SRC_ITEM] = v end
+  data.seen = seenBefore
 end
 
 -- ---------------------------------------------------------------------------------------------

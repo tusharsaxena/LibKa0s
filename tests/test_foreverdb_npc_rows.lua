@@ -269,3 +269,70 @@ test("foreverdb npc rows: QuestInfo names creature and object objectives and ski
     assertTrue(fdbLib.QuestInfo(I.fangs).flags.allianceOnly)
   end)
 end)
+
+-- -- how many corpses a chance rests on (ForeverDB minor 12, LK-21, SearchMaster#21) ----------------
+
+--- One row as `chance/seen/looted`, `-` where a field is nil.
+local function sample(r)
+  local function s(v) return v == nil and "-" or tostring(v) end
+  return ("%s/%s/%s"):format(s(r.chance), s(r.seen), s(r.looted))
+end
+
+local function rowOf(rows, itemID)
+  for _, r in ipairs(rows) do if r.id == itemID then return r end end
+  error("no row for " .. tostring(itemID), 2)
+end
+
+test("foreverdb seen: a drop row carries its sample", function()
+  with({}, function()
+    local rows = fdbLib.DropsOf(I.gnoll)
+    assertEqual(sample(rowOf(rows, I.blade)), "0.25/1/4")
+    assertEqual(sample(rowOf(rows, I.ore)), "0.1/-/-", "0 seen is no sample")
+    assertEqual(sample(rowOf(rows, I.fang)), "0.3/-/-", "no entry")
+  end)
+end)
+
+test("foreverdb seen: seenq wins over seen", function()
+  with({}, function()
+    local rows = fdbLib.DropsOf(I.stalker)
+    assertEqual(sample(rowOf(rows, I.fang)), "0.6/30/40")
+    assertEqual(sample(rowOf(rows, I.tonic)), "0.6/-/-", "a malformed entry")
+  end)
+  local D = FDB.fixture()
+  D.seenq["c" .. I.stalker][I.fang] = { 0, 40 }
+  with({ data = D }, function()
+    assertEqual(sample(rowOf(fdbLib.DropsOf(I.stalker), I.fang)), "0.6/120/200", "a bad seenq entry leaves seen's")
+  end)
+  D = FDB.fixture()
+  D.seen = nil
+  with({ data = D }, function()
+    assertEqual(sample(rowOf(fdbLib.DropsOf(I.stalker), I.fang)), "0.6/30/40", "seenq alone")
+    assertEqual(sample(rowOf(fdbLib.DropsOf(I.gnoll), I.blade)), "0.25/-/-")
+  end)
+end)
+
+test("foreverdb seen: a bad entry gives no sample", function()
+  for i, bad in ipairs({ "x", { 1 }, { 1, 0 }, { "1", 4 }, { 0 / 0, 4 }, { 4, 0 / 0 }, { -1, 4 }, {}, 7, true }) do
+    local D = FDB.fixture()
+    D.seen["c" .. I.gnoll][I.blade], D.seen["o" .. I.crate][I.blade] = bad, bad
+    with({ data = D }, function()
+      assertEqual(sample(rowOf(fdbLib.DropsOf(I.gnoll), I.blade)), "0.25/-/-", "drops, bad entry " .. i)
+      assertEqual(sample(fdbLib.ItemSources(I.blade).objects[1]), "1/-/-", "sources, bad entry " .. i)
+    end)
+  end
+  local D = FDB.fixture()
+  D.seen["c" .. I.gnoll], D.seenq = "x", 5
+  with({ data = D }, function()
+    assertEqual(sample(rowOf(fdbLib.DropsOf(I.gnoll), I.blade)), "0.25/-/-", "a creature's row that is no table")
+  end)
+end)
+
+test("foreverdb seen: SkinsInto never has them", function()
+  local D = FDB.fixture()
+  D.seen["c" .. I.gnoll][I.leather] = { 5, 10 }
+  with({ data = D }, function()
+    local rows = fdbLib.SkinsInto(I.gnoll)
+    assertEqual(sample(rowOf(rows, I.leather)), "0.25/-/-")
+    assertEqual(sample(rowOf(fdbLib.SkinnedFrom(I.leather), I.gnoll)), "0.25/-/-", "nor SkinnedFrom")
+  end)
+end)

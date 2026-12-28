@@ -18,7 +18,7 @@
 
 Everything revision 82 describes is unchanged here except what follows. `Kit.VERSION` is 83. No
 member is added to the kit table, and `S.sanitize(src)` keeps its signature. `lizard_sighted.lua` and
-`test_lizard_sighted.lua` change with it.
+`test_lizard_sighted.lua` change with it, and `mock_foreverdb.lua` gains rows.
 
 ## What changed
 
@@ -49,6 +49,15 @@ The shadow now writes `_ ` before such a keyword, and lizard opens one block:
 
 `tests/_kit/test_lizard_sighted.lua` has the new cases, and `tests/test_kit_inventory.lua` pins
 revision 83.
+
+### Drop samples in the ForeverDB fixture (`mock_foreverdb.lua`, `LK-21`)
+
+`FDB.fixture()` gains two invented tables, `seen` and `seenq`: how many times an item dropped and over
+how many corpses or opens, keyed `"c<creature>"`, `"o<object>"` or `"i<container>"` and then by item. The
+gnoll's blade is a thin sample (1 of 4), the stalker's fang is in both tables and `seenq`'s 30 of 40 wins,
+the crate's and the coffer's blade have one each, and two entries are no sample (0 of 9, and a string).
+No earlier row changes. A suite that compares a whole drop row of those four sources has two fields more
+once its LibKa0s-ForeverDB-1.0 is at `ForeverDB` 12.
 
 ## What a consumer owes
 

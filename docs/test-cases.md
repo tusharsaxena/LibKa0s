@@ -900,7 +900,7 @@ Total.
 - foreverdb: a client read that raises costs the report only the ForeverDB line
 - foreverdb: Status reads no Version for an addon the client does not know
 
-### test_foreverdb_lookups.lua (42)
+### test_foreverdb_lookups.lua (45)
 
 - foreverdb lookups: minor 2 and later register the five Item Search members
 - foreverdb lookups: missing, loadfails, reshaped and Retail answer {} or nil
@@ -944,6 +944,9 @@ Total.
 - foreverdb lookups: ItemSourceCounts counts each kind as ItemSources builds it
 - foreverdb lookups: ItemSourceCounts is nil with no source, a bad id or no database
 - foreverdb lookups: ItemSourceCounts builds no row, sorts nothing and reads no vendor entry
+- foreverdb seen: ItemSources carries it on creatures, objects and items
+- foreverdb seen: Full's rows still read the base's sample
+- foreverdb seen: without either table no row has the keys
 
 ### test_foreverdb_spots.lua (22)
 
@@ -1070,7 +1073,7 @@ Total.
 - foreverdb search: a swapped database forgets the last query's hits
 - foreverdb search: a kept hit whose row is gone is refilled from the next hits (PL-LK-R2)
 
-### test_foreverdb_npc_rows.lua (14)
+### test_foreverdb_npc_rows.lua (18)
 
 - foreverdb npc rows: missing, loadfails, reshaped and Retail answer nil
 - foreverdb npc rows: absent or reshaped tables answer nil
@@ -1086,6 +1089,10 @@ Total.
 - foreverdb npc rows: Trains falls back to trn when trainer has no row
 - foreverdb npc rows: QuestInfo reads the quest, its qx objectives and its qrw rewards
 - foreverdb npc rows: QuestInfo names creature and object objectives and skips bad entries
+- foreverdb seen: a drop row carries its sample
+- foreverdb seen: seenq wins over seen
+- foreverdb seen: a bad entry gives no sample
+- foreverdb seen: SkinsInto never has them
 
 ### test_foreverdb_load.lua (34)
 
@@ -8530,14 +8537,14 @@ Total.
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
 | test_foreverdb.lua | 36 |
-| test_foreverdb_lookups.lua | 42 |
+| test_foreverdb_lookups.lua | 45 |
 | test_foreverdb_spots.lua | 22 |
 | test_foreverdb_toys.lua | 7 |
 | test_foreverdb_creatures.lua | 29 |
 | test_foreverdb_creatures_step.lua | 26 |
 | test_foreverdb_store.lua | 17 |
 | test_foreverdb_search_topk.lua | 6 |
-| test_foreverdb_npc_rows.lua | 14 |
+| test_foreverdb_npc_rows.lua | 18 |
 | test_foreverdb_load.lua | 34 |
 | test_fdb_large_fixture.lua | 7 |
 | test_recipes.lua | 12 |
@@ -8863,4 +8870,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7377** |
+| **Total** | **7384** |
