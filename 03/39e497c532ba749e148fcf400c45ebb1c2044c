@@ -1,1 +1,1 @@
-LK-19D-F: reviewed; the fix for the review finding, red test first, full gate green; not independently re-reviewed
+LK-19D-F: reviewed; documentation fix for the review finding, with a case pinning the existing behavior, full gate green; not independently re-reviewed
