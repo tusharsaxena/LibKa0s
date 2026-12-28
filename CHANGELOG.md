@@ -97,6 +97,12 @@ Versions in this block: `LibKa0s-Charts-1.0` key **6.4.1** (ChartsHeatmap minor 
 - Tests first: `tests/test_foreverdb_sources.lua`, new, 14 cases, red without the file, and `tests/test_kit_degradation.lua`, new, 8 cases; five `Recipes gather:` cases, red without `GatherKind`.
 - **What a consumer owes:** nothing in code. A suite pinning the ForeverDB `MODULES` table adds `ForeverDBSources = 1`; a harness that loads library files by name adds `ForeverDBSources.lua` after `ForeverDBStore.lua`; a suite pinning `GatherNodes` 1 re-pins to 2; stubs of the two surfaces add the five members and `GatherKind`. **To adopt:** Search Master and TradeCraft, each with an `assertDegradation` case for both stubs.
 
+Release gate (`docs/automated-tests/20261228-203509/`): lint pass, 0/0 in 599 files;
+tests pass, 7418 passed, 0 failed, 4 skipped; perf pass, 12 scenarios, 58 of 58 budget checks within;
+complexity pass, 0 over CCN 15.
+
+Preview and simulation re-look: Current — `Widgets.lua`, `Sim.lua` and `SimTimeline.lua` did not move. `SimPanel.lua` moved 13 -> 14 and `SimPanelRender.lua` 8 -> 9 for the Tool window scale alone (`2c3fd1ca`, LK-167): no step, scenario, sample or string changed. `tests/fixture_sim_panel.lua`, every `tests/test_sim_*.lua` and `tests/test_widgets_teststrip*.lua` are unchanged and green, and seven new cases of `tests/test_tool_scale_windows.lua` cover the panel's place at a scale. `WidgetsMarker.lua` (new, LK-171A) draws the existing `W.TestStrip` in an export dialog or a copy window. No host's scenarios or test-mode data are out of date. At adoption a host's step panel follows its Tool window scale (AbsorbTracker, BankLedger, BetterWho, CharacterLedger, CombatTrail, DropWatcher, KickCD, LootHistory, MultiMeters, PartyFrameEnhanced, QuickComms, RangeMaster and WhatGroup), and four hosts pass `marker` (BankLedger, BetterWho, LootHistory and MultiMeters).
+
 ## v1.147.0 — 2026-12-28
 
 Opened 2026-12-27 on `feat/2026-12-27-tooltip-gaps`: the owner's ruling, on Loot History's and Search Master's blocks in the game's tooltips: a small gap under the main header, the same as the one under a section heading, and a small gap over the key hint, both "standards upstream for all addons that modify the tooltip like this".
