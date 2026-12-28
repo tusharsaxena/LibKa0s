@@ -10,6 +10,7 @@
 	<Script file="Role.lua"/>
 	<Script file="Lifecycle.lua"/>
 	<Script file="Stepper.lua"/>
+	<Script file="StepperIndex.lua"/>
 	<Script file="Bus.lua"/>
 	<Script file="Schema.lua"/>
 	<Script file="Pool.lua"/>

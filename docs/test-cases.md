@@ -645,6 +645,25 @@ Total.
 - announce: a canceled stepper's job is dropped unprinted, and a stepper without announce says nothing
 - announce: a stepper whose shared job key another seam runs does not double it
 
+### test_stepper_index.lua (16)
+
+- stepper index: StepperIndex is at minor 1 and the major's key is 3.1
+- stepper index: New refuses a descriptor without name, sources or build
+- stepper index: unchanged sources do no work
+- stepper index: a source that changes mid-build restarts the build
+- stepper index: the old index answers until the new one is complete
+- stepper index: no step in combat
+- stepper index: same keeps the data and adopts the new sources
+- stepper index: a same that says no builds
+- stepper index: extend answers the new data, and nil falls back to a build
+- stepper index: with no source there is nothing to build
+- stepper index: Finish goes on from the steps; Finish(true) starts over
+- stepper index: a build that raises clears the job and raises from the step
+- stepper index: one slice is shared by two indexes
+- stepper index: with a clock, a step ends once its budget is spent, and true reads the clock at once
+- stepper index: a tick outside a step does nothing, and nil is the owner's budget
+- stepper index: the notice begins and ends once, and is dropped when a build raises
+
 ### test_bus.lua (30)
 
 - bus: the major is registered and reports its file minor
@@ -8465,6 +8484,7 @@ Total.
 | test_stepper.lua | 19 |
 | test_stepper_idle.lua | 12 |
 | test_stepper_announce.lua | 26 |
+| test_stepper_index.lua | 16 |
 | test_bus.lua | 30 |
 | test_schema.lua | 34 |
 | test_schema_write.lua | 41 |
@@ -8804,4 +8824,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7326** |
+| **Total** | **7342** |

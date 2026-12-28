@@ -263,7 +263,7 @@ change to `LibKa0s/ForeverDBCreatures.lua`, the shell's readers and name search,
 (`OptionsFlow.lua`), `Skin.lua`'s repaint, `FeedPreview.lua`, `WidgetsVirtualList.lua`, the reorder lists (`WidgetsReorder.lua`,
 `WidgetsReorderPool.lua`), `WidgetsVirtualBand.lua`, the font preload
 (`OptionsScroll.lua`), the skin picker (`OptionsSkinPicker.lua`, `OptionsSkinPickerQueue.lua`), the
-report's fill (`DebugLogDiagnostics.lua`), `Stepper.lua`'s idle queue, the Recipes index build (`Recipes.lua`) or the export job (`Export.lua`) runs it before its commit, and a
+report's fill (`DebugLogDiagnostics.lua`), `Stepper.lua`'s idle queue, `StepperIndex.lua`, the Recipes index build (`Recipes.lua`) or the export job (`Export.lua`) runs it before its commit, and a
 ceiling moves only with its reason beside it in that file.
 
 That `luacheck` figure is **scoped by `.luacheckrc`'s `exclude_files`**, not repo-wide: everything

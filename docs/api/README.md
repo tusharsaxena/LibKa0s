@@ -64,7 +64,7 @@ the file you need:
 | `LibKa0s-Compat-1.0` | `<Compat>` | `LibStub("LibKa0s-Compat-1.0").MODULES` |
 | `LibKa0s-Role-1.0` | `<Role>` | `LibStub("LibKa0s-Role-1.0").MODULES` |
 | `LibKa0s-Lifecycle-1.0` | `<Lifecycle>` | `LibStub("LibKa0s-Lifecycle-1.0").MODULES` |
-| `LibKa0s-Stepper-1.0` | `<Stepper>` | `LibStub("LibKa0s-Stepper-1.0").MODULES` |
+| `LibKa0s-Stepper-1.0` | `<Stepper>.<StepperIndex>` (one number through 3) | `LibStub("LibKa0s-Stepper-1.0").MODULES` |
 | `LibKa0s-Bus-1.0` | `<Bus>` | `LibStub("LibKa0s-Bus-1.0").MODULES` |
 | `LibKa0s-Schema-1.0` | `<Schema>` | `LibStub("LibKa0s-Schema-1.0").MODULES` |
 | `LibKa0s-Pool-1.0` | `<Pool>` | `LibStub("LibKa0s-Pool-1.0").MODULES` |
@@ -200,7 +200,8 @@ answers both "what does this version have?" and "when did I get it?".
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [3](./Stepper/version-3-docs.md) | **`Stepper.lua` 3** (the load-time announcer prints a host's end line alone, never a start line: the owner's ruling of 2026-12-23, "change the indexing message to just the done message to reduce clutter and spam"; `ANNOUNCE_STRINGS.ANNOUNCE_START` and the start line's next-frame handle removed, every member and the end line unchanged; `LN-LK-02`) | v1.140.1 | **Current** |
+| [3.1](./Stepper/version-3.1-docs.md) | `Stepper.lua` 3 · **`StepperIndex.lua` 1** (new: `Stepper.Index`, an index rebuilt a budget at a time only when the tables under it changed, the old one answering until the new one is whole, and `Index.Slice`, one budget for several; SearchMaster#19, `LK-19A`) | v1.148.0 | **Current** |
+| [3](./Stepper/version-3-docs.md) | **`Stepper.lua` 3** (the load-time announcer prints a host's end line alone, never a start line: the owner's ruling of 2026-12-23, "change the indexing message to just the done message to reduce clutter and spam"; `ANNOUNCE_STRINGS.ANNOUNCE_START` and the start line's next-frame handle removed, every member and the end line unchanged; `LN-LK-02`) | v1.140.1 – v1.147.0 | Superseded |
 | [2](./Stepper/version-2-docs.md) | **`Stepper.lua` 2** (the load-time announcer: `Announce` with `Host`, `Unhost`, `Active`, `Begin`, `End`, `Drop`, one start and one end line per host in chat, each job's wall time, a shared library job announced once across hosts, a disabled host silent; `ANNOUNCE_LINGER`, `ANNOUNCE_JOBS`, `ANNOUNCE_STRINGS`; the descriptor's `announce` and `host`, `Stats().paused`; `LN-LK-01`) | v1.140.0 | Superseded |
 | [1](./Stepper/version-1-docs.md) | **`Stepper.lua` 1** (the new major: `New`, a host's build one budgeted step a frame through cancelable next-frame timers, paused in combat, stopped by a Lifecycle latch, never in a skipped frame or under a hold; `SkipFrame`, `Hold`, `Release`, `FrameFree`, `Holds`, `BUDGET_MS`, `OVER_FACTOR`; LibKa0s#149, `PL-LK-149`; the idle queue, `WhenIdle`, `RunIdle`, `IdleState`, `IDLE_DELAY`: work run once a session a few seconds after login, out of combat, one job a frame; `PL-LK-X7`) | v1.137.0 – v1.139.1 | Superseded |
 

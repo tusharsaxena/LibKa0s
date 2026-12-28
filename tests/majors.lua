@@ -58,8 +58,11 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Stepper-1.0",
-    files = { "Stepper" },
+    files = { "Stepper", "StepperIndex" },
     primary = "Stepper",
+    paired = {
+      { file = "StepperIndex", minorField = "__indexMinor", probeField = "__indexShellMinor" },
+    },
   },
   {
     major = "LibKa0s-Bus-1.0",

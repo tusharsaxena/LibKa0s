@@ -9,10 +9,10 @@
 |---|---|
 | Major | `LibKa0s-Stepper-1.0` |
 | Files and minors | `Stepper.lua` minor **3** |
-| Shipped in | v1.140.1 |
-| Status | **Current** |
+| Shipped in | v1.140.1 – v1.147.0 |
+| Status | Superseded |
 | Supersedes | [version 2](./version-2-docs.md) (v1.140.0) — a start line, "Indexing: a, b...", the frame after a host's first `Begin`, before its end line; `ANNOUNCE_STRINGS.ANNOUNCE_START` |
-| Superseded by | — |
+| Superseded by | [version 3.1](./version-3.1-docs.md) — `Stepper.Index`, in a file of its own |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); a `LibKa0s-Lifecycle-1.0` latch is optional and read through its `IsDown` |
 | Confirm in-game | `LibStub("LibKa0s-Stepper-1.0").MODULES` → `{ Stepper = 3 }` |
 
@@ -326,3 +326,7 @@ SavedVariables walk):
 - **No budget enforcement.** The stepper cannot stop a step that runs long; it measures, counts and
   says so. The offline perf scenarios (`tests/perf.lua`) hold the largest step to its ceiling.
 - **No load.** Loading data is LibKa0s#150's scheduler's job; the stepper only keeps out of its frame.
+
+## Moving to version 3.1
+
+**Take it; nothing is owed in code.** `Stepper.lua` is unchanged and one file is new, `StepperIndex.lua`, with `Stepper.Index`. A suite that pins the `MODULES` table adds `StepperIndex = 1`, and a harness that loads library files by name adds `StepperIndex.lua` after `Stepper.lua`. See [version 3.1](./version-3.1-docs.md).
