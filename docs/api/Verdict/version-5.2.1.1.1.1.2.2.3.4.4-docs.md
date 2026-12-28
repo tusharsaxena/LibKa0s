@@ -1,4 +1,4 @@
-# `LibKa0s-Verdict-1.0` — version 4.1.1.1.1.1.1.1.3.4.4
+# `LibKa0s-Verdict-1.0` — version 5.2.1.1.1.1.2.2.3.4.4
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Verdict surface points here rather than restating it. It describes the
@@ -8,13 +8,13 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Verdict-1.0` |
-| Files and minors | `Verdict.lua` minor **4** · `VerdictConstants.lua` minor **1** · `VerdictClassData.lua` minor **1** · `VerdictTierTokens.lua` minor **1** · `VerdictEvaluate.lua` minor **1** · `VerdictReads.lua` minor **1** · `VerdictCollect.lua` minor **1** · `VerdictFacts.lua` minor **1** · `VerdictScore.lua` minor **3** · `VerdictGear.lua` minor **4** · `VerdictSettings.lua` minor **4** (the ten secondaries paired on `Verdict.lua`'s minor) |
+| Files and minors | `Verdict.lua` minor **5** · `VerdictConstants.lua` minor **2** · `VerdictClassData.lua` minor **1** · `VerdictTierTokens.lua` minor **1** · `VerdictEvaluate.lua` minor **1** · `VerdictReads.lua` minor **1** · `VerdictCollect.lua` minor **2** · `VerdictFacts.lua` minor **2** · `VerdictScore.lua` minor **3** · `VerdictGear.lua` minor **4** · `VerdictSettings.lua` minor **4** (the ten secondaries paired on `Verdict.lua`'s minor) |
 | Shipped in | v1.148.0 |
 | Status | **Current** |
-| Supersedes | [version 4.1.1.1.1.1.1.1.3.4.3](./version-4.1.1.1.1.1.1.1.3.4.3-docs.md) (v1.137.0 – v1.147.0) — the settings rows did not say their default |
+| Supersedes | [version 4.1.1.1.1.1.1.1.3.4.3](./version-4.1.1.1.1.1.1.1.3.4.3-docs.md) (v1.137.0 – v1.147.0) — the settings rows did not say their default, and a quest item that can be traded had no kind |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `LibKa0s-Compat-1.0`, `LibKa0s-Item-1.0` and `LibKa0s-Role-1.0` read at call time by the reads, each optional |
-| Confirm in-game | `LibStub("LibKa0s-Verdict-1.0").MODULES` → `{ Verdict = 4, VerdictConstants = 1, VerdictClassData = 1, VerdictTierTokens = 1, VerdictEvaluate = 1, VerdictReads = 1, VerdictCollect = 1, VerdictFacts = 1, VerdictScore = 3, VerdictGear = 4, VerdictSettings = 4 }` |
+| Confirm in-game | `LibStub("LibKa0s-Verdict-1.0").MODULES` → `{ Verdict = 5, VerdictConstants = 2, VerdictClassData = 1, VerdictTierTokens = 1, VerdictEvaluate = 1, VerdictReads = 1, VerdictCollect = 2, VerdictFacts = 2, VerdictScore = 3, VerdictGear = 4, VerdictSettings = 4 }` |
 
 > **Consumers at the tag: none yet.** Built in Ka0s Drop Watcher's plan
 > `docs/superpowers/plans/2026-11-27-itemsearch-split.md` (tasks B1 to B4, DropWatcher#19). Its two
@@ -22,7 +22,18 @@
 > its loot feed and group-side judging) and Ka0s Item Search (task C3, its tooltip block and window,
 > `client = "forever"`). The promotion record below is the owner's ruling R4.
 
-## What changed at this version: the settings rows say their default (LibKa0s#168)
+## What changed at this version: the opt-in quest item kind (`LK-26`, DropWatcher#26)
+
+`Verdict.lua` 4 -> **5**, `VerdictConstants.lua` 1 -> **2**, `VerdictCollect.lua` 1 -> **2**, `VerdictFacts.lua` 1 -> **2**. A host made with **`questItems = true`** gets the category **`questItem`** for an item of the Quest class (12) that does not bind (`bindType` 0), a card or a trophy that can be traded. Its verdict is its kind word, as a reagent's is: `{ verdict = "questItem", equip = "collect", collect = true, category = "questItem" }`, on both clients.
+
+- **Off by default.** Any value but `true` is off, and then such an item has no category and the verdict `item`, as before: the facts and the verdict are the ones v1.147.0 answers.
+- **The last rung.** Every other category comes first, so a toy or a container of the Quest class keeps its own. An item that binds (`bindType` 1 to 4), or whose bind type was not read, is no `questItem`.
+- `C.ITEM_CLASS` gains `QUEST`; `Collect.CategoryOf`'s probe takes `questItems`; `Collect.Read(facts, R, opts)` takes `opts.questItems`. `IsCollectible` is false for it, so `RereadCollections` leaves it alone.
+- **`C.CATEGORIES` gains a row**, `questItem`, before `other`, whether or not the host asked. **A host that walks `C.CATEGORIES` will see the new key**, and owes it a label or a skip. No addon walks it today.
+
+**What a consumer owes at its re-vendor:** nothing, unless it wants the kind: then `questItems = true` in the host table, and its own word for the verdict `questItem`. A suite pinning `MODULES.Verdict` 4 re-pins 5.
+
+## Also at this version: the settings rows say their default (LibKa0s#168)
 
 `VerdictSettings.lua` 3 -> **4**, item `LK-168` of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`. `Settings.Rows` and the drawn section's scalar rows are stamped (`defaultAfter`), so the host's Options instance adds `Default: <value>.` at the hover; the drawn section's rows keep their `default` for it. The two map rows say none. No verdict, default or member changes.
 
@@ -197,9 +208,9 @@ its neighbors', and never reuses one.
 | `OffSpec` | `Enabled(client)`, `SPEC_REASONS`, `Who(classFile, specID, client)`, `WornGear(gear, who, client)`, `Of(eval)`, `EvalFor(eval)`, `Attach(out, facts, candidate, opts, run)` | **1** |
 | `ClassData` | `STAT`, `Set`, `SpecRow`, `Build(data)`, `LISTS` (`retail`, `forever`), `ForClient(key)`; each list carries its data, `STAT` and its lookups (`Spec`, `OwnSpec`, `SpecKey`, `PrimaryStat`, `DualWieldFor`, `TitanGripFor`, `CanUseShield`, `CanUseOffhand`, `SpecIndex`, `ArmorFor`, `CanWearArmor`, `CanUseRelic`, `CanUseWeapon`). Drop Watcher's `Install` has no counterpart: no list is installed on a table every addon shares | **1** |
 | `TierTokens` | `Listed`, `UseNamesClass`, `UseSlot`, `NameSlot`, `IsCurio`, `Users`, `SlotOf`, `Fold`, the text parsers `EscapePattern`, `WordMap`, `FirstWord`, `EndsWithWord`, `TokenUseSlot`, and `WORDS`, the locale keys every word-reading member reads the host's locale table by (its last argument; with none, each key is its own word, and so is a key the table lacks) | **1** |
-| `C` | The constants: `ITEM_CLASS`, `MISC_SUBCLASS`, `ARMOR_SUBCLASS`, `WEAPON_SUBCLASS`, `QUALITY`, `TRACK_TIER`, `TRACK_TIER_BY_STRING_ID`, `TIER_SLOTS`, `TIER_TOKENS`, `FEATURE_CLIENTS` (`offSpec`, `transmog`) and `FeatureOn(name, client)`, `RECIPE_SUBCLASS`, `RECIPE_SKILL_LINE`, `CATEGORIES`, `BAG_IDS`, `SLOTS` and `SlotsFor(client)`, `SLOT` (the slots both clients share), `SLOT_KIND`, `SLOT_PLANS` and `SlotPlanFor(client)`, `UNIVERSAL_EQUIPLOC`, `ARMOR_TYPED_EQUIPLOC`. Read them, never write them | **1** |
+| `C` | The constants: `ITEM_CLASS`, `MISC_SUBCLASS`, `ARMOR_SUBCLASS`, `WEAPON_SUBCLASS`, `QUALITY`, `TRACK_TIER`, `TRACK_TIER_BY_STRING_ID`, `TIER_SLOTS`, `TIER_TOKENS`, `FEATURE_CLIENTS` (`offSpec`, `transmog`) and `FeatureOn(name, client)`, `RECIPE_SUBCLASS`, `RECIPE_SKILL_LINE`, `CATEGORIES` (`questItem` from `VerdictConstants` **2**), `BAG_IDS`, `SLOTS` and `SlotsFor(client)`, `SLOT` (the slots both clients share), `SLOT_KIND`, `SLOT_PLANS` and `SlotPlanFor(client)`, `UNIVERSAL_EQUIPLOC`, `ARMOR_TYPED_EQUIPLOC`. Read them, never write them | **1** |
 | `Reads` | The default client reads, each under its Drop Watcher compat name (`VerdictReads.lua`'s header): `IsSecret`, `GlobalString`, `ReadTooltipLine`, `InventoryItemLevel`, `InventoryItemLink`, `BagSlotCount`, `BagItemLink`, `BagItemLevelQuality`, `IsItemBindToAccount`, `IsItemBindToAccountUntilEquip`, `ItemEquipLoc`, `CanRequestItemLoad`, `GetItemInfo`, `GetDetailedItemLevel`, `GetItemStats`, `GetItemSpecs`, `GetItemUniqueness`, `GetItemUpgradeInfo`, `PlayerHasTransmog`, `ItemClassRestriction`, `ItemPrimaryStats`, `UnitClass`, `UnitLevel`, `PlayerSpecID`, `PlayerTalentTree`, `SpecName`, `TalentTreeNames`, `PlayerRole` (Role's Resolve with no store), `MountFromItem`, `MountCollected`, `PetSpeciesFromItem`, `PetCollected`, `IsToy`, `ToyCollected`, `IsCosmeticItem`, `RecipeKnown`, `ProfessionSkillLines`, `TierTokenSlot`, `ItemOpens`, `ItemUseText`, `CanRequestSpellLoad`, `RequestSpellLoad`, `ItemIDFromLink`, `QualityFromLink`, `LoadItem`, and the Pawn seam `PawnIsReady`, `PawnItemData`, `PawnUpgradeInfo`, `PawnScaleForSpec(classID, specID, tree, role, client)`, `PawnVisibleScale(…, client)`, `PawnCustomScale`, `PawnClassScales`, `PawnItemValue`. No member raises; each answers its absent value | **1** |
-| `Collect` | `CategoryOf(facts, probe)`, `IsCollectible(facts)`, `Verdict(facts, forced, client)` (nil for gear and a tier token; `client` names whose slot plans say an item of no category reads as gear, either client's when nil), `Read(facts, R)` (fills `category` and `collect` through the reads `R`, `lib.Reads` when nil), `REREAD_DELAY` | **1** |
+| `Collect` | `CategoryOf(facts, probe)` (`probe.questItems` from `VerdictCollect` **2**), `IsCollectible(facts)`, `Verdict(facts, forced, client)` (nil for gear and a tier token; `client` names whose slot plans say an item of no category reads as gear, either client's when nil), `Read(facts, R, opts)` (fills `category` and `collect` through the reads `R`, `lib.Reads` when nil; `opts.questItems = true` names the `questItem` category, `VerdictCollect` **2**), `REREAD_DELAY` | **1** |
 | `ItemRead` | The link, pure: `ItemString`, `LinkDetail`, `BetterLink`, `IdentityKey`, `GEAR_CLASSES` | **1** |
 | `Facts` | `TrackTier(stringID, name)` and the cache tunables `MAX_LOAD_TRIES`, `CACHE_CAP`, `EVICT_SHARE`, `SPELL_LOAD_WAIT` (read at call time) | **1** |
 | `Score` | The pure halves: `PAWN_STATS`, `STAT_KEYS`, `SCORERS`, `ParseImport(text, warn)`, `ImportInto(map, spec, text, warn)`, `WeightsScore(stats, weights, warn)`, `HasWeights(map)`, `Resolve(configured, pawnReady, hasWeights)`, `WeightsFor(map, candidate, dropStats, client, warn)`, `WeightsScorer(map, client, warn)`, `MEMO_CAP` (a Pawn scorer's memo entries before it starts afresh, `VerdictScore` 3); `warn(key, name)` is told of a stat it does not score | **1** |
@@ -222,6 +233,7 @@ answers through the newer methods.
 | `debug` | `function(tag, msg)` for the instance's debug lines |
 | `perf` | `{ on, Note(key, ms) }`: timed while `on` (`gear.rebuild`, `evaluate`, and from `VerdictGear` 4 `evaluate`'s split: `evaluate.scorer.drop`, `evaluate.scorer.worn`, `evaluate.kernel`) |
 | `deferWhile` | `function() -> boolean`: while true a `BAG_UPDATE_DELAYED` is held for the next `PLAYER_REGEN_ENABLED` (Drop Watcher: combat) |
+| `questItems` | `true` gives an item that is only a quest item by class but can be traded the category `questItem`; anything else, no category, as before (`Verdict` **5**) |
 | `registerEvent`, `unregisterEvent` | `(event, handler)` and `(event)`: the instance's events, one handler per event, called `handler(event, ...)` |
 | `onChange` | `function(kind, arg)`: `"gear"` (your snapshot moved), `"collection"` (a collection was learned), `"score"` (a pending score answered; `arg` the link), `"item"` (an item asked for loaded; `arg` the link). Never while stood down |
 

@@ -1353,7 +1353,7 @@ Total.
 - verdict reads: the talent tree is the group with the most points, none on a tie
 - verdict reads: Pawn is ready by PawnIsReady, else PawnIsInitialized; its error is never the host's
 
-### test_verdict_collect.lua (13)
+### test_verdict_collect.lua (16)
 
 - verdict collect: CategoryOf names each category
 - verdict collect: CategoryOf's precedence
@@ -1367,6 +1367,9 @@ Total.
 - verdict collect: Read tells a lockbox from Junk that does not open; a reagent's tooltip is never read
 - verdict collect: Read spends the probes only where they decide; a tier token probes nothing
 - verdict collect: Read answers its argument, survives no facts, and defaults to lib.Reads
+- verdict collect: a quest item that can be traded is questItem, only when asked, and only on the last rung
+- verdict collect: a host with questItems = true reads the kind, on both clients
+- verdict collect: a host without questItems gets the facts and the verdict it always did
 - verdict collect: a burst of collection events reads once, then tells the host
 
 ### test_verdict_facts.lua (21)
@@ -1463,7 +1466,7 @@ Total.
 - verdict gear: Retail rebuilds on your spec change alone; Forever on talents and levels
 - verdict gear: the first lazy read announces nothing; an item still loading is unknown, then rebuilt
 - verdict gear: stand-down drops pending refresh, and nothing fires until the stand-up
-- verdict gear: VerdictGear is at minor 4 and VerdictScore at 3 (the judge keeps its scorer, LibKa0s#152), the shell at 4
+- verdict gear: VerdictGear is at minor 4 and VerdictScore at 3 (the judge keeps its scorer, LibKa0s#152), the shell at 5
 - verdict gear: StandUp{ lazy = true } keeps the handlers and reads and announces nothing
 - verdict gear: after a lazy stand-up the first Judge reads your gear, quietly, once
 - verdict gear: after a lazy stand-up each first gear ask (Snapshot, Candidate, Signature) reads quietly
@@ -1478,7 +1481,7 @@ Total.
 - verdict instances: each instance's signature is its own snapshot's, and a cache is never shared
 - verdict instances: a newer copy of the shell keeps every instance's host and methods
 - verdict instances: a read the host hands over replaces the library's, looked up at each call
-- verdict instances: the shell is at minor 4 (the read seam, LibKa0s#111)
+- verdict instances: the shell is at minor 5 (host.questItems, LK-26)
 - verdict instances: a host that names one read gets its own for it and lib.Reads for the rest
 - verdict instances: an instance reads a newer lib.Reads, and a name added after New
 - verdict instances: a Sim-covered read answers the seam's provider while a session runs, with no host copy
@@ -8592,7 +8595,7 @@ Total.
 | test_verdict_forever.lua | 5 |
 | test_verdict_offspec.lua | 14 |
 | test_verdict_reads.lua | 6 |
-| test_verdict_collect.lua | 13 |
+| test_verdict_collect.lua | 16 |
 | test_verdict_facts.lua | 21 |
 | test_verdict_score.lua | 19 |
 | test_verdict_score_retry.lua | 10 |
@@ -8905,4 +8908,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7411** |
+| **Total** | **7414** |
