@@ -42,6 +42,7 @@
 	<Script file="WaypointArrowProvider.lua"/>
 	<Script file="Charts.lua"/>
 	<Script file="ChartsRender.lua"/>
+	<Script file="ChartsHeatmap.lua"/>
 	<Script file="Media.lua"/>
 	<Script file="MediaIcons.lua"/>
 	<Script file="Skin.lua"/>

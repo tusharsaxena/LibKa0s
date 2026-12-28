@@ -9,17 +9,20 @@ local buildMocks = dofile("tests/wow_mock.lua")
 
 local Charts = T.charts
 
-test("charts: the major loads and reports its two files", function()
+test("charts: the major loads and reports its three files", function()
   assertEqual(Charts.MAJOR, "LibKa0s-Charts-1.0")
   assertEqual(Charts.MODULES.Charts, Charts.MINOR)
   assertEqual(Charts.MODULES.ChartsRender, Charts.__renderMinor)
   assertEqual(Charts.__renderShellMinor, Charts.MINOR, "paired on the live shell")
+  assertEqual(Charts.MODULES.ChartsHeatmap, Charts.__heatmapMinor)
+  assertEqual(Charts.__heatmapShellMinor, Charts.MINOR, "and so is the heatmap")
 end)
 
-test("charts: no Core means no major, and ChartsRender loads to nothing without the shell", function()
+test("charts: no Core means no major, and the paired files load to nothing without the shell", function()
   local m = buildMocks()
   Loader.load("LibKa0s/Charts.lua", nil, m)
   Loader.load("LibKa0s/ChartsRender.lua", nil, m)
+  Loader.load("LibKa0s/ChartsHeatmap.lua", nil, m)
   assertNil(m.LibStub("LibKa0s-Charts-1.0", true))
 end)
 

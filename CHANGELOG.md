@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-12-28 on `feat/2026-12-28-issue-batch`: LibKa0s#144, #167, #168, #169, #170 and #171, and Search Master's shared index work (SearchMaster#19), of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`. This block is written ahead of the release (`docs/releasing.md` step 4).
 
-Versions in this block: every file not named here at its v1.147.0 minor, and the test kit at revision **83**.
+Versions in this block: `LibKa0s-Charts-1.0` key **6.4.1** (ChartsHeatmap minor 1); every file not named here at its v1.147.0 minor, and the test kit at revision **83**.
 
 ### The complexity suite counts a loop whose header spans lines (LibKa0s#170)
 
@@ -22,6 +22,14 @@ Versions in this block: every file not named here at its v1.147.0 minor, and the
 - A function literal in such a header is now listed too, and the keyed form no longer makes lizard raise. A literal in a one-line header is still flagged by parity, as before.
 - Tests first: seven positive and nine negative forms, a line-count case over LF and CRLF, and two more functions in the lizard-driven fixture of `testkit/test_lizard_sighted.lua`; the real for-header crash of `tests/test_kit_runner.lua` is now measured.
 - **What a consumer owes:** the whole-folder copy, and a `KIT_VERSION` pin of 82 moves to 83. A function the old gate could not see may now show above CCN 15.
+
+### A heatmap for every Insights tab (LibKa0s#169)
+
+- **ChartsHeatmap minor 1**, a new file on `LibKa0s-Charts-1.0` ([docs](docs/api/Charts/version-6.4.1-docs.md)): **`ctx:renderHeatmap(pool, header, grid, y, w, pad)`** draws shaded cells by row and column, such as weekday by hour, with row and axis labels, a hover on each, and an optional legend on the heading's line. It is Ka0s Better Who's own heatmap with its geometry, its pool names and its look unchanged.
+- **`Charts.HeatShade`, `HeatColor` and `HeatCellWidth`**, its pure helpers, and nine `K.HEAT_*` figures. Any count above zero takes at least the first step; an empty cell keeps the track color.
+- With no `grid.ramp` the colors are the palette's green, yellow and red, read again on every skin change. The host's `grid` is only read.
+- Tests first: `tests/test_charts_heatmap.lua`, new, 18 cases, red without the file.
+- **What a consumer owes:** nothing in code. A suite pinning the Charts `MODULES` table adds `ChartsHeatmap = 1`; a harness that loads library files by name adds `ChartsHeatmap.lua` after `ChartsRender.lua`. **To adopt:** Better Who, Drop Watcher, Combat Trail, Bank Ledger and Loot History, each with a smoke row whose Result is blank.
 
 ## v1.147.0 — 2026-12-28
 

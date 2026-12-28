@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Charts-1.0` |
 | Files and minors | `Charts.lua` minor **6** · `ChartsRender.lua` minor **4** |
 | Shipped in | v1.145.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 5.3](./version-5.3-docs.md) (v1.143.0) — the same surface, with a bar's label and value columns always 108 and 92 wide |
-| Superseded by | — |
+| Superseded by | [version 6.4.1](./version-6.4.1-docs.md) — a heatmap, in a file of its own |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 (`NEEDS_CORE = 1`) |
 | Optional at call time | `LibKa0s-Pool-1.0` (the default `host.pool`), `LibKa0s-Skin-1.0` (`host.owner`), `LibKa0s-Tooltip-1.0` (where a tooltip opens, `ctx:PlaceTip`), `GameTooltip` (the default tooltip) |
 | Confirm in-game | `LibStub("LibKa0s-Charts-1.0").MODULES` → `{ Charts = 6, ChartsRender = 4 }` |
@@ -256,3 +256,7 @@ until it adopts. `ChartsRender.lua` is paired on the shell's minor (`__renderMin
 
 None as of v1.84.0's first cut. Loot History and DPS Race adopt it at their re-vendor
 (Ka0sAddonsCommonTasks `docs/2026-10-31-FINDINGS_REMEDIATION/M2_LIBRARY_RELEASE.md`, step 4).
+
+## Moving to version 6.4.1
+
+**Take it; nothing is owed in code.** Two files are unchanged and one is new, `ChartsHeatmap.lua`, with `ctx:renderHeatmap` and its helpers. A suite that pins the `MODULES` table adds `ChartsHeatmap = 1`. See [version 6.4.1](./version-6.4.1-docs.md).

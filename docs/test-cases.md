@@ -2313,8 +2313,8 @@ Total.
 
 ### test_charts.lua (15)
 
-- charts: the major loads and reports its two files
-- charts: no Core means no major, and ChartsRender loads to nothing without the shell
+- charts: the major loads and reports its three files
+- charts: no Core means no major, and the paired files load to nothing without the shell
 - charts: New needs a pool, and takes LibKa0s-Pool-1.0's when the host names none
 - charts: a host's own pool API is the one used
 - charts: truncate counts glyphs, stays inside the cap, and reports the cut
@@ -2379,6 +2379,27 @@ Total.
 - host: a host's heading color is not its cards' figure color, and `figure` is
 - skin: Reskin works for a host with no owner, and a card keeps its caller's color
 - skin: setCard puts the owner's face back on the figure
+
+### test_charts_heatmap.lua (18)
+
+- charts heatmap: the file is paired on the shell and publishes its constants
+- charts heatmap: HeatShade puts any count above zero at step 1 or more, the largest at the top
+- charts heatmap: HeatColor runs the ramp from its low color to its high one
+- charts heatmap: HeatCellWidth shares the width under the row labels' column, never under 3
+- charts heatmap: seven rows by 24 columns, evenly pitched, and the cursor under the axis
+- charts heatmap: an empty cell keeps the track, the largest takes the ramp's high color
+- charts heatmap: no rows or no columns hides the heading and leaves the cursor
+- charts heatmap: a largest count of 0 still draws the grid, every cell in the track color
+- charts heatmap: with no ramp the colors run through the palette, green to yellow to red
+- charts heatmap: a reskin repaints the cells with the new ramp, with no new render
+- charts heatmap: a smaller second render leaves no cell of the first shown, and builds none
+- charts heatmap: the caller's grid is only read
+- charts heatmap: it forgets the last bar section's columns, drawn or not
+- charts heatmap: a cell asks info once, with its row, column and count, and shows the answer
+- charts heatmap: with no info a cell's hover is its count
+- charts heatmap: a row label and a column label carry their own hover, read when pointed at
+- charts heatmap: row labels take rowColor, and the muted color without it
+- charts heatmap: the legend stands at the right end of the heading's line, and only when asked for
 
 ### test_media.lua (38)
 
@@ -8419,6 +8440,7 @@ Total.
 | test_charts.lua | 15 |
 | test_charts_draw.lua | 27 |
 | test_charts_host.lua | 18 |
+| test_charts_heatmap.lua | 18 |
 | test_media.lua | 38 |
 | test_media_fonts.lua | 11 |
 | test_icon_browser_sources.lua | 28 |
@@ -8679,4 +8701,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7225** |
+| **Total** | **7243** |

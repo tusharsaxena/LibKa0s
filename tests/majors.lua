@@ -162,10 +162,11 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Charts-1.0",
-    files = { "Charts", "ChartsRender" },
+    files = { "Charts", "ChartsRender", "ChartsHeatmap" },
     primary = "Charts",
     paired = {
       { file = "ChartsRender", minorField = "__renderMinor", probeField = "__renderShellMinor" },
+      { file = "ChartsHeatmap", minorField = "__heatmapMinor", probeField = "__heatmapShellMinor" },
     },
   },
   {
