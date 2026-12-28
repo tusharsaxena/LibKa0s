@@ -142,7 +142,8 @@ about it are load-bearing:
   `tests/run.lua`, or no set, every file is listed as before.
 - **The complexity suite is sighted** (kit revision 35, `automated-tests-§3`). lizard 1.24.0 loses
   whole functions over `#` and over its Ruby-like reader's `it`, `class`, `module`, `begin` and
-  `unless`, so the runner measures a sanitized shadow of the tree instead (`lizard_sighted.lua`;
+  `unless`, and over a loop whose header spans lines (rewritten from kit revision 83), so the runner
+  measures a sanitized shadow of the tree instead (`lizard_sighted.lua`;
   same command, same paths, same line numbers; methods listed as `a.b`), then compares every file's
   `function` tokens with what lizard listed. A mismatch is a file lizard was still blind in:
   `complexity` is `fail`, the verdict `amber`, the files are named on the console and in
@@ -546,14 +547,23 @@ every run and in `docs/test-cases.md`.
 The fifth, new in kit revision 35 (`automated-tests-§3`, WowAddonStandards#6). It pins
 `lizard_sighted.lua`, the module the runner builds its complexity shadow with: every hazard rewritten
 where lizard 1.24.0 loses a function over it and nothing else (fields after `.`, strings, comments,
-`itself`), the method rewrite, line count and terminators preserved, the token count, lizard's
-per-file table read once per file, and parity naming exactly the files that differ. With lizard on
+`itself`), the method rewrite, the loop header that spans lines (kit revision 83, LibKa0s#170), line
+count and terminators preserved, the token count, lizard's per-file table read once per file, and parity naming exactly the files that differ. With lizard on
 PATH one more case sanitizes a fixture holding every hazard and asserts full parity end to end;
 without it that case is a declared skip. It needs no consumer facts:
 
 ```lua
 Kit.run{ dir = "tests/", suites = { ..., { name = "test_lizard_sighted", dir = "tests/_kit/" } } }
 ```
+
+The sanitizer neutralizes three families: `#`; the Ruby-like reader's five words; and a `while` or
+`for` that starts its line and whose header spans lines before its `do`.
+
+- That last one gets `_ ` in front of it, so lizard opens one block instead of two and lists the
+  function with its right CCN. A break directly before a lone `do` is left alone, because lizard
+  reads it right.
+- It adds one token per rewritten header, so `Avg.token` rises by that much. Line numbers and CCN do
+  not move.
 
 ## `test_skin_values.lua`
 

@@ -10,6 +10,19 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.148.0 — unreleased
+
+Opened 2026-12-28 on `feat/2026-12-28-issue-batch`: LibKa0s#144, #167, #168, #169, #170 and #171, and Search Master's shared index work (SearchMaster#19), of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`. This block is written ahead of the release (`docs/releasing.md` step 4).
+
+Versions in this block: every file not named here at its v1.147.0 minor, and the test kit at revision **83**.
+
+### The complexity suite counts a loop whose header spans lines (LibKa0s#170)
+
+- **Kit revision 83** ([docs](docs/api/testkit/version-83-docs.md)): `lizard_sighted.lua` writes `_ ` before a line-leading `while` or `for` whose header spans lines before its `do`. lizard opened two blocks for one `end` there, so the function was never listed. Line numbers and CCN do not move; `Avg.token` rises by one token per rewritten header.
+- A function literal in such a header is now listed too, and the keyed form no longer makes lizard raise. A literal in a one-line header is still flagged by parity, as before.
+- Tests first: seven positive and nine negative forms, a line-count case over LF and CRLF, and two more functions in the lizard-driven fixture of `testkit/test_lizard_sighted.lua`; the real for-header crash of `tests/test_kit_runner.lua` is now measured.
+- **What a consumer owes:** the whole-folder copy, and a `KIT_VERSION` pin of 82 moves to 83. A function the old gate could not see may now show above CCN 15.
+
 ## v1.147.0 — 2026-12-28
 
 Opened 2026-12-27 on `feat/2026-12-27-tooltip-gaps`: the owner's ruling, on Loot History's and Search Master's blocks in the game's tooltips: a small gap under the main header, the same as the one under a section heading, and a small gap over the key hint, both "standards upstream for all addons that modify the tooltip like this".
