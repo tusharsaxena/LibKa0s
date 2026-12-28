@@ -1317,17 +1317,36 @@ index; and `preQuests` reading position 4 alone.
 ## Degradation
 
 A host resolves the major with `LibStub("LibKa0s-ForeverDB-1.0", true)` and needs a stand-in when it
-is absent (a partial payload). The stand-in answers the all-absent values: `Available()` →
-`false, "missing"`; `IsLoaded()` → `false`; `Status()` → `{ present = false, loaded = false }`;
-`VendorPrice()` and `VendorPriceAt()` → `nil, nil`; `SearchItems()`, `QuestsForItem()`, `RewardFrom()`
-and `SkinnedFrom()` → `{}`, and from 7 `QuestsSourcingItem()` → `{}`; `FullStatus()` → `"missing"`; `LoadFull()` → `false, "missing"`; from 7.1
-`DropsOf()`, `SkinsInto()` and `VendorItems()` → `{}, nil`, `QuestsOf()`, `SearchNPCs()` and
-`SearchQuests()` → `{}`, `PrepareIndexes()` and `PrepareIndexesStep()` → `false, "missing"` and `IndexStatus()` → `{}`, and from 9.3.2 `IndexReady()` → `false, "missing"`; every
-other member (`StartsQuest`, `ItemVendors`, `ItemSourceCounts`, `Object`, `Spots`, `WorldToMap`, `FullCost`, `Services`, `Rare`, `Money`,
-`ItemPrice`, `Trains` and `QuestInfo` among them) → nil, from 11.4.3.1 `IsToy()` → `false`, and from 12.5.3.1.1.1 `UseIndexStore()` answers nothing. A payload whose shell is 7 or later but which
-lacks `ForeverDBCreatures.lua` has none of the 7.1 members: resolve each with a type check. Likewise a
-payload whose shell is 11 or later but which lacks `ForeverDBSpots.lua` has neither `Spots` nor
-`WorldToMap`.
+is absent (a partial payload, or an addon whose `CLAUDE.md` says `LibKa0s forever: no.`). The stand-in
+answers these values, whatever it is asked:
+
+| Member | The stand-in's answer |
+|---|---|
+| `Available`, `LoadFull`, `PrepareIndexes`, `PrepareIndexesStep`, `IndexReady`, `ScheduleLoad`, `RequestLoad` | `false, "missing"` |
+| `IsLoaded`, `IsToy`, `Readable`, `IsTestSource` | `false` |
+| `Status` | `{ present = false, loaded = false }` |
+| `FullStatus` | `"missing"` |
+| `VendorPrice`, `VendorPriceAt` | `nil, nil` |
+| `SearchItems`, `QuestsForItem`, `QuestsSourcingItem`, `RewardFrom`, `SkinnedFrom`, `QuestsOf`, `SearchNPCs`, `SearchQuests`, `MergeNamedObjects` | `{}` |
+| `DropsOf`, `SkinsInto`, `VendorItems` | `{}, nil` |
+| `DescribeSources` | `{}, { unnamed = 0, test = 0 }` |
+| `IndexStatus` | `{}, { pending = false, stepping = false }` |
+| `LoadMoment(false)`, `LoadMoment(true)` | `"use"`, `"never"` |
+| `LoadStats` | `{ requests = {}, fullRequests = {}, loaded = false, fullLoaded = false }` |
+| `LoadLine` | `"ForeverDB load: nothing asked, nothing loaded"` |
+| `LOAD_DELAY` | `5` |
+| every other member, `UseIndexStore`, `ChanceText` and `WithdrawLoad` among them | nil |
+
+Each `{}` is a fresh table. **The kit holds a host to this table:** from kit revision 83
+`T.assertDegradation(stub, "LibKa0s-ForeverDB-1.0", "<Addon>")` calls every member the stub has and lists
+every answer that differs, beside `T.assertSurfaceParity`, which names the members it lacks. The values are
+data in the kit (`testkit/degradation.lua`), so a new member adds its line there and here in the same change.
+Earlier documents named none of the load scheduler's members and gave `IndexStatus` one value.
+
+A payload whose shell is 7 or later but which lacks `ForeverDBCreatures.lua` has none of the 7.1 members:
+resolve each with a type check. Likewise a payload whose shell is 11 or later but which lacks
+`ForeverDBSpots.lua` has neither `Spots` nor `WorldToMap`, and one whose shell is 12 but which lacks
+`ForeverDBSources.lua` has none of its five.
 
 The library itself answers the same way when the major is present but ForeverDB is not readable
 (off Forever, missing, a failed load, a reshaped global), and when a table it reads is absent or not
@@ -1340,6 +1359,8 @@ a table:
 | `QuestsSourcingItem` | `{}` | `{}` | as `QuestsForItem`, over position 18: an entry that is not an id (or a list entry that is not one) is skipped |
 | `RewardFrom` | `{}` | `{}` | a non-numeric quest id is skipped; a repeat is answered once |
 | `StartsQuest` | nil | nil | a `start` value that is not an id is nil |
+| `DescribeSources` | `{}, { unnamed = 0, test = 0 }` for an item id | the same | a source that is not a table, or whose id is no number, is skipped; an object with no name is left out and counted |
+| `Readable` | `false` | n/a | n/a |
 | `ItemVendors` | nil | nil | a `vend` entry that is not an id is skipped; nil when none is left |
 | `ItemSourceCounts` | nil | nil | an entry `ItemSources` skips is not counted |
 | `SkinnedFrom` | `{}` | `{}` | a pair with a bad creature id is skipped; a chance outside 0..10000 is nil |

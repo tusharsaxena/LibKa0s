@@ -86,8 +86,9 @@ Versions in this block: `LibKa0s-Charts-1.0` key **6.4.1** (ChartsHeatmap minor 
 - **ForeverDBSources minor 1**, a new file on `LibKa0s-ForeverDB-1.0` ([docs](docs/api/ForeverDB/version-12.5.3.1.1.1-docs.md)): **`DescribeSources(itemOrSources, opts)`** answers an item's drop sources as named, ordered rows, and what it left out; **`MergeNamedObjects(rows)`** makes the objects that share a name one row; **`IsTestSource(name)`**, **`ChanceText(chance)`** and **`Readable()`**. The rules are Search Master's own, moved, so TradeCraft can give the same answer.
 - **`ChanceText`** is one text for every chance: at most one decimal from 1% up, at most two below, `<0.01%` under that. Search Master wrote `2.5%` and `<0.1%` by other rules, so its small chances read differently once it adopts this.
 - `opts.reader` keeps a host's canned test-mode reader working.
-- Tests first: `tests/test_foreverdb_sources.lua`, new, 14 cases, red without the file.
-- **What a consumer owes:** nothing in code. A suite pinning the ForeverDB `MODULES` table adds `ForeverDBSources = 1`; a harness that loads library files by name adds `ForeverDBSources.lua` after `ForeverDBStore.lua`; a stub of the surface adds the five members. **To adopt:** Search Master and TradeCraft.
+- **Kit revision 83** ([docs](docs/api/testkit/version-83-docs.md)): **`Kit.assertDegradation(stub, major, label)`**, in a new `degradation.lua`, holds a host's stub of `LibKa0s-ForeverDB-1.0` or `LibKa0s-Recipes-1.0` to the documented answers, second values and extra keys included, and lists every difference at once. The ForeverDB document's *Degradation* is now a table that names every member; it had left out the load scheduler's.
+- Tests first: `tests/test_foreverdb_sources.lua`, new, 14 cases, red without the file, and `tests/test_kit_degradation.lua`, new, 8 cases.
+- **What a consumer owes:** nothing in code. A suite pinning the ForeverDB `MODULES` table adds `ForeverDBSources = 1`; a harness that loads library files by name adds `ForeverDBSources.lua` after `ForeverDBStore.lua`; a stub of the surface adds the five members. **To adopt:** Search Master and TradeCraft, each with an `assertDegradation` case for both stubs.
 
 ## v1.147.0 — 2026-12-28
 

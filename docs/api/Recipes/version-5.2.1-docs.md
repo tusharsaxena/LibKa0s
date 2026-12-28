@@ -148,6 +148,18 @@ indexer = R and R.StartIndexing({ name = "TradeCraft recipes", lifecycle = latch
 
 A host whose winning copy has no Recipes major gets nil from `LibStub(..., true)`; a host on Retail gets the empty answers. Neither raises.
 
+## Degradation
+
+A host's stand-in for an absent major answers these values. From kit revision 83
+`T.assertDegradation(stub, "LibKa0s-Recipes-1.0", "<Addon>")` holds it to them.
+
+| Member | The stand-in's answer |
+|---|---|
+| `Build`, `Get`, `GatherNode`, `StartIndexing` | nil |
+| `ByReagent`, `ByMade` | `{}`, a fresh table |
+| `Count` | `0` |
+| `IndexStep`, `IndexReady` | `true, nil` |
+
 ## What is not here
 
 - No live read: the open profession's `GetRecipeSchematic` is the host's, and wins for that profession.

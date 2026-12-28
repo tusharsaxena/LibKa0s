@@ -7734,6 +7734,17 @@ Total.
 - kit bindings: keybindThroughTab fails naming options-ui-§20 on a mock that is not a table
 - kit bindings: keybindThroughTab fails naming options-ui-§20 without a row or a slot
 
+### test_kit_degradation.lua (8)
+
+- kit degradation: the check is on the kit table and published by Kit.expose
+- kit degradation: a right stub passes
+- kit degradation: a wrong value, a wrong second value and an extra key are all in one message
+- kit degradation: a missing key, an argument read, a raise, a non-function and a constant are named too
+- kit degradation: a missing member is not reported
+- kit degradation: an unknown major and a stub that is no table raise
+- kit degradation: every public member of the two live majors is in the data
+- kit degradation: the live library with no ForeverDB answers the same for every plain read
+
 ### test_glyph_guard.lua (12)
 
 - glyph guard: the helpers are on the kit table and published by Kit.expose
@@ -8048,7 +8059,7 @@ Total.
 - kitsync: the kit revision is indexed in docs/api/README.md as the one Current revision
 - kitsync: the runner is mode 100755 in the git index, in BOTH copies
 - kitsync: testkit/ and tests/_kit/ hold the same set of files
-- kitsync: testkit/asserts.lua, inventory.lua, secrets.lua, latch.lua, bindings_xml.lua, glyphs.lua, prose_lists.lua, prose_coverage.lua and prose_selftests.lua exist in both testkit/ and tests/_kit/
+- kitsync: testkit/asserts.lua, inventory.lua, secrets.lua, latch.lua, bindings_xml.lua, glyphs.lua, degradation.lua, prose_lists.lua, prose_coverage.lua and prose_selftests.lua exist in both testkit/ and tests/_kit/
 - kitsync: every kit file is byte-identical in testkit/ and tests/_kit/, README included
 - kitsync: vendor_sync checks the runner's recorded mode, and this repo's copy passes
 - kitsync: the runner-mode case fails on a path the index records 100644
@@ -8848,6 +8859,7 @@ Total.
 | test_kit_flush_notes.lua | 5 |
 | test_kit_real_name.lua | 13 |
 | test_kit_bindings.lua | 20 |
+| test_kit_degradation.lua | 8 |
 | test_glyph_guard.lua | 12 |
 | test_mock_base.lua | 33 |
 | test_mock_ace.lua | 40 |
@@ -8888,4 +8900,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7398** |
+| **Total** | **7406** |
