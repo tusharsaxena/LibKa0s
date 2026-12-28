@@ -1115,9 +1115,13 @@ Total.
 - Recipes: the shipped table is in parts, and stepping it answers what one go does
 - Recipes: the shipped table does not register off WoW Forever
 
-### test_recipes_step.lua (13)
+### test_recipes_step.lua (17)
 
-- Recipes step: Recipes is at minor 4 with IndexStep, IndexReady and StartIndexing
+- Recipes step: Recipes is at minor 5 with IndexStep, IndexReady and StartIndexing
+- Recipes step: the build runs on Stepper.Index
+- Recipes step: a payload whose Stepper has no Index registers no Recipes
+- Recipes step: a step in combat still advances
+- Recipes step: clearing __built or __job from outside starts over
 - Recipes step: IndexReady reads unbuilt, pending, then ready, and builds nothing
 - Recipes step: a stepped build answers exactly what a build in one go does
 - Recipes step: a lookup mid-build is the sync fallback and goes on from where the steps were
@@ -1136,7 +1140,7 @@ Total.
 - announce seams: ForeverDBLoad is minor 3, and the idle base and Full loads print one end line
 - announce seams: a Full asked for by a window's open is not load-time work and says nothing
 - announce seams: a base another addon loaded first is not announced, and no host means no line
-- announce seams: Recipes is minor 4, and two hosts' steppers on the one job announce it once
+- announce seams: Recipes is minor 5, and two hosts' steppers on the one job announce it once
 - announce seams: the sync fallback announces the build it finishes, folded into one line
 - announce seams: a recipe job dropped for swapped data, or raising, prints nothing
 - announce seams: ForeverDBCreatures is minor 4; the stepped build is one job with its steps
@@ -8502,7 +8506,7 @@ Total.
 | test_foreverdb_load.lua | 34 |
 | test_fdb_large_fixture.lua | 7 |
 | test_recipes.lua | 12 |
-| test_recipes_step.lua | 13 |
+| test_recipes_step.lua | 17 |
 | test_announce_seams.lua | 9 |
 | test_forever_aggregate.lua | 5 |
 | test_verdict.lua | 8 |
@@ -8824,4 +8828,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7342** |
+| **Total** | **7346** |

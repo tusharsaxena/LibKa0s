@@ -165,8 +165,8 @@ local function withRecipes(fn)
   if not ok then error(err, 0) end
 end
 
-test("announce seams: Recipes is minor 4, and two hosts' steppers on the one job announce it once", function()
-  assertEqual(R().MODULES.Recipes, 4)
+test("announce seams: Recipes is minor 5, and two hosts' steppers on the one job announce it once", function()
+  assertEqual(R().MODULES.Recipes, 5)
   withRecipes(function(lib)
     local is, tc = host("IS"), host("TC")
     local a = lib.StartIndexing({ budget = TINY, name = "IS recipes" })
