@@ -72,7 +72,9 @@ if not lib or type(lib.Serialize) ~= "function" then return end
 -- `hideSingleFormat`, `chevron` and `statusRole`; a dataset `get` (or `prepare`) answering `false,
 -- reason` refuses; `win:Print`, `win:CancelSend`, `win:IsSending`, `win:Refresh`,
 -- `win:NoteSystemMessage`, `win:GetChannel`; the `channel`, `whisperTo` and `print` strings.
-local WINDOW_MINOR = 4
+-- Minor 5 (LK-171A of Ka0sAddonsCommonTasks docs/2026-12-28-ISSUE_BATCH, LibKa0s#171): the opt-in
+-- `marker`: a strip under the title bar saying the rows are samples or a simulation's.
+local WINDOW_MINOR = 5
 if lib.__windowMinor and lib.__windowMinor >= WINDOW_MINOR
   and lib.__windowShellMinor == lib.MINOR then return end
 lib.__windowMinor      = WINDOW_MINOR
@@ -92,6 +94,8 @@ lib.WINDOW_STRINGS = {
   channel   = "Channel: ",
   whisperTo = "Whisper to: ",
   print     = "Print to Chat",
+  markerTest = "Test mode: these rows are samples.",
+  markerSim  = "Simulation: these rows are not real.",
 }
 
 --- An export over this many rows is built a step a frame (a descriptor's `stepRows` overrides it).
@@ -169,6 +173,7 @@ local function descriptor(d)
     stepRows   = tonumber(d.stepRows),
     lifecycle  = d.lifecycle,
     debug      = d.debug,
+    marker     = type(d.marker) == "function" and d.marker or nil,
     formats    = knownFormats(d.formats) or lib.FORMATS,
     strings    = strings,
   }
@@ -242,7 +247,9 @@ local function paint(f, desc, right, core)
   end
 end
 
-local function rowY(i) return -(G.TOP + (i - 1) * (G.ROW_H + G.GAP)) end
+-- The marker strip's height over the rows (minor 5), set by `layout`, the one place rows are placed from.
+local top = 0
+local function rowY(i) return -(G.TOP + top + (i - 1) * (G.ROW_H + G.GAP)) end
 
 local function place(region, i)
   region:ClearAllPoints()
@@ -334,6 +341,7 @@ end
 --- status line), which is minor 3's 182 and 150.
 local function layout(f, n, x)
   local i, drop = 0, 0
+  top = f.__markerTop or 0
   if n > 1 then
     f.dataset:Show()
     i = 1
@@ -352,7 +360,7 @@ local function layout(f, n, x)
   elseif f.status then f.status:Hide() end   -- a refusal's line, made since, cleared
   i = i + 1
   if f.print or drop > 0 then rows().PlaceButtons(f, i, drop) else place(f.button, i) end
-  f:SetHeight(G.SHORT + (i - 2) * (G.ROW_H + G.GAP) + drop)
+  f:SetHeight(G.SHORT + (i - 2) * (G.ROW_H + G.GAP) + drop + top)
 end
 
 --- An export modal handle, or nil with no client or no `descriptor.addonName`. docs/api/Export/ has
@@ -480,6 +488,21 @@ function lib.Window(d)
 
   local function relayout()
     if frame and view then layout(frame, #view.datasets, extras()) end
+  end
+
+  --- Ask the host's `marker` what its rows are, show or hide the strip and lay the rows out under it
+  --- (minor 5). `state.marker` is { kind, text }, or nil for real rows.
+  local function applyMarker()
+    if not desc.marker then return end
+    local kind, text = desc.marker()
+    local words = (kind == "test" and desc.strings.markerTest) or (kind == "sim" and desc.strings.markerSim)
+    if type(text) ~= "string" or text == "" then text = words end
+    state.marker = words and { kind = kind, text = text } or nil
+    local W, m = resolve("LibKa0s-Widgets-1.0"), state.marker or {}
+    if not (W and type(W.TitleMarker) == "function") then return end
+    frame.__markerTop = W.TitleMarker(frame, { kind = m.kind, text = m.text, owner = desc.addonName,
+      titleBar = frame.titleBar })
+    relayout()
   end
 
   --- Read the host's `available()`: both buttons follow it and its reason is the status line.
@@ -775,6 +798,7 @@ function lib.Window(d)
     local ds = findDataset(view, key)
     if not usable(ds) then return nil end
     win:Cancel()
+    applyMarker()
     local st = stepperOf()
     local data, why
     if type(ds.prepare) ~= "function" or not st then
@@ -801,6 +825,7 @@ function lib.Window(d)
     format = format or state.format or formatsOf(view)[1]
     local ds = findDataset(view, key)
     if not usable(ds) then return nil end
+    applyMarker()
     local data, why = dataNow(ds)
     if data == false then
       refuse(why)
@@ -909,10 +934,12 @@ function lib.Window(d)
   function win.GetChannel(_) return state.channel, state.whisperTo end
 
   --- Read `available()` again and lay the rows out: a host calls it when its reason changes (Ka0s
-  --- MultiMeters on RESTRICTION_CHANGED). Nothing before the first Open.
+  --- MultiMeters on RESTRICTION_CHANGED), and when its test or sim mode starts or ends (`marker`,
+  --- minor 5). Nothing before the first Open.
   function win.Refresh(_)
     if not (frame and view) then return end
     availability()
+    applyMarker()
     relayout()
   end
   state.cancel = function() return win:Cancel() end
@@ -928,6 +955,7 @@ function lib.Window(d)
     state.statusText, state.refused = nil, nil
     choose()
     if desc.available then availability() end
+    applyMarker()
     fill()
     pickFormat(state.format)
     refreshDataset()

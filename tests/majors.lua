@@ -198,7 +198,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Widgets-1.0",
-    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade", "WidgetsSearchBox", "WidgetsLoading", "WidgetsVirtualList", "WidgetsReorderPool", "WidgetsVirtualBand" },
+    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade", "WidgetsSearchBox", "WidgetsLoading", "WidgetsVirtualList", "WidgetsReorderPool", "WidgetsVirtualBand", "WidgetsMarker" },
     primary = "Widgets",
     paired = {
       { file = "WidgetsDropdown",   minorField = "__dropdownMinor", probeField = "__dropdownShellMinor" },
@@ -218,6 +218,7 @@ local MAJORS = {
       { file = "WidgetsVirtualList", minorField = "__vlistMinor", probeField = "__vlistShellMinor" },
       { file = "WidgetsReorderPool", minorField = "__reorderPoolMinor", probeField = "__reorderPoolShellMinor" },
       { file = "WidgetsVirtualBand", minorField = "__vbandMinor", probeField = "__vbandShellMinor" },
+      { file = "WidgetsMarker", minorField = "__markerMinor", probeField = "__markerShellMinor" },
     },
   },
   {

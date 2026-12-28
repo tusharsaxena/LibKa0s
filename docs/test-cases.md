@@ -3809,6 +3809,17 @@ Total.
 - TestStrip dock: docking again replaces the dock, and hooks each frame once
 - TestStrip dock: the dock never shows or hides the strip
 
+### test_widgets_marker.lua (8)
+
+- widgets marker: the file is paired on the shell
+- widgets marker: no kind answers 0 and creates no frame
+- widgets marker: 'test' answers the strip's height with the text shown
+- widgets marker: a change of kind hides the one strip and shows the other, two frames ever
+- widgets marker: the kind gone hides the strip and answers 0
+- widgets marker: any other kind is no kind
+- widgets marker: the text of a shown strip can change, and a text that is none is empty
+- widgets marker: the strip has no menu, so it takes no mouse
+
 ### test_widgets_footer.lua (32)
 
 - Footer: FOOTER publishes HEIGHT 24 and the slot's figures
@@ -4092,7 +4103,7 @@ Total.
 
 ### test_export_job.lua (12)
 
-- export job: Export is at minor 2 and ExportWindow at 4; the job's knobs are published
+- export job: Export is at minor 2 and ExportWindow at 5; the job's knobs are published
 - export job: stepped text is byte for byte Serialize's, every format, table and book layouts
 - export job: Step with no budget runs to the end in one call
 - export job: a step writes at most JOB_ROWS rows when the clock stands still
@@ -4124,7 +4135,7 @@ Total.
 
 ### test_export_window_step.lua (13)
 
-- exportwindow step: ExportWindow is at minor 4 (the build is minor 3's), with STEP_ROWS and the Preparing words
+- exportwindow step: ExportWindow is at minor 5 (the build is minor 3's), with STEP_ROWS and the Preparing words
 - exportwindow step: an export over STEP_ROWS rows is built a step a frame, then shown
 - exportwindow step: an export at or under STEP_ROWS is written in the click's frame
 - exportwindow step: the button starts the stepped build, and a second click cancels it
@@ -4192,6 +4203,20 @@ Total.
 - exportwindow chat: a host makeButton is handed the chat mark for Print to Chat
 - exportwindow chat: a skinned owner paints the whisper row, its caption, its box and the status line
 - exportwindow chat: a payload without ExportChat.lua keeps minor 3's modal whatever the host passes
+
+### test_export_window_marker.lua (11)
+
+- exportwindow marker: ExportWindow is at minor 5, with the library's two sentences
+- exportwindow marker: a descriptor with none never asks for a strip, and keeps its height
+- exportwindow marker: 'test' puts the strip under the title and every row 18 lower
+- exportwindow marker: a marker answering nil, or any other kind, leaves the dialog as it was
+- exportwindow marker: with no words of the host's, the library's sentence for the kind
+- exportwindow marker: the mode ended, Refresh hides the strip and takes the height back
+- exportwindow marker: Start and Export read the marker again
+- exportwindow marker: the chat rows, the whisper row, the status line and both buttons move too
+- exportwindow marker: the exported text is the same with and without a marker
+- exportwindow marker: a Widgets with no TitleMarker draws the dialog as it was, with no error
+- exportwindow marker: a dataset that is not there leaves the dialog alone
 
 ### test_widgets_reorder.lua (7)
 
@@ -8496,6 +8521,7 @@ Total.
 | test_widgets_reorder_pool_ext.lua | 34 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
+| test_widgets_marker.lua | 8 |
 | test_widgets_footer.lua | 32 |
 | test_widgets_bar.lua | 24 |
 | test_skin_follow_bars.lua | 15 |
@@ -8515,6 +8541,7 @@ Total.
 | test_export_window_pin.lua | 1 |
 | test_export_chat.lua | 21 |
 | test_export_window_chat.lua | 24 |
+| test_export_window_marker.lua | 11 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 30 |
 | test_widgets_skin_scope.lua | 20 |
@@ -8701,4 +8728,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7243** |
+| **Total** | **7262** |

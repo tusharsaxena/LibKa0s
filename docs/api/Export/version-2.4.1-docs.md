@@ -11,9 +11,9 @@
 | Files and minors | `Export.lua` minor **2** · `ExportChat.lua` minor **1** · `ExportWindow.lua` minor **4** |
 | Version key | `<Export>.<ExportWindow>.<ExportChat>`, in `LibKa0s.xml` order (the new file loads last, so the key rises past 2.3); three numbers from this version |
 | Shipped in | v1.139.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 2.3](./version-2.3-docs.md) (v1.138.0) — the modal had no chat output, no host rows and no memory beyond the session, so Ka0s MultiMeters kept its own |
-| Superseded by | — |
+| Superseded by | [version 2.5.1](./version-2.5.1-docs.md) — the dialog says when its rows are samples |
 | Requires | LibStub only. No `NEEDS_*` floor. `Export.lua` calls no client API. `ExportChat.lua` reads the client's senders (`C_ChatInfo.SendChatMessage`, else `SendChatMessage`), `C_Timer.NewTimer`, `IsInInstance`, `UnitExists`, `UnitIsPlayer`, `GetUnitName`, `UnitName` and `ERR_CHAT_PLAYER_NOT_FOUND_S` at call time, each checked for absence, and `LibKa0s-Core-1.0`'s `SafeRegisterEvent` for its listener. `ExportWindow.lua` looks up `LibKa0s-Widgets-1.0` (`Dropdown`, `CopyWindow`, `CloseMenu`, `HeaderButtons`), `LibKa0s-Core-1.0` (`ApplySkin`, `MakeCloseButton`), `LibKa0s-Skin-1.0` (`IsOwner`, `For(owner)`: `Header`, `Button`), `LibKa0s-Compat-1.0` (`CanAccess`) and `LibKa0s-Stepper-1.0` (`New`, the stepped build) at call time; only `Widgets.Dropdown` and `Widgets.CopyWindow` are required, and only by `Open`. `Export.lua` reads the client's `debugprofilestop` when there is one |
 | Confirm in-game | `LibStub("LibKa0s-Export-1.0").MODULES` → `{ Export = 2, ExportChat = 1, ExportWindow = 4 }` |
 
@@ -627,3 +627,7 @@ raw columns as numbers; Markdown pastes into Discord as a table, **verify that `
 and the clipboard as single pipes**; tsv's tabs survive the EditBox; an export in combat raises no
 error and no taint report (`/console taintLog 1`). If tabs do not survive, tsv leaves `FORMATS` in a
 later minor rather than being worked around.
+
+## Moving to version 2.5.1
+
+**Take it; nothing is owed in code.** A descriptor with no `marker` draws this version's modal. A host with a test mode or a simulation passes `marker` and calls `win:Refresh()` when the mode starts or ends. A suite that pins `ExportWindow` 4 moves to 5. See [version 2.5.1](./version-2.5.1-docs.md).
