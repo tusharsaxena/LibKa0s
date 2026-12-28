@@ -983,7 +983,7 @@ Total.
 - foreverdb toys: a base with no toy table answers false until ForeverDB_Full is loaded
 - foreverdb toys: a toy table that is not a table is no table
 
-### test_foreverdb_creatures.lua (29)
+### test_foreverdb_creatures.lua (30)
 
 - foreverdb creatures: minor 5 pairs on the shell's minor and registers its members
 - foreverdb creatures: a shell without the seam gets no creature members
@@ -992,6 +992,7 @@ Total.
 - foreverdb creatures: missing, loadfails, reshaped and Retail answer empty
 - foreverdb creatures: absent or reshaped tables answer empty, and build nothing
 - foreverdb creatures: a bad id is no answer, and nothing raises
+- foreverdb creatures: a bad id loads nothing
 - foreverdb creatures: DropsOf maps the reversed drop table, most likely first
 - foreverdb creatures: SkinsInto maps the reversed skin table
 - foreverdb creatures: answers are fresh tables
@@ -8580,7 +8581,7 @@ Total.
 | test_foreverdb_lookups.lua | 45 |
 | test_foreverdb_spots.lua | 22 |
 | test_foreverdb_toys.lua | 7 |
-| test_foreverdb_creatures.lua | 29 |
+| test_foreverdb_creatures.lua | 30 |
 | test_foreverdb_creatures_step.lua | 26 |
 | test_foreverdb_store.lua | 18 |
 | test_foreverdb_sources.lua | 14 |
@@ -8912,4 +8913,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7418** |
+| **Total** | **7419** |

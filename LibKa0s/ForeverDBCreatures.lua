@@ -685,12 +685,15 @@ end
 
 -- -- drops, skins and stock ------------------------------------------------------------------------
 
---- `rows, origin` from a reversed pair index for one creature. `sampleOf` is the shell's sampleReader.
-local function reversedRows(name, npcID, sampleOf)
+--- `rows, origin` from a reversed pair index for one creature. `prefix` is the shell's
+--- sampleReader's, nil for an index with no samples; making the reader loads ForeverDB, so it waits
+--- until the id is known good.
+local function reversedRows(name, npcID, prefix)
   npcID = id(npcID)
   if not npcID then return {}, nil end
   local index = indexFor(name)
   if not index then return {}, nil end
+  local sampleOf = prefix and kit.sampleReader(prefix)
   local out, fromFull = {}, false
   eachEntry(entriesOf(index, npcID), function(itemID, chance, f)
     local itemName, quality = itemFacts(itemID)
@@ -714,7 +717,7 @@ end
 --- @param npcID number
 --- @return table rows, string|nil origin
 function lib.DropsOf(npcID)
-  return reversedRows("drops", npcID, kit.sampleReader("c"))
+  return reversedRows("drops", npcID, "c")
 end
 
 --- What a creature is skinned into: as DropsOf, from the reversed `skin` table. `{ id, chance, name,

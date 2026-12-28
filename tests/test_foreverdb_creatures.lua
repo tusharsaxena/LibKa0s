@@ -172,6 +172,19 @@ test("foreverdb creatures: a bad id is no answer, and nothing raises", function(
   end)
 end)
 
+test("foreverdb creatures: a bad id loads nothing", function()
+  -- red under: a DropsOf that made its sample reader, which reads ForeverDB, before it looked at the id
+  with({}, function(fake)
+    for _, name in ipairs(LIST_MEMBERS) do
+      fdbLib[name](nil)
+      for _, bad in ipairs({ "990001", 0 / 0, -1, 0 }) do fdbLib[name](bad) end
+      assertEqual(fake.loads, 0, name .. " of a bad id")
+    end
+    fdbLib.DropsOf(990001)
+    assertEqual(fake.loads, 1, "a real id still does")
+  end)
+end)
+
 -- -- DropsOf and SkinsInto ----------------------------------------------------------------------
 
 test("foreverdb creatures: DropsOf maps the reversed drop table, most likely first", function()

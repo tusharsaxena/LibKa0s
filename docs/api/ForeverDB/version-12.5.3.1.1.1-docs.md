@@ -917,7 +917,7 @@ a seventh, `itemNames` (its own rules are under *Searching by name*):
   while ForeverDB is not loaded. It never loads or builds, so a host's diagnostics print it freely.
 - **Origin.** `DropsOf`, `SkinsInto` and `VendorItems` answer a second value: `"full"` when any of the
   creature's rows came from a Full row, `"base"` otherwise (an unknown creature included), and nil
-  when no answer could be given (ForeverDB unavailable, a bad id, the index's tables all absent, or a
+  when no answer could be given (ForeverDB unavailable, a bad id, which loads nothing, the index's tables all absent, or a
   build refused in combat). `{}, "base"` is "nothing"; `{}, nil` is "cannot say now".
 
 **Measured offline** at ForeverDB v2026.12.14.248, the base addon alone (the client folder read-only,
