@@ -1077,8 +1077,10 @@ it off, call `UseIndexStore(nil)` and empty the table.
 - **An index that cannot be written exactly is not saved**: a fractional id or rate, or a name holding a
   newline. ForeverDB has none.
 - **One store at a time**, the last call's, whichever addon made it. What was built while there was no
-  store is written once there is one; what was already written to one store is not written again to
-  another in the same session.
+  store is written once there is one; what was already written to one store, or read from
+  one, is not written again to another in the same session. So a player who switches saving off and on
+  again in one session has an empty store until the next session, which builds the indexes and saves
+  them; every answer is right meanwhile.
 
 **The shape**, for a reader of the file and not for a host:
 

@@ -441,6 +441,28 @@ test("foreverdb store: UseIndexStore(nil) stops writing, and a store handed over
   end)
 end)
 
+test("foreverdb store: a copy read from one store is not written to the next in that session", function()
+  -- the API page's words (*Saved indexes*): switched off and on again, the store stays empty until the
+  -- next session, which builds and fills it; no answer changes
+  local store, first = saved()
+  with({}, function()
+    fdbLib.UseIndexStore(store); stepAll()
+    assertEqual(hows(), ALL_SAVED)
+    fdbLib.UseIndexStore(nil)
+    for k in pairs(store) do store[k] = nil end
+    stepAll()
+    fdbLib.UseIndexStore(store); stepAll()
+    assertNil(next(store.parts or {}), "nothing written back")
+    assertEqual(answers(), first)
+  end)
+  with({}, function()
+    fdbLib.UseIndexStore(store); stepAll()
+    assertEqual(hows(), ALL_BUILT)
+    assertTrue(next(store.parts) ~= nil, "the next session fills it")
+    assertEqual(answers(), first)
+  end)
+end)
+
 test("foreverdb store: an index that cannot be written exactly is not saved", function()
   local data = FDB.fixture()
   data.drop[I.blade] = { I.gnoll, 2.5 }                       -- kept as a table, not a packed number

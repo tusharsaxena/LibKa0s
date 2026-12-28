@@ -1044,7 +1044,7 @@ Total.
 - foreverdb step: once a host steps, a swapped item table answers from the last index until rebuilt
 - foreverdb step: IndexReady never loads, and names its reasons
 
-### test_foreverdb_store.lua (17)
+### test_foreverdb_store.lua (18)
 
 - foreverdb store: UseIndexStore is a member that answers nothing, loads nothing and takes anything
 - foreverdb store: a second session answers from the saved copy and builds nothing
@@ -1061,6 +1061,7 @@ Total.
 - foreverdb store: saving is stepped and stops in combat
 - foreverdb store: with no store the steps end where they do today
 - foreverdb store: UseIndexStore(nil) stops writing, and a store handed over late is still filled
+- foreverdb store: a copy read from one store is not written to the next in that session
 - foreverdb store: an index that cannot be written exactly is not saved
 - foreverdb store: a part longer than a chunk is split and read back whole
 
@@ -8581,7 +8582,7 @@ Total.
 | test_foreverdb_toys.lua | 7 |
 | test_foreverdb_creatures.lua | 29 |
 | test_foreverdb_creatures_step.lua | 26 |
-| test_foreverdb_store.lua | 17 |
+| test_foreverdb_store.lua | 18 |
 | test_foreverdb_sources.lua | 14 |
 | test_foreverdb_search_topk.lua | 6 |
 | test_foreverdb_npc_rows.lua | 18 |
@@ -8911,4 +8912,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7417** |
+| **Total** | **7418** |
