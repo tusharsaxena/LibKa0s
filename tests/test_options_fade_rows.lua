@@ -89,8 +89,8 @@ test("fade rows: no base, no rows; an instance's FadeRows defaults the owner to 
   assertTrue(type(rows[2].disabledIf) == "function", "the instance's addonName is the owner")
 end)
 
-test("fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance is at minor 9", function()
+test("fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance is at minor 10", function()
   assertEqual(O.WINDOW_STRINGS.TAB, "Window")
   assertEqual(O.WINDOW_STRINGS.FADE_IN, "Fade-in duration (s)")
-  assertEqual(O.MODULES.OptionsAppearance, 9)
+  assertEqual(O.MODULES.OptionsAppearance, 10)
 end)

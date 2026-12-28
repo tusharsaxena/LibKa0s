@@ -1410,7 +1410,7 @@ Total.
 
 ### test_verdict_settings.lua (25)
 
-- verdict settings: VerdictSettings is at minor 3, paired on the Verdict shell's minor
+- verdict settings: VerdictSettings is at minor 4, paired on the Verdict shell's minor
 - verdict settings: the six defaults are Drop Watcher's (defaults/Profile.lua comparison)
 - verdict settings: Rows answers the six rows at the host's root, in Drop Watcher's order and shape
 - verdict settings: the rows' checks are Drop Watcher's
@@ -2014,7 +2014,7 @@ Total.
 
 ### test_callout_settings.lua (34)
 
-- callout settings: CalloutSettings is at minor 8, paired on the Callout shell's minor
+- callout settings: CalloutSettings is at minor 9, paired on the Callout shell's minor
 - callout settings: the rows are Look, Sound then Texts, each path-less and bound to the instance
 - callout settings: the Texts tab has a color per kind, and a text box and a mute per stock key
 - callout settings: text to speech rows are there only while the client lists a voice
@@ -2079,7 +2079,7 @@ Total.
 
 ### test_callout_layout.lua (18)
 
-- callout layout: CalloutSettings is at minor 8, and an instance carries SettingsTab
+- callout layout: CalloutSettings is at minor 9, and an instance carries SettingsTab
 - callout layout: SettingsTab answers one host tab, Callout, that draws the side layout
 - callout layout: a Preview heading over the preview block, then side tabs Look and Sound
 - callout layout: Look holds the face rows and the Colors section; no Sound rows, no stock texts
@@ -2132,7 +2132,7 @@ Total.
 
 ### test_callout_coverage.lua (16)
 
-- callout coverage: Callout is at minor 9 and CalloutSettings at minor 8
+- callout coverage: Callout is at minor 9 and CalloutSettings at minor 9
 - callout coverage: the three defaults are minor 8's literals
 - callout coverage: with nothing stored the call-out shows at full opacity and fades from 1
 - callout coverage: a stored opacity shows at it, and the end fade runs from it to 0
@@ -2300,7 +2300,7 @@ Total.
 
 ### test_waypoint_arrow_opacity.lua (10)
 
-- arrow opacity: WaypointArrow is at minor 6 and WaypointArrowSettings at minor 4
+- arrow opacity: WaypointArrow is at minor 6 and WaypointArrowSettings at minor 5
 - arrow opacity: alpha defaults to 1, today's draw, and is the setting after scale
 - arrow opacity: an opacity under 10% or over 100% reads as the default
 - arrow opacity: with no stored value the shown arrow is fully opaque
@@ -5795,7 +5795,32 @@ Total.
 - fade rows: page, group, subgroup, strings and onChange come from the spec
 - fade rows: with an owner the sliders are disabled while that owner's fade is off
 - fade rows: no base, no rows; an instance's FadeRows defaults the owner to its addonName
-- fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance is at minor 9
+- fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance is at minor 10
+
+### test_options_default_line.lua (22)
+
+- default line: the version and the published words
+- default line: each kind of row reads as the control shows it
+- default line: a row with no plain default says nothing
+- default line: it goes after the library's words and before any tail
+- default line: a body that already says it, or that the host replaced, is unchanged
+- default line: the legacy desc field is read too
+- default line: a values function that raises costs the sentence, never the words
+- default line: a secret body is handed back without being read
+- default line: a row changed after composing shows the new default at the next hover
+- default line: a row copied field by field still shows it
+- default line: a picker and a swatch follow their companion's default
+- default line: a companion the host declares itself answers for the swatch
+- default line: a tooltip function a host hands a composer is left alone and never raises
+- default line: a bound row says its default like a stored one
+- default line: Master controls: the host's note counts as words, and each row says it once
+- default line: the debug console row says off and still has no default to write
+- default line: the Window tab's rows
+- default line: the call-out's rows, path-less and as schema rows
+- default line: no call-out or arrow word types its default
+- default line: the arrow's rows say it once, composed by an Options instance or built alone
+- default line: the arrow's words in the host's language keep the sentence after them
+- default line: the verdict's rows, and its two maps say nothing
 
 ### test_options_appearance_overrides.lua (26)
 
@@ -6731,7 +6756,7 @@ Total.
 
 ### test_options_compose_follow.lua (13)
 
-- compose follow: OptionsCompose is at minor 22
+- compose follow: OptionsCompose is at minor 23
 - compose follow: FontGroup with no fromSkin emits Use the skin's font, on and governing the picker
 - compose follow: FontGroup with no flagsFromSkin leads Font flags with From skin and defaults to it
 - compose follow: flagsFromSkin = false is minor 19's typed Font flags row
@@ -8613,6 +8638,7 @@ Total.
 | test_options_keybinds_sync.lua | 14 |
 | test_options_appearance.lua | 37 |
 | test_options_fade_rows.lua | 6 |
+| test_options_default_line.lua | 22 |
 | test_options_appearance_overrides.lua | 26 |
 | test_options_skin_picker.lua | 43 |
 | test_options_skin_picker_shared.lua | 10 |
@@ -8736,4 +8762,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7270** |
+| **Total** | **7292** |

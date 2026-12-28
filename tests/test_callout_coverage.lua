@@ -43,11 +43,11 @@ end
 
 -- ── the version ──────────────────────────────────────────────────────────────────────────────
 
-test("callout coverage: Callout is at minor 9 and CalloutSettings at minor 8", function()
+test("callout coverage: Callout is at minor 9 and CalloutSettings at minor 9", function()
   local _, _, _, _, Callout = newCallout()
   assertEqual(Callout.MINOR, 9)
   assertEqual(Callout.MODULES.Callout, 9)
-  assertEqual(Callout.MODULES.CalloutSettings, 8)
+  assertEqual(Callout.MODULES.CalloutSettings, 9)
 end)
 
 test("callout coverage: the three defaults are minor 8's literals", function()
@@ -201,7 +201,9 @@ test("callout coverage: the three rows carry their bounds, step, readout and def
     assertEqual(r.min .. "," .. r.max .. "," .. r.step, w[1] .. "," .. w[2] .. "," .. w[3], key .. "'s bounds")
     assertEqual(r.isPercent, w[4], key .. "'s readout")
     assertEqual(r.label, w[5], key .. "'s label")
-    assertEqual(r.tooltip:sub(-#w[6]), w[6], key .. "'s tooltip ends with its default")
+    -- From minor 9 the sentence is the Options major's, read at the hover; the text is the same.
+    local shown = T.options.__withDefault(r, r.tooltip)
+    assertEqual(shown:sub(-#w[6]), w[6], key .. "'s tooltip ends with its default")
   end
   -- options-ui-§33's Scale pattern: the tooltip opens 'Scales <the object>.'
   assertEqual(by.tagScale.tooltip:sub(1, #"Scales the smaller line"), "Scales the smaller line", "tagScale's tooltip pattern")

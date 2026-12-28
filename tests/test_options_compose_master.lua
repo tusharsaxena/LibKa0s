@@ -183,7 +183,7 @@ test("compose master: the preview sentence names the player's own content (minor
   local tip = rowAt(O.MasterControls{ page = "general", addonName = "X", lockIsPreview = true },
     "locked").tooltip
   assertTrue(tip:find("placeholder content, or your own content", 1, true) ~= nil)
-  assertEqual(T.options.MODULES.OptionsComposeMaster, 4)
+  assertEqual(T.options.MODULES.OptionsComposeMaster, 5)
 end)
 
 test("compose master: lockIsPreview with a testModePath is refused", function()

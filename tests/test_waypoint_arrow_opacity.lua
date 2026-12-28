@@ -36,11 +36,11 @@ end
 
 -- ── the version and the setting ──────────────────────────────────────────────────────────────
 
-test("arrow opacity: WaypointArrow is at minor 6 and WaypointArrowSettings at minor 4", function()
+test("arrow opacity: WaypointArrow is at minor 6 and WaypointArrowSettings at minor 5", function()
   local _, _, Arrow = F.newArrow()
   assertEqual(Arrow.MINOR, 6)
   assertEqual(Arrow.MODULES.WaypointArrow, 6)
-  assertEqual(Arrow.MODULES.WaypointArrowSettings, 4)
+  assertEqual(Arrow.MODULES.WaypointArrowSettings, 5)
 end)
 
 test("arrow opacity: alpha defaults to 1, today's draw, and is the setting after scale", function()
@@ -125,7 +125,9 @@ test("arrow opacity: the Arrow opacity row follows Arrow scale, a percent 10 to 
   assertTrue(r.isPercent, "a percent readout")
   assertEqual(r.default, 1)
   assertEqual(r.label, "Arrow opacity")
-  assertEqual(r.desc:sub(-#"Default: 100%."), "Default: 100%.", "the tooltip ends with its default")
+  -- From WaypointArrowSettings minor 5 the sentence is the Options major's, read at the hover.
+  local shown = T.options.__withDefault(r, r.desc)
+  assertEqual(shown, "Opacity of the arrow and its distance. Default: 100%.", "the tooltip ends with its default")
   assertEqual(r.subgroup, "Arrow", "the look rows' own subgroup")
   r.onChange(0.6)
   assertEqual(arrow:Get("alpha"), 0.6, "the row's change configures the arrow")

@@ -97,7 +97,8 @@ if not lib then return end
 -- Minor 9 (LK-FADE of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER, LibKa0s#98): the
 -- Window tab's fade rows, lib.FadeRows(spec) and O.FadeRows, lib.FadeDefaults() and
 -- lib.WINDOW_STRINGS.
-local APPEARANCE_MINOR = 9
+-- Minor 10 (LK-168, LibKa0s#168): the Window tab's rows are stamped for the default sentence.
+local APPEARANCE_MINOR = 10
 -- Paired on the SHELL's minor as well as this file's own -- see OptionsScroll.lua for why.
 if lib.__appearanceMinor and lib.__appearanceMinor >= APPEARANCE_MINOR
   and lib.__appearanceShellMinor == lib.MINOR then return end
@@ -514,6 +515,7 @@ function lib.FadeRows(spec)
   local owner, onChange = spec.owner, spec.onChange
   local function row(key, r)
     r.path, r.key, r.page, r.group, r.subgroup = base .. "." .. key, key, page, group, spec.subgroup
+    r.defaultAfter = r.desc   -- minor 10: the default sentence follows the library's words
     if type(onChange) == "function" then r.onChange = function(v) return onChange(key, v) end end
     return r
   end

@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-12-28 on `feat/2026-12-28-issue-batch`: LibKa0s#144, #167, #168, #169, #170 and #171, and Search Master's shared index work (SearchMaster#19), of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`. This block is written ahead of the release (`docs/releasing.md` step 4).
 
-Versions in this block: `LibKa0s-Charts-1.0` key **6.4.1** (ChartsHeatmap minor 1), `LibKa0s-Export-1.0` key **2.5.1** (ExportWindow minor 5) and `LibKa0s-Widgets-1.0` key **35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1** (WidgetsMarker minor 1, WidgetsCopyWindow minor 10); every file not named here at its v1.147.0 minor, and the test kit at revision **83**.
+Versions in this block: `LibKa0s-Charts-1.0` key **6.4.1** (ChartsHeatmap minor 1), `LibKa0s-Export-1.0` key **2.5.1** (ExportWindow minor 5), `LibKa0s-Widgets-1.0` key **35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1** (WidgetsMarker minor 1, WidgetsCopyWindow minor 10), `LibKa0s-Options-1.0` key **43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.15.4.1.2.6.3.1** (OptionsDefaultLine minor 1, OptionsWidgets minor 49, OptionsCompose minor 23, OptionsComposeMaster minor 5, OptionsAppearance minor 10), `LibKa0s-Callout-1.0` key **9.1.1.9** (CalloutSettings minor 9), `LibKa0s-WaypointArrow-1.0` key **6.5.1** (WaypointArrowSettings minor 5) and `LibKa0s-Verdict-1.0` key **4.1.1.1.1.1.1.1.3.4.4** (VerdictSettings minor 4); every file not named here at its v1.147.0 minor, and the test kit at revision **83**.
 
 ### The complexity suite counts a loop whose header spans lines (LibKa0s#170)
 
@@ -39,6 +39,15 @@ Versions in this block: `LibKa0s-Charts-1.0` key **6.4.1** (ChartsHeatmap minor 
 - The exported text is the same with and without a marker, and a descriptor with no `marker` draws the dialog it drew.
 - Tests first: `tests/test_widgets_marker.lua` and `tests/test_export_window_marker.lua`, new; `tests/test_export_window_pin.lua` is unedited and green.
 - **What a consumer owes:** nothing in code. A suite pinning `ExportWindow` 4 re-pins to 5, and one pinning `WidgetsCopyWindow` 9 or the Widgets `MODULES` set re-pins to 10 and adds `WidgetsMarker = 1`; a harness that loads library files by name adds `WidgetsMarker.lua` after `WidgetsVirtualBand.lua`. **To adopt:** a host with an export and a test mode or simulation passes `marker` and calls `win:Refresh()` when the mode starts or ends, with a smoke row whose Result is blank.
+
+### A composed row says its default (LibKa0s#168)
+
+- **OptionsDefaultLine minor 1**, a new file on `LibKa0s-Options-1.0` ([docs](docs/api/Options/version-43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.15.4.1.2.6.3.1-docs.md)): `Default: <value>.` in the tooltip of every row the library composes, worked out at the hover from `row.default`, so a default the host changes after composing is still right. It stands after the library's words and before a `Needs ...` tail or anything the host added. `lib.DEFAULT_WORDS` holds its words.
+- **OptionsWidgets minor 49** reads it into the tooltip; **OptionsCompose minor 23**, **OptionsComposeMaster minor 5** and **OptionsAppearance minor 10** stamp their rows (`defaultAfter`, `defaultSkin`, `defaultText`). A picker or a swatch on the skin says `Default: the skin's font.`; a color that is a plain color says none.
+- Debug console says `Default: off.` with its `default` still nil, so *Reset all settings* does not close the console.
+- **CalloutSettings minor 9** ([docs](docs/api/Callout/version-9.1.1.9-docs.md)), **WaypointArrowSettings minor 5** ([docs](docs/api/WaypointArrow/version-6.5.1-docs.md)) and **VerdictSettings minor 4** ([docs](docs/api/Verdict/version-4.1.1.1.1.1.1.1.3.4.4-docs.md)): the same stamp on their rows. The four defaults typed into the words are gone, and those rows read as they did.
+- Tests first: `tests/test_options_default_line.lua`, new, red without the file. `tests/fixture_compose_golden.lua` skips the three fields; none of its recorded strings changed.
+- **What a consumer owes:** delete a default typed into a composed row's `tooltips` or `notes` (a body that already says `Default: ` is left alone), and carry the three fields in a schema that rebuilds rows field by field. Suites pinning those minors re-pin; a harness that loads library files by name adds `OptionsDefaultLine.lua` after `OptionsIconChooser.lua`. One smoke row, its Result blank.
 
 ## v1.147.0 — 2026-12-28
 

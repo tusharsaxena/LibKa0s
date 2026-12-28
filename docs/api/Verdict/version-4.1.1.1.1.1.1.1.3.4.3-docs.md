@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Verdict-1.0` |
 | Files and minors | `Verdict.lua` minor **4** · `VerdictConstants.lua` minor **1** · `VerdictClassData.lua` minor **1** · `VerdictTierTokens.lua` minor **1** · `VerdictEvaluate.lua` minor **1** · `VerdictReads.lua` minor **1** · `VerdictCollect.lua` minor **1** · `VerdictFacts.lua` minor **1** · `VerdictScore.lua` minor **3** · `VerdictGear.lua` minor **4** · `VerdictSettings.lua` minor **3** (the ten secondaries paired on `Verdict.lua`'s minor) |
 | Shipped in | v1.137.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 4.1.1.1.1.1.1.1.2.3.3](./version-4.1.1.1.1.1.1.1.2.3.3-docs.md) (v1.136.0) — the same surface, with a fresh scorer and candidate built for every judgment, so your worn items were valued again for every drop |
-| Superseded by | — |
+| Superseded by | [version 4.1.1.1.1.1.1.1.3.4.4](./version-4.1.1.1.1.1.1.1.3.4.4-docs.md) — the settings rows say their default at the hover (LibKa0s#168) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `LibKa0s-Compat-1.0`, `LibKa0s-Item-1.0` and `LibKa0s-Role-1.0` read at call time by the reads, each optional |
 | Confirm in-game | `LibStub("LibKa0s-Verdict-1.0").MODULES` → `{ Verdict = 4, VerdictConstants = 1, VerdictClassData = 1, VerdictTierTokens = 1, VerdictEvaluate = 1, VerdictReads = 1, VerdictCollect = 1, VerdictFacts = 1, VerdictScore = 3, VerdictGear = 4, VerdictSettings = 3 }` |
 
@@ -240,3 +240,7 @@ The events, by client (`EventsFor(client)` answers the same set): `PLAYER_EQUIPM
 Retail; `TRAIT_CONFIG_UPDATED`, `CHARACTER_POINTS_CHANGED` and `PLAYER_LEVEL_UP` on WoW Forever.
 
 The member manifest is [`members-4.1.1.1.1.1.1.1.2.3.3.json`](./members-4.1.1.1.1.1.1.1.2.3.3.json).
+
+## Moving to version 4.1.1.1.1.1.1.1.3.4.4
+
+Re-vendor. Nothing is owed in code. A suite pinning `VerdictSettings` 3 re-pins 4. See [version 4.1.1.1.1.1.1.1.3.4.4](./version-4.1.1.1.1.1.1.1.3.4.4-docs.md).
