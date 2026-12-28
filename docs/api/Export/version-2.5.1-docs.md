@@ -24,6 +24,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`. A host exports what its wi
 - **`marker`**, a new descriptor field: `function() return kind, text end`, with `kind` `"test"`, `"sim"` or nil. With a kind, the dialog shows the amber or the cyan strip under its title bar (Widgets' `TitleMarker`), every row sits 18 lower and the dialog is 18 taller. With nil it is the dialog it was.
 - **`WINDOW_STRINGS.markerTest` and `markerSim`**: the sentence shown when `marker` gives no text of its own.
 - **The marker is asked** at `win:Open`, `win:Refresh`, `win:Start` and `win:Export`. **A host calls `win:Refresh()` when its test mode or simulation starts or ends**, so an open dialog follows at once.
+- **The copy window shows the same strip**, with the marker the text was made under: a stepped export started in test mode still says so when the mode ended before its text landed. `win:Refresh()` changes the dialog only, never a copy window already open. This needs Widgets' `WidgetsCopyWindow` 10; an older one shows the text alone.
 - **The exported text carries nothing.** It is the same with and without a marker.
 - A descriptor with no `marker` draws version 2.4.1's modal, and so does a payload whose Widgets has no `TitleMarker`.
 

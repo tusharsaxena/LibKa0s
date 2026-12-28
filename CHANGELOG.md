@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-12-28 on `feat/2026-12-28-issue-batch`: LibKa0s#144, #167, #168, #169, #170 and #171, and Search Master's shared index work (SearchMaster#19), of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`. This block is written ahead of the release (`docs/releasing.md` step 4).
 
-Versions in this block: `LibKa0s-Charts-1.0` key **6.4.1** (ChartsHeatmap minor 1), `LibKa0s-Export-1.0` key **2.5.1** (ExportWindow minor 5) and `LibKa0s-Widgets-1.0` key **35.4.9.19.3.8.9.9.8.2.3.1.1.2.1.1.2.2.1** (WidgetsMarker minor 1); every file not named here at its v1.147.0 minor, and the test kit at revision **83**.
+Versions in this block: `LibKa0s-Charts-1.0` key **6.4.1** (ChartsHeatmap minor 1), `LibKa0s-Export-1.0` key **2.5.1** (ExportWindow minor 5) and `LibKa0s-Widgets-1.0` key **35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1** (WidgetsMarker minor 1, WidgetsCopyWindow minor 10); every file not named here at its v1.147.0 minor, and the test kit at revision **83**.
 
 ### The complexity suite counts a loop whose header spans lines (LibKa0s#170)
 
@@ -34,10 +34,11 @@ Versions in this block: `LibKa0s-Charts-1.0` key **6.4.1** (ChartsHeatmap minor 
 ### An export says when its rows are samples (LibKa0s#171)
 
 - **ExportWindow minor 5** ([docs](docs/api/Export/version-2.5.1-docs.md)): the export dialog takes **`marker = function() return kind, text end`**. In a host's test mode (`"test"`) or simulation (`"sim"`) the amber or cyan strip sits under the title bar and the rows move down by its 18 points. `WINDOW_STRINGS` gains `markerTest` and `markerSim` for a host with no words of its own.
-- **WidgetsMarker minor 1**, a new file on `LibKa0s-Widgets-1.0` ([docs](docs/api/Widgets/version-35.4.9.19.3.8.9.9.8.2.3.1.1.2.1.1.2.2.1-docs.md)): **`TitleMarker(frame, spec)`**, the strip's one keeper: made on first need, changed or hidden on the next call.
+- **WidgetsMarker minor 1**, a new file on `LibKa0s-Widgets-1.0` ([docs](docs/api/Widgets/version-35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1-docs.md)): **`TitleMarker(frame, spec)`**, the strip's one keeper: made on first need, changed or hidden on the next call.
+- **WidgetsCopyWindow minor 10**: `win:Show(text, marker)` puts the same strip over the copied text. The export dialog hands it the marker the text was made under, so a stepped export started in test mode still says so when the mode ends first.
 - The exported text is the same with and without a marker, and a descriptor with no `marker` draws the dialog it drew.
 - Tests first: `tests/test_widgets_marker.lua` and `tests/test_export_window_marker.lua`, new; `tests/test_export_window_pin.lua` is unedited and green.
-- **What a consumer owes:** nothing in code. A suite pinning `ExportWindow` 4 or the Widgets `MODULES` set re-pins to 5 and adds `WidgetsMarker = 1`; a harness that loads library files by name adds `WidgetsMarker.lua` after `WidgetsVirtualBand.lua`. **To adopt:** a host with an export and a test mode or simulation passes `marker` and calls `win:Refresh()` when the mode starts or ends, with a smoke row whose Result is blank.
+- **What a consumer owes:** nothing in code. A suite pinning `ExportWindow` 4 re-pins to 5, and one pinning `WidgetsCopyWindow` 9 or the Widgets `MODULES` set re-pins to 10 and adds `WidgetsMarker = 1`; a harness that loads library files by name adds `WidgetsMarker.lua` after `WidgetsVirtualBand.lua`. **To adopt:** a host with an export and a test mode or simulation passes `marker` and calls `win:Refresh()` when the mode starts or ends, with a smoke row whose Result is blank.
 
 ## v1.147.0 — 2026-12-28
 

@@ -207,3 +207,81 @@ wtest("exportwindow marker: a dataset that is not there leaves the dialog alone"
   assertNil(h.win:Start("nope", "csv"))
   assertFalse(strip(h.win:GetFrame()) == nil, "nothing was read again")
 end)
+
+-- -- the copy window -------------------------------------------------------------------------------
+
+--- Run `fn(shown)` with every copy window's Show recorded as { n = its argument count, text, marker }.
+local function copying(fn)
+  local real, shown = W.CopyWindow, {}
+  W.CopyWindow = function(d)
+    local c = real(d)
+    local show = c.Show
+    c.Show = function(self, ...)
+      local text, marker = ...
+      shown[#shown + 1] = { n = select("#", ...), text = text, marker = marker, frame = show(self, ...) }
+      return shown[#shown].frame
+    end
+    return c
+  end
+  local ok, err = pcall(fn, shown)
+  W.CopyWindow = real
+  if not ok then error(err, 0) end
+end
+
+local function cwtest(name, fn) wtest(name, function() copying(fn) end) end
+
+cwtest("exportwindow marker: an export hands its marker to the copy window, and none when the rows are real",
+  function(shown)
+    local h = handle("sim", nil)
+    h.win:Open(view(2))
+    local text = h.win:Export("d1", "csv")
+    assertEqual(shown[1].text, text)
+    assertEqual(shown[1].marker.kind, "sim")
+    assertEqual(shown[1].marker.text, "Simulation: these rows are not real.")
+    assertEqual(strip(shown[1].frame).kind, "sim")
+    h.kind = nil
+    h.win:Export("d1", "csv")
+    assertEqual(shown[2].n, 1, "the one argument it always had")
+    assertNil(strip(shown[2].frame))
+    local plain = handle("none")
+    plain.win:Open(view(2))
+    plain.win:Export("d1", "csv")
+    assertEqual(shown[3].n, 1)
+  end)
+
+cwtest("exportwindow marker: a stepped export keeps the marker it was started under", function(shown)
+  local step, rows, combat, now = E.STEP_ROWS, E.JOB_ROWS, mocks.InCombatLockdown, mocks.__now
+  E.STEP_ROWS, E.JOB_ROWS = 2, 1
+  mocks.InCombatLockdown = function() return false end
+  local ok, err = pcall(function()
+    local h = handle("test", "T")
+    local many = { columns = FX.moneyTable().columns, rows = {} }
+    for i = 1, 6 do many.rows[i] = FX.moneyTable().rows[1] end
+    h.win:Open(view(1, function() return many end))
+    assertEqual(h.win:Start("d1", "csv"), "stepped")
+    h.kind = nil
+    h.win:Refresh()
+    assertNil(strip(h.win:GetFrame()), "the dialog follows the mode")
+    for _ = 1, 50 do
+      if #shown > 0 then break end
+      mocks.__now = mocks.__now + 0.016
+      mocks.__fireTimers()
+    end
+    assertEqual(#shown, 1)
+    assertEqual(shown[1].marker.kind, "test")
+    assertEqual(shown[1].marker.text, "T")
+  end)
+  E.STEP_ROWS, E.JOB_ROWS, mocks.InCombatLockdown, mocks.__now = step, rows, combat, now
+  if not ok then error(err, 0) end
+end)
+
+cwtest("exportwindow marker: Refresh after an export changes the dialog and leaves the copy window", function(shown)
+  local h = handle("test", "T")
+  h.win:Open(view(2))
+  h.win:Export("d1", "csv")
+  h.kind = nil
+  h.win:Refresh()
+  assertNil(strip(h.win:GetFrame()))
+  assertEqual(strip(shown[1].frame).kind, "test")
+  assertEqual(#shown, 1)
+end)

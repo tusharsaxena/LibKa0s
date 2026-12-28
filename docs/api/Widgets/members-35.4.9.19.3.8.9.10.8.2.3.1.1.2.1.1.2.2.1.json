@@ -1,6 +1,6 @@
 {
   "major": "LibKa0s-Widgets-1.0",
-  "versionKey": "35.4.9.19.3.8.9.9.8.2.3.1.1.2.1.1.2.2.1",
+  "versionKey": "35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Widgets", "minor": 35 },
@@ -10,7 +10,7 @@
     { "file": "WidgetsDragHandleTip", "minor": 3 },
     { "file": "WidgetsLineChart", "minor": 8 },
     { "file": "WidgetsAutocomplete", "minor": 9 },
-    { "file": "WidgetsCopyWindow", "minor": 9 },
+    { "file": "WidgetsCopyWindow", "minor": 10 },
     { "file": "WidgetsHeader", "minor": 8 },
     { "file": "WidgetsBar", "minor": 2 },
     { "file": "WidgetsDragPlace", "minor": 3 },

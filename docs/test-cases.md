@@ -3809,7 +3809,7 @@ Total.
 - TestStrip dock: docking again replaces the dock, and hooks each frame once
 - TestStrip dock: the dock never shows or hides the strip
 
-### test_widgets_marker.lua (8)
+### test_widgets_marker.lua (13)
 
 - widgets marker: the file is paired on the shell
 - widgets marker: no kind answers 0 and creates no frame
@@ -3819,6 +3819,11 @@ Total.
 - widgets marker: any other kind is no kind
 - widgets marker: the text of a shown strip can change, and a text that is none is empty
 - widgets marker: the strip has no menu, so it takes no mouse
+- widgets marker: WidgetsCopyWindow is at minor 10
+- widgets marker: a copy window shown with no marker is the window it was
+- widgets marker: a copy window's marker strip moves the text's top down, before the text is set
+- widgets marker: a copy window shown again with none hides the strip and moves back
+- widgets marker: a copy window under a payload with no TitleMarker shows its text alone
 
 ### test_widgets_footer.lua (32)
 
@@ -4204,7 +4209,7 @@ Total.
 - exportwindow chat: a skinned owner paints the whisper row, its caption, its box and the status line
 - exportwindow chat: a payload without ExportChat.lua keeps minor 3's modal whatever the host passes
 
-### test_export_window_marker.lua (11)
+### test_export_window_marker.lua (14)
 
 - exportwindow marker: ExportWindow is at minor 5, with the library's two sentences
 - exportwindow marker: a descriptor with none never asks for a strip, and keeps its height
@@ -4217,6 +4222,9 @@ Total.
 - exportwindow marker: the exported text is the same with and without a marker
 - exportwindow marker: a Widgets with no TitleMarker draws the dialog as it was, with no error
 - exportwindow marker: a dataset that is not there leaves the dialog alone
+- exportwindow marker: an export hands its marker to the copy window, and none when the rows are real
+- exportwindow marker: a stepped export keeps the marker it was started under
+- exportwindow marker: Refresh after an export changes the dialog and leaves the copy window
 
 ### test_widgets_reorder.lua (7)
 
@@ -8521,7 +8529,7 @@ Total.
 | test_widgets_reorder_pool_ext.lua | 34 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
-| test_widgets_marker.lua | 8 |
+| test_widgets_marker.lua | 13 |
 | test_widgets_footer.lua | 32 |
 | test_widgets_bar.lua | 24 |
 | test_skin_follow_bars.lua | 15 |
@@ -8541,7 +8549,7 @@ Total.
 | test_export_window_pin.lua | 1 |
 | test_export_chat.lua | 21 |
 | test_export_window_chat.lua | 24 |
-| test_export_window_marker.lua | 11 |
+| test_export_window_marker.lua | 14 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 30 |
 | test_widgets_skin_scope.lua | 20 |
@@ -8728,4 +8736,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7262** |
+| **Total** | **7270** |

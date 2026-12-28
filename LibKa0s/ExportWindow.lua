@@ -73,7 +73,8 @@ if not lib or type(lib.Serialize) ~= "function" then return end
 -- reason` refuses; `win:Print`, `win:CancelSend`, `win:IsSending`, `win:Refresh`,
 -- `win:NoteSystemMessage`, `win:GetChannel`; the `channel`, `whisperTo` and `print` strings.
 -- Minor 5 (LK-171A of Ka0sAddonsCommonTasks docs/2026-12-28-ISSUE_BATCH, LibKa0s#171): the opt-in
--- `marker`: a strip under the title bar saying the rows are samples or a simulation's.
+-- `marker`: a strip under the title bar saying the rows are samples or a simulation's; LK-171B hands
+-- it on to the copy window.
 local WINDOW_MINOR = 5
 if lib.__windowMinor and lib.__windowMinor >= WINDOW_MINOR
   and lib.__windowShellMinor == lib.MINOR then return end
@@ -654,8 +655,8 @@ function lib.Window(d)
     return ds and (type(ds.get) == "function" or type(ds.prepare) == "function")
   end
 
-  --- The text into the copy window, and the host's one line.
-  local function deliver(key, format, text, info, stepped)
+  --- The text into the copy window with the marker it was made under, and the host's one line.
+  local function deliver(key, format, text, info, stepped, marker)
     if state.refused then   -- a refusal's line goes with the export that succeeded after it
       state.refused, state.statusText = nil, nil
       availability()
@@ -664,7 +665,7 @@ function lib.Window(d)
     state.lastFormat = format
     state.lastDataset[tostring(view and view.title)] = key
     local c = ensureCopy()
-    if c then c:Show(text) end
+    if c and marker then c:Show(text, marker) elseif c then c:Show(text) end
     if type(desc.onExport) == "function" then
       local out = { format = format, dataset = key, chars = #text, stepped = stepped and true or false }
       for k, v in pairs(info) do out[k] = v end
@@ -675,12 +676,12 @@ function lib.Window(d)
 
   local function writeNow(key, format, data)
     local text, info = lib.Serialize(data, format, view.opts)
-    return deliver(key, format, text, info, false)
+    return deliver(key, format, text, info, false, state.marker)
   end
 
   -- -- the stepped build ----------------------------------------------------------------------------
 
-  local pending, stepper   -- pending: { key, format, ds, prep, job }
+  local pending, stepper   -- pending: { key, format, ds, prep, job, marker }
 
   local function preparing()
     if not (frame and pending) then return refreshButton() end
@@ -740,7 +741,7 @@ function lib.Window(d)
     local W, shown = resolve("LibKa0s-Widgets-1.0"), false
     if frame and W and type(W.FadeShown) == "function" then shown = W.FadeShown(frame)
     elseif frame then shown = frame:IsShown() end
-    if shown then deliver(b.key, b.format, text, info, true) end
+    if shown then deliver(b.key, b.format, text, info, true, b.marker) end
   end
 
   local function stepperOf()
@@ -805,7 +806,7 @@ function lib.Window(d)
       data, why = dataNow(ds)
       if data == false or not st or smallEnough(data) then return writeOrRefuse(key, format, ds, data, why) end
     end
-    pending = { key = key, format = format, ds = ds, prep = {} }
+    pending = { key = key, format = format, ds = ds, prep = {}, marker = state.marker }
     if data then pending.job = lib.Job(data, format, view.opts) end
     if not latchDown() and st:Start() then
       preparing()
