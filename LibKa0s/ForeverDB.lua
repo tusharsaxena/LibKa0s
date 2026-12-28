@@ -38,7 +38,8 @@
 -- ItemSourceCounts(id) counts them without building a row, for a host's lazy tabs. Minor 11
 -- (LK-TOY-1 of Ka0sAddonsCommonTasks docs/2026-12-24-IS_TOYS/): the world-to-map section and Spots
 -- moved to ForeverDBSpots.lua, a secondary file on this major, unchanged, and IsToy reads the `toy`
--- table, whether ForeverDB lists an item as a toy.
+-- table, whether ForeverDB lists an item as a toy. Minor 12 (LK-19D of Ka0sAddonsCommonTasks
+-- docs/2026-12-28-ISSUE_BATCH/): the kit's `setQuestIndex`, for the saved indexes of ForeverDBStore.lua.
 --
 -- ForeverDB is an OPTIONAL runtime dependency. A host lists it in `## OptionalDeps` (and MAY list it
 -- under `.pkgmeta`'s `optional-dependencies`), never in `## Dependencies`: no player needs it
@@ -80,7 +81,7 @@ local core = LibStub and LibStub("LibKa0s-Core-1.0", true)
 local NEEDS_CORE = 1
 if not core or (core.MINOR or 0) < NEEDS_CORE then return end   -- no NewLibrary; module absent
 
-local MAJOR, MINOR = "LibKa0s-ForeverDB-1.0", 11
+local MAJOR, MINOR = "LibKa0s-ForeverDB-1.0", 12
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -964,6 +965,13 @@ local function questIndexFor(peek, step)
   return questIndex
 end
 
+--- Take `index` ({ byItem, bySource }, read back from a saved copy) as the item -> quests index over the
+--- `qx` read now (minor 12, for ForeverDBCreatures.lua through the kit).
+local function setQuestIndex(index)
+  local qx = tbl("qx")
+  if qx then questIndex = { src = qx, byItem = index.byItem, bySource = index.bySource } end
+end
+
 --- A race or class mask, or nil when it is absent, not a number, or 0 (any).
 local function mask(v)
   v = num(v)
@@ -1194,6 +1202,7 @@ lib.__fdbKit = {
   tbl = tbl, row = row, fullTbl = fullTbl, fullRow = fullRow, fullLoaded = fullLoaded,
   sourceRow = sourceRow, vendorEntry = vendorEntry, priceFrom = priceFrom, eachPair = eachPair,
   byChance = byChance, actors = actors, preQuests = preQuests, questIndexFor = questIndexFor,
+  setQuestIndex = setQuestIndex,
   matches = matches, fillRows = fillRows, searchLimit = searchLimit, SEARCH_MIN = SEARCH_MIN, availableNow = availableNow,
   CHANCE_SCALE = CHANCE_SCALE, loadCosts = function() return baseCost, fullCost end,
   nameIndexNow = function(items) return nameIndex and nameIndex.src == items and nameIndex or nil end,

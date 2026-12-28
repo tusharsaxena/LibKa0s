@@ -86,12 +86,13 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-ForeverDB-1.0",
-    files = { "ForeverDB", "ForeverDBCreatures", "ForeverDBLoad", "ForeverDBSpots" },
+    files = { "ForeverDB", "ForeverDBCreatures", "ForeverDBLoad", "ForeverDBSpots", "ForeverDBStore" },
     primary = "ForeverDB",
     paired = {
       { file = "ForeverDBCreatures", minorField = "__creaturesMinor", probeField = "__creaturesShellMinor" },
       { file = "ForeverDBLoad", minorField = "__loadMinor", probeField = "__loadShellMinor" },
       { file = "ForeverDBSpots", minorField = "__spotsMinor", probeField = "__spotsShellMinor" },
+      { file = "ForeverDBStore", minorField = "__storeMinor", probeField = "__storeShellMinor" },
     },
   },
   {

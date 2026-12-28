@@ -83,12 +83,13 @@ end
 -- ItemSourceCounts is minor 10's (LibKa0s#157), in tests/test_foreverdb_lookups.lua. From minor 11
 -- WorldToMap and Spots are ForeverDBSpots.lua's, minor 1 (LK-TOY-1), moved unchanged, and the shell
 -- adds IsToy (tests/test_foreverdb_toys.lua).
-test("foreverdb: registers minor 11 with exactly its public members", function()
+test("foreverdb: registers minor 12 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
-  assertEqual(fdbLib.MINOR, 11)
-  assertEqual(fdbLib.MODULES.ForeverDB, 11)
+  assertEqual(fdbLib.MINOR, 12)
+  assertEqual(fdbLib.MODULES.ForeverDB, 12)
   assertEqual(fdbLib.MODULES.ForeverDBCreatures, 5)
   assertEqual(fdbLib.MODULES.ForeverDBSpots, 1)
+  assertEqual(fdbLib.MODULES.ForeverDBStore, 1)
   local names = {}
   for _, member in ipairs(T.publicMembers(fdbLib)) do
     names[#names + 1] = member.name .. ":" .. member.kind
@@ -101,7 +102,7 @@ test("foreverdb: registers minor 11 with exactly its public members", function()
     .. "QuestsOf:function,QuestsSourcingItem:function,Rare:function,RequestLoad:function,RewardFrom:function,"
     .. "ScheduleLoad:function,SearchItems:function,SearchNPCs:function,"
     .. "SearchQuests:function,Services:function,SkinnedFrom:function,SkinsInto:function,Spots:function,"
-    .. "StartsQuest:function,Status:function,TrainerSpells:function,Trains:function,"
+    .. "StartsQuest:function,Status:function,TrainerSpells:function,Trains:function,UseIndexStore:function,"
     .. "VendorItems:function,VendorPrice:function,VendorPriceAt:function,WithdrawLoad:function,WorldToMap:function")
 end)
 
@@ -580,7 +581,7 @@ test("foreverdb: the diagnostics report prints the ForeverDB line and never load
     local line = lineWith(reportLines(), "ForeverDB: ")
     assertEqual(line, "ForeverDB: present=yes loaded=no version=" .. FDB.VERSION, "not loaded")
     assertEqual(fake.loads, 0, "the report loads nothing")
-    assertTrue(lineWith(reportLines(), "ForeverDB 11") ~= nil, "the major among the running minors")
+    assertTrue(lineWith(reportLines(), "ForeverDB 12") ~= nil, "the major among the running minors")
     assertTrue(lineWith(reportLines(), "ForeverDBCreatures 5") ~= nil, "its creature lookups too")
   end)
   with({ loaded = true }, function(fake)

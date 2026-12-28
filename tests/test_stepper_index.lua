@@ -50,6 +50,14 @@ local function stepAll(index, budget)
   error("the index never finished")
 end
 
+--- SaveStep a tick at a time until nothing is left: the calls it took.
+local function saveAll(index)
+  for calls = 1, 1000 do
+    if index:SaveStep(0) then return calls end
+  end
+  error("the save never finished")
+end
+
 local function list(t) return table.concat(t or { "nil" }, ",") end
 
 test("stepper index: StepperIndex is at minor 1 and the major's key is 3.1", function()
@@ -343,5 +351,130 @@ test("stepper index: the notice begins and ends once, and is dropped when a buil
     h = host({ 1 }, { announce = "things" })
     stepAll(h.index)
     assertEqual(#log, 0, "no host registered: only Active is read")
+  end)
+end)
+
+-- -- the store (LK-19D) --------------------------------------------------------------------------------
+--
+-- red under: the same file before LK-19D, which reads no `store` and has no SaveStep
+
+--- A host whose index keeps its data in `h.saved` ({ data, rows, sources }), one tick an entry.
+local function stored(entries, saved, extra)
+  local h
+  local log = {}
+  local d = {
+    store = {
+      load = function(tick)
+        log[#log + 1] = "load"
+        tick()
+        local s = h and h.saved or saved
+        if s then return s.data, s.rows, s.sources end
+      end,
+      save = function(data, rows, sources, tick)
+        for _ = 1, #data do tick() end
+        log[#log + 1] = "save"
+        h.saved = { data = data, rows = rows, sources = sources }
+      end,
+    },
+  }
+  for k, v in pairs(extra or {}) do d[k] = v end
+  h = host(entries, d)
+  h.log, h.saved = log, saved
+  return h
+end
+
+test("stepper index: New refuses a store without load or save", function()
+  local function nop() end
+  for _, bad in ipairs({ true, {}, { load = nop }, { save = nop } }) do
+    local ok, err = pcall(S.Index.New, S.Index,
+      { name = "x", sources = function() return {} end, build = function() end, store = bad })
+    assertFalse(ok)
+    assertTrue(tostring(err):find("descriptor.store", 1, true) ~= nil, tostring(err))
+  end
+end)
+
+test("stepper index: saved data built from today's sources is done and nothing is built", function()
+  with(function()
+    local src = { 1, 2 }
+    local h = stored(src, { data = { 2, 4 }, rows = 2, sources = { src } })
+    h.index:Step(0)
+    local s = h.index:Status()
+    assertFalse(s.built, "not before load has answered"); assertTrue(s.pending)
+    stepAll(h.index)
+    s = h.index:Status()
+    assertEqual(h.builds, 0); assertEqual(s.how, "saved"); assertEqual(s.rows, 2); assertTrue(s.current)
+    assertEqual(list((h.index:Get())), "2,4")
+    assertTrue((h.index:SaveStep(0)))
+    assertEqual(list(h.log), "load", "loaded data is never saved")
+  end)
+end)
+
+test("stepper index: saved data from other sources answers while same or build works", function()
+  with(function()
+    local old = { 1, 2 }
+    local h = stored({ 1, 2, 3 }, { data = { 2, 4 }, rows = 2, sources = { old } })
+    h.index:Step(0); h.index:Step(0)
+    local data, current = h.index:Get()
+    assertEqual(list(data), "2,4", "the saved data answers meanwhile"); assertFalse(current)
+    stepAll(h.index)
+    assertEqual(list((h.index:Get())), "2,4,6"); assertEqual(h.index:Status().how, "built")
+    h = stored({ 1, 2 }, { data = { 2, 4 }, rows = 2, sources = { old } },
+      { same = function(a, b) return #a[1] == #b[1] end })
+    stepAll(h.index)
+    assertEqual(h.index:Status().how, "kept"); assertEqual(h.builds, 0)
+    assertTrue((h.index:SaveStep(0))); assertEqual(list(h.log), "load", "kept from the saved copy")
+  end)
+end)
+
+test("stepper index: a load that answers nil builds, and SaveStep saves that once", function()
+  with(function()
+    local h = stored({ 1, 2 })
+    assertTrue((h.index:SaveStep(0)), "nothing to save before a build")
+    stepAll(h.index)
+    assertEqual(h.builds, 1); assertEqual(h.index:Status().how, "built")
+    local done, reason = h.index:SaveStep(0)
+    assertFalse(done); assertEqual(reason, "pending")
+    assertEqual(saveAll(h.index), 2, "a tick a call")
+    assertEqual(list(h.log), "load,save"); assertEqual(h.saved.sources[1], h.src)
+    assertTrue((h.index:SaveStep(0))); assertEqual(list(h.log), "load,save", "once")
+    h.src = { 7 }
+    stepAll(h.index)
+    assertEqual(list(h.log), "load,save", "a rebuild does not load: finished data is at hand")
+    h.index:SaveStep(); assertEqual(list(h.saved.data), "14", "the new data is saved in its turn")
+    h.index:Reset()
+    assertTrue((h.index:SaveStep(0)), "nothing after a reset")
+  end)
+end)
+
+test("stepper index: saving waits for combat and drops a half-saved index that was replaced", function()
+  with(function()
+    local h = stored({ 1, 2, 3 })
+    stepAll(h.index)
+    h.index:SaveStep(0)
+    mocks.InCombatLockdown = function() return true end
+    local done, reason = h.index:SaveStep(0)
+    assertFalse(done); assertEqual(reason, "combat")
+    mocks.InCombatLockdown = function() return false end
+    h.src = { 9 }
+    stepAll(h.index)
+    saveAll(h.index)
+    assertEqual(list(h.log), "load,save"); assertEqual(list(h.saved.data), "18")
+  end)
+end)
+
+test("stepper index: a cycle that only loads begins no notice", function()
+  with(function()
+    local log = {}
+    S.Announce = {
+      Active = function() return true end,
+      Begin = function(_, _, key) log[#log + 1] = "begin " .. key; return true end,
+      End = function(_, _, key, info) log[#log + 1] = ("end %s %d"):format(key, info.steps) end,
+      Drop = function(_, _, key) log[#log + 1] = "drop " .. key end,
+    }
+    local src = { 1 }
+    stepAll(stored(src, { data = { 2 }, rows = 1, sources = { src } }, { announce = "things" }).index)
+    assertEqual(#log, 0)
+    stepAll(stored(src, nil, { announce = "things" }).index)
+    assertEqual(list(log), "begin things,end things 3")
   end)
 end)

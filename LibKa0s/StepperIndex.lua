@@ -20,7 +20,12 @@
 --   A CHANGE MID-BUILD   drops the job and starts on the tables there now.
 --   KEPT, EXTENDED, BUILT   With finished data at hand a job asks `same` first (true keeps the data and
 --               takes the new sources), then `extend` (new data made from the old), then `build`.
---   THE TICK    `build`, `same` and `extend` are handed `tick`. They call it once an entry, or with a
+--   SAVED       With `store` and no finished data, a job asks `store.load` before any of those. Data built
+--               from the tables there now is finished as it stands; data from other ones answers
+--               meanwhile and goes on to `same`, `extend` or `build`. SaveStep hands `store.save` what a
+--               job built, once, and never what was loaded. What makes a saved copy right, and what
+--               throws it away, is the store's to decide: this file reads neither.
+--   THE TICK    `build`, `same`, `extend` and the store's two are handed `tick`. They call it once an entry, or with a
 --               number for that many entries, or with true after something heavy (the clock is read at
 --               once). It yields when the step's budget is spent and does nothing in a build in one go.
 --               Never call it inside table.sort or across any other C function.
@@ -39,7 +44,7 @@ local lib = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
 if not lib or type(lib.Announce) ~= "table" then return end
 
 local INDEX_MINOR = 1
--- Minor 1 (LK-19A): Index:New and Index.Slice.
+-- Minor 1 (LK-19A): Index:New and Index.Slice; (LK-19D) `store` and SaveStep.
 -- Paired on the SHELL's minor as well as this file's own, as ForeverDBSpots.lua is on ForeverDB's.
 if lib.__indexMinor and lib.__indexMinor >= INDEX_MINOR
   and lib.__indexShellMinor == lib.MINOR then return end
@@ -132,9 +137,10 @@ end
 
 -- -- the job --------------------------------------------------------------------------------------
 --
--- `state` is one index's private record: its descriptor `d`, `have` ({ sources, data }) once an index
--- is finished, `cost` ({ ms, kb, rows, steps, how }) of the job that finished last, and `job` while one
--- is under way.
+-- `state` is one index's private record: its descriptor `d`, `have` ({ sources, data, rows }) once an
+-- index is finished or loaded, `cost` ({ ms, kb, rows, steps, how }) of the job that finished last,
+-- `job` while one is under way, `unsaved` ({ data, rows, sources }) while what a job built waits for
+-- SaveStep, and `saving` while that is under way.
 
 local function noticeBegin(state, job)
   if not state.d.announce then return end
@@ -162,9 +168,21 @@ local function dropJob(state)
   noticeClose(state, job, false)
 end
 
+--- With no finished data, the store's: kept as `state.have` when it answers any. Whether that is built
+--- from the job's own sources, so nothing is left to do.
+local function loadSaved(state, job)
+  if state.have or not state.d.store then return false end
+  local data, rows, sources = state.d.store.load(tick)
+  if data == nil then return false end
+  state.have = { sources = sources, data = data, rows = rows }
+  return sameSources(sources, job.sources)
+end
+
 --- The job's body, run as a coroutine: `how, data, rows`.
 local function work(state, job)
-  local d, have = state.d, state.have
+  local d = state.d
+  if loadSaved(state, job) then return "saved", state.have.data, state.have.rows end
+  local have = state.have
   noticeBegin(state, job)
   if have and d.same and d.same(have.sources, job.sources, tick) then
     return "kept", have.data, have.rows
@@ -190,6 +208,7 @@ end
 --- Run `job` under `slice` (nil: to its end) until it finishes or yields: true when it finished and is
 --- kept. An error clears the job and is raised with its own text.
 local function advance(state, job, slice)
+  local d = state.d
   local clock = debugprofilestop
   clock = type(clock) == "function" and clock or nil
   local outer = active
@@ -205,7 +224,28 @@ local function advance(state, job, slice)
   state.job = nil
   state.have = { sources = job.sources, data = data, rows = rows }
   state.cost = { ms = job.ms, kb = math.max(0, job.kb), rows = rows, steps = job.steps, how = how }
+  if d.store and (how == "built" or how == "extended") then
+    state.unsaved = { data = data, rows = rows, sources = job.sources }
+  end
   noticeClose(state, job, true)
+  return true
+end
+
+--- One step of handing `store.save` what a job built: true when nothing is left to save.
+local function saveUnder(state, slice)
+  local due, job = state.unsaved, state.saving
+  if not (job and job.due == due) then   -- a newer index replaced the one half saved
+    job = { due = due }
+    job.co = coroutine.create(function() state.d.store.save(due.data, due.rows, due.sources, tick) end)
+    state.saving = job
+  end
+  local outer = active
+  active, slice.used = slice, true
+  local ok, err = coroutine.resume(job.co)
+  active = outer
+  if ok and coroutine.status(job.co) ~= "dead" then return false end
+  state.unsaved, state.saving = nil, nil   -- a save that raised is not tried again
+  if not ok then error(err, 0) end
   return true
 end
 
@@ -240,6 +280,11 @@ local function checkDescriptor(d)
       error(("%s: descriptor.%s must be a function"):format(WHERE, field), 3)
     end
   end
+  local store = d.store
+  if store ~= nil and not (type(store) == "table" and type(store.load) == "function"
+    and type(store.save) == "function") then
+    error(WHERE .. ": descriptor.store must be { load = function, save = function }", 3)
+  end
 end
 
 local Index = lib.Index or {}
@@ -263,11 +308,16 @@ end
 ---                       data is right for the new sources as it is.
 ---   extend    function  optional. function(data, oldSources, newSources, tick) -> data, rows, or nil to
 ---                       build. It MUST make new data: the old one answers until the job is done.
----   announce  string    optional. The Announce job key; begun when a job starts, ended when it finishes.
+---   store     table     optional. { load = function(tick) -> data, rows, sources | nil, save =
+---                       function(data, rows, sources, tick) }: a saved copy, read when there is no
+---                       finished data, and written by SaveStep. `sources` is the list the saved data
+---                       stands for, in `sources`' own order.
+---   announce  string    optional. The Announce job key; begun when a job starts (after its
+---                       load, and not at all when the saved copy is right), ended when it finishes.
 ---   host      string    optional. The Announce host key (a shared library job needs none).
 ---   combat    string    optional. "pause" (the default) takes no step in combat; "run" does.
 --- @param descriptor table
---- @return table  the index: Get, Step, Ready, Finish, Status, Reset
+--- @return table  the index: Get, Step, Ready, Finish, SaveStep, Status, Reset
 function Index.New(_, descriptor)
   checkDescriptor(descriptor)
   local state = { d = descriptor }
@@ -321,9 +371,23 @@ function Index.New(_, descriptor)
     return (index:Get())
   end
 
+  --- Hand the store what the last job built, a step at a time, budgeted as Step is. `true, nil` when
+  --- nothing waits to be saved (no store, nothing built, or loaded data); `false, "pending"` while it
+  --- does; `false, "combat"` where combat stops it. An index answers all the while.
+  --- @param budget number|table|nil
+  --- @return boolean done, string|nil reason
+  function index.SaveStep(_, budget)
+    if not state.unsaved then return true, nil end
+    if pause and inCombat() then return false, "combat" end
+    local slice = sliceOf(budget)
+    if slice:Spent() or not saveUnder(state, slice) then return false, "pending" end
+    return true, nil
+  end
+
   --- A new table: `built` (some finished data), `current` (from the sources read now), `pending` (a job
   --- under way), and of the job that finished last `ms` (nil with no clock), `kb` (the heap it added,
-  --- never negative), `rows`, `steps` and `how` ("built", "kept" or "extended").
+  --- never negative), `rows`, `steps` and `how` ("built", "kept", "extended" or
+  --- "saved").
   --- @return table
   function index.Status(_)
     local cost, _, current = state.cost or {}, index:Get()
@@ -333,10 +397,10 @@ function Index.New(_, descriptor)
     }
   end
 
-  --- Forget the data, the job and what they cost.
+  --- Forget the data, the job, what waits to be saved and what they cost. The store is not touched.
   function index.Reset(_)
     dropJob(state)
-    state.have, state.cost = nil, nil
+    state.have, state.cost, state.unsaved, state.saving = nil, nil, nil, nil
   end
 
   return index

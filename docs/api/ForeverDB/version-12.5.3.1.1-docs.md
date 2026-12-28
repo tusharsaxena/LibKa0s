@@ -1,4 +1,4 @@
-# `LibKa0s-ForeverDB-1.0` — version 11.5.3.1
+# `LibKa0s-ForeverDB-1.0` — version 12.5.3.1.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the ForeverDB surface points here rather than restating it. It describes the
@@ -8,20 +8,26 @@
 | | |
 |---|---|
 | Major | `LibKa0s-ForeverDB-1.0` |
-| Files and minors | `ForeverDB.lua` minor **11**, `ForeverDBCreatures.lua` minor **5**, `ForeverDBLoad.lua` minor **3**, `ForeverDBSpots.lua` minor **1** |
+| Files and minors | `ForeverDB.lua` minor **12**, `ForeverDBCreatures.lua` minor **5**, `ForeverDBLoad.lua` minor **3**, `ForeverDBSpots.lua` minor **1**, `ForeverDBStore.lua` minor **1** |
 | Shipped in | v1.148.0 |
 | Status | **Current** |
-| Supersedes | [version 11.4.3.1](./version-11.4.3.1-docs.md) (v1.141.0 to v1.147.0) — the same surface, over index builds of the creature file's own |
+| Supersedes | [version 11.4.3.1](./version-11.4.3.1-docs.md) (v1.141.0 to v1.147.0) — the same surface without `UseIndexStore`, over index builds of the creature file's own |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor, for the load scheduler and the notices (absent, nothing is held or skipped), and with `Index` (`StepperIndex.lua` 1) at load for the creature lookups |
-| Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>.<ForeverDBSpots>` = `11.5.3.1` |
-| Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 11, ForeverDBCreatures = 5, ForeverDBLoad = 3, ForeverDBSpots = 1 }` |
+| Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>.<ForeverDBSpots>.<ForeverDBStore>` = `12.5.3.1.1` |
+| Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 12, ForeverDBCreatures = 5, ForeverDBLoad = 3, ForeverDBSpots = 1, ForeverDBStore = 1 }` |
 
-## What changed at this version: the indexes run on `Stepper.Index`, and Full keeps `skins` and `vendors` (`LK-19C`)
+## What changed at this version: indexes kept, not rebuilt (`LK-19C`, `LK-19D`)
 
-`ForeverDBCreatures.lua` moves 4 -> **5**; the other three files do not move. **No member is added or
-removed, and every lookup answers as it did.** Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, item
-`LK-19C`, for SearchMaster#19: an index that rebuilds only when its data changed.
+`ForeverDBCreatures.lua` moves 4 -> **5**, `ForeverDB.lua` 11 -> **12** (a private hook) and a fifth file,
+`ForeverDBStore.lua`, arrives at **1**, loaded by `LibKa0sForever.xml` after `ForeverDBSpots.lua` and paired on
+the shell's minor. **One member is added, none is removed, and every lookup answers as it did.**
+Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, items `LK-19C` and `LK-19D`, for SearchMaster#19: an
+index that rebuilds only when its data changed, and is not built again next session.
+
+- **`UseIndexStore(store)`**, new: the host hands over a table of its SavedVariables and the base's
+  indexes are kept in it, read back by a session that starts with the same ForeverDB, and thrown away
+  when it is another (*Saved indexes*). A host that never calls it has what it had.
 
 - **The builds run on [`Stepper.Index`](../Stepper/version-3.1-docs.md)**, one object an index, and the
   file's own copies of that machinery are gone. A payload with no `Stepper.Index` has the shell's members
@@ -31,8 +37,15 @@ removed, and every lookup answers as it did.** Ka0sAddonsCommonTasks `docs/2026-
   to rebuild both. The new tables are now compared with the old cell for cell, stepped, and the index is
   kept when every row is equal; it then answers `"full"` for a creature that has rows, as a rebuilt one
   does. No version text decides it: one changed cell rebuilds (*The stepped build*).
-- **`IndexStatus()`'s entries gain `how`**: `"built"`, or `"kept"` when the last build was that
-  comparison, whose `ms`, `kb` and `steps` are then what the entry reports. Nil before a build.
+- **`IndexStatus()`'s entries gain `how`**: `"built"`, `"kept"` when the last build was that comparison, or
+  `"saved"` when the index was read from the host's store; `ms`, `kb` and `steps` are then that work's.
+  Nil before a build.
+- **The load-time notice begins when a builder runs**, so a session that only reads its saved copy prints
+  no `creatures` line (*The load-time notice*).
+- **What a host owes.** Nothing in its code. A harness that loads library files by name loads
+  `StepperIndex.lua` before `ForeverDBCreatures.lua` and `ForeverDBStore.lua` after `ForeverDBSpots.lua`; a suite
+  pinning `ForeverDB` 11, `ForeverDBCreatures` 4 or the `MODULES` set re-pins; a stub of the surface adds
+  `UseIndexStore`.
 - **`drops` builds faster.** Its loop packs the common pair (a whole id, a whole rate) in place: over the
   185,000 invented pairs of `tests/perf.lua`, 83.5 ms against 94.1 at minor 4 (medians of eleven
   alternating runs), and 7,639,512 bytes against 7,638,824.
@@ -295,7 +308,8 @@ numbers below are counts and percentages only, never a row.
 | `QuestInfo(questID)` | function | 7.1 | `Quest(id)`'s answer with `races`, `classes`, `preQuests`, `flags`, `objectives` and `rewards`; nil when `Quest` answers nil. See *One quest in full*. |
 | `PrepareIndexes()` | function | 7.1 | `ok, reason` (exactly two values): builds every creature index now; `false, "combat"` in a combat lockdown, `false, <Available()'s reason>` when ForeverDB cannot be read. |
 | `PrepareIndexesStep(budgetMs)` | function | 7.1 | `done, reason` (exactly two values): advances the index builds by about `budgetMs` (default 4) of work; `true, nil` once all are built for the tables read now, else `false, "pending"`, `"combat"`, `"unloaded"` or `<Available()'s reason>`. Never loads ForeverDB. The first call opts the host in: no lookup builds from then on. See *The stepped build*. |
-| `IndexStatus()` | function | 7.1 | `indexes, overall`: a new `{ [name] = { built, current, pending, ms, kb, rows, origin, steps, how } }` (`how` from 11.5.3.1) for the six indexes (seven from 9.3.2, `itemNames` added), and a new `{ pending, stepping }`. Never loads or builds. |
+| `IndexStatus()` | function | 7.1 | `indexes, overall`: a new `{ [name] = { built, current, pending, ms, kb, rows, origin, steps, how } }` (`how` from 12.5.3.1.1) for the six indexes (seven from 9.3.2, `itemNames` added), and a new `{ pending, stepping }`. Never loads or builds. |
+| `UseIndexStore(store)` | function | 12.5.3.1.1 | Keeps the base's indexes in `store`, a table of the host's SavedVariables; nil, or anything that is not a table, for none. Answers nothing, loads nothing. The last call wins. Defined in `ForeverDBStore.lua`. See *Saved indexes*. |
 | `IndexReady(name)` | function | 9.3.2 | `ready, reason` (exactly two values): `true, nil` when a lookup over index `name` answers from a whole index now (or none of its tables is there); `false, "pending"` once a host steps and before the steps built it; `false, "unbuilt"` before a host steps and before a build; `false, "unknown"` for a name `IndexStatus()` does not list; `false, <reason>` when ForeverDB cannot be read without a load. Never loads or builds. See *The stepped build*. |
 
 `MAJOR`, `MINOR` and `MODULES` are the usual bookkeeping and are not listed in the member manifest.
@@ -308,6 +322,8 @@ From version 8.2.1 so are `__loadMinor`, `__loadShellMinor`, `__loadState`, `__l
 reset, which `__reset()` calls).
 From version 11.4.3.1 so are `__spotsMinor`, `__spotsShellMinor` and `__resetSpots` (the parsed map
 geometry and the `spw` memo, now `ForeverDBSpots.lua`'s, which `__reset()` forgets through it).
+From version 12.5.3.1.1 so are `__storeMinor`, `__storeShellMinor`, `__indexStore` (what the creature lookups
+call to read and write a part) and `__resetStore`, which forgets the store without emptying it.
 `__reset()` forgets the cached `Available()` answer and, from version 2, the two session indexes, and
 from version 4 the kept `LoadFull()` answer, its cost, the parsed map geometry and the `spw` memo; it
 is private, for tests, and a host never calls it.
@@ -822,8 +838,8 @@ a seventh, `itemNames` (its own rules are under *Searching by name*):
   it is in progress (`pending`), and of its last build the time (`debugprofilestop`, nil without
   it; for a stepped build the sum of its steps), the Lua heap it added (`collectgarbage`, KB, never
   below 0), the entries it holds, `"full"` when it read a Full table (the three source indexes),
-  else `"base"`, the steps it took (1 for a build in one go), and from 11.5.3.1 `how`, `"built"` or
-  `"kept"` (*The stepped build*). All nil before a build. A second
+  else `"base"`, the steps it took (1 for a build in one go), and from 12.5.3.1.1 `how`, `"built"`,
+  `"kept"` (*The stepped build*) or `"saved"` (*Saved indexes*). All nil before a build. A second
   value, a new `{ pending, stepping }`, says whether any index (or the shell's item -> quests index)
   is not yet built for the tables read now, and whether a host has opted in to stepping; a host
   that reads only the first value sees exactly the six entries (seven from 9.3.2). `current` and `pending` read false
@@ -880,7 +896,7 @@ can be spread across frames:
 - **The tables move under it.** A build whose tables change before it finishes (ForeverDB_Full
   loaded mid-build, a database swapped in) is dropped and starts again on the new tables. A built
   index is replaced only when its rebuild finishes.
-- **Kept when nothing changed** (11.5.3.1). When ForeverDB_Full arrives over a base `skins` or `vendors`
+- **Kept when nothing changed** (12.5.3.1.1). When ForeverDB_Full arrives over a base `skins` or `vendors`
   index, the step compares Full's table with the base's, every row and every cell, both ways, and keeps
   the index when they are equal. It yields as a build does, and the old index answers (`"base"`) until it
   ends. Any other change of tables, and any difference at all, rebuilds. `PrepareIndexes()` and a
@@ -915,7 +931,7 @@ is under 300,000 and every rate it carries is a whole number from 0 to 10,000. A
 fractional id or rate) is kept as a small table, so every answer is exactly the flat triples'
 (order, a nil chance for unknown, origin).
 
-**Full arriving over kept indexes** (11.5.3.1, `tests/perf_foreverdb_full.lua`: the 185,000-pair invented
+**Full arriving over kept indexes** (12.5.3.1.1, `tests/perf_foreverdb_full.lua`: the 185,000-pair invented
 database and an invented Full with twice the drop pairs and the same skins and vendors): 36 to 54 calls
 at 5 ms, the largest 5.0 to 9.2 ms on a busy machine, some 12.8 MB in all, of which the two comparisons
 allocated 1,672 bytes.
@@ -947,9 +963,92 @@ item -> quests index (some 3 ms, one sort-bound build) in the step of its own it
 98 MB to 33 MB. The answers of fourteen creatures, base and Full, were identical byte for byte
 before and after, in one go and stepped.
 
+From 12.5.3.1.1 a cycle that reads every index from the host's store announces nothing: the notice begins
+when the first builder runs, and ends with the last build, before the copy is written.
+
 From 10.4.3 the stepped build announces itself through LibKa0s-Stepper-1.0's load-time announcer
 (`creatures`, or `creaturesRebuild` after an index was built), from the first step that finds work to
 the step that answers done; *The load-time notice* above.
+
+## Saved indexes
+
+`UseIndexStore(store)` (12.5.3.1.1) keeps the indexes between sessions. The host makes an empty table in its
+SavedVariables, account-wide, and hands it over once, before its first `PrepareIndexesStep`:
+
+```lua
+local db = MyAddonDB   -- the addon's SavedVariables, at ADDON_LOADED or later
+db.foreverIndexes = db.foreverIndexes or {}
+if type(F.UseIndexStore) == "function" then F.UseIndexStore(db.foreverIndexes) end
+```
+
+The host never reads inside it, never keeps it in a profile and lists it in no export. The game writes
+SavedVariables at logout and `/reload`, so a crash loses the copy and nothing else. To let a player turn
+it off, call `UseIndexStore(nil)` and empty the table.
+
+- **Read.** An index with nothing built reads its part before it is built, whether by
+  `PrepareIndexesStep`, `PrepareIndexes` or a lookup's own build. `IndexStatus()` then says
+  `how = "saved"`, no table of ForeverDB is walked, and every answer is the built index's.
+- **Written.** `PrepareIndexesStep` goes on after the last build and writes what was built, a budget at a
+  time, answering `false, "pending"` until it is done; every index answers meanwhile. `PrepareIndexes()`
+  and a lookup write nothing, and the next stepped call does. Nothing is written in combat. With no store
+  the steps end where they did.
+- **The key** is ForeverDB's TOC Version, its `meta.hash` and the minors of the shell, the creature file
+  and the store file. It is checked once ForeverDB is loaded and before any part is read, so **a saved
+  index never answers for a database it was not made from**. Any difference empties the table, and the new
+  indexes are written in its place. A ForeverDB with no hash is neither read into nor out of a store.
+- **A bad part is thrown away alone**: one that is missing, no table, cut short, holding a character that
+  is not its own, or whose counts do not agree. Its index is built and saved again. Nothing a player does
+  to the file raises.
+- **The base's indexes only.** `drops`, `skins` and `vendors` are written only when built from the base's
+  tables. ForeverDB_Full arriving over a saved copy keeps `skins` and `vendors` as over a built one, and
+  rebuilds `drops`. **A player whose Full loads before the first build saves no `drops`** (nor `skins` nor
+  `vendors`): those are built each session, and the other five parts are saved.
+- **An index that cannot be written exactly is not saved**: a fractional id or rate, or a name holding a
+  newline. ForeverDB has none.
+- **One store at a time**, the last call's, whichever addon made it. What was built while there was no
+  store is written once there is one; what was already written to one store is not written again to
+  another in the same session.
+
+**The shape**, for a reader of the file and not for a host:
+
+```lua
+store = {
+  format = 1,
+  key    = { version = "<TOC Version>", hash = "<meta.hash>", builder = "12.5.1" },
+  parts  = {
+    drops = { rows = n, keys = n, bytes = n, "<chunk>", "<chunk>" },   -- skins, vendors and the names the same
+    quests = { rows = n, gives = {...}, ends = {...}, kill = {...} },  -- and itemQuests: byItem, bySource
+  },
+}
+```
+
+A chunk is up to 32,000 bytes of records, a line each: `npc:entry,entry` (the packed entries above),
+`npc:item,item`, `id:quest,quest` or `id:name`. `keys` counts a part's records and `bytes` its chunks'.
+
+### Saved indexes: size and cost
+
+Measured offline over the installed ForeverDB 2026.12.27.348, the base addon alone (the client folder
+read-only, a scratch script in no repo, Lua 5.1, best of five, stepped at 4 ms a call):
+
+| | |
+|---|---|
+| Size in the SavedVariables file | 3.5 MB (`drops` 1.9 MB, `itemNames` 0.8 MB, the rest 0.8 MB) |
+| Parsed by the client at login | 9 to 15 ms, in one block |
+| Read back | 73 to 77 ms in all, 19 or 20 calls, the largest 4.1 ms |
+| Written, once a ForeverDB version | 125 ms in all, 32 calls, the largest 4.0 ms |
+| Built, for comparison | 200 to 208 ms in all, 50 to 52 calls, the largest 4.6 to 5.5 ms |
+
+So a session saves some 130 ms of steps, spread over some 30 frames, and pays 9 to 15 ms at login for it. Three formats
+were measured before this one was chosen:
+
+| Format | File | Login parse | Decode | Longest step | Constants |
+|---|---|---|---|---|---|
+| Nested tables | 4.4 MB | 143 ms | none | | 161,672 |
+| Strings, every line split at login | 3.5 MB | 15 ms | 177 ms | 4.1 ms | 151 |
+| Strings, a creature's `drops` and `skins` line split when it is asked for (this one) | 3.5 MB | 15 ms | 67 ms | 4.1 ms | 151 |
+
+Lua 5.1 refuses a file with more than 262,143 constants, which nested tables would meet as ForeverDB grows.
+`tests/perf_foreverdb_full.lua` holds both ways to byte ceilings and the step budget over an invented database.
 
 ## Drops, skins and stock
 
@@ -1100,9 +1199,13 @@ positions 8 and 9, and `nsvc`, `gold`, `iprice`, `rarenpc`, `trainer`, `recipe`,
 degraded answer, bad ids, fresh tables, the index kept with its table and rebuilt when it is swapped,
 the combat refusal and an index built before combat answering in it, the digit search in combat,
 `PrepareIndexes`, `IndexStatus` with and without `debugprofilestop`, and the Full swap.
-From 11.5.3.1 `tests/test_foreverdb_creatures_step.lua` covers Full over the same skins and vendors: both
+From 12.5.3.1.1 `tests/test_foreverdb_creatures_step.lua` covers Full over the same skins and vendors: both
 kept with `how`, their origins before, during and after the comparison, every answer equal to a fresh
 build's, one changed cell of four kinds rebuilding, and the comparison stepped.
+`tests/test_foreverdb_store.lua` covers `UseIndexStore`: a second session answering from the copy with no
+table walked, the key's four parts, a database with no hash, fourteen bad parts, rubbish, Full before and
+after, combat, and a payload without the file. A suite makes a reload by handing the library a deep copy
+of the store after `__reset()`.
 `tests/test_foreverdb_creatures_step.lua` covers `PrepareIndexesStep`: a build over many calls with
 the synchronous answers, base and Full; the clock budget; the combat refusal keeping progress; Full
 loaded mid-build; the lookups once a host steps (unavailable before a build, the old index while a
@@ -1144,7 +1247,7 @@ and `SkinnedFrom()` → `{}`, and from 7 `QuestsSourcingItem()` → `{}`; `FullS
 `DropsOf()`, `SkinsInto()` and `VendorItems()` → `{}, nil`, `QuestsOf()`, `SearchNPCs()` and
 `SearchQuests()` → `{}`, `PrepareIndexes()` and `PrepareIndexesStep()` → `false, "missing"` and `IndexStatus()` → `{}`, and from 9.3.2 `IndexReady()` → `false, "missing"`; every
 other member (`StartsQuest`, `ItemVendors`, `ItemSourceCounts`, `Object`, `Spots`, `WorldToMap`, `FullCost`, `Services`, `Rare`, `Money`,
-`ItemPrice`, `Trains` and `QuestInfo` among them) → nil, and from 11.4.3.1 `IsToy()` → `false`. A payload whose shell is 7 or later but which
+`ItemPrice`, `Trains` and `QuestInfo` among them) → nil, from 11.4.3.1 `IsToy()` → `false`, and from 12.5.3.1.1 `UseIndexStore()` answers nothing. A payload whose shell is 7 or later but which
 lacks `ForeverDBCreatures.lua` has none of the 7.1 members: resolve each with a type check. Likewise a
 payload whose shell is 11 or later but which lacks `ForeverDBSpots.lua` has neither `Spots` nor
 `WorldToMap`.
@@ -1183,7 +1286,8 @@ a table:
    7.1's creature lookups, v1.137.0 or later for version 8's `vendorInfo` limit from `vlim`, v1.138.0
    or later for version 9.2.2's `WithdrawLoad` and `FullStatus()`'s `"failed"`, and for version
    9.3.2's stepped item-name index and `IndexReady`, and version 10.3.2's `ItemSources` kinds and
-   `ItemSourceCounts`, v1.141.0 or later for version 11.4.3.1's `IsToy`).
+   `ItemSourceCounts`, v1.141.0 or later for version 11.4.3.1's `IsToy`, v1.148.0 or later for
+   version 12.5.3.1.1's `UseIndexStore`).
 2. Add `ForeverDB` to the TOC's `## OptionalDeps` (and, if wanted, `forever-db` to `.pkgmeta`'s
    `optional-dependencies`). Never to `## Dependencies`.
 3. Gate the feature on Forever (clients-§4), and make its first lookup where the player asked for it.
@@ -1246,7 +1350,7 @@ a table:
 - **`C_Map.GetMapPosFromWorldPos`.** The conversion is the library's own, over ForeverDB's tables, so
   it is pure and headless; the client API is unprobed on Forever. A host may compare the two in game.
 - **A diagnostics-line change.** `LibKa0s-DebugLog-1.0`'s report prints the ForeverDB line as version 3
-  did (its running-minors line names `ForeverDBCreatures 5` beside `ForeverDB 11`); the Full state and
+  did (its running-minors line names `ForeverDBCreatures 5` beside `ForeverDB 12`); the Full state and
   `sources` are in `Status()`, and the index costs in `IndexStatus()`, for a host's own diagnostics to
   print.
 - **Any copy of the data.** This major reads the live global and copies only the fields it answers.

@@ -22,6 +22,7 @@
 
 - **`Stepper.Index:New(descriptor)`** answers an index that reads its sources on every call, does no work while they are the same tables, rebuilds a budget at a time when they are not, and answers from the last finished data meanwhile ([below](#an-index-over-somebody-elses-data-stepperindex)).
 - **`Stepper.Index.Slice(budgetMs)`** answers one step's budget for several indexes to share.
+- **`store` and `index:SaveStep(budget)`** (`LK-19D`): finished data kept in a saved copy of the host's, read before anything is built and written a step at a time.
 - Tests first: `tests/test_stepper_index.lua`, new, red without the file.
 
 **What a consumer owes:** nothing in code. A suite pinning the `MODULES` table adds `StepperIndex = 1`; a harness that loads library files by name adds `StepperIndex.lua` after `Stepper.lua`.
@@ -279,7 +280,7 @@ A job's steps are named when more than one; its time is omitted where no clock a
 |---|---|---|
 | `foreverdb` | LibKa0s-ForeverDB-1.0's load frame (`ForeverDBLoad.lua` 3) | The scheduler loads the base, at the idle moment or on a host's `RequestLoad`; a base already loaded by another addon or a lookup is not announced |
 | `foreverdbFull` | The same frame | ForeverDB_Full loaded **at the idle moment**; a Full asked for by a window's open is not load-time work and says nothing |
-| `creatures`, `creaturesRebuild` | `PrepareIndexesStep` (`ForeverDBCreatures.lua` 4) | The first step that finds work begins it (`creaturesRebuild` when some index was already built), the step that answers done ends it with the steps that did work |
+| `creatures`, `creaturesRebuild` | `PrepareIndexesStep` (`ForeverDBCreatures.lua` 4; 5) | The first step in which an index is built begins it (from 5; the first that finds work at 4) (`creaturesRebuild` when some index was already built), the step that answers done ends it with the steps that did work |
 | `recipes` | The recipe index job (`Recipes.lua` 4) | The job's creation begins it, `lib.__built` ends it, whichever stepper or lookup advanced it; a job dropped for swapped data, or raising, is dropped |
 
 The state lives on `Stepper.__announce`, shared by every vendored copy as the holds are; its timers and
@@ -300,11 +301,12 @@ that happened, and at no other time. `LibKa0s-ForeverDB-1.0`'s creature indexes 
 | `build` | function | Required. `function(sources, tick, stepped) -> data, rows` |
 | `same` | function | Optional. `function(oldSources, newSources, tick) -> boolean`: whether the finished data is right for the new sources as it stands |
 | `extend` | function | Optional. `function(data, oldSources, newSources, tick) -> data, rows`, or nil to build. It makes new data and never edits the old, which still answers |
+| `store` | table | Optional. `{ load = function(tick) -> data, rows, sources \| nil, save = function(data, rows, sources, tick) }`: a saved copy. `sources` is the list the saved data stands for, in `sources`' own order |
 | `announce`, `host` | string | Optional. The `Announce` job key, and the host's key (a shared library job needs none) |
 | `combat` | string | Optional. `"pause"` (the default): no step in combat. `"run"`: step in combat too |
 
-`New` raises, naming the field, on a missing `name`, `sources` or `build`, or a `same` or `extend` that
-is not a function.
+`New` raises, naming the field, on a missing `name`, `sources` or `build`, a `same` or `extend` that
+is not a function, or a `store` without `load` and `save`.
 
 | Method | What it answers |
 |---|---|
@@ -312,8 +314,9 @@ is not a function.
 | `index:Step(budget)` | `done, reason`: `true, nil`; `false, "pending"`; or `false, "combat"`, with nothing done. `budget` is ms, a slice, or nil for `BUDGET_MS` |
 | `index:Ready()` | `ready, reason`: `true, nil` when the finished data is current or no source is there; `false, "pending"` while a job runs; `false, "unbuilt"` with none |
 | `index:Finish(fresh)` | The data, finished in this frame: on from where the steps were, or with `fresh` true from the start in one step. Does nothing when the data is current. **It does not look at combat**: a caller that must not build there asks first |
-| `index:Status()` | A new table: `built`, `current`, `pending`, and of the last finished job `ms` (nil with no clock), `kb`, `rows`, `steps` and `how` (`"built"`, `"kept"` or `"extended"`; nil before one) |
-| `index:Reset()` | Forgets the data and the job |
+| `index:Status()` | A new table: `built`, `current`, `pending`, and of the last finished job `ms` (nil with no clock), `kb`, `rows`, `steps` and `how` (`"built"`, `"kept"`, `"extended"` or `"saved"`; nil before one) |
+| `index:SaveStep(budget)` | `done, reason`, as `Step`: hands `store.save` what the last job built, a step at a time. `true, nil` when nothing waits (no store, nothing built, or loaded data). The host calls it once `Step` is done |
+| `index:Reset()` | Forgets the data, the job and what waits to be saved. The store is not touched |
 
 **The rules.**
 
@@ -321,6 +324,8 @@ is not a function.
 - **A finished index is replaced only by a finished one.** Until then `Get` answers the old data with `current` false.
 - **A source that changes during a build** drops the job, and its notice, and the next step starts on the tables there now.
 - **With finished data**, a job asks `same`, then `extend`, then `build`. With none it builds.
+- **With a `store` and no finished data**, a job calls `store.load` first. Data built from the sources read now is finished as it stands (`"saved"`); data from others answers meanwhile, with `current` false, and goes on to `same`, `extend` or `build`. Nil builds. No notice begins for a job that only loads.
+- **`SaveStep` saves what was built or extended, once**, and never what was loaded. Whether a copy is still right is for `load` to say: nothing here reads a version. A half-saved index that is replaced is dropped, so `save` must put its result in place only at its end.
 - **`tick()`** is called once an entry, `tick(n)` for `n` entries at once, `tick(true)` after something heavy, which reads the clock there and then. It yields when the step's budget is spent and does nothing in a build in one go. It must not be called inside `table.sort` or across any other C function.
 - **`stepped`** is false only under `Finish(true)`, where the build cannot yield and may sort a long list in one call.
 - **A build that raises** loses its job and drops its notice; the error comes out of `Step` or `Finish` with its own text, and the next call starts afresh.

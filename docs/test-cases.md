@@ -645,7 +645,7 @@ Total.
 - announce: a canceled stepper's job is dropped unprinted, and a stepper without announce says nothing
 - announce: a stepper whose shared job key another seam runs does not double it
 
-### test_stepper_index.lua (16)
+### test_stepper_index.lua (22)
 
 - stepper index: StepperIndex is at minor 1 and the major's key is 3.1
 - stepper index: New refuses a descriptor without name, sources or build
@@ -663,6 +663,12 @@ Total.
 - stepper index: with a clock, a step ends once its budget is spent, and true reads the clock at once
 - stepper index: a tick outside a step does nothing, and nil is the owner's budget
 - stepper index: the notice begins and ends once, and is dropped when a build raises
+- stepper index: New refuses a store without load or save
+- stepper index: saved data built from today's sources is done and nothing is built
+- stepper index: saved data from other sources answers while same or build works
+- stepper index: a load that answers nil builds, and SaveStep saves that once
+- stepper index: saving waits for combat and drops a half-saved index that was replaced
+- stepper index: a cycle that only loads begins no notice
 
 ### test_bus.lua (30)
 
@@ -857,7 +863,7 @@ Total.
 
 ### test_foreverdb.lua (36)
 
-- foreverdb: registers minor 11 with exactly its public members
+- foreverdb: registers minor 12 with exactly its public members
 - foreverdb: WorldToMap and Spots are ForeverDBSpots.lua's; the shell alone has neither (minor 11)
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
@@ -1034,6 +1040,26 @@ Total.
 - foreverdb step: PrepareIndexes builds itemNames, which SearchItems then reads, and the reverse
 - foreverdb step: once a host steps, a swapped item table answers from the last index until rebuilt
 - foreverdb step: IndexReady never loads, and names its reasons
+
+### test_foreverdb_store.lua (17)
+
+- foreverdb store: UseIndexStore is a member that answers nothing, loads nothing and takes anything
+- foreverdb store: a second session answers from the saved copy and builds nothing
+- foreverdb store: PrepareIndexes and a lookup's own build read the copy too
+- foreverdb store: a saved index never answers before its key is checked
+- foreverdb store: another version, hash, builder or format discards the whole copy
+- foreverdb store: no hash means no copy
+- foreverdb store: one bad part is dropped and the others are used
+- foreverdb store: the item to quests index is saved with the others
+- foreverdb store: an empty table, a string key and a store of rubbish raise nothing
+- foreverdb store: Full's drops are never saved
+- foreverdb store: Full arriving over a saved copy keeps skins and vendors
+- foreverdb store: nothing the shell writes on an index reaches the store
+- foreverdb store: saving is stepped and stops in combat
+- foreverdb store: with no store the steps end where they do today
+- foreverdb store: UseIndexStore(nil) stops writing, and a store handed over late is still filled
+- foreverdb store: an index that cannot be written exactly is not saved
+- foreverdb store: a part longer than a chunk is split and read back whole
 
 ### test_foreverdb_search_topk.lua (6)
 
@@ -8496,7 +8522,7 @@ Total.
 | test_stepper.lua | 19 |
 | test_stepper_idle.lua | 12 |
 | test_stepper_announce.lua | 26 |
-| test_stepper_index.lua | 16 |
+| test_stepper_index.lua | 22 |
 | test_bus.lua | 30 |
 | test_schema.lua | 34 |
 | test_schema_write.lua | 41 |
@@ -8509,6 +8535,7 @@ Total.
 | test_foreverdb_toys.lua | 7 |
 | test_foreverdb_creatures.lua | 29 |
 | test_foreverdb_creatures_step.lua | 26 |
+| test_foreverdb_store.lua | 17 |
 | test_foreverdb_search_topk.lua | 6 |
 | test_foreverdb_npc_rows.lua | 14 |
 | test_foreverdb_load.lua | 34 |
@@ -8836,4 +8863,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7354** |
+| **Total** | **7377** |

@@ -47,6 +47,11 @@
 -- rows is then Full's too. `drops` has no such path and none that adds only Full's new pairs: nine
 -- pairs in ten are new, and checking the rest cost what a rebuild does (docs/api/ForeverDB/).
 --
+-- SAVED (minor 5, SearchMaster#19). With a store (ForeverDBStore.lua's UseIndexStore), an index with
+-- nothing built is read from it before it is built, and PrepareIndexesStep ends by writing what it built
+-- from the base's tables. A saved `drops` or `skins` keeps each creature's entries as the line they were
+-- written in until that creature is asked for (entriesOf).
+--
 -- ITEM NAMES (minor 3, LibKa0s#156). The shell's SearchItems name index over `item` (some 45 ms in
 -- one frame offline) is `itemNames` here, built by the same stepped name index as `npcNames`. Before
 -- a host steps, SearchItems is exactly the shell's: it builds its own index on first use (in combat
@@ -88,7 +93,8 @@ local CREATURES_MINOR = 5
 -- Minor 4 (LN-LK-01 of Ka0sAddonsCommonTasks docs/2026-12-23-LOAD_NOTICES/): the stepped build is
 -- announced through LibKa0s-Stepper-1.0's Announce (THE LOAD-TIME NOTICE).
 -- Minor 5 (LK-19C of Ka0sAddonsCommonTasks docs/2026-12-28-ISSUE_BATCH/): the builds run on Stepper.Index,
--- `skins` and `vendors` are kept when Full holds the base's rows (KEPT), and IndexStatus() says `how`.
+-- `skins` and `vendors` are kept when Full holds the base's rows (KEPT), IndexStatus() says `how`, and
+-- (LK-19D) the indexes are read from and written to the host's store (SAVED).
 -- Paired on the SHELL's minor as well as this file's own, as CalloutRoute.lua is.
 if lib.__creaturesMinor and lib.__creaturesMinor >= CREATURES_MINOR
   and lib.__creaturesShellMinor == lib.MINOR then return end
@@ -152,12 +158,14 @@ local keptOverFull = {}  -- [index name] = true while a base index is kept becau
 local stepping = false   -- a host called PrepareIndexesStep: from then on no lookup builds
 local notice = nil       -- the stepped cycle's Announce job key, false when no host took it, nil before
 local noticeSteps = 0    -- the steps that did work in the announced cycle
+local cycleKey = nil     -- the key a stepped cycle's notice will use; nil between cycles
 
 function lib.__resetCreatures()
   for _, index in pairs(indexes) do index:Reset() end
   questIndexer:Reset()
   origins, keptOverFull, stepping = {}, {}, false
-  notice, noticeSteps = nil, 0
+  notice, noticeSteps, cycleKey = nil, 0, nil
+  if type(lib.__resetStore) == "function" then lib.__resetStore() end
 end
 
 local floor = math.floor
@@ -357,7 +365,18 @@ local function shellNameIndex(items)
   return now and now(items) or nil
 end
 
---- `fn(item, chance, fromFull)` over one creature's packed entries (reversePairs), `chance` nil for
+--- One creature's packed entries in a pair index, or an empty list. An index read from the store holds
+--- each creature's as the line they were saved in, split here on its first use and kept.
+local function entriesOf(index, npcID)
+  local flat = index[npcID]
+  if type(flat) == "string" then
+    flat = lib.__indexStore.numbersOf(flat)
+    index[npcID] = flat
+  end
+  return flat or {}
+end
+
+--- `fn(item, chance, fromFull)` over one creature's packed entries (entriesOf), `chance` nil for
 --- unknown.
 local function eachEntry(flat, fn)
   for i = 1, #flat do fn(unpackPair(flat[i])) end
@@ -395,13 +414,53 @@ end
 -- The indexes that read ForeverDB_Full's table first: the ones whose origin can be "full".
 local SOURCES = { drops = true, skins = true, vendors = true }
 
+--- The live announcer when a host is registered, else nil (LibKa0s-Stepper-1.0 minor 2's Announce).
+local function announcer()
+  local A = Stepper.Announce
+  if type(A) == "table" and type(A.Active) == "function" and A:Active() then return A end
+  return nil
+end
+
+--- A builder is about to run in a step: begin the cycle's notice, once ("creatures", or
+--- "creaturesRebuild" when some index was there as the cycle began). A cycle whose indexes all came from
+--- the store never gets here. `notice` keeps the key, or false when Begin recorded nothing (no host took it).
+local function noticeBegin()
+  if notice ~= nil then return end
+  local A = announcer()
+  if A then notice, noticeSteps = A:Begin(nil, cycleKey) == true and cycleKey or false, 0 end
+end
+
+--- Index `name`'s two ways to the host's store. `base()` is what a saved copy stands for: the sources
+--- without ForeverDB_Full's table, and an index built over Full's is never written.
+local function storeFor(name, base)
+  return {
+    load = function(tick)
+      local S = lib.__indexStore
+      if not S or (name == "itemNames" and shellNameIndex(tbl("item"))) then return nil end
+      local data, rows = S.load(name, tick)
+      if data == nil then return nil end
+      origins[name] = "base"
+      return data, rows, base()
+    end,
+    save = function(data, rows, keys, tick)
+      if lib.__indexStore and not (SOURCES[name] and keys[2]) then lib.__indexStore.save(name, data, rows, tick) end
+    end,
+  }
+end
+
 --- Index `name` built from `sources()` by `build(keys, tick, stepped)`. Its sources read no table while
 --- ForeverDB is not loaded (the kit's availableNow), so asking after an index never loads it.
 local function define(name, sources, build, same)
   indexes[name] = Stepper.Index:New{
     name = "LibKa0s-ForeverDB " .. name, same = same,
     sources = function() return kit.availableNow() and sources() or {} end,
+    store = storeFor(name, function()
+      local keys = sources()
+      if SOURCES[name] then keys[2] = false end
+      return keys
+    end),
     build = function(keys, tick, stepped)
+      if stepped then noticeBegin() end
       local data, rows = build(keys, tick, stepped)
       origins[name], keptOverFull[name] = SOURCES[name] and keys[2] and "full" or "base", nil
       return data, rows
@@ -429,7 +488,22 @@ end)
 questIndexer = Stepper.Index:New{
   name = "LibKa0s-ForeverDB item to quests",
   sources = function() return { kit.availableNow() and tbl("qx") or false } end,
-  build = function(_, tick) kit.questIndexFor(false, tick); return true end,
+  store = {
+    load = function(tick)
+      if not lib.__indexStore or kit.questIndexFor(true) then return nil end
+      local data, rows = lib.__indexStore.load("itemQuests", tick)
+      if data == nil then return nil end
+      kit.setQuestIndex(data)
+      return kit.questIndexFor(true), rows, { tbl("qx") or false }
+    end,
+    save = function(data, rows, _, tick)
+      if lib.__indexStore then lib.__indexStore.save("itemQuests", data, rows, tick) end
+    end,
+  },
+  build = function(_, tick, stepped)
+    if stepped then noticeBegin() end
+    return kit.questIndexFor(false, tick), 0
+  end,
 }
 
 -- itemNames first: the search box is what a player meets first, so it waits on no reverse index.
@@ -447,6 +521,19 @@ local function indexFor(name)
   return indexes[name]:Finish(true)
 end
 
+--- Whether the shell's item -> quests index is not built for the `qx` table read now.
+local function questsStale()
+  return tbl("qx") ~= nil and not kit.questIndexFor(true)
+end
+
+--- The shell's item -> quests index in one go: read from the store or built, or taken as it is when a
+--- lookup built it already. The shell holds one, so one gone since questIndexer last saw it (a reset,
+--- another `qx` table's lookup) is made again.
+local function finishQuests()
+  if questsStale() and questIndexer:Ready() then questIndexer:Reset() end
+  questIndexer:Finish(true)
+end
+
 --- Build every index now, outside combat: `ok, reason` (exactly two values).
 ---
 --- `false, <Available()'s reason>` when ForeverDB cannot be read (this call may load it, as any lookup
@@ -462,17 +549,11 @@ function lib.PrepareIndexes()
   if not ok then return false, reason end
   if kit.inCombat() then return false, "combat" end
   for _, name in ipairs(INDEX_ORDER) do indexes[name]:Finish(true) end
-  questIndexer:Reset()
-  kit.questIndexFor()
+  finishQuests()
   return true, nil
 end
 
 -- -- the stepped build (PrepareIndexesStep) ------------------------------------------------------
-
---- Whether the shell's item -> quests index is not built for the `qx` table read now.
-local function questsStale()
-  return tbl("qx") ~= nil and not kit.questIndexFor(true)
-end
 
 --- Whether any index is not built for the tables read now.
 local function anyStale()
@@ -484,8 +565,7 @@ end
 
 --- Advance the shell's item -> quests index one step (the kit's builder, ticking): true when built.
 local function advanceQuests(slice)
-  if not questsStale() then questIndexer:Reset(); return true end
-  -- the shell holds one index: another `qx` table's lookup may have replaced the one built here
+  if not questsStale() then finishQuests(); return true end
   if questIndexer:Ready() then questIndexer:Reset() end
   return (questIndexer:Step(slice))
 end
@@ -500,20 +580,15 @@ local function runStep(slice)
   return advanceQuests(slice)
 end
 
---- The live announcer when a host is registered, else nil (LibKa0s-Stepper-1.0 minor 2's Announce).
-local function announcer()
-  local S = LibStub("LibKa0s-Stepper-1.0", true)
-  local A = S and S.Announce
-  if type(A) == "table" and type(A.Active) == "function" and A:Active() then return A end
-  return nil
-end
-
---- The first step of a cycle: when there is work, begin "creatures" (no index built yet) or
---- "creaturesRebuild"; `notice` keeps the key, or false when Begin recorded nothing (no host took it).
-local function noticeBegin(A)
-  if not anyStale() then return end
-  local key = next(origins) ~= nil and "creaturesRebuild" or "creatures"
-  notice, noticeSteps = A:Begin(nil, key) == true and key or false, 0
+--- Write what the steps built to the host's store, under what is left of `slice`: true when nothing is
+--- left to write, and at once with no store, so what was built then waits for one.
+local function saveStep(slice)
+  local S = lib.__indexStore
+  if not (S and S.ready()) then return true end
+  for _, name in ipairs(INDEX_ORDER) do
+    if not indexes[name]:SaveStep(slice) then return false end
+  end
+  return (questIndexer:SaveStep(slice))
 end
 
 --- Advance the index builds by one step of at most about `budgetMs` (default 4): `done, reason`
@@ -525,7 +600,8 @@ end
 --- `"unloaded"` means it is not loaded yet: this member NEVER loads ForeverDB, so a host steps only
 --- after its own first lookup loaded it. The first call opts the host in: from then on no lookup
 --- builds an index (see indexFor). An in-progress build whose tables change restarts on the new ones,
---- and a built index is replaced only when its rebuild finishes.
+--- and a built index is replaced only when its rebuild finishes. With a store (UseIndexStore) it goes on,
+--- still `false, "pending"`, until what it built is written there; the indexes answer meanwhile.
 ---
 --- @param budgetMs number|nil
 --- @return boolean done, string|nil reason
@@ -534,15 +610,15 @@ function lib.PrepareIndexesStep(budgetMs)
   local ok, reason = kit.availableNow()
   if not ok then return false, reason end
   if kit.inCombat() then return false, "combat" end
-  local A = announcer()
-  if A and notice == nil then noticeBegin(A) end
-  local done = runStep(Stepper.Index.Slice(num(budgetMs) or 4))
+  cycleKey = cycleKey or (next(origins) ~= nil and "creaturesRebuild" or "creatures")
+  local slice = Stepper.Index.Slice(num(budgetMs) or 4)
+  local done = runStep(slice)
   if notice then noticeSteps = noticeSteps + 1 end
-  if done then
-    if notice and A then A:End(nil, notice, { steps = noticeSteps }) end
-    notice, noticeSteps = nil, 0
-    return true, nil
-  end
+  if not done then return false, "pending" end
+  local A = notice and announcer()
+  if A then A:End(nil, notice, { steps = noticeSteps }) end
+  notice, noticeSteps, cycleKey = nil, 0, nil
+  if saveStep(slice) then return true, nil end
   return false, "pending"
 end
 
@@ -553,9 +629,9 @@ end
 --- `pending` whether a stepped rebuild of it is in progress. `ms` (when the client has
 --- debugprofilestop), `kb` (the Lua heap it added), `rows`, `origin` (`"full"` when that build read
 --- ForeverDB_Full's table, else `"base"`) `steps` (1 for a build in one go) and, from minor 5, `how`
---- (`"built"`, or `"kept"` when Full came in with the base's rows and the comparison is what is
---- measured) are its last build's, nil before one. The second value's `pending` is whether any index (or the shell's item
---- -> quests index) is not yet built for the tables read now, and `stepping` whether a host has
+--- (`"built"`; `"kept"` when Full came in with the base's rows, the comparison being what is measured; or
+--- `"saved"` when it was read from the host's store) are its last build's, nil before one. The second
+--- value's `pending` is whether any index (or the shell's item -> quests index) is not yet built for the tables read now, and `stepping` whether a host has
 --- opted in. Never loads or builds; `current` and `pending` read false while ForeverDB is not loaded.
 ---
 --- @return table indexes, table overall
@@ -616,7 +692,7 @@ local function reversedRows(name, npcID)
   local index = indexFor(name)
   if not index then return {}, nil end
   local out, fromFull = {}, false
-  eachEntry(index[npcID] or {}, function(itemID, chance, f)
+  eachEntry(entriesOf(index, npcID), function(itemID, chance, f)
     local itemName, quality = itemFacts(itemID)
     out[#out + 1] = { id = itemID, chance = chance, name = itemName, quality = quality }
     fromFull = fromFull or f or keptOverFull[name]
@@ -958,7 +1034,7 @@ function lib.QuestsOf(npcID)
   for _, rel in ipairs({ "gives", "ends", "kill" }) do
     for _, questID in ipairs(quests[rel][npcID] or {}) do out[#out + 1] = questRow(questID, rel, nil, full) end
   end
-  local byQuest, order = dropQuests(drops[npcID] or {}, items)
+  local byQuest, order = dropQuests(entriesOf(drops, npcID), items)
   for _, questID in ipairs(order) do
     table.sort(byQuest[questID], byChance)
     out[#out + 1] = questRow(questID, "drop", byQuest[questID], full)

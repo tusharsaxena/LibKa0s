@@ -26,7 +26,7 @@
 -- And LibKa0s-ForeverDB-1.0's ItemSources of a 300-source item, whole, one kind and counted
 -- (LibKa0s#157, IR-LK-157), as `budget:` lines.
 -- And LibKa0s-ForeverDB-1.0's index rebuild when ForeverDB_Full arrives with the base's own skins and
--- vendors (LK-19C), as a `budget:` line.
+-- vendors (LK-19C), and its indexes written to a host's store and read back (LK-19D), as `budget:` lines.
 -- And LibKa0s-Recipes-1.0's index build over invented recipes: the data file's builder alone,
 -- the build in one go and the stepped build (LibKa0s#158, IR-LK-158), as `budget:` lines.
 -- And LibKa0s-Export-1.0's stepped export job over 20,000 invented rows: the job made, csv and plain
@@ -1203,10 +1203,10 @@ do
 end
 
 -- ---------------------------------------------------------------------------------------------
--- LibKa0s-ForeverDB-1.0's indexes when ForeverDB_Full arrives (LK-19C)
+-- LibKa0s-ForeverDB-1.0's indexes when ForeverDB_Full arrives (LK-19C), and saved (LK-19D)
 -- ---------------------------------------------------------------------------------------------
 --
--- In tests/perf_foreverdb_full.lua, which says what it measures. Run here, on this run's mocks and
+-- In tests/perf_foreverdb_full.lua, which says what each measures. Run here, on this run's mocks and
 -- budget table, and LAST: a wall-clock check that runs behind it reads a heap its tables wore
 -- (recipes.rows took 12 to 15 ms behind it, mostly 8 to 10 without).
 dofile("tests/perf_foreverdb_full.lua")(IBB, mocks)

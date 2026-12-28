@@ -1,12 +1,13 @@
 {
   "major": "LibKa0s-ForeverDB-1.0",
-  "versionKey": "11.5.3.1",
+  "versionKey": "12.5.3.1.1",
   "generator": "tools/gen-api-members.lua",
   "modules": [
-    { "file": "ForeverDB", "minor": 11 },
+    { "file": "ForeverDB", "minor": 12 },
     { "file": "ForeverDBCreatures", "minor": 5 },
     { "file": "ForeverDBLoad", "minor": 3 },
-    { "file": "ForeverDBSpots", "minor": 1 }
+    { "file": "ForeverDBSpots", "minor": 1 },
+    { "file": "ForeverDBStore", "minor": 1 }
   ],
   "members": [
     { "name": "Available", "kind": "function" },
@@ -53,6 +54,7 @@
     { "name": "Status", "kind": "function" },
     { "name": "TrainerSpells", "kind": "function" },
     { "name": "Trains", "kind": "function" },
+    { "name": "UseIndexStore", "kind": "function" },
     { "name": "VendorItems", "kind": "function" },
     { "name": "VendorPrice", "kind": "function" },
     { "name": "VendorPriceAt", "kind": "function" },
