@@ -1,4 +1,4 @@
-# `LibKa0s-Widgets-1.0` — version 35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1
+# `LibKa0s-Widgets-1.0` — version 35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Widgets surface points here rather than restating it. It describes the
@@ -8,13 +8,13 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Widgets-1.0` |
-| Files and minors | `Widgets.lua` **35** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **9** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **9** · `WidgetsCopyWindow.lua` **10** · `WidgetsHeader.lua` **8** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **2** · `WidgetsLoading.lua` **1** · `WidgetsVirtualList.lua` **1** · `WidgetsReorderPool.lua` **2** · `WidgetsVirtualBand.lua` **2** · `WidgetsMarker.lua` **1** |
+| Files and minors | `Widgets.lua` **35** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **9** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **9** · `WidgetsCopyWindow.lua` **10** · `WidgetsHeader.lua` **8** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **2** · `WidgetsLoading.lua` **1** · `WidgetsVirtualList.lua` **1** · `WidgetsReorderPool.lua` **2** · `WidgetsVirtualBand.lua` **2** · `WidgetsMarker.lua` **1** · `WidgetsToolScale.lua` **1** |
 | Shipped in | v1.148.0 |
 | Status | **Current** |
 | Supersedes | [version 35.4.9.19.3.8.9.9.8.2.3.1.1.2.1.1.2.2](./version-35.4.9.19.3.8.9.9.8.2.3.1.1.2.1.1.2.2-docs.md) (v1.139.1) — a window had no shared way to say that its rows are samples |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); a locked grip needs Core minor 22 (`isLocked`), resolved through the grip itself; the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
-| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 35, WidgetsDropdown = 4, WidgetsReorder = 9, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 9, WidgetsCopyWindow = 10, WidgetsHeader = 8, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 2, WidgetsLoading = 1, WidgetsVirtualList = 1, WidgetsReorderPool = 2, WidgetsVirtualBand = 2, WidgetsMarker = 1 }` |
+| Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 35, WidgetsDropdown = 4, WidgetsReorder = 9, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 9, WidgetsCopyWindow = 10, WidgetsHeader = 8, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 2, WidgetsLoading = 1, WidgetsVirtualList = 1, WidgetsReorderPool = 2, WidgetsVirtualBand = 2, WidgetsMarker = 1, WidgetsToolScale = 1 }` |
 
 ## What changed at this version: a window says its rows are samples (LibKa0s#171)
 
@@ -38,6 +38,34 @@ Shows one line under `frame`'s title bar, or takes it away, and answers the heig
 ### The copy window's marker: `win:Show(text, marker)` (Since `WidgetsCopyWindow` 10)
 
 `marker` is `{ kind = "test" | "sim", text = "..." }`. With one, the copy window shows the strip under its title bar and the text starts 18 lower; the text itself is exactly what was given. A Show with none hides the strip and moves the text back. A handle never handed a marker makes no strip, so every call written before this version draws the window it drew.
+
+## Also at this version: the tool window scale (LibKa0s#167)
+
+Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, item `LK-167`. The library draws up to seven windows for an addon: the debug console, the copy window, the export dialog, the performance panel, the step panel of a simulation, the icon browser and the skin picker, each at scale 1 whatever the addon's own Master scale. The player gets one setting for them, separate from Master scale, and this major holds the one helper they all call. `WidgetsToolScale.lua` is new at minor **1**; `WidgetsCopyWindow.lua` calls it inside its unreleased minor 10.
+
+| Member | Contract |
+|---|---|
+| `TOOL_SCALE` | `{ MIN = 0.5, MAX = 2, STEP = 0.05, DEFAULT = 1 }`, read-only. |
+| `ToolScale(owner) -> number` | The `toolScale` of the owner's `RegisterFade` source, read at every call and clamped to the range. 1 with no source, no key, or a value that is not a plain number (a string, NaN, a secret). |
+| `ApplyToolScale(frame, owner, factor) -> number` | Gives `frame` that scale, times `factor()` when `factor` is a function answering a plain number above 0, and answers the scale. The frame is kept, weakly, with its owner and factor. |
+| `RefreshToolScale(owner) -> number` | Applies again to every window kept for `owner`, shown or not, and answers how many there are. For after a write. |
+
+- **Opt-in.** With no `toolScale`, no factor and no scale applied before, `SetScale` is never called: an addon that takes nothing new keeps every window as it is, a scale it set itself included.
+- **A window grows around its own center.** It is anchored `CENTER` to `UIParent`'s `BOTTOMLEFT` at the same place in its new units. A window that cannot say where it is (never laid out) changes scale and keeps its points. **A caller that places its window does so after the call**, and divides an offset it means in screen units by the answered scale.
+- **`frame.__onToolScale(frame, scale)`**, when a frame carries it, is called by `RefreshToolScale` after that frame's scale moved. The step panel re-reads a dragged point there.
+- Two things keep scale 1: the shared dropdown menu, one frame for every addon parented to `UIParent`, and the icon browser's full-screen click-catcher.
+- `tests/test_widgets_tool_scale.lua` (the helper) and `tests/test_tool_scale_windows.lua` (each window at 1, 2 and 0.5).
+
+**What a consumer owes at its re-vendor:** nothing in code. A suite pinning the `MODULES` table adds `WidgetsToolScale = 1`; a harness that loads library files by name adds `WidgetsToolScale.lua` after `WidgetsMarker.lua`.
+
+**For a host that adopts it**, four things:
+
+1. Pass `toolScale = true` to `FadeRows`.
+2. Add `toolScale = 1` beside the fade defaults (`FadeDefaults({ toolScale = true })` answers all four), and to whatever the host's search, reset and settings audit list by key.
+3. Make sure the `RegisterFade` source answers `toolScale`. A source that hands over the stored table already does; one that builds a table adds the key.
+4. A host that replaces the row's `onChange` calls `W.RefreshToolScale(addonName)` itself.
+
+A host with a Master scale of its own that reaches the export dialog passes `scale = function() return masterScale end` in the export descriptor, and calls `W.RefreshToolScale(addonName)` when Master scale changes instead of `SetScale` on the dialog.
 
 ## What changed at version 35.4.9.19.3.8.9.9.8.2.3.1.1.2.1.1.2.2: the search box never re-fires itself (`FU-LK-SBLOOP`)
 
@@ -2042,6 +2070,7 @@ library's.
 | `TestStrip(parent, opts)` | **13** (`opts.owner` **Since 16**; the dock fields **Since 27**) | Builds one mode strip, a `Frame` parented to `parent`: an amber band (test mode) or, with `opts.kind = "sim"`, a cyan one (a simulation), an optional host-passed mark and one line of text, born hidden and unanchored. Returns the strip. See *The test-mode strip*. |
 | `TEST_STRIP` | **13** | `{ HEIGHT = 18 }`, the strip's height, published so a host lays out around it. Read-only in effect: a write moves no strip. See *The test-mode strip*. |
 | `TitleMarker(frame, spec)` | `WidgetsMarker` **1** | Shows, changes or hides the test or simulation line under a window's title bar and answers its height, 18 or 0. See *What changed at this version*. |
+| `TOOL_SCALE`, `ToolScale(owner)`, `ApplyToolScale(frame, owner, factor)`, `RefreshToolScale(owner)` | `WidgetsToolScale` **1** | The player's one scale for the windows this library draws for an addon. See *Also at this version: the tool window scale*. |
 | `DockTestStrip(strip, spec)` | **27** | Docks a strip under a window's title bar (`dock = "title"`) or on a HUD's top edge, flipped under it off-screen (`dock = "hud"`), and gives it `Place`, `BodyOffset` and `IsFlipped`. Answers the strip, or nil for a spec with no usable dock. See *What changed at version 32.4.7.19.3.8.8.9.6.2.3.1.1*. |
 | `Footer(parent, opts)` | **27** (shown marks only, `foot:Relayout()` **Since 30**; `opts.pixelStopAt` **Since 32**) | Builds a window's footer, a `Frame` across `parent`'s bottom edge: no fill, a hairline, a left and a right line, a mark slot and the grip's corner. Returns the footer. See *What changed at version 27.1.6.13.7.8.5* and *What changed at version 32.4.7.19.3.8.8.9.6.2.3.1.1*. |
 | `FOOTER` | **27** | `{ HEIGHT = 24, PAD = 8, GRIP = 22, MARK = 16, MARK_ART = 12, MARK_GAP = 4 }`. Read-only in effect. |

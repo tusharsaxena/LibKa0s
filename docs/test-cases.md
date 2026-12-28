@@ -2546,7 +2546,7 @@ Total.
 
 ### test_icon_browser_lease.lua (23)
 
-- icon browser lease: IconBrowser.lua is at minor 6 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
+- icon browser lease: IconBrowser.lua is at minor 7 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
 - icon browser lease: the stored pick and the lease live in IconBrowserLease.lua, read at call time
 - icon browser lease: ValidFileId takes a positive whole number and nothing else
 - icon browser lease: Resolve answers a usable pick as it is, untinted
@@ -3825,6 +3825,23 @@ Total.
 - widgets marker: a copy window shown again with none hides the strip and moves back
 - widgets marker: a copy window under a payload with no TitleMarker shows its text alone
 
+### test_widgets_tool_scale.lua (14)
+
+- tool scale: the published range, and the file's minor
+- tool scale: no source, a nil key and an unusable value all read 1
+- tool scale: the value is clamped to 0.5 and 2
+- tool scale: a function source is read on every call
+- tool scale: an addon that has not opted in never sees SetScale
+- tool scale: an addon that has not opted in keeps a scale it set itself
+- tool scale: a refreshed window keeps its center, anchored to UIParent's BOTTOMLEFT
+- tool scale: the center holds under a UI scale that is not 1
+- tool scale: a window that cannot say where it is changes scale and keeps its points
+- tool scale: a refresh of one addon leaves another's windows alone
+- tool scale: a factor multiplies, is read again on a refresh, and is ignored when unusable
+- tool scale: going back to 1 is applied to a window that was scaled
+- tool scale: a refresh tells a window that asked, once its scale moved
+- tool scale: no frame answers the scale and records nothing
+
 ### test_widgets_footer.lua (32)
 
 - Footer: FOOTER publishes HEIGHT 24 and the slot's figures
@@ -4679,6 +4696,25 @@ Total.
 - tool windows scope: a grip without a registered owner is drawn as before
 - tool windows scope: every library window passes its owner to its grip
 - tool windows scope: icon.grip is the client's art in Ka0s Default and WoW Default, icon.tint elsewhere
+
+### test_tool_scale_windows.lua (16)
+
+- tool windows scale: the console opens where it did, at 1, 2 and 0.5
+- tool windows scale: a console shown again takes a scale changed with no refresh
+- tool windows scale: a console folded at 1.5 pins its top-left in its own units
+- tool windows scale: the copy window is scaled and stays centered on its opener
+- tool windows scale: the export dialog multiplies the host's scale by the tool scale
+- tool windows scale: the export dialog with no host scale leaves onShow the last word
+- tool windows scale: the performance panel opens where it did
+- tool windows scale: the step panel's first build and its float are the same place
+- tool windows scale: a docked step panel keeps the 8 px gap
+- tool windows scale: the dock side is worked out in UIParent units
+- tool windows scale: a step panel dragged at 1 and shown at 2 is where it was dropped
+- tool windows scale: a dragged step panel remembers where a live change left it
+- tool windows scale: a live change to a docked step panel stores no point
+- tool windows scale: the icon browser is scaled, and its full-screen catcher is not
+- tool windows scale: the skin picker's center stays 75% of the way up the screen
+- tool windows scale: windows over a Widgets without the helper open as they did
 
 ### test_slash.lua (77)
 
@@ -5788,13 +5824,17 @@ Total.
 - appearance: a stored key LibSharedMedia lacks stays listed, and the skin's own names the worn face
 - appearance: the skins' heading does not repeat the tab's name (options-ui-§7)
 
-### test_options_fade_rows.lua (6)
+### test_options_fade_rows.lua (10)
 
 - fade rows: three rows on the host's base path, on the General page's Window tab
 - fade rows: the owner's words, defaults and slider range (C1, C2)
 - fade rows: page, group, subgroup, strings and onChange come from the spec
 - fade rows: with an owner the sliders are disabled while that owner's fade is off
 - fade rows: no base, no rows; an instance's FadeRows defaults the owner to its addonName
+- fade rows: toolScale adds the Tool window scale row, and only when asked (LibKa0s#167)
+- fade rows: the row's range is the Widgets major's
+- fade rows: FadeDefaults carries toolScale only when asked
+- fade rows: writing the tool scale resizes an open window, then tells the host
 - fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance is at minor 10
 
 ### test_options_default_line.lua (22)
@@ -5853,7 +5893,7 @@ Total.
 
 ### test_options_skin_picker.lua (43)
 
-- skin picker: OptionsSkinPicker is minor 15, paired on the shell, and attaches three members
+- skin picker: OptionsSkinPicker is minor 16, paired on the shell, and attaches three members
 - skin picker: a newer attach of the file adopts the queue already on the library table
 - skin picker: shows one small DIALOG, toplevel, clamped window naming the addon and the skin worn now
 - skin picker: the window's center sits 75% of the way up UIParent, re-anchored on every show
@@ -5946,7 +5986,7 @@ Total.
 
 ### test_options_skin_picker_preview.lua (23)
 
-- skin picker preview: OptionsSkinPicker is minor 15, with the eye's per-mode words
+- skin picker preview: OptionsSkinPicker is minor 16, with the eye's per-mode words
 - skin picker preview: a fresh show with the surface hidden and the mode off enters it, then raises
 - skin picker preview: a host with no isShown counts as hidden
 - skin picker preview: a shown surface, or a mode already on, is not entered and not undone
@@ -8555,6 +8595,7 @@ Total.
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
 | test_widgets_marker.lua | 13 |
+| test_widgets_tool_scale.lua | 14 |
 | test_widgets_footer.lua | 32 |
 | test_widgets_bar.lua | 24 |
 | test_skin_follow_bars.lua | 15 |
@@ -8596,6 +8637,7 @@ Total.
 | test_tool_windows_layering.lua | 8 |
 | test_tool_windows_skin.lua | 20 |
 | test_tool_windows_scope.lua | 10 |
+| test_tool_scale_windows.lua | 16 |
 | test_slash.lua | 77 |
 | test_slash_parse.lua | 33 |
 | test_slash_disabled.lua | 16 |
@@ -8637,7 +8679,7 @@ Total.
 | test_options_keybinds.lua | 30 |
 | test_options_keybinds_sync.lua | 14 |
 | test_options_appearance.lua | 37 |
-| test_options_fade_rows.lua | 6 |
+| test_options_fade_rows.lua | 10 |
 | test_options_default_line.lua | 22 |
 | test_options_appearance_overrides.lua | 26 |
 | test_options_skin_picker.lua | 43 |
@@ -8762,4 +8804,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7292** |
+| **Total** | **7326** |

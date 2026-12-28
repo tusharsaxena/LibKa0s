@@ -1,6 +1,6 @@
 {
   "major": "LibKa0s-Widgets-1.0",
-  "versionKey": "35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1",
+  "versionKey": "35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Widgets", "minor": 35 },
@@ -21,7 +21,8 @@
     { "file": "WidgetsVirtualList", "minor": 1 },
     { "file": "WidgetsReorderPool", "minor": 2 },
     { "file": "WidgetsVirtualBand", "minor": 2 },
-    { "file": "WidgetsMarker", "minor": 1 }
+    { "file": "WidgetsMarker", "minor": 1 },
+    { "file": "WidgetsToolScale", "minor": 1 }
   ],
   "members": [
     { "name": "ANCHOR_POINTS", "kind": "table" },
@@ -30,6 +31,7 @@
     { "name": "AcquireBar", "kind": "function" },
     { "name": "AnchorSide", "kind": "function" },
     { "name": "ApplyDropRecord", "kind": "function" },
+    { "name": "ApplyToolScale", "kind": "function" },
     { "name": "Autocomplete", "kind": "function" },
     { "name": "BAR", "kind": "table" },
     { "name": "Bar", "kind": "function" },
@@ -87,6 +89,7 @@
     { "name": "OwnerWarnings", "kind": "function" },
     { "name": "REORDER_POOL", "kind": "table" },
     { "name": "ROW_BOX", "kind": "table" },
+    { "name": "RefreshToolScale", "kind": "function" },
     { "name": "RegisterFade", "kind": "function" },
     { "name": "ReleaseBars", "kind": "function" },
     { "name": "ReleaseRowBox", "kind": "function" },
@@ -102,8 +105,10 @@
     { "name": "SnapNearest", "kind": "function" },
     { "name": "SnapRect", "kind": "function" },
     { "name": "TEST_STRIP", "kind": "table" },
+    { "name": "TOOL_SCALE", "kind": "table" },
     { "name": "TestStrip", "kind": "function" },
     { "name": "TitleMarker", "kind": "function" },
+    { "name": "ToolScale", "kind": "function" },
     { "name": "VIRTUAL_BAND", "kind": "table" },
     { "name": "VIRTUAL_LIST", "kind": "table" },
     { "name": "VirtualBand", "kind": "function" },

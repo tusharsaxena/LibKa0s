@@ -1,4 +1,4 @@
-# `LibKa0s-Options-1.0` — version 43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.15.4.1.2.6.3.1
+# `LibKa0s-Options-1.0` — version 43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.1
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Options surface points here rather than restating it. It describes the
@@ -8,14 +8,14 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Options-1.0` |
-| Files and minors | `Options.lua` **43** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **49** · `OptionsFlow.lua` **5** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **3** · `OptionsIdList.lua` **10** · `OptionsTabs.lua` **19** · `OptionsTabbed.lua` **6** · `OptionsHeader.lua` **2** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **23** · `OptionsComposeMaster.lua` **5** · `OptionsScroll.lua` **15** · `OptionsNav.lua` **8** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **10** · `OptionsSkinPicker.lua` **15** · `OptionsSkinPickerQueue.lua` **4** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **6** · `OptionsIconChooser.lua` **3** · `OptionsDefaultLine.lua` **1** |
-| Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>.<OptionsDefaultLine>` = `43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.15.4.1.2.6.3.1` |
+| Files and minors | `Options.lua` **43** · `OptionsRegistry.lua` **5** · `OptionsWidgets.lua` **49** · `OptionsFlow.lua` **5** · `OptionsIds.lua` **7** · `OptionsIdSuggest.lua` **3** · `OptionsIdList.lua` **10** · `OptionsTabs.lua` **19** · `OptionsTabbed.lua` **6** · `OptionsHeader.lua` **2** · `OptionsCombat.lua` **4** · `OptionsCompose.lua` **23** · `OptionsComposeMaster.lua` **5** · `OptionsScroll.lua` **15** · `OptionsNav.lua` **8** · `OptionsDrawer.lua` **5** · `OptionsKeybinds.lua` **8** · `OptionsAppearance.lua` **10** · `OptionsSkinPicker.lua` **16** · `OptionsSkinPickerQueue.lua` **4** · `OptionsSkinPickerRows.lua` **1** · `OptionsSwitch.lua` **2** · `OptionsMedia.lua` **6** · `OptionsIconChooser.lua` **3** · `OptionsDefaultLine.lua` **1** · `OptionsWindowTab.lua` **1** |
+| Version key | `<Options>.<OptionsRegistry>.<OptionsWidgets>.<OptionsFlow>.<OptionsIds>.<OptionsIdSuggest>.<OptionsIdList>.<OptionsTabs>.<OptionsTabbed>.<OptionsHeader>.<OptionsCombat>.<OptionsCompose>.<OptionsComposeMaster>.<OptionsScroll>.<OptionsNav>.<OptionsDrawer>.<OptionsKeybinds>.<OptionsAppearance>.<OptionsSkinPicker>.<OptionsSkinPickerQueue>.<OptionsSkinPickerRows>.<OptionsSwitch>.<OptionsMedia>.<OptionsIconChooser>.<OptionsDefaultLine>.<OptionsWindowTab>` = `43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.1` |
 | Shipped in | v1.148.0 |
 | Status | **Current** |
 | Supersedes | [version 43.5.48.5.7.3.10.19.6.2.4.22.4.15.8.5.8.9.15.4.1.2.6.3](./version-43.5.48.5.7.3.10.19.6.2.4.22.4.15.8.5.8.9.15.4.1.2.6.3-docs.md) (v1.139.0 – v1.147.0) — a composed row never said its default, and a host could not type one that stayed true |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `OptionsWidgets.lua` additionally requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 14.14.3.3. `OptionsRegistry.lua`, `OptionsIds.lua`, `OptionsIdList.lua` and `OptionsCombat.lua` declare no floor of their own, and neither do `OptionsDrawer.lua`, `OptionsKeybinds.lua` and `OptionsAppearance.lua` (which reads `LibKa0s-Skin-1.0` at call time, not as a floor). `O.IdList` uses `LibKa0s-Item-1.0`'s `LoadItem` when it is present, looked up at call time; it is not a floor, and without it an uncached item stays unnamed. `O.IdInput`'s pre-warm and name lookup use it too, and fall back to `C_Item.RequestLoadItemDataByID` with `C_Timer.After` without it; `OptionsNav.lua` requires `LibKa0s-Pool-1.0` minor ≥ 1 (`NEEDS_POOL = 1`), since 25.31.5.7.4.1. |
-| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 43, OptionsRegistry = 5, OptionsWidgets = 49, OptionsFlow = 5, OptionsIds = 7, OptionsIdSuggest = 3, OptionsIdList = 10, OptionsTabs = 19, OptionsTabbed = 6, OptionsHeader = 2, OptionsCombat = 4, OptionsCompose = 23, OptionsComposeMaster = 5, OptionsScroll = 15, OptionsNav = 8, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 10, OptionsSkinPicker = 15, OptionsSkinPickerQueue = 4, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 6, OptionsIconChooser = 3, OptionsDefaultLine = 1 }` |
+| Confirm in-game | `LibStub("LibKa0s-Options-1.0").MODULES` → `{ Options = 43, OptionsRegistry = 5, OptionsWidgets = 49, OptionsFlow = 5, OptionsIds = 7, OptionsIdSuggest = 3, OptionsIdList = 10, OptionsTabs = 19, OptionsTabbed = 6, OptionsHeader = 2, OptionsCombat = 4, OptionsCompose = 23, OptionsComposeMaster = 5, OptionsScroll = 15, OptionsNav = 8, OptionsDrawer = 5, OptionsKeybinds = 8, OptionsAppearance = 10, OptionsSkinPicker = 16, OptionsSkinPickerQueue = 4, OptionsSkinPickerRows = 1, OptionsSwitch = 2, OptionsMedia = 6, OptionsIconChooser = 3, OptionsDefaultLine = 1, OptionsWindowTab = 1 }` |
 
 ## What changed at this version: a composed row says its default (LibKa0s#168)
 
@@ -28,6 +28,28 @@ Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, item `LK-168`. options-ui-
 - `extra` rows are the host's own and are not stamped.
 
 **What a consumer owes at its re-vendor:** nothing in code for most. **Delete a default typed into a composed row** (through `tooltips` or `notes`); a body that already holds `Default: ` is left alone, so nothing is said twice meanwhile. **A schema that rebuilds rows field by field carries `defaultAfter`, `defaultSkin` and `defaultText`** (a plain copy keeps them). A harness that loads library files by name adds `OptionsDefaultLine.lua` after `OptionsIconChooser.lua`. A suite pinning `MODULES` re-pins `OptionsWidgets` 49, `OptionsCompose` 23, `OptionsComposeMaster` 5, `OptionsAppearance` 10 and adds `OptionsDefaultLine = 1`; one that serializes composed rows skips the three fields or records them. One smoke row, its Result blank.
+
+## Also at this version: the Tool window scale row (LibKa0s#167)
+
+Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, item `LK-167`. The Window tab may carry a fourth row, one scale for the windows the library draws for the addon (`LibKa0s-Widgets-1.0`'s *the tool window scale*).
+
+- **`FadeRows{ base, toolScale = true }`** answers a fourth row, `<base>.toolScale`: *Tool window scale*, a number, default 1, 0.5 to 2 in 0.05 steps, never disabled by the fade switch. Without `toolScale` the three rows are what they were. It is opt-in because a host's defaults, search and settings audit have to know the key.
+- **Its `onChange`** resizes the owner's windows (`W.RefreshToolScale(owner)`) and then calls the host's `onChange("toolScale", v)`.
+- **`lib.FadeDefaults({ toolScale = true })`** adds `toolScale = 1`; `FadeDefaults()` still answers three keys.
+- **`WINDOW_STRINGS.TOOL_SCALE`** and **`TOOL_SCALE_TIP`** are its words.
+- **`OptionsWindowTab.lua` minor 1**, new, the major's twenty-sixth file and number, after `OptionsDefaultLine.lua`. `WINDOW_STRINGS`, `FadeDefaults` and `FadeRows` moved to it from `OptionsAppearance.lua`, unchanged.
+- **`OptionsSkinPicker.lua` 16**: the skin picker opens at the owner's tool window scale, its center still 75% of the way up the screen.
+
+**What a consumer owes at its re-vendor:** nothing in code. A suite pinning `MODULES` re-pins `OptionsSkinPicker` 16 and adds `OptionsWindowTab = 1`; a harness that loads library files by name adds `OptionsWindowTab.lua` after `OptionsDefaultLine.lua`, or the Window tab has no rows.
+
+**For a host that adopts it**, four things:
+
+1. Pass `toolScale = true` to `FadeRows`.
+2. Add `toolScale = 1` beside the fade defaults (`FadeDefaults({ toolScale = true })` answers all four), and to whatever the host's search, reset and settings audit list by key.
+3. Make sure the `RegisterFade` source answers `toolScale`. A source that hands over the stored table already does; one that builds a table adds the key.
+4. A host that replaces the row's `onChange` calls `W.RefreshToolScale(addonName)` itself.
+
+A host with a Master scale of its own that reaches the export dialog passes `scale = function() return masterScale end` in the export descriptor, and calls `W.RefreshToolScale(addonName)` when Master scale changes instead of `SetScale` on the dialog.
 
 ## What changed at version 43.5.48.5.7.3.10.19.6.2.4.22.4.15.8.5.8.9.15.4.1.2.6.3: a kept body carries the host's own objects and a host's later fill (`FU-LK-KEEP`)
 

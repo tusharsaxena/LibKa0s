@@ -77,6 +77,7 @@
 	<Script file="WidgetsReorderPool.lua"/>
 	<Script file="WidgetsVirtualBand.lua"/>
 	<Script file="WidgetsMarker.lua"/>
+	<Script file="WidgetsToolScale.lua"/>
 	<Script file="Export.lua"/>
 	<Script file="ExportWindow.lua"/>
 	<Script file="ExportChat.lua"/>
@@ -113,6 +114,7 @@
 	<Script file="OptionsMedia.lua"/>
 	<Script file="OptionsIconChooser.lua"/>
 	<Script file="OptionsDefaultLine.lua"/>
+	<Script file="OptionsWindowTab.lua"/>
 	<Script file="IconBrowserSources.lua"/>
 	<Script file="IconBrowserWindow.lua"/>
 	<Script file="IconBrowser.lua"/>

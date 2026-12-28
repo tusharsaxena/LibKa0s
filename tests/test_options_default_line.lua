@@ -16,8 +16,11 @@ local F = dofile("tests/fixture_callout.lua")
 local lib = T.options
 
 --- The tooltip body `row` shows on a hover, drawn by the real widget maker.
+--- One bench for every hover: a bench each left 18 MB on the shared mocks, which the leak gate counts.
+local shared
 local function bodyOf(row)
-  local O, _, ctx = bench()
+  shared = shared or { bench() }
+  local O, ctx = shared[1], shared[3]
   local w = O.RenderField(ctx, row, O.EnsureScroll(ctx))
   local tip, body = T.mocks.GameTooltip, nil
   local saved = rawget(tip, "AddLine")

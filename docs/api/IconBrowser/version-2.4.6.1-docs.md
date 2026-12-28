@@ -10,9 +10,9 @@
 | Major | `LibKa0s-IconBrowser-1.0` |
 | Files and minors | `IconBrowserSources.lua` minor **2** · `IconBrowserWindow.lua` minor **4** · `IconBrowser.lua` minor **6** · `IconBrowserLease.lua` minor **1** |
 | Shipped in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 2.3.6.1](./version-2.3.6.1-docs.md) (v1.137.0) — game icon art cropped 0.07 a side, and a private test for what counts as game icon art |
-| Superseded by | — |
+| Superseded by | [version 2.4.7.1](./version-2.4.7.1-docs.md) — the browser takes the tool window scale (LibKa0s#167) |
 | Requires | `LibKa0s-Core-1.0` ≥ 1 and `LibKa0s-Media-1.0` ≥ 5 (the shell's floors); the browser needs the host's LibKa0s Options instance (`spec.helpers`) and AceGUI-3.0 through it |
 | Optional at call time | `LibKa0s-Stepper-1.0` (the search text warm, from **2.3.6.1**), `LibKa0s-Compat-1.0` (the macro lists' secret guard), `LibKa0s-Skin-1.0` (the owner's facade and the four owner tokens), `LibKa0s-Widgets-1.0` (`SearchBox` and `SearchFlush`, the search box, from **2.3.6.1**; `CopyWindow`, the Wowhead link window; the fader), `LibKa0s-Tooltip-1.0` (where a tooltip opens) |
 | Confirm in-game | `LibStub("LibKa0s-IconBrowser-1.0").MODULES` → `{ IconBrowserSources = 2, IconBrowserWindow = 4, IconBrowser = 6, IconBrowserLease = 1 }` |
@@ -371,3 +371,7 @@ these Ka0s Default values and the window unskinned.
   handlers (or hands `IB.Lease` its AceDB `db`).
 - **The settings row.** The chooser row that opens the browser is `LibKa0s-Options-1.0`'s
   `O.IconChooser` (OptionsIconChooser 1), which leases a browser through `Lease`.
+
+## Moving to version 2.4.7.1
+
+Re-vendor; nothing is owed in code. A suite pinning `IconBrowser` 6 re-pins 7. See [version 2.4.7.1](./version-2.4.7.1-docs.md).

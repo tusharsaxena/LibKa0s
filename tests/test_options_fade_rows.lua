@@ -1,4 +1,4 @@
--- tests/test_options_fade_rows.lua — the Window tab's fade rows (OptionsAppearance minor 9, LK-FADE of
+-- tests/test_options_fade_rows.lua — the Window tab's fade rows (OptionsWindowTab, LK-FADE of
 -- Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER, LibKa0s#98, calls C1 and C2).
 --
 -- Every addon's General page gains a Window tab with three rows: "Fade windows and displays",
@@ -89,8 +89,72 @@ test("fade rows: no base, no rows; an instance's FadeRows defaults the owner to 
   assertTrue(type(rows[2].disabledIf) == "function", "the instance's addonName is the owner")
 end)
 
+test("fade rows: toolScale adds the Tool window scale row, and only when asked (LibKa0s#167)", function()
+  assertEqual(#O.FadeRows({ base = "window" }), 3)
+  local rows = O.FadeRows({ base = "window", owner = "FadeRowsHost", toolScale = true })
+  assertEqual(#rows, 4)
+  local r = rows[4]
+  assertEqual(r.path, "window.toolScale")
+  assertEqual(r.key, "toolScale")
+  assertEqual(r.page, "general")
+  assertEqual(r.group, "Window")
+  assertEqual(r.type, "number")
+  assertEqual(r.label, "Tool window scale")
+  assertEqual(r.default, 1)
+  assertEqual(r.min, 0.5)
+  assertEqual(r.max, 2)
+  assertEqual(r.step, 0.05)
+  assertNil(r.disabledIf, "the fade switch has no say in it")
+  assertEqual(O.__withDefault(r, r.desc), O.WINDOW_STRINGS.TOOL_SCALE_TIP .. " Default: 1.")
+  assertEqual(O.FadeRows({ base = "w", toolScale = true, strings = { TOOL_SCALE = "Skala" } })[4].label, "Skala")
+end)
+
+test("fade rows: the row's range is the Widgets major's", function()
+  local r, range = O.FadeRows({ base = "w", toolScale = true })[4], T.widgets.TOOL_SCALE
+  assertEqual(r.min, range.MIN)
+  assertEqual(r.max, range.MAX)
+  assertEqual(r.step, range.STEP)
+  assertEqual(r.default, range.DEFAULT)
+end)
+
+test("fade rows: FadeDefaults carries toolScale only when asked", function()
+  local n = 0
+  for _ in pairs(O.FadeDefaults()) do n = n + 1 end
+  assertEqual(n, 3)
+  local d = O.FadeDefaults({ toolScale = true })
+  assertEqual(d.toolScale, 1)
+  assertEqual(d.fade, true)
+  assertEqual(d.fadeIn, 0.2)
+end)
+
+test("fade rows: writing the tool scale resizes an open window, then tells the host", function()
+  -- red under: the host's onChange first, which would read the window at its old scale
+  local W = T.widgets
+  local store = { toolScale = 1 }
+  W.RegisterFade("ToolScaleRowHost", store)
+  local D = T.debuglog:New{ name = "ToolScaleRowHost", addonName = "ToolScaleRowHost", title = "Row Host",
+    font = "Interface\\Fonts\\FRIZQT__.TTF", isEnabled = function() return false end,
+    setEnabled = function() end, print = function() end }
+  D:Show()
+  local f, seen = D._frameForTest, {}
+  rawset(f, "SetScale", function(_, s) seen[#seen + 1] = "scale=" .. s end)
+  local inst = Fixture.new({ addonName = "ToolScaleRowHost" })
+  local row = inst.FadeRows({ base = "window", toolScale = true,
+    onChange = function(key, v) seen[#seen + 1] = key .. "=" .. v end })[4]
+  store.toolScale = 1.5   -- the write, then the row's onChange
+  row.onChange(1.5)
+  assertEqual(table.concat(seen, ","), "scale=1.5,toolScale=1.5")
+  local quiet = inst.FadeRows({ base = "window", toolScale = true })[4]
+  store.toolScale = 2
+  quiet.onChange(2)
+  assertEqual(seen[3], "scale=2", "with no onChange of the host's own too")
+  D:Hide()
+end)
+
 test("fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance is at minor 10", function()
   assertEqual(O.WINDOW_STRINGS.TAB, "Window")
   assertEqual(O.WINDOW_STRINGS.FADE_IN, "Fade-in duration (s)")
   assertEqual(O.MODULES.OptionsAppearance, 10)
+  assertEqual(O.WINDOW_STRINGS.TOOL_SCALE, "Tool window scale")
+  assertEqual(O.MODULES.OptionsWindowTab, 1, "the tab's rows have a file of their own")
 end)

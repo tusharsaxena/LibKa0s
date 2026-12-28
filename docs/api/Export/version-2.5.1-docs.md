@@ -28,6 +28,15 @@ Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`. A host exports what its wi
 - **The exported text carries nothing.** It is the same with and without a marker.
 - A descriptor with no `marker` draws version 2.4.1's modal, and so does a payload whose Widgets has no `TitleMarker`.
 
+## Also at this version: the dialog takes the tool window scale (LibKa0s#167)
+
+Item `LK-167` of the same bundle. With a Widgets that has `ApplyToolScale`, `win:Open` gives the dialog the player's *Tool window scale*, read from the addon's `RegisterFade` source.
+
+- **`scale`**, a new optional descriptor field: `function() return n end`, the host's own scale (its Master scale). The dialog is then at the two multiplied. It is applied before `onShow` and again after it, so a host whose `onShow` still calls `SetScale` loses nothing when it adds the field.
+- **Without `scale`** the tool scale is set before `onShow`, so a host's own `frame:SetScale` there still has the last word.
+- A host with `scale` calls `LibKa0s-Widgets-1.0`'s `RefreshToolScale(addonName)` when its Master scale changes, instead of `SetScale` on the dialog.
+- With no `toolScale` in the fade settings and no `scale`, `SetScale` is never called.
+
 ## What changed at version 2.4.1: Print to Chat, host rows and memory (`FU-LK-163`, LibKa0s#163)
 
 Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/` (`FU-LK-163`, LibKa0s#163, the owner's C7: grow the library window, then move Ka0s MultiMeters onto it; row order O1). MultiMeters kept its own modal (`modules/Export_Modal.lua`) because this one had no chat output, no whisper row and no host-stored choices. Its send policy moves into a new paired file and its modal's rows into the window, every part opt-in. `ExportChat.lua` is new at minor **1** (a third number on the version key); `ExportWindow.lua` moves 3 -> **4**; `Export.lua` stays at 2.
@@ -286,6 +295,7 @@ local win = Export.Window(descriptor)   -- a lazy HANDLE: no frame until the fir
 | `available` | **4** | `function() return ok, reason end`, read at every `Open`, every click and `win:Refresh()`. While it answers false both buttons are disabled, `reason` is the status line, and a click is refused with `reason` through `chat.print`. A correctness gate (Ka0s MultiMeters' secret-value rule), not a frame budget: exports keep running in combat (the owner's C5). | always available |
 | `hideSingleFormat` | **4** | `true`: a view offering one format draws no Format row. | the row is drawn |
 | `marker` | **5** | `function() return kind, text end`: what the rows are right now. `"test"` or `"sim"` shows the strip under the title bar; nil or anything else shows none. `text` is the host's own words; nil or `""` takes `markerTest` or `markerSim`. Asked at `Open`, `Refresh`, `Start` and `Export`; cheap, and it must not raise. | no strip |
+| `scale` | **5** | `function() return number end`: the host's own scale, multiplied by the player's Tool window scale. Anything but a plain number above 0 counts as 1. Read at `Open` and at Widgets' `RefreshToolScale`. | none: the tool scale alone |
 | `chevron` | **4** | The dropdowns' arrow art, a resolved path, handed to every `Widgets.Dropdown` the modal makes. | the Widgets default |
 | `statusRole` | **4** | The status line's `S.Text` role or owner token (Ka0s MultiMeters' `mm.warn`). | `"accent"` |
 

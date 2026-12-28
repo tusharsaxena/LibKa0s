@@ -74,7 +74,9 @@ if not lib or type(lib.Serialize) ~= "function" then return end
 -- `win:NoteSystemMessage`, `win:GetChannel`; the `channel`, `whisperTo` and `print` strings.
 -- Minor 5 (LK-171A of Ka0sAddonsCommonTasks docs/2026-12-28-ISSUE_BATCH, LibKa0s#171): the opt-in
 -- `marker`: a strip under the title bar saying the rows are samples or a simulation's; LK-171B hands
--- it on to the copy window.
+-- it on to the copy window. Still minor 5 (LK-167 of the same bundle, LibKa0s#167): the modal takes the
+-- player's Tool window scale, times the descriptor's optional `scale = function() return n end`, the
+-- host's own Master scale.
 local WINDOW_MINOR = 5
 if lib.__windowMinor and lib.__windowMinor >= WINDOW_MINOR
   and lib.__windowShellMinor == lib.MINOR then return end
@@ -174,6 +176,7 @@ local function descriptor(d)
     stepRows   = tonumber(d.stepRows),
     lifecycle  = d.lifecycle,
     debug      = d.debug,
+    scale      = type(d.scale) == "function" and d.scale or nil,
     marker     = type(d.marker) == "function" and d.marker or nil,
     formats    = knownFormats(d.formats) or lib.FORMATS,
     strings    = strings,
@@ -960,10 +963,14 @@ function lib.Window(d)
     fill()
     pickFormat(state.format)
     refreshDataset()
+    local scaled = type(W.ApplyToolScale) == "function"
+    if scaled then W.ApplyToolScale(frame, desc.addonName, desc.scale) end
     frame:ClearAllPoints()
     local anchor = anchorOf(desc, view)
     frame:SetPoint("CENTER", anchor or UIParent, "CENTER", 0, 0)
     if type(desc.onShow) == "function" then desc.onShow(frame) end
+    -- Again after an onShow that still sets the scale it now hands over; without `scale`, onShow's stands.
+    if scaled and desc.scale then W.ApplyToolScale(frame, desc.addonName, desc.scale) end
     if type(W.FadeShow) == "function" then W.FadeShow(frame, desc.addonName) else frame:Show() end
     return true
   end
