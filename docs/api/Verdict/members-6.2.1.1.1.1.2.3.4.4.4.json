@@ -1,6 +1,6 @@
 {
   "major": "LibKa0s-Verdict-1.0",
-  "versionKey": "6.2.1.1.1.1.2.2.4.4.4",
+  "versionKey": "6.2.1.1.1.1.2.3.4.4.4",
   "generator": "tools/gen-api-members.lua",
   "modules": [
     { "file": "Verdict", "minor": 6 },
@@ -10,7 +10,7 @@
     { "file": "VerdictEvaluate", "minor": 1 },
     { "file": "VerdictReads", "minor": 1 },
     { "file": "VerdictCollect", "minor": 2 },
-    { "file": "VerdictFacts", "minor": 2 },
+    { "file": "VerdictFacts", "minor": 3 },
     { "file": "VerdictScore", "minor": 4 },
     { "file": "VerdictGear", "minor": 4 },
     { "file": "VerdictSettings", "minor": 4 }

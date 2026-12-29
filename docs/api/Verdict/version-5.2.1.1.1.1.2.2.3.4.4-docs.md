@@ -12,7 +12,7 @@
 | Shipped in | v1.148.0 |
 | Status | Superseded |
 | Supersedes | [version 4.1.1.1.1.1.1.1.3.4.3](./version-4.1.1.1.1.1.1.1.3.4.3-docs.md) (v1.137.0 – v1.147.0) — the settings rows did not say their default, and a quest item that can be traded had no kind |
-| Superseded by | [version 6.2.1.1.1.1.2.2.4.4.4](./version-6.2.1.1.1.1.2.2.4.4.4-docs.md) — no debug line is built while the host says its logging is off (LibKa0s#175) |
+| Superseded by | [version 6.2.1.1.1.1.2.3.4.4.4](./version-6.2.1.1.1.1.2.3.4.4.4-docs.md) — no debug line is built while the host says its logging is off (LibKa0s#175), and a tradeable class-locked quest item is no tier token (DropWatcher#27) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `LibKa0s-Compat-1.0`, `LibKa0s-Item-1.0` and `LibKa0s-Role-1.0` read at call time by the reads, each optional |
 | Confirm in-game | `LibStub("LibKa0s-Verdict-1.0").MODULES` → `{ Verdict = 5, VerdictConstants = 2, VerdictClassData = 1, VerdictTierTokens = 1, VerdictEvaluate = 1, VerdictReads = 1, VerdictCollect = 2, VerdictFacts = 2, VerdictScore = 3, VerdictGear = 4, VerdictSettings = 4 }` |
 
@@ -259,6 +259,6 @@ Retail; `TRAIT_CONFIG_UPDATED`, `CHARACTER_POINTS_CHANGED` and `PLAYER_LEVEL_UP`
 
 The member manifest is [`members-4.1.1.1.1.1.1.1.2.3.3.json`](./members-4.1.1.1.1.1.1.1.2.3.3.json).
 
-## Moving to version 6.2.1.1.1.1.2.2.4.4.4
+## Moving to version 6.2.1.1.1.1.2.3.4.4.4
 
-Re-vendor. Nothing is owed in code. A host that passes `debug` may pass `debugEnabled` beside it, and then no line is built while its logging is off. A suite pinning `Verdict` 5 or `VerdictScore` 3 re-pins 6 and 4. See [version 6.2.1.1.1.1.2.2.4.4.4](./version-6.2.1.1.1.1.2.2.4.4.4-docs.md).
+Re-vendor. Nothing is owed in code. A host that passes `debug` may pass `debugEnabled` beside it, and then no line is built while its logging is off. A quest item that can be traded is no longer a tier token for its class line alone. A suite pinning `Verdict` 5, `VerdictFacts` 2 or `VerdictScore` 3 re-pins 6, 3 and 4. See [version 6.2.1.1.1.1.2.3.4.4.4](./version-6.2.1.1.1.1.2.3.4.4.4-docs.md).

@@ -1380,7 +1380,7 @@ Total.
 - verdict collect: a host without questItems gets the facts and the verdict it always did
 - verdict collect: a burst of collection events reads once, then tells the host
 
-### test_verdict_facts.lua (21)
+### test_verdict_facts.lua (25)
 
 - verdict facts: a cached ring reads every field
 - verdict facts: a chest reads its appearance on Retail alone, its account binds and no specs
@@ -1388,6 +1388,10 @@ Total.
 - verdict facts: the track tier, by string id first, then by enUS name, else unset; the tooltip line
 - verdict facts: an item unique on its own takes its item id as the category
 - verdict facts: a token naming classes is a tier token, its slot from its name; class gear is not
+- verdict facts: a class-locked quest item that can be traded is no tier token
+- verdict facts: a quest-class token that binds, and any other class with a class line, are still tokens
+- verdict facts: a tradeable quest item its Use text or the list names is still a token
+- verdict facts: a Use text that never loads is no evidence for a tradeable quest item
 - verdict facts: a tier token's use text names the slot it makes, read once; gear's never
 - verdict facts: a use spell not loaded yet is waited on, and SPELL_TEXT_UPDATE reads it again
 - verdict facts: a relic is gear on Forever, not gear on Retail
@@ -8620,7 +8624,7 @@ Total.
 | test_verdict_offspec.lua | 14 |
 | test_verdict_reads.lua | 6 |
 | test_verdict_collect.lua | 16 |
-| test_verdict_facts.lua | 21 |
+| test_verdict_facts.lua | 25 |
 | test_verdict_score.lua | 19 |
 | test_verdict_score_retry.lua | 11 |
 | test_verdict_judge_cache.lua | 12 |
@@ -8932,4 +8936,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7438** |
+| **Total** | **7442** |

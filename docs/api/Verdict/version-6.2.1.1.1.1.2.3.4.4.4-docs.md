@@ -1,4 +1,4 @@
-# `LibKa0s-Verdict-1.0` — version 6.2.1.1.1.1.2.2.4.4.4
+# `LibKa0s-Verdict-1.0` — version 6.2.1.1.1.1.2.3.4.4.4
 
 > **This document is the source of truth for this version of this major.** Anything else in this
 > repo that describes the Verdict surface points here rather than restating it. It describes the
@@ -8,13 +8,13 @@
 | | |
 |---|---|
 | Major | `LibKa0s-Verdict-1.0` |
-| Files and minors | `Verdict.lua` minor **6** · `VerdictConstants.lua` minor **2** · `VerdictClassData.lua` minor **1** · `VerdictTierTokens.lua` minor **1** · `VerdictEvaluate.lua` minor **1** · `VerdictReads.lua` minor **1** · `VerdictCollect.lua` minor **2** · `VerdictFacts.lua` minor **2** · `VerdictScore.lua` minor **4** · `VerdictGear.lua` minor **4** · `VerdictSettings.lua` minor **4** (the ten secondaries paired on `Verdict.lua`'s minor) |
+| Files and minors | `Verdict.lua` minor **6** · `VerdictConstants.lua` minor **2** · `VerdictClassData.lua` minor **1** · `VerdictTierTokens.lua` minor **1** · `VerdictEvaluate.lua` minor **1** · `VerdictReads.lua` minor **1** · `VerdictCollect.lua` minor **2** · `VerdictFacts.lua` minor **3** · `VerdictScore.lua` minor **4** · `VerdictGear.lua` minor **4** · `VerdictSettings.lua` minor **4** (the ten secondaries paired on `Verdict.lua`'s minor) |
 | Shipped in | v1.149.0 |
 | Status | **Current** |
-| Supersedes | [version 5.2.1.1.1.1.2.2.3.4.4](./version-5.2.1.1.1.1.2.2.3.4.4-docs.md) (v1.148.0) — every debug line was built, whether or not the host kept it |
+| Supersedes | [version 5.2.1.1.1.1.2.2.3.4.4](./version-5.2.1.1.1.1.2.2.3.4.4-docs.md) (v1.148.0) — every debug line was built, whether or not the host kept it, and a class line made any item without a slot a tier token |
 | Superseded by | — |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`); `LibKa0s-Compat-1.0`, `LibKa0s-Item-1.0` and `LibKa0s-Role-1.0` read at call time by the reads, each optional |
-| Confirm in-game | `LibStub("LibKa0s-Verdict-1.0").MODULES` → `{ Verdict = 6, VerdictConstants = 2, VerdictClassData = 1, VerdictTierTokens = 1, VerdictEvaluate = 1, VerdictReads = 1, VerdictCollect = 2, VerdictFacts = 2, VerdictScore = 4, VerdictGear = 4, VerdictSettings = 4 }` |
+| Confirm in-game | `LibStub("LibKa0s-Verdict-1.0").MODULES` → `{ Verdict = 6, VerdictConstants = 2, VerdictClassData = 1, VerdictTierTokens = 1, VerdictEvaluate = 1, VerdictReads = 1, VerdictCollect = 2, VerdictFacts = 3, VerdictScore = 4, VerdictGear = 4, VerdictSettings = 4 }` |
 
 > **Consumers at the tag: none yet.** Built in Ka0s Drop Watcher's plan
 > `docs/superpowers/plans/2026-11-27-itemsearch-split.md` (tasks B1 to B4, DropWatcher#19). Its two
@@ -35,6 +35,19 @@ No verdict, score, event or timer changes.
 **What a consumer owes at its re-vendor:** nothing in code. A suite pinning `MODULES.Verdict` 5 or `VerdictScore` 3 re-pins 6 and 4. **To adopt:** pass `debugEnabled = function() return <logging is on> end` beside `debug` in the host table; Search Master and Drop Watcher are the two hosts.
 
 Cases: `tests/test_verdict_instances.lua` (three new) and `tests/test_verdict_score_retry.lua` (one), three of them red under 5.2.1.1.1.1.2.2.3.4.4.
+
+## Also at this version: a tradeable quest item is no tier token for its class line alone (`LK-27`, DropWatcher#27)
+
+`VerdictFacts.lua` 2 -> **3**. On WoW Forever some quest items that can be traded are for a few classes only: idols, class books and the like. With no slot of their own and a class line in the tooltip they were taken for tier tokens, so one could read as an upgrade.
+
+- **An item of the Quest class (12) that can be traded (`bindType` 0, 2 or 3) is a tier token only on better evidence**: `C.TIER_TOKENS` lists it, or its Use text makes a piece for your class. Otherwise `isTierToken` is false, it has no `tokenSlot`, and it gets the category and the verdict it would have had with no class line: `questItem` where the host asked for that kind and `bindType` is 0, else none and the verdict `item`.
+- **Everything else is judged as before**: a quest-class token that binds on pickup, the quest bind (4) and the account binds, which bind on pickup too, a bind type that was not read, and every other item class.
+- **A Use text that has not loaded keeps the item a token until it has**, so a real one is never dropped for a slow load. When the client never answers it (`Facts.MAX_LOAD_TRIES`), it is no evidence.
+- `facts.classes` is still read. A kind's verdict does not look at it, so the item is refused to no class.
+
+**What a consumer owes at its re-vendor:** nothing in code. A suite pinning `VerdictFacts` 2 re-pins 3. Drop Watcher owes a smoke row with a blank Result: a tradeable class-locked quest item on WoW Forever, with the tradeable quest items kind on and off.
+
+Cases: `tests/test_verdict_facts.lua`, four new, three of them red under `VerdictFacts` 2; the fourth pins the tokens that must stay tokens.
 
 ## What changed at version 5.2.1.1.1.1.2.2.3.4.4: the opt-in quest item kind (`LK-26`, DropWatcher#26)
 
@@ -272,4 +285,4 @@ The events, by client (`EventsFor(client)` answers the same set): `PLAYER_EQUIPM
 `SKILL_LINES_CHANGED` on both; `PLAYER_SPECIALIZATION_CHANGED` and `TRANSMOG_COLLECTION_UPDATED` on
 Retail; `TRAIT_CONFIG_UPDATED`, `CHARACTER_POINTS_CHANGED` and `PLAYER_LEVEL_UP` on WoW Forever.
 
-The member manifest is [`members-6.2.1.1.1.1.2.2.4.4.4.json`](./members-6.2.1.1.1.1.2.2.4.4.4.json).
+The member manifest is [`members-6.2.1.1.1.1.2.3.4.4.4.json`](./members-6.2.1.1.1.1.2.3.4.4.4.json).
