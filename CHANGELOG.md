@@ -59,6 +59,12 @@ Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.3.4.4.4** (Ver
 - Tests first: four cases in `tests/test_verdict_facts.lua`, three of them red under minor 2.
 - **What a consumer owes:** nothing in code. A suite pinning `VerdictFacts` 2 re-pins 3. Drop Watcher owes a smoke row with a blank Result.
 
+Release gate (`docs/automated-tests/20261229-213506/`): lint pass, 0/0 in 599 files;
+tests pass, 7441 passed, 0 failed, 4 skipped; perf pass, 12 scenarios, 58 of 58 budget checks within;
+complexity pass, 0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — the release moved none of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua`, which defines `W.TestStrip`.
+
 ## v1.148.0 — 2026-12-28
 
 Opened 2026-12-28 on `feat/2026-12-28-issue-batch`: LibKa0s#144, #167, #168, #169, #170 and #171, and Search Master's shared index work (SearchMaster#19), of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`.

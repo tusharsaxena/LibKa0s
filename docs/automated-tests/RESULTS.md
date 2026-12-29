@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261229-213506`](20261229-213506/) | `25278716` | clean | 1.148.0 → 1.149.0 | 0/0 | 599 | 7441/4/7445 | pass (budgets 58/58) | 173995 | 24924 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261228-203509`](20261228-203509/) | `11d9fda5` | clean | 1.147.0 → 1.148.0 | 0/0 | 599 | 7418/4/7422 | pass (budgets 58/58) | 173530 | 24856 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261228-000804`](20261228-000804/) | `c2e9a0c8` | clean | 1.146.0 → 1.147.0 | 0/0 | 579 | 7223/4/7227 | pass (budgets 55/55) | 169026 | 24083 | 6.9 | 2.2 | 15 | 0 | **green** |
 | [`20261227-151500`](20261227-151500/) | `d142767d` | clean | 1.145.0 → 1.146.0 | 0/0 | 579 | 7218/4/7222 | pass (budgets 55/55) | 168942 | 24074 | 6.9 | 2.2 | 15 | 0 | **green** |
@@ -293,11 +294,11 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**7422 cases** — 7418 passed, 0 failed, 4 skipped. The generated inventory
-[`20261228-203509/test-cases.md`](20261228-203509/test-cases.md) is the authority on which cases existed at this run;
+**7445 cases** — 7441 passed, 0 failed, 4 skipped. The generated inventory
+[`20261229-213506/test-cases.md`](20261229-213506/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **7227 → 7422** since the previous run.
+Moved **7422 → 7445** since the previous run.
 
 **4 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -314,22 +315,22 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **12 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261228-203509/perf.json`](20261228-203509/perf.json).
+[`20261229-213506/perf.json`](20261229-213506/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `rows/iter` | `bytes/iter` | `steps/iter` | `maxstep_ms` |
 |---|---|---|---|---|---|---|
-| `prepareIndexes` | 3 | 316.634 | 308000 | 32173072.0 | 1.0 | 257.930 |
-| `index.itemNames` | 1 | 36.861 | 40000 | 5955616.0 | 1.0 | 36.861 |
-| `index.drops` | 1 | 78.137 | 185000 | 7639512.0 | 1.0 | 78.137 |
-| `index.skins` | 1 | 6.351 | 12000 | 1597696.0 | 1.0 | 6.351 |
-| `index.vendors` | 1 | 15.288 | 18000 | 4631984.0 | 1.0 | 15.288 |
-| `index.quests` | 1 | 49.746 | 24000 | 7898624.0 | 1.0 | 49.746 |
-| `index.npcNames` | 1 | 19.001 | 20000 | 2534096.0 | 1.0 | 19.001 |
-| `index.questTitles` | 1 | 8.774 | 9000 | 1201664.0 | 1.0 | 8.774 |
-| `prepareIndexesStep` | 3 | 448.344 | 308000 | 29887528.0 | 74.7 | 6.516 |
-| `itemNamesStep` | 3 | 89.948 | 40000 | 4218472.0 | 18.3 | 5.757 |
-| `verdict.judgeGear` | 200 | 0.407 | 1 | 7781.9 | 2.6 | 0.822 |
-| `verdict.judgeGear.noTree` | 200 | 1.146 | 1 | 8840.1 | 7.6 | 2.141 |
+| `prepareIndexes` | 3 | 290.210 | 308000 | 32173072.0 | 1.0 | 278.352 |
+| `index.itemNames` | 1 | 40.382 | 40000 | 5955616.0 | 1.0 | 40.382 |
+| `index.drops` | 1 | 74.721 | 185000 | 7639512.0 | 1.0 | 74.721 |
+| `index.skins` | 1 | 5.847 | 12000 | 1597696.0 | 1.0 | 5.847 |
+| `index.vendors` | 1 | 13.940 | 18000 | 4631984.0 | 1.0 | 13.940 |
+| `index.quests` | 1 | 45.587 | 24000 | 7898624.0 | 1.0 | 45.587 |
+| `index.npcNames` | 1 | 22.170 | 20000 | 2534096.0 | 1.0 | 22.170 |
+| `index.questTitles` | 1 | 13.143 | 9000 | 1201664.0 | 1.0 | 13.143 |
+| `prepareIndexesStep` | 3 | 394.224 | 308000 | 29880664.0 | 66.0 | 7.365 |
+| `itemNamesStep` | 3 | 84.795 | 40000 | 4218008.0 | 17.3 | 6.122 |
+| `verdict.judgeGear` | 200 | 0.381 | 1 | 7781.9 | 2.6 | 0.986 |
+| `verdict.judgeGear.noTree` | 200 | 1.030 | 1 | 8840.1 | 7.6 | 1.772 |
 
 **Frame budgets: 58 of 58 checks within budget** (`performance-§13`; the kit's
 `perf_budget.lua`: ms against the budget times the machine factor, the other figures against
@@ -337,71 +338,71 @@ their ceilings).
 
 | Check | Kind | Result | Figures |
 |---|---|---|---|
-| `iconBrowser.firstOpen` | open | ok | `ms=5.443/100 bytes=1523157/1670000 frames=107` |
-| `iconBrowser.gameTab` | transition | ok | `ms=28.740/32 bytes=7527036/8270000` |
-| `iconBrowser.searchWarm` | step | ok | `ms=5.174/10 bytes=3901768/4300000 steps=8/12` |
-| `iconBrowser.searchBurst` | repaint | ok | `ms=5.462/32 bytes=16273/18100 searches=1/=1` |
-| `iconBrowser.searchPerKey` | repaint | ok | `ms=14.144/32 bytes=1791108/1970000 searches=4/=4` |
-| `options.tabBuild` | transition | ok | `ms=8.007/32 bytes=4095755/4510000 widgets=428/=428` |
-| `options.tabBuildKeep` | transition | ok | `ms=4.456/32 bytes=4287784/4700000 widgets=428/=428` |
-| `options.tabReshow` | transition | ok | `ms=1.518/32 bytes=100640/111000 widgets=0/=0` |
-| `options.sweepShown` | repaint | ok | `ms=7.011/32 bytes=4815808/5300000 widgets=428/=428` |
-| `options.sweepHidden` | repaint | ok | `ms=0.025/32 bytes=0/2000 widgets=0/=0` |
-| `options.tabFirstFold` | transition | ok | `ms=1.277/32 bytes=466056/512000 widgets=46/=46` |
-| `options.tabFirstSteps` | step | ok | `ms=5.027/10 bytes=3569568/3930000 steps=2 widgets=382/=382` |
-| `options.profileSwitch` | repaint | ok | `ms=1.404/32 bytes=103864/115000 widgets=0/=0` |
-| `options.railBack` | transition | ok | `ms=1.358/32 bytes=99664/110000 widgets=0/=0` |
-| `skin.repaintAll` | repaint | ok | `ms=24.980/32 bytes=2160148/2380000 prims=372/=372` |
-| `skin.repaintShown` | repaint | ok | `ms=9.052/32 bytes=2048772/2240000 prims=75/=75` |
-| `skin.repaintAgain` | repaint | ok | `ms=9.473/32 bytes=224564/248000 prims=75/=75` |
-| `skin.showPending` | transition | ok | `ms=2.291/32 bytes=176260/194000 prims=27/=27` |
-| `feed.previewRepaint` | repaint | ok | `ms=0.307/32 bytes=5776/6400` |
-| `fdbSearch.npcsFirst` | repaint | ok | `ms=11.352/32 bytes=547328/602000 rows=50/=50 finds=20002/=20002` |
-| `fdbSearch.npcsTyping` | repaint | ok | `ms=3.675/32 bytes=547344/602000 rows=50/=50 finds=20002/=20002` |
-| `fdbSearch.itemsFirst` | repaint | ok | `ms=5.962/32 bytes=678336/746000 rows=50/=50 finds=40002/=40002` |
-| `fdbSearch.itemsTyping` | repaint | ok | `ms=4.722/32 bytes=285200/314000 rows=50/=50 finds=23279/=23279` |
-| `fdbSources.whole` | frame | ok | `ms=1.729/32 bytes=93920/103300 rows=300/=300` |
-| `fdbSources.oneKind` | frame | ok | `ms=0.864/32 bytes=43680/48100 rows=150/=150` |
-| `fdbSources.counts` | frame | ok | `ms=0.067/32 bytes=384/430 rows=0/=0` |
-| `recipes.rows` | step | ok | `ms=5.707/10 bytes=2354632/2600000 rows=2494/=2494` |
-| `recipes.rows2x` | frame | ok | `ms=16.900/32 bytes=4719608/5200000 rows=5000/=5000` |
-| `recipes.indexOneGo` | frame | ok | `ms=24.168/32 bytes=6017328/6620000 rows=5000/=5000` |
-| `recipes.indexStep` | step | ok | `ms=5.490/10 bytes=6020488/6620000 rows=5000/=5000 steps=4/8` |
-| `export.start` | frame | ok | `ms=2.208/32 bytes=6985/7700 rows=0/=0 calls=0/=0` |
-| `export.csvStep` | step | ok | `ms=7.061/10 bytes=37866405/41700000 rows=20000/=20000 steps=82/160` |
-| `export.textStep` | step | ok | `ms=6.995/10 bytes=30060472/33100000 rows=20000/=20000 steps=95/180` |
-| `virtualList.open` | open | ok | `ms=5.310/100 bytes=119072/131000 rows=20/=20 binds=20/=20 frames=23/=23` |
-| `virtualList.scroll` | repaint | ok | `ms=0.054/32 bytes=1056/1170 rows=0/=0 binds=20/=20 frames=0/=0` |
-| `virtualList.resize` | transition | ok | `ms=1.397/32 bytes=102208/112500 rows=20/=20 binds=40/=40 frames=20/=20` |
-| `reorderPool.open` | open | ok | `ms=16.890/100 bytes=2416278/2660000 rows=25/=25 binds=25/=25 frames=76/=76` |
-| `reorderPool.repaint` | repaint | ok | `ms=0.168/32 bytes=3848/4250 rows=0/=0 binds=25/=25 frames=0/=0` |
-| `reorderPool.move` | repaint | ok | `ms=0.317/32 bytes=5032/5550 rows=0/=0 binds=25/=25 frames=0/=0` |
-| `reorderPool.mixedOpen` | open | ok | `ms=11.191/100 bytes=2004005/2205000 rows=25/=25 binds=25/=25 frames=66/=66` |
-| `reorderPool.mixedRepaint` | repaint | ok | `ms=4.444/32 bytes=3328/3700 rows=0/=0 binds=25/=25 frames=0/=0` |
-| `reorderPool.sectionMove` | repaint | ok | `ms=2.820/32 bytes=5152/5700 rows=0/=0 binds=25/=25 frames=0/=0` |
-| `reorderPool.stepFirst` | frame | ok | `ms=5.211/32 bytes=786238/865000 rows=8/=8 binds=8/=8 frames=25/=25` |
-| `reorderPool.stepRest` | step | ok | `ms=4.702/10 bytes=3841472/4230000 rows=40/=40 steps=4/6 binds=40/=40 frames=120` |
-| `virtualBand.open` | open | ok | `ms=8.517/100 bytes=513960/565000 rows=22/=22 binds=22/=22 frames=22/=22 measures=1/=1` |
-| `virtualBand.scroll` | repaint | ok | `ms=0.226/32 bytes=9280/9500 rows=0/=0 binds=36/=36 frames=0/=0 measures=0/=0` |
-| `virtualBand.refresh` | repaint | ok | `ms=5.108/32 bytes=5976/6600 rows=0/=0 binds=22/=22 frames=0/=0 measures=1/=1` |
-| `options.fontShow` | transition | ok | `ms=0.059/32 bytes=4384/4600 faces=0/=0` |
-| `options.fontPreload` | step | ok | `ms=5.071/10 bytes=32480/36000 steps=6/9 faces=60/=60` |
-| `skinPicker.firstOpen` | open | ok | `ms=5.961/100 bytes=364425/400000 faces=1/=1 frames=14/=14` |
-| `skinPicker.warm` | step | ok | `ms=5.725/10 bytes=180668/199000 steps=2/3 faces=8/=8 frames=0` |
-| `skinPicker.listOpen` | transition | ok | `ms=3.054/32 bytes=154398/172000 faces=0/=0 frames=9/=9` |
-| `skinPicker.reopen` | open | ok | `ms=2.238/100 bytes=64706/71500 faces=0/=0 frames=0/=0` |
-| `debuglog.reportLong` | frame | ok | `ms=1.059/32 bytes=98592/108000 rows=394 lines=1/=1` |
-| `debuglog.reportFill` | step | ok | `ms=3.483/10 bytes=113208/125000 steps=8/8 lines=393/=393` |
-| `fdbFull.arrive` | step | ok | `ms=6.985/10 bytes=12800032/13060000 steps=43 kept=2/=2 keptBytes=1672/1710` |
-| `store.save` | step | ok | `ms=5.094/10 bytes=16611765/16970000 steps=31 parts=8/=8` |
-| `store.load` | step | ok | `ms=5.093/10 bytes=12096932/12350000 steps=16 loaded=7/=7` |
+| `iconBrowser.firstOpen` | open | ok | `ms=4.228/100 bytes=1523157/1670000 frames=107` |
+| `iconBrowser.gameTab` | transition | ok | `ms=21.305/32 bytes=7527036/8270000` |
+| `iconBrowser.searchWarm` | step | ok | `ms=5.287/10 bytes=3901768/4300000 steps=7/12` |
+| `iconBrowser.searchBurst` | repaint | ok | `ms=4.919/32 bytes=16273/18100 searches=1/=1` |
+| `iconBrowser.searchPerKey` | repaint | ok | `ms=16.043/32 bytes=1791108/1970000 searches=4/=4` |
+| `options.tabBuild` | transition | ok | `ms=6.800/32 bytes=4095755/4510000 widgets=428/=428` |
+| `options.tabBuildKeep` | transition | ok | `ms=4.674/32 bytes=4287784/4700000 widgets=428/=428` |
+| `options.tabReshow` | transition | ok | `ms=1.299/32 bytes=100640/111000 widgets=0/=0` |
+| `options.sweepShown` | repaint | ok | `ms=9.983/32 bytes=4815808/5300000 widgets=428/=428` |
+| `options.sweepHidden` | repaint | ok | `ms=0.022/32 bytes=0/2000 widgets=0/=0` |
+| `options.tabFirstFold` | transition | ok | `ms=1.274/32 bytes=466056/512000 widgets=46/=46` |
+| `options.tabFirstSteps` | step | ok | `ms=5.056/10 bytes=3568992/3930000 steps=1 widgets=382/=382` |
+| `options.profileSwitch` | repaint | ok | `ms=1.362/32 bytes=103864/115000 widgets=0/=0` |
+| `options.railBack` | transition | ok | `ms=1.382/32 bytes=99664/110000 widgets=0/=0` |
+| `skin.repaintAll` | repaint | ok | `ms=21.357/32 bytes=2160148/2380000 prims=372/=372` |
+| `skin.repaintShown` | repaint | ok | `ms=8.249/32 bytes=2048772/2240000 prims=75/=75` |
+| `skin.repaintAgain` | repaint | ok | `ms=6.664/32 bytes=224564/248000 prims=75/=75` |
+| `skin.showPending` | transition | ok | `ms=2.136/32 bytes=176260/194000 prims=27/=27` |
+| `feed.previewRepaint` | repaint | ok | `ms=0.229/32 bytes=5776/6400` |
+| `fdbSearch.npcsFirst` | repaint | ok | `ms=8.685/32 bytes=547328/602000 rows=50/=50 finds=20002/=20002` |
+| `fdbSearch.npcsTyping` | repaint | ok | `ms=6.252/32 bytes=547344/602000 rows=50/=50 finds=20002/=20002` |
+| `fdbSearch.itemsFirst` | repaint | ok | `ms=8.137/32 bytes=678336/746000 rows=50/=50 finds=40002/=40002` |
+| `fdbSearch.itemsTyping` | repaint | ok | `ms=4.327/32 bytes=285200/314000 rows=50/=50 finds=23279/=23279` |
+| `fdbSources.whole` | frame | ok | `ms=1.624/32 bytes=93920/103300 rows=300/=300` |
+| `fdbSources.oneKind` | frame | ok | `ms=0.622/32 bytes=43680/48100 rows=150/=150` |
+| `fdbSources.counts` | frame | ok | `ms=0.098/32 bytes=384/430 rows=0/=0` |
+| `recipes.rows` | step | ok | `ms=5.874/10 bytes=2354632/2600000 rows=2494/=2494` |
+| `recipes.rows2x` | frame | ok | `ms=12.102/32 bytes=4719608/5200000 rows=5000/=5000` |
+| `recipes.indexOneGo` | frame | ok | `ms=16.005/32 bytes=6017328/6620000 rows=5000/=5000` |
+| `recipes.indexStep` | step | ok | `ms=5.073/10 bytes=6020488/6620000 rows=5000/=5000 steps=4/8` |
+| `export.start` | frame | ok | `ms=1.194/32 bytes=6985/7700 rows=0/=0 calls=0/=0` |
+| `export.csvStep` | step | ok | `ms=5.485/10 bytes=37864485/41700000 rows=20000/=20000 steps=77/160` |
+| `export.textStep` | step | ok | `ms=6.935/10 bytes=30059320/33100000 rows=20000/=20000 steps=92/180` |
+| `virtualList.open` | open | ok | `ms=5.653/100 bytes=119072/131000 rows=20/=20 binds=20/=20 frames=23/=23` |
+| `virtualList.scroll` | repaint | ok | `ms=0.055/32 bytes=1056/1170 rows=0/=0 binds=20/=20 frames=0/=0` |
+| `virtualList.resize` | transition | ok | `ms=0.579/32 bytes=102208/112500 rows=20/=20 binds=40/=40 frames=20/=20` |
+| `reorderPool.open` | open | ok | `ms=16.337/100 bytes=2416278/2660000 rows=25/=25 binds=25/=25 frames=76/=76` |
+| `reorderPool.repaint` | repaint | ok | `ms=0.132/32 bytes=3848/4250 rows=0/=0 binds=25/=25 frames=0/=0` |
+| `reorderPool.move` | repaint | ok | `ms=0.260/32 bytes=5032/5550 rows=0/=0 binds=25/=25 frames=0/=0` |
+| `reorderPool.mixedOpen` | open | ok | `ms=11.445/100 bytes=2004005/2205000 rows=25/=25 binds=25/=25 frames=66/=66` |
+| `reorderPool.mixedRepaint` | repaint | ok | `ms=3.168/32 bytes=3328/3700 rows=0/=0 binds=25/=25 frames=0/=0` |
+| `reorderPool.sectionMove` | repaint | ok | `ms=2.649/32 bytes=5152/5700 rows=0/=0 binds=25/=25 frames=0/=0` |
+| `reorderPool.stepFirst` | frame | ok | `ms=4.853/32 bytes=786238/865000 rows=8/=8 binds=8/=8 frames=25/=25` |
+| `reorderPool.stepRest` | step | ok | `ms=4.835/10 bytes=3841472/4230000 rows=40/=40 steps=4/6 binds=40/=40 frames=120` |
+| `virtualBand.open` | open | ok | `ms=5.153/100 bytes=513960/565000 rows=22/=22 binds=22/=22 frames=22/=22 measures=1/=1` |
+| `virtualBand.scroll` | repaint | ok | `ms=0.249/32 bytes=9280/9500 rows=0/=0 binds=36/=36 frames=0/=0 measures=0/=0` |
+| `virtualBand.refresh` | repaint | ok | `ms=2.986/32 bytes=5976/6600 rows=0/=0 binds=22/=22 frames=0/=0 measures=1/=1` |
+| `options.fontShow` | transition | ok | `ms=0.055/32 bytes=4384/4600 faces=0/=0` |
+| `options.fontPreload` | step | ok | `ms=5.066/10 bytes=32480/36000 steps=6/9 faces=60/=60` |
+| `skinPicker.firstOpen` | open | ok | `ms=5.985/100 bytes=364425/400000 faces=1/=1 frames=14/=14` |
+| `skinPicker.warm` | step | ok | `ms=5.833/10 bytes=180668/199000 steps=2/3 faces=8/=8 frames=0` |
+| `skinPicker.listOpen` | transition | ok | `ms=1.849/32 bytes=154398/172000 faces=0/=0 frames=9/=9` |
+| `skinPicker.reopen` | open | ok | `ms=1.537/100 bytes=64706/71500 faces=0/=0 frames=0/=0` |
+| `debuglog.reportLong` | frame | ok | `ms=0.950/32 bytes=98576/108000 rows=394 lines=1/=1` |
+| `debuglog.reportFill` | step | ok | `ms=3.260/10 bytes=113208/125000 steps=8/8 lines=393/=393` |
+| `fdbFull.arrive` | step | ok | `ms=5.557/10 bytes=12796672/13060000 steps=37 kept=2/=2 keptBytes=1672/1710` |
+| `store.save` | step | ok | `ms=5.084/10 bytes=16604661/16970000 steps=25 parts=8/=8` |
+| `store.load` | step | ok | `ms=5.080/10 bytes=12097380/12350000 steps=16 loaded=7/=7` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261228-203509`](20261228-203509/) — **this run's measurement, not its diff.** Max CCN **15** across 24856
+Current as of [`20261229-213506`](20261229-213506/) — **this run's measurement, not its diff.** Max CCN **15** across 24924
 functions, **0** of them warned on; 20 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
