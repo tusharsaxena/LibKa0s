@@ -629,6 +629,8 @@ tools/skin_gallery.py -- crops in-game screenshots of one addon window, one per 
                         and builds seven showcases of every skin (a grid and six overlapping
                         layouts) in PNG and JPEG, into media/screenshots/skins/; reads the skins,
                         their order and swatches from SkinDefs.lua. Not shipped (docs/skins/README.md)
+tools/consumers_table.py -- compares the Consumers table of docs/releasing.md with what each roster
+                        addon's own Lua looks up, and rewrites it with `--write`. Not shipped
 tools/artwork/       -- icon_cleaner.py rebuilds media/icons/ and MediaIcons.lua from Open Iconic,
                         Phosphor and Game-icons (pinned commits, its own venv); bar_textures.py
                         and glass_textures.py synthesize media/textures/ from named constants,
