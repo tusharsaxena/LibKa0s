@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-12-29 on `feat/2026-12-29-issue-batch-2`, of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`. This block is written ahead of the release (`docs/releasing.md` step 4). It also carries LibKa0s#180, docs and tooling only: the Consumers table brought up to date, and `tools/consumers_table.py`, which keeps it so.
 
-Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Verdict minor 6, VerdictScore minor 4).
+Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Verdict minor 6, VerdictScore minor 4), `LibKa0s-Options-1.0` key **43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2** (OptionsWindowTab minor 2).
 
 ### No verdict debug line is built while logging is off (LibKa0s#175)
 
@@ -22,6 +22,13 @@ Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Ver
 - `DebugOnce` no longer counts a line as said while logging is off. **VerdictScore minor 4** follows it: "Pawn reads no stat on ..." is said at the first judgment made with logging on.
 - Tests first: four cases in `tests/test_verdict_instances.lua` and `tests/test_verdict_score_retry.lua`, three of them red without it.
 - **What a consumer owes:** nothing in code. A suite pinning `Verdict` 5 or `VerdictScore` 3 re-pins 6 and 4. **To adopt:** Search Master and Drop Watcher pass `debugEnabled`.
+
+### The scale tooltip names only the windows an addon has (LibKa0s#179)
+
+- **OptionsWindowTab minor 2** ([docs](docs/api/Options/version-43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2-docs.md)): **`FadeRows{ base, toolScale = { windows = { "debugConsole", "copy" }, masterScale = true } }`** composes the *Tool window scale* tooltip from the windows the host names: `debugConsole`, `copy`, `export`, `simulator`, `performance`, `icon`, `skinPicker`. "Separate from Master scale." is there only with `masterScale`.
+- `toolScale = true` keeps working and names no window: "Scales the tool windows this addon opens, such as its debug console." A host's own `TOOL_SCALE_TIP` still wins, and `WINDOW_STRINGS` gains twelve words to translate.
+- Tests first: five cases in `tests/test_options_fade_rows.lua`, red under minor 1.
+- **What a consumer owes:** the table form at its re-vendor, naming its own windows, and a smoke row for the tooltip with a blank Result. A suite pinning `OptionsWindowTab` 1 re-pins 2. A host that passes its own `TOOL_SCALE_TIP` (Aura Master, Combat Trail, Multi Meters, Quick Comms, Trade Craft) drops it to take the composed one.
 
 ## v1.148.0 — 2026-12-28
 

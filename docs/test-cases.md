@@ -5922,7 +5922,7 @@ Total.
 - appearance: a stored key LibSharedMedia lacks stays listed, and the skin's own names the worn face
 - appearance: the skins' heading does not repeat the tab's name (options-ui-§7)
 
-### test_options_fade_rows.lua (10)
+### test_options_fade_rows.lua (15)
 
 - fade rows: three rows on the host's base path, on the General page's Window tab
 - fade rows: the owner's words, defaults and slider range (C1, C2)
@@ -5931,6 +5931,11 @@ Total.
 - fade rows: no base, no rows; an instance's FadeRows defaults the owner to its addonName
 - fade rows: toolScale adds the Tool window scale row, and only when asked (LibKa0s#167)
 - fade rows: the row's range is the Widgets major's
+- fade rows: toolScale = true names no window a host may not have (LibKa0s#179)
+- fade rows: the scale tooltip names the host's windows only, in the library's order
+- fade rows: Master scale is named only for a host that says it has one
+- fade rows: a window key the library does not know is ignored, and the host's tables are only read
+- fade rows: a host translates each word of the scale tooltip, and its own whole sentence wins
 - fade rows: FadeDefaults carries toolScale only when asked
 - fade rows: writing the tool scale resizes an open window, then tells the host
 - fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance is at minor 10
@@ -8791,7 +8796,7 @@ Total.
 | test_options_keybinds.lua | 30 |
 | test_options_keybinds_sync.lua | 14 |
 | test_options_appearance.lua | 37 |
-| test_options_fade_rows.lua | 10 |
+| test_options_fade_rows.lua | 15 |
 | test_options_default_line.lua | 22 |
 | test_options_appearance_overrides.lua | 26 |
 | test_options_skin_picker.lua | 43 |
@@ -8917,4 +8922,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7423** |
+| **Total** | **7428** |
