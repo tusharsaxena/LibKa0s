@@ -83,7 +83,7 @@ end
 -- ItemSourceCounts is minor 10's (LibKa0s#157), in tests/test_foreverdb_lookups.lua. From minor 11
 -- WorldToMap and Spots are ForeverDBSpots.lua's, minor 1 (LK-TOY-1), moved unchanged, and the shell
 -- adds IsToy (tests/test_foreverdb_toys.lua). ChanceText, DescribeSources, IsTestSource, MergeNamedObjects
--- and Readable are ForeverDBSources.lua's, minor 1 (LK-144A), in tests/test_foreverdb_sources.lua.
+-- and Readable are ForeverDBSources.lua's, minor 2 (LK-144A, LK-177), in tests/test_foreverdb_sources.lua.
 test("foreverdb: registers minor 12 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
   assertEqual(fdbLib.MINOR, 12)
@@ -91,7 +91,7 @@ test("foreverdb: registers minor 12 with exactly its public members", function()
   assertEqual(fdbLib.MODULES.ForeverDBCreatures, 5)
   assertEqual(fdbLib.MODULES.ForeverDBSpots, 1)
   assertEqual(fdbLib.MODULES.ForeverDBStore, 1)
-  assertEqual(fdbLib.MODULES.ForeverDBSources, 1)
+  assertEqual(fdbLib.MODULES.ForeverDBSources, 2)
   local names = {}
   for _, member in ipairs(T.publicMembers(fdbLib)) do
     names[#names + 1] = member.name .. ":" .. member.kind

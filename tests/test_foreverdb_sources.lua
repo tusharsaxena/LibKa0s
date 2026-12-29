@@ -1,5 +1,5 @@
--- tests/test_foreverdb_sources.lua -- LibKa0s-ForeverDB-1.0's ForeverDBSources.lua (minor 1, LK-144A,
--- LibKa0s#144): ChanceText, IsTestSource, DescribeSources, MergeNamedObjects and Readable, the source
+-- tests/test_foreverdb_sources.lua -- LibKa0s-ForeverDB-1.0's ForeverDBSources.lua (minor 2: LK-144A,
+-- LibKa0s#144; LK-177, LibKa0s#177): ChanceText, IsTestSource, DescribeSources, MergeNamedObjects and Readable, the source
 -- rules Ka0s Search Master and Ka0s TradeCraft share.
 --
 -- Every case that reads the database installs the kit's fake (tests/_kit/mock_foreverdb.lua) with the
@@ -204,21 +204,56 @@ test("foreverdb sources: same-named objects become one row", function()
   end)
 end)
 
-test("foreverdb sources: a merged row keeps the sample of the part whose chance won", function()
+--- The one row same-named crates make, each given as { chance, seen, looted }, as `chance seen/looted`
+--- in ChanceText's own words.
+local function pooled(...)
+  local rows = {}
+  for i, p in ipairs({ ... }) do
+    rows[i] = { kind = "object", id = i, name = "Crate", chance = p[1], seen = p[2], looted = p[3] }
+  end
+  rows = fdbLib.MergeNamedObjects(rows)
+  assertEqual(#rows, 1); assertEqual(#rows[1].ids, select("#", ...), "every id")
+  local r = rows[1]
+  return ("%s %s/%s"):format(tostring(fdbLib.ChanceText(r.chance)), tostring(r.seen), tostring(r.looted)), r
+end
+
+-- red under: minor 1, where the highest chance stood with its own sample.
+test("foreverdb sources: same-named objects pool their samples", function()
+  assertEqual(pooled({ 0.9, 9, 10 }, { 0.1, 19, 190 }), "14% 28/200", "a thin sample does not speak for a full one")
+  assertEqual(pooled({ 0.1, 19, 190 }, { 0.9, 9, 10 }), "14% 28/200", "in either order")
+  assertEqual(pooled({ 0.5, 1, 2 }, { 0.25, 1, 4 }, { 0.75, 3, 4 }), "50% 5/10", "three parts")
+  assertEqual(pooled({ 0.7, 2, 10 }, { 0.3, 9, 30 }), "40% 11/40", "the chances are weighted, not seen over looted")
+end)
+
+test("foreverdb sources: a part without a sample counts only when no part has one", function()
+  assertEqual(pooled({ 0.2, 2, 10 }, { 0.9 }), "20% 2/10", "a bare chance gives way to a sample")
+  assertEqual(pooled({ 0.9 }, { 0.2, 2, 10 }), "20% 2/10")
+  assertEqual(pooled({ 0.2, 2, 10 }, { 0.6, 6, 10 }, { nil, 5, 5 }), "40% 8/20", "a sample with no chance is left out")
+  assertEqual(pooled({ 0.2, 2, 10 }, { 0, 5, 5 }), "20% 2/10", "0 is an unknown rate, as ChanceText reads it")
+  assertEqual(pooled({ 0.2 }, { 0.9 }, { 0.5 }), "90% nil/nil", "no sample at all: the highest chance")
+  assertEqual(pooled({ nil }, { 0.5 }), "50% nil/nil")
+  assertEqual(pooled({ nil }, { nil }), "nil nil/nil", "every rate unknown")
+  assertEqual(pooled({ 0.2, 2, 0 }, { 0.9, "x", 10 }), "90% x/10", "neither reads as a sample: the highest chance as it is")
+end)
+
+test("foreverdb sources: a pooled chance stays inside its parts' range", function()
+  local _, r = pooled({ 1, 3, 3 }, { 1, 7, 7 }, { 1, 11, 11 })
+  assertEqual(r.chance, 1); assertEqual(r.seen, 21); assertEqual(r.looted, 21)
+  _, r = pooled({ 0.1, 1, 7 }, { 0.1, 1, 13 }, { 0.1, 1, 3 })
+  assertEqual(r.chance, 0.1, "equal chances stay exact, so the order does not move")
+end)
+
+test("foreverdb sources: a pooled row takes the place its new chance gives it, and merges again", function()
   local rows = fdbLib.MergeNamedObjects({
-    { kind = "object", id = 1, name = "Crate", chance = 0.2, seen = 2, looted = 10 },
-    { kind = "object", id = 2, name = "Crate", chance = 0.9, seen = 9, looted = 10 },
-    { kind = "object", id = 3, name = "Crate", seen = 5, looted = 5 },
+    { kind = "object", id = 1, name = "Crate", chance = 0.9, seen = 9, looted = 10 },
+    { kind = "npc", id = 5, name = "Gnoll", chance = 0.5 },
+    { kind = "object", id = 2, name = "Crate", chance = 0.1, seen = 9, looted = 90 },
   })
-  assertEqual(#rows, 1)
-  assertEqual(text(rows[1]), text({ kind = "object", id = 1, ids = { 1, 2, 3 }, name = "Crate", chance = 0.9,
-    seen = 9, looted = 10 }))
-  rows = fdbLib.MergeNamedObjects({
-    { kind = "object", id = 1, name = "Crate", chance = 0.2, seen = 2, looted = 10 },
-    { kind = "object", id = 2, name = "Crate", chance = 0.9 },
-  })
-  assertEqual(text(rows[1]), text({ kind = "object", id = 1, ids = { 1, 2 }, name = "Crate", chance = 0.9 }),
-    "the winner had no sample, so neither has the row")
+  assertEqual(order(rows), "npc:5 object:1")
+  rows[#rows + 1] = { kind = "object", id = 3, name = "Crate", chance = 0.6, seen = 60, looted = 100 }
+  local r = fdbLib.MergeNamedObjects(rows)[2]
+  assertEqual(table.concat(r.ids, ","), "1,2,3")
+  assertEqual(fdbLib.ChanceText(r.chance), "39%"); assertEqual(r.seen, 78); assertEqual(r.looted, 200)
 end)
 
 test("foreverdb sources: MergeNamedObjects merges objects alone, joins ids and sorts again", function()

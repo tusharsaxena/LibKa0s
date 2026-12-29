@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-12-29 on `feat/2026-12-29-issue-batch-2`, of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`. This block is written ahead of the release (`docs/releasing.md` step 4). It also carries LibKa0s#180, docs and tooling only: the Consumers table brought up to date, and `tools/consumers_table.py`, which keeps it so.
 
-Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Verdict minor 6, VerdictScore minor 4), `LibKa0s-Options-1.0` key **43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2** (OptionsWindowTab minor 2), `LibKa0s-Charts-1.0` key **7.5.1** (Charts minor 7, ChartsRender minor 5).
+Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Verdict minor 6, VerdictScore minor 4), `LibKa0s-Options-1.0` key **43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2** (OptionsWindowTab minor 2), `LibKa0s-Charts-1.0` key **7.5.1** (Charts minor 7, ChartsRender minor 5), `LibKa0s-ForeverDB-1.0` key **12.5.3.1.1.2** (ForeverDBSources minor 2).
 
 ### No verdict debug line is built while logging is off (LibKa0s#175)
 
@@ -36,6 +36,13 @@ Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Ver
 - **Charts minor 7**: `K.TRACK_MIN` (80), the track such a section keeps. In a window too narrow for both, the section is the one it would be without the option.
 - With no `opts` nothing moves. Tests first: four cases in `tests/test_charts_draw.lua`, three of them red without it.
 - **What a consumer owes:** nothing in code. A suite pinning `Charts` 6 or `ChartsRender` 4 re-pins 7 and 5. **To adopt:** a host whose bars show long sums of gold (Loot History, Bank Ledger) passes it, with a smoke row whose Result is blank.
+
+### Same-named chests pool their samples (LibKa0s#177)
+
+- **ForeverDBSources minor 2** ([docs](docs/api/ForeverDB/version-12.5.3.1.1.2-docs.md)): `MergeNamedObjects`, and `DescribeSources` with `mergeObjects`, sum the parts' `seen` and `looted` and weight their chances by `looted`. One lucky chest no longer speaks for another recorded a hundred times as often.
+- A part without a sample counts only when no part has one; then the highest chance stands, as before.
+- Tests first: four cases in `tests/test_foreverdb_sources.lua` in place of one, red under minor 1.
+- **What a consumer owes:** nothing in code. A suite pinning `ForeverDBSources` 1 re-pins 2, and one pinning a merged row whose parts have samples takes the pooled figures. Search Master, which shows merged chests, owes a smoke row with a blank Result.
 
 ## v1.148.0 — 2026-12-28
 

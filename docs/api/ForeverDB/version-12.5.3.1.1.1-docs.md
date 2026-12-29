@@ -10,9 +10,9 @@
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **12**, `ForeverDBCreatures.lua` minor **5**, `ForeverDBLoad.lua` minor **3**, `ForeverDBSpots.lua` minor **1**, `ForeverDBStore.lua` minor **1**, `ForeverDBSources.lua` minor **1** |
 | Shipped in | v1.148.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 11.4.3.1](./version-11.4.3.1-docs.md) (v1.141.0 to v1.147.0) — the same surface without `UseIndexStore` and `ForeverDBSources.lua`'s five members, over index builds of the creature file's own |
-| Superseded by | — |
+| Superseded by | [version 12.5.3.1.1.2](./version-12.5.3.1.1.2-docs.md) — `MergeNamedObjects` pools the samples of same-named objects (LibKa0s#177) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor, for the load scheduler and the notices (absent, nothing is held or skipped), and with `Index` (`StepperIndex.lua` 1) at load for the creature lookups |
 | Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>.<ForeverDBSpots>.<ForeverDBStore>.<ForeverDBSources>` = `12.5.3.1.1.1` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 12, ForeverDBCreatures = 5, ForeverDBLoad = 3, ForeverDBSpots = 1, ForeverDBStore = 1, ForeverDBSources = 1 }` |
@@ -1457,3 +1457,7 @@ a table:
 - **Events and timers.** ForeverDB is static data; nothing here watches anything, and nothing here
   schedules a frame. A host that loads ForeverDB_Full steps (or calls `PrepareIndexes()`) again
   itself; the library does not notice the load until the next call.
+
+## Moving to version 12.5.3.1.1.2
+
+**Take it; nothing is owed in code.** `MergeNamedObjects` pools the samples of same-named objects: `seen` and `looted` summed, `chance` weighted by `looted`. A suite pinning `ForeverDBSources` 1 re-pins 2, and one pinning such a merged row takes the pooled figures. See [version 12.5.3.1.1.2](./version-12.5.3.1.1.2-docs.md).
