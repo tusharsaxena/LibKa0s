@@ -2424,7 +2424,7 @@ Total.
 - charts: paletteColor cycles, paletteMap keeps a key's color by position
 - charts: a palette function is read at every draw, and a bad answer takes the default
 
-### test_charts_draw.lua (27)
+### test_charts_draw.lua (31)
 
 - draw: a bar section scales to its longest row, leaves the rows alone, and moves the cursor
 - draw: an empty section hides its heading and leaves the cursor
@@ -2445,6 +2445,10 @@ Total.
 - columns: a section's columns are as wide as its widest label and value, on every bar
 - columns: a sublabel counts in the label column
 - columns: neither grows past its old fixed width
+- columns: a section that names a wider value column gets as much of it as its values need (LibKa0s#178)
+- columns: a value column that is no wider width is the default one
+- columns: a wide value column leaves the track K.TRACK_MIN, and is never narrower than the default
+- columns: the stacked and range sections take a wide value column, and the scale and the legend follow it
 - columns: a string the client cannot measure takes the old fixed width
 - columns: a secret text's width is never read, and takes the old fixed width
 - columns: the unbounded width is read where the client answers one
@@ -8653,7 +8657,7 @@ Total.
 | test_waypoint_arrow_provider.lua | 25 |
 | test_waypoint_arrow_opacity.lua | 10 |
 | test_charts.lua | 15 |
-| test_charts_draw.lua | 27 |
+| test_charts_draw.lua | 31 |
 | test_charts_host.lua | 18 |
 | test_charts_heatmap.lua | 18 |
 | test_media.lua | 38 |
@@ -8922,4 +8926,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7428** |
+| **Total** | **7432** |

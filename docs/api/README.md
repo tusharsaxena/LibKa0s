@@ -359,7 +359,8 @@ From v1.138.0 this major's files load from the second aggregate, `LibKa0sForever
 
 | Version | Files | Shipped in | Status |
 |---|---|---|---|
-| [6.4.1](./Charts/version-6.4.1-docs.md) | `Charts.lua` 6 · `ChartsRender.lua` 4 · **`ChartsHeatmap.lua` 1** (new: `ctx:renderHeatmap`, a grid of shaded cells with labels, hovers and a legend, and `HeatShade`, `HeatColor`, `HeatCellWidth`; LibKa0s#169, `LK-169`) | v1.148.0 | **Current** |
+| [7.5.1](./Charts/version-7.5.1-docs.md) | **`Charts.lua` 7** (`K.TRACK_MIN`) · **`ChartsRender.lua` 5** (the three bar sections take `opts`, whose `valueW` lets the value column grow past `K.VALW`; LibKa0s#178, `LK-178`) · `ChartsHeatmap.lua` 1 | v1.149.0 | **Current** |
+| [6.4.1](./Charts/version-6.4.1-docs.md) | `Charts.lua` 6 · `ChartsRender.lua` 4 · **`ChartsHeatmap.lua` 1** (new: `ctx:renderHeatmap`, a grid of shaded cells with labels, hovers and a legend, and `HeatShade`, `HeatColor`, `HeatCellWidth`; LibKa0s#169, `LK-169`) | v1.148.0 | Superseded |
 | [6.4](./Charts/version-6.4-docs.md) | **`Charts.lua` 6** (`K.LABELW` and `K.VALW` are the widest a column may be, `K.COLUMN_SLACK`) · **`ChartsRender.lua` 4** (a bar section's label and value columns fit their text, and a scale line and a legend follow them) | v1.145.0 – v1.147.0 | Superseded |
 | [5.3](./Charts/version-5.3-docs.md) | **`Charts.lua` 5** (a stat card is the figure box: the skin's Card for an owner, the new color `figure`, `caption` in text.muted) · **`ChartsRender.lua` 3** (the caption over the figure, laid again by every `setCard`) | v1.143.0 – v1.144.0 | Superseded |
 | [4.2](./Charts/version-4.2-docs.md) | **`Charts.lua` 4** · `ChartsRender.lua` 2 (lint only: each unread receiver written `_`, no surface change; LKA-7) | v1.129.0 – v1.142.0 | Superseded |

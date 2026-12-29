@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-12-29 on `feat/2026-12-29-issue-batch-2`, of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`. This block is written ahead of the release (`docs/releasing.md` step 4). It also carries LibKa0s#180, docs and tooling only: the Consumers table brought up to date, and `tools/consumers_table.py`, which keeps it so.
 
-Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Verdict minor 6, VerdictScore minor 4), `LibKa0s-Options-1.0` key **43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2** (OptionsWindowTab minor 2).
+Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Verdict minor 6, VerdictScore minor 4), `LibKa0s-Options-1.0` key **43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2** (OptionsWindowTab minor 2), `LibKa0s-Charts-1.0` key **7.5.1** (Charts minor 7, ChartsRender minor 5).
 
 ### No verdict debug line is built while logging is off (LibKa0s#175)
 
@@ -29,6 +29,13 @@ Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Ver
 - `toolScale = true` keeps working and names no window: "Scales the tool windows this addon opens, such as its debug console." A host's own `TOOL_SCALE_TIP` still wins, and `WINDOW_STRINGS` gains twelve words to translate.
 - Tests first: five cases in `tests/test_options_fade_rows.lua`, red under minor 1.
 - **What a consumer owes:** the table form at its re-vendor, naming its own windows, and a smoke row for the tooltip with a blank Result. A suite pinning `OptionsWindowTab` 1 re-pins 2. A host that passes its own `TOOL_SCALE_TIP` (Aura Master, Combat Trail, Multi Meters, Quick Comms, Trade Craft) drops it to take the composed one.
+
+### A bar section may ask for a wider value column (LibKa0s#178)
+
+- **ChartsRender minor 5** ([docs](docs/api/Charts/version-7.5.1-docs.md)): the bar, stacked bar and range sections take a last argument **`opts = { valueW = n }`**, how wide the value column may grow past `K.VALW` (92). The column still fits the section's own values, and the scale line and the legend follow it.
+- **Charts minor 7**: `K.TRACK_MIN` (80), the track such a section keeps. In a window too narrow for both, the section is the one it would be without the option.
+- With no `opts` nothing moves. Tests first: four cases in `tests/test_charts_draw.lua`, three of them red without it.
+- **What a consumer owes:** nothing in code. A suite pinning `Charts` 6 or `ChartsRender` 4 re-pins 7 and 5. **To adopt:** a host whose bars show long sums of gold (Loot History, Bank Ledger) passes it, with a smoke row whose Result is blank.
 
 ## v1.148.0 — 2026-12-28
 
