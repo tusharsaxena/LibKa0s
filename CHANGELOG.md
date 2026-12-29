@@ -14,7 +14,7 @@ cannot drift. Release order is in
 
 Opened 2026-12-29 on `feat/2026-12-29-issue-batch-2`, of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`. This block is written ahead of the release (`docs/releasing.md` step 4). It also carries LibKa0s#180, docs and tooling only: the Consumers table brought up to date, and `tools/consumers_table.py`, which keeps it so.
 
-Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Verdict minor 6, VerdictScore minor 4), `LibKa0s-Options-1.0` key **43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2** (OptionsWindowTab minor 2), `LibKa0s-Charts-1.0` key **7.5.1** (Charts minor 7, ChartsRender minor 5), `LibKa0s-ForeverDB-1.0` key **12.5.3.1.1.2** (ForeverDBSources minor 2).
+Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Verdict minor 6, VerdictScore minor 4), `LibKa0s-Options-1.0` key **43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2** (OptionsWindowTab minor 2), `LibKa0s-Charts-1.0` key **7.5.1** (Charts minor 7, ChartsRender minor 5), `LibKa0s-ForeverDB-1.0` key **12.5.3.1.1.2** (ForeverDBSources minor 2), `LibKa0s-Recipes-1.0` key **6.2.3** (Recipes minor 6, GatherNodes minor 3).
 
 ### No verdict debug line is built while logging is off (LibKa0s#175)
 
@@ -43,6 +43,14 @@ Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Ver
 - A part without a sample counts only when no part has one; then the highest chance stands, as before.
 - Tests first: four cases in `tests/test_foreverdb_sources.lua` in place of one, red under minor 1.
 - **What a consumer owes:** nothing in code. A suite pinning `ForeverDBSources` 1 re-pins 2, and one pinning a merged row whose parts have samples takes the pooled figures. Search Master, which shows merged chests, owes a smoke row with a blank Result.
+
+### A gathering node is read from ForeverDB by its id (LibKa0s#176)
+
+- **Recipes minor 6** ([docs](docs/api/Recipes/version-6.2.3-docs.md)): **`GatherNode(name, id)`** takes the object's id, optional. With one, and with ForeverDB loaded, the profession and the skill are ForeverDB's own, read at that call through its public `GetGatherNode`. What it lacks comes from the curated list by name, field by field, and `skill` is nil when neither knows it.
+- Without an id, without ForeverDB, for an id it has no node for and for a fishing pool, the answer is the name's, as before. ForeverDB is never loaded by it, and no row of it is copied.
+- **GatherNodes minor 3**: its header says so; its rows are unchanged.
+- Tests first: three cases in `tests/test_recipes.lua`, two of them red under minor 5.
+- **What a consumer owes:** nothing in code. A suite pinning `Recipes` 5 or `GatherNodes` 2 re-pins 6 and 3. **To adopt:** Trade Craft passes the object's id where it has one, reads a nil `skill` as not known, and owes a smoke row with a blank Result.
 
 ## v1.148.0 — 2026-12-28
 

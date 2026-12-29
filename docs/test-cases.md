@@ -1163,13 +1163,16 @@ Total.
 - fdb large fixture: the shell's item -> quests index is built over several steps
 - fdb large fixture: a generated creature answers its drops from the index
 
-### test_recipes.lua (17)
+### test_recipes.lua (20)
 
 - Recipes: Get returns reagents and madeMin/madeMax
 - Recipes: ByMade reverse index
 - Recipes: ByReagent
 - Recipes: an empty answer survives a host's table.insert, rawset and assignment
 - Recipes: GatherNode by name
+- Recipes: GatherNode by object id asks ForeverDB first
+- Recipes: GatherNode fills what ForeverDB lacks from the list, field by field
+- Recipes: GatherNode with an id answers by name when ForeverDB cannot be asked, and never loads it
 - Recipes gather: the name says fishing or mining, the node says herbalism and the skill
 - Recipes gather: the item tells a pool from a quest's and a herb by its own name
 - Recipes gather: a node of another profession lends neither its kind nor its skill
@@ -1185,7 +1188,7 @@ Total.
 
 ### test_recipes_step.lua (17)
 
-- Recipes step: Recipes is at minor 5 with IndexStep, IndexReady and StartIndexing
+- Recipes step: Recipes is at minor 6 with IndexStep, IndexReady and StartIndexing
 - Recipes step: the build runs on Stepper.Index
 - Recipes step: a payload whose Stepper has no Index registers no Recipes
 - Recipes step: a step in combat still advances
@@ -1208,7 +1211,7 @@ Total.
 - announce seams: ForeverDBLoad is minor 3, and the idle base and Full loads print one end line
 - announce seams: a Full asked for by a window's open is not load-time work and says nothing
 - announce seams: a base another addon loaded first is not announced, and no host means no line
-- announce seams: Recipes is minor 5, and two hosts' steppers on the one job announce it once
+- announce seams: Recipes is minor 6, and two hosts' steppers on the one job announce it once
 - announce seams: the sync fallback announces the build it finishes, folded into one line
 - announce seams: a recipe job dropped for swapped data, or raising, prints nothing
 - announce seams: ForeverDBCreatures is minor 5; the stepped build is one job with its steps
@@ -8605,7 +8608,7 @@ Total.
 | test_foreverdb_npc_rows.lua | 18 |
 | test_foreverdb_load.lua | 34 |
 | test_fdb_large_fixture.lua | 7 |
-| test_recipes.lua | 17 |
+| test_recipes.lua | 20 |
 | test_recipes_step.lua | 17 |
 | test_announce_seams.lua | 9 |
 | test_forever_aggregate.lua | 5 |
@@ -8929,4 +8932,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7435** |
+| **Total** | **7438** |

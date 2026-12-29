@@ -11,6 +11,7 @@ read_globals = {
   "C_Map",   -- the player's map id, read by LibKa0s-Env-1.0
   "C_Item", "C_Timer", "ITEM_QUALITY_COLORS",   -- read by LibKa0s-Item-1.0
   "ForeverDB",   -- the data addon LibKa0s-ForeverDB-1.0 reads, bare and at call time, after its own LoadAddOn
+  "ForeverDBAPI",   -- ForeverDB's own API, read bare and at call time by Recipes.GatherNode while ForeverDB is loaded
   "ForeverDBFull",   -- ForeverDB_Full's global, read bare and at call time once a host's LoadFull() loaded it
   -- An id list's name lookups (LibKa0s-Options-1.0's ResolveId / IdInput / IdList, minor 16), each
   -- read at call time and guarded, so a client without one degrades to id-only input.

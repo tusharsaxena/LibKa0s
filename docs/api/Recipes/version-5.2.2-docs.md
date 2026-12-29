@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Recipes-1.0` |
 | Files and minors | `Recipes.lua` minor **5** · `RecipesForever.lua` minor **2** (`DATA_MINOR`, generated) · `GatherNodes.lua` minor **2** (`GATHER_MINOR`) |
 | Shipped in | v1.148.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 4.2.1](./version-4.2.1-docs.md) (v1.140.0) — the same surface without `GatherKind`, over a stepped build of its own |
-| Superseded by | — |
+| Superseded by | [version 6.2.3](./version-6.2.3-docs.md) — `GatherNode` takes an object id and asks ForeverDB for the node first (LibKa0s#176) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0`'s `IsForever`, read once at load by the two data files, with no floor; `LibKa0s-Stepper-1.0` with `Index` (since 5: `StepperIndex.lua` 1), read at load |
 | Confirm in-game | `LibStub("LibKa0s-Recipes-1.0").MODULES` → `{ Recipes = 5, RecipesForever = 2, GatherNodes = 2 }`; `LibStub("LibKa0s-Recipes-1.0").Build()` → `"1.60.1.71139"` on WoW Forever, nil elsewhere |
 
@@ -181,3 +181,7 @@ A host's stand-in for an absent major answers these values. From kit revision 83
 - No live read: the open profession's `GetRecipeSchematic` is the host's, and wins for that profession.
 - No "known" state: which recipes the character has learned is the host's cache.
 - No source policy: whether an item is gathered, bought or crafted is the host's classification, from `ByMade` and LibKa0s-ForeverDB-1.0.
+
+## Moving to version 6.2.3
+
+**Take it; nothing is owed in code.** `GatherNode` takes a second argument, the object's id, and asks ForeverDB for that node first. A call with a name alone answers as it did. A suite pinning `Recipes` 5 or `GatherNodes` 2 re-pins 6 and 3. See [version 6.2.3](./version-6.2.3-docs.md).
