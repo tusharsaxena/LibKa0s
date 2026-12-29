@@ -58,8 +58,11 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Stepper-1.0",
-    files = { "Stepper" },
+    files = { "Stepper", "StepperIndex" },
     primary = "Stepper",
+    paired = {
+      { file = "StepperIndex", minorField = "__indexMinor", probeField = "__indexShellMinor" },
+    },
   },
   {
     major = "LibKa0s-Bus-1.0",
@@ -83,12 +86,14 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-ForeverDB-1.0",
-    files = { "ForeverDB", "ForeverDBCreatures", "ForeverDBLoad", "ForeverDBSpots" },
+    files = { "ForeverDB", "ForeverDBCreatures", "ForeverDBLoad", "ForeverDBSpots", "ForeverDBStore", "ForeverDBSources" },
     primary = "ForeverDB",
     paired = {
       { file = "ForeverDBCreatures", minorField = "__creaturesMinor", probeField = "__creaturesShellMinor" },
       { file = "ForeverDBLoad", minorField = "__loadMinor", probeField = "__loadShellMinor" },
       { file = "ForeverDBSpots", minorField = "__spotsMinor", probeField = "__spotsShellMinor" },
+      { file = "ForeverDBStore", minorField = "__storeMinor", probeField = "__storeShellMinor" },
+      { file = "ForeverDBSources", minorField = "__sourcesMinor", probeField = "__sourcesShellMinor" },
     },
   },
   {
@@ -162,10 +167,11 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Charts-1.0",
-    files = { "Charts", "ChartsRender" },
+    files = { "Charts", "ChartsRender", "ChartsHeatmap" },
     primary = "Charts",
     paired = {
       { file = "ChartsRender", minorField = "__renderMinor", probeField = "__renderShellMinor" },
+      { file = "ChartsHeatmap", minorField = "__heatmapMinor", probeField = "__heatmapShellMinor" },
     },
   },
   {
@@ -197,7 +203,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Widgets-1.0",
-    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade", "WidgetsSearchBox", "WidgetsLoading", "WidgetsVirtualList", "WidgetsReorderPool", "WidgetsVirtualBand" },
+    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade", "WidgetsSearchBox", "WidgetsLoading", "WidgetsVirtualList", "WidgetsReorderPool", "WidgetsVirtualBand", "WidgetsMarker", "WidgetsToolScale" },
     primary = "Widgets",
     paired = {
       { file = "WidgetsDropdown",   minorField = "__dropdownMinor", probeField = "__dropdownShellMinor" },
@@ -217,6 +223,8 @@ local MAJORS = {
       { file = "WidgetsVirtualList", minorField = "__vlistMinor", probeField = "__vlistShellMinor" },
       { file = "WidgetsReorderPool", minorField = "__reorderPoolMinor", probeField = "__reorderPoolShellMinor" },
       { file = "WidgetsVirtualBand", minorField = "__vbandMinor", probeField = "__vbandShellMinor" },
+      { file = "WidgetsMarker", minorField = "__markerMinor", probeField = "__markerShellMinor" },
+      { file = "WidgetsToolScale", minorField = "__toolScaleMinor", probeField = "__toolScaleShellMinor" },
     },
   },
   {
@@ -252,7 +260,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Options-1.0",
-    files = { "Options", "OptionsRegistry", "OptionsWidgets", "OptionsFlow", "OptionsIds", "OptionsIdSuggest", "OptionsIdList", "OptionsTabs", "OptionsTabbed", "OptionsHeader", "OptionsCombat", "OptionsCompose", "OptionsComposeMaster", "OptionsScroll", "OptionsNav", "OptionsDrawer", "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSkinPickerQueue", "OptionsSkinPickerRows", "OptionsSwitch", "OptionsMedia", "OptionsIconChooser" },
+    files = { "Options", "OptionsRegistry", "OptionsWidgets", "OptionsFlow", "OptionsIds", "OptionsIdSuggest", "OptionsIdList", "OptionsTabs", "OptionsTabbed", "OptionsHeader", "OptionsCombat", "OptionsCompose", "OptionsComposeMaster", "OptionsScroll", "OptionsNav", "OptionsDrawer", "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSkinPickerQueue", "OptionsSkinPickerRows", "OptionsSwitch", "OptionsMedia", "OptionsIconChooser", "OptionsDefaultLine", "OptionsWindowTab" },
     primary = "Options",
     paired = {
       { file = "OptionsRegistry", minorField = "__registryMinor", probeField = "__registryShellMinor" },
@@ -278,6 +286,8 @@ local MAJORS = {
       { file = "OptionsSwitch", minorField = "__switchMinor", probeField = "__switchShellMinor" },
       { file = "OptionsMedia", minorField = "__mediaMinor", probeField = "__mediaShellMinor" },
       { file = "OptionsIconChooser", minorField = "__chooserMinor", probeField = "__chooserShellMinor" },
+      { file = "OptionsDefaultLine", minorField = "__defaultLineMinor", probeField = "__defaultLineShellMinor" },
+      { file = "OptionsWindowTab", minorField = "__windowTabMinor", probeField = "__windowTabShellMinor" },
     },
   },
   {

@@ -120,10 +120,10 @@ local function readNames(V)
   return out
 end
 
-test("verdict instances: the shell is at minor 4 (the read seam, LibKa0s#111)", function()
+test("verdict instances: the shell is at minor 5 (host.questItems, LK-26)", function()
   local W = FC.new{}
-  assertEqual(W.V.MINOR, 4)
-  assertEqual(W.V.MODULES.Verdict, 4)
+  assertEqual(W.V.MINOR, 5)
+  assertEqual(W.V.MODULES.Verdict, 5)
 end)
 
 test("verdict instances: a host that names one read gets its own for it and lib.Reads for the rest", function()
@@ -299,19 +299,19 @@ test("verdict instances: a newer copy that bumps one secondary alone re-runs eve
   end }
   W.config = { scorer = "none", heirloomProtect = true }
   local facts = W.v:Facts(FC.link(3001))
-  assertEqual(W.v:JudgeFacts(facts).verdict, "upgrade", "quality 6 is no heirloom at minor 1")
+  assertEqual(W.v:JudgeFacts(facts).verdict, "upgrade", "quality 6 is no heirloom at minor 2")
   local generation = W.V.__generation
   for _, path in ipairs(FC.PATHS) do
     if path:match("Verdict%u") then T.loader.load(path, nil, W.m) end
   end
   -- red under: a file that re-ran whenever any file had run since it (the same copy twice re-ran)
   assertEqual(W.V.__generation, generation, "a second copy at the same minors runs nothing")
-  -- A second addon's copy whose VerdictConstants alone is at minor 2, with the heirloom quality
+  -- A second addon's copy whose VerdictConstants alone is at minor 3, with the heirloom quality
   -- moved to 6: its other files keep their minors, as a release that bumps one file ships them.
   local src = T.loader.readFile("LibKa0s/VerdictConstants.lua")
-    :gsub("local CONSTANTS_MINOR = 1", "local CONSTANTS_MINOR = 2", 1)
+    :gsub("local CONSTANTS_MINOR = 2", "local CONSTANTS_MINOR = 3", 1)
     :gsub('HEIRLOOM  = { "Heirloom", 7 }', 'HEIRLOOM  = { "NoSuchQuality", 6 }', 1)
-  T.loader.loadSource(src, "VerdictConstants.lua@2", nil, W.m)
+  T.loader.loadSource(src, "VerdictConstants.lua@3", nil, W.m)
   for _, path in ipairs(FC.PATHS) do
     if path:match("Verdict%u") and not path:match("VerdictConstants") then T.loader.load(path, nil, W.m) end
   end

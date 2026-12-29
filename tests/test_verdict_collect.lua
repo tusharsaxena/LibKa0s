@@ -215,6 +215,77 @@ test("verdict collect: Read answers its argument, survives no facts, and default
 end)
 
 -- ---------------------------------------------------------------------------------------------
+-- The opt-in quest item kind (LK-26, DropWatcher#26)
+-- ---------------------------------------------------------------------------------------------
+
+local QUEST = 12
+local CARD = FC.link(6020)
+
+test("verdict collect: a quest item that can be traded is questItem, only when asked, and only on the last rung", function()
+  local asked = { questItems = true }
+  assertEqual(c.CategoryOf({ classID = QUEST, bindType = 0 }, asked), "questItem")
+  assertNil(c.CategoryOf({ classID = QUEST, bindType = 0 }, {})); assertNil(c.CategoryOf({ classID = QUEST, bindType = 0 }))
+  assertNil(c.CategoryOf({ classID = QUEST, bindType = 0 }, { questItems = "yes" }), "true alone")
+  for _, bind in ipairs({ 1, 4, "0" }) do
+    assertNil(c.CategoryOf({ classID = QUEST, bindType = bind }, asked), "bindType " .. tostring(bind))
+  end
+  assertNil(c.CategoryOf({ classID = QUEST }, asked), "no bindType read")
+  assertEqual(c.CategoryOf({ classID = QUEST, bindType = 0 }, { questItems = true, toy = true }), "toy")
+  assertEqual(c.CategoryOf({ classID = REAGENT_CLASS, bindType = 0 }, asked), "reagent")
+  assertEqual(c.CategoryOf({ classID = MISC, subClassID = JUNK_SUB, bindType = 0 }, { questItems = true, opens = true }),
+    "lockbox")
+  assertFalse(c.IsCollectible({ category = "questItem" }))
+  local order, C = {}, T.mocks.LibStub("LibKa0s-Verdict-1.0").C
+  for i, cat in ipairs(C.CATEGORIES) do order[i] = cat.key end
+  assertEqual(table.concat(order, ",", #order - 2), "reagent,questItem,other")
+  assertEqual(C.ITEM_CLASS.QUEST, QUEST)
+end)
+
+--- Any value as text, a table's keys sorted.
+local function text(v)
+  if type(v) ~= "table" then return tostring(v) end
+  local names, out = {}, {}
+  for k in pairs(v) do names[#names + 1] = k end
+  table.sort(names, function(a, b) return tostring(a) < tostring(b) end)
+  for i, k in ipairs(names) do out[i] = tostring(k) .. "=" .. text(v[k]) end
+  return "{" .. table.concat(out, ",") .. "}"
+end
+
+local function cardWorld(client, questItems)
+  return FC.new{ client = client, host = { questItems = questItems },
+    seed = function(m) m.addItem(CARD, FC.def("", 1, QUEST, 0, { bindType = 0 })) end }
+end
+
+test("verdict collect: a host with questItems = true reads the kind, on both clients", function()
+  for _, client in ipairs({ "retail", "forever" }) do
+    local W = cardWorld(client, true)
+    local f = W.v:Facts(CARD)
+    assertEqual(f.category, "questItem", client); assertNil(f.collect, client)
+    local v = W.v:JudgeFacts(f)
+    assertEqual(text(v), "{category=questItem,collect=true,equip=collect,reasons={1={key=notGear}},verdict=questItem}", client)
+    assertEqual(W.v:RereadCollections(), 0, "it is no collectible")
+    assertEqual(W.v:Facts(CARD).category, "questItem", client .. ", after a re-read")
+    W.m.items[CARD].bindType = 1
+    assertNil(W.v:ReadFacts(CARD).category, client .. ", a bound one")
+  end
+end)
+
+test("verdict collect: a host without questItems gets the facts and the verdict it always did", function()
+  -- What v1.147.0 answers, written out.
+  local want = "{baseIlvl=1,bindType=0,classID=12,equipLoc=,ilvl=1,ilvlSource=detailed,isTierToken=false,itemID=6020,name=Item,"
+    .. "quality=4,qualitySource=item,rawEquipLoc=,stats={},subClassID=0,warbound=false,warboundUntilEquip=false}"
+  for _, client in ipairs({ "retail", "forever" }) do
+    for _, flag in ipairs({ false, "yes" }) do
+      local W = cardWorld(client, flag or nil)
+      local f = W.v:Facts(CARD)
+      f.link = nil
+      assertEqual(text(f), want, client .. ", questItems = " .. tostring(flag))
+      assertEqual(text(W.v:JudgeFacts(f)), "{category=other,collect=true,equip=collect,reasons={1={key=notGear}},verdict=item}", client)
+    end
+  end
+end)
+
+-- ---------------------------------------------------------------------------------------------
 -- The instance's re-read
 -- ---------------------------------------------------------------------------------------------
 

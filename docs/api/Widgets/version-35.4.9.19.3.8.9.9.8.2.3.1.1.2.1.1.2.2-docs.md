@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **35** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **9** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **9** · `WidgetsCopyWindow.lua` **9** · `WidgetsHeader.lua` **8** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **2** · `WidgetsLoading.lua` **1** · `WidgetsVirtualList.lua` **1** · `WidgetsReorderPool.lua` **2** · `WidgetsVirtualBand.lua` **2** |
 | Shipped in | v1.139.1 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 35.4.9.19.3.8.9.9.8.2.3.1.1.1.1.1.2.2](./version-35.4.9.19.3.8.9.9.8.2.3.1.1.1.1.1.2.2-docs.md) (v1.139.0) — a search box set its text insets on every change, and the client re-fired its `OnTextChanged` from each one, so the box handed `onChange` the same text once a frame for as long as it was shown and no caret blinked |
-| Superseded by | — |
+| Superseded by | [version 35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1](./version-35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1-docs.md) — a strip under a window's title that says its rows are samples |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); a locked grip needs Core minor 22 (`isLocked`), resolved through the grip itself; the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 35, WidgetsDropdown = 4, WidgetsReorder = 9, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 9, WidgetsCopyWindow = 9, WidgetsHeader = 8, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 2, WidgetsLoading = 1, WidgetsVirtualList = 1, WidgetsReorderPool = 2, WidgetsVirtualBand = 2 }` |
 
@@ -3330,3 +3330,7 @@ visual fidelity as unverified.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws `CopyWindow` its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to version 35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1
+
+**Take it; nothing is owed in code.** Two files are new: `WidgetsMarker.lua`, with `TitleMarker`, and `WidgetsToolScale.lua`, the tool window scale (LibKa0s#167), which does nothing for an addon that has no `toolScale` in its fade settings; and the copy window's `win:Show` takes an optional `marker`. A suite that pins `WidgetsCopyWindow` 9 moves to 10, and one that pins the `MODULES` table adds `WidgetsMarker = 1` and `WidgetsToolScale = 1`; a harness that loads library files by name adds `WidgetsMarker.lua` and `WidgetsToolScale.lua` after `WidgetsVirtualBand.lua`. See [version 35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1](./version-35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1-docs.md).

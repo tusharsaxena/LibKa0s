@@ -27,11 +27,18 @@
 -- the minor 9 and 17 moves above), and the case proves the opt-out. The default block is pinned by
 -- tests/test_options_compose_follow.lua.
 --
+-- Compose minor 23 (LibKa0s v1.148.0, LK-168) stamps every composed row with `defaultAfter`, and some
+-- with `defaultSkin` or `defaultText`, for the default sentence a hover adds. They are additive and say
+-- nothing a record here is about, so `serialize` skips the three keys and no recorded string changes;
+-- tests/test_options_default_line.lua pins them.
+--
 -- `serialize` is deterministic: keys sorted, functions written as `fn`, nested tables inline. It
 -- records every field of every row -- not just the leaf list the shape cases already pin -- because
 -- a composer that kept its paths and changed a label, a default or an order would pass those.
 
 local G = {}
+
+local STAMPS = { defaultAfter = true, defaultSkin = true, defaultText = true }
 
 local function keyOf(k) return type(k) == "string" and k or ("[" .. tostring(k) .. "]") end
 
@@ -41,7 +48,7 @@ function G.serialize(v)
   if t == "string" then return string.format("%q", v) end
   if t ~= "table" then return tostring(v) end
   local keys = {}
-  for k in pairs(v) do keys[#keys + 1] = k end
+  for k in pairs(v) do if not STAMPS[k] then keys[#keys + 1] = k end end
   table.sort(keys, function(a, b) return keyOf(a) < keyOf(b) end)
   local parts = {}
   for _, k in ipairs(keys) do parts[#parts + 1] = keyOf(k) .. "=" .. G.serialize(v[k]) end

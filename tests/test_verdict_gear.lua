@@ -375,11 +375,11 @@ local function countReads(W)
   return reads
 end
 
-test("verdict gear: VerdictGear is at minor 4 and VerdictScore at 3 (the judge keeps its scorer, LibKa0s#152), the shell at 4", function()
+test("verdict gear: VerdictGear is at minor 4 and VerdictScore at 3 (the judge keeps its scorer, LibKa0s#152), the shell at 5", function()
   local W = world()
   assertEqual(W.V.MODULES.VerdictGear, 4)
   assertEqual(W.V.MODULES.VerdictScore, 3)
-  assertEqual(W.V.MODULES.Verdict, 4)
+  assertEqual(W.V.MODULES.Verdict, 5)
 end)
 
 test("verdict gear: StandUp{ lazy = true } keeps the handlers and reads and announces nothing", function()

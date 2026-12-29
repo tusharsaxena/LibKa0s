@@ -67,9 +67,9 @@ end
 
 -- ── the version ──────────────────────────────────────────────────────────────────────────────
 
-test("verdict settings: VerdictSettings is at minor 3, paired on the Verdict shell's minor", function()
-  assertEqual(V.MODULES.VerdictSettings, 3)
-  assertEqual(V.__settingsMinor, 3)
+test("verdict settings: VerdictSettings is at minor 4, paired on the Verdict shell's minor", function()
+  assertEqual(V.MODULES.VerdictSettings, 4)
+  assertEqual(V.__settingsMinor, 4)
   assertEqual(V.__settingsShellMinor, V.MINOR)
   for _, name in ipairs({ "Rows", "Section", "Tabs", "Defaults" }) do
     assertEqual(type(St[name]), "function", "lib.Settings." .. name)

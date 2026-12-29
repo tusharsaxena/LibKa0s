@@ -165,8 +165,8 @@ local function withRecipes(fn)
   if not ok then error(err, 0) end
 end
 
-test("announce seams: Recipes is minor 4, and two hosts' steppers on the one job announce it once", function()
-  assertEqual(R().MODULES.Recipes, 4)
+test("announce seams: Recipes is minor 5, and two hosts' steppers on the one job announce it once", function()
+  assertEqual(R().MODULES.Recipes, 5)
   withRecipes(function(lib)
     local is, tc = host("IS"), host("TC")
     local a = lib.StartIndexing({ budget = TINY, name = "IS recipes" })
@@ -225,8 +225,8 @@ local function stepAll()
   error("the stepped build never finished")
 end
 
-test("announce seams: ForeverDBCreatures is minor 4; the stepped build is one job with its steps", function()
-  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 4)
+test("announce seams: ForeverDBCreatures is minor 5; the stepped build is one job with its steps", function()
+  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 5)
   withFdb({ loaded = true, full = "present" }, function()
     mocks.debugprofilestop = nil
     local is, tc = host("IS"), host("TC")

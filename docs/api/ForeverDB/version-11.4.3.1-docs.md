@@ -9,10 +9,10 @@
 |---|---|
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **11**, `ForeverDBCreatures.lua` minor **4**, `ForeverDBLoad.lua` minor **3**, `ForeverDBSpots.lua` minor **1** |
-| Shipped in | v1.141.0 |
-| Status | **Current** |
+| Shipped in | v1.141.0 – v1.147.0 |
+| Status | Superseded |
 | Supersedes | [version 10.4.3](./version-10.4.3-docs.md) (v1.140.0 to v1.140.1) — `WorldToMap` and `Spots` lived in the shell |
-| Superseded by | — |
+| Superseded by | [version 12.5.3.1.1.1](./version-12.5.3.1.1.1-docs.md) — the index builds run on `Stepper.Index`, `skins` and `vendors` are kept when ForeverDB_Full holds the base's rows, `UseIndexStore` saves the base's indexes between sessions, and `DescribeSources` and four more share the source rules |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor (absent, nothing is held or skipped) |
 | Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>.<ForeverDBSpots>` = `11.4.3.1` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 11, ForeverDBCreatures = 4, ForeverDBLoad = 3, ForeverDBSpots = 1 }` |
@@ -1216,3 +1216,17 @@ a table:
 - **Events and timers.** ForeverDB is static data; nothing here watches anything, and nothing here
   schedules a frame. A host that loads ForeverDB_Full steps (or calls `PrepareIndexes()`) again
   itself; the library does not notice the load until the next call.
+
+## Moving to version 12.5.3.1.1.1
+
+**Take it; nothing is owed in code.** Six members are added: `UseIndexStore(store)`, for a host that wants the
+indexes kept between sessions, in a fifth file, `ForeverDBStore.lua`, and `DescribeSources`,
+`MergeNamedObjects`, `IsTestSource`, `ChanceText` and `Readable`, for a host that draws an item's sources, in a
+sixth, `ForeverDBSources.lua`. Drop rows gain optional `seen` and `looted`. `IndexStatus()`'s entries gain `how` (`"built"`,
+`"kept"` or `"saved"`), and when ForeverDB_Full arrives with the base's own `skin` and `vend` rows those two indexes
+are compared and kept rather than rebuilt, answering as a rebuilt one does. The creature lookups now need
+a Stepper with `Index`, which the whole-folder copy brings; a harness that loads library files by name
+loads `StepperIndex.lua` before `ForeverDBCreatures.lua`, and `ForeverDBStore.lua` and
+`ForeverDBSources.lua` after `ForeverDBSpots.lua`.
+A suite pinning `ForeverDB` 11, `ForeverDBCreatures` 4 or the `MODULES` set re-pins to 12, 5 and the
+six-file set. See [version 12.5.3.1.1.1](./version-12.5.3.1.1.1-docs.md).

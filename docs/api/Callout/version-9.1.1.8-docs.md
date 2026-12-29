@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Callout-1.0` |
 | Files and minors | `Callout.lua` minor **9** · `CalloutRoute.lua` minor **1** · `CalloutSound.lua` minor **1** · `CalloutSettings.lua` minor **8** (each paired on `Callout.lua`'s minor; `CalloutSettings.lua` minor 3 needs the shell at 2, minors 4 to 7 at 3, minor 8 at 9, and reads the private readers `CalloutRoute.lua` carries) |
 | Shipped in | v1.142.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 8.1.1.7](./version-8.1.1.7-docs.md) (v1.130.0 – v1.141.0) — three fewer settings (`alpha`, `tagScale`, `fade`) and five fewer constants (`ALPHA_MIN`, `ALPHA_MAX`, `TAG_SCALE_MIN`, `TAG_SCALE_MAX`, `FADE_MAX`) |
-| Superseded by | — |
+| Superseded by | [version 9.1.1.9](./version-9.1.1.9-docs.md) — every row says its default at the hover (LibKa0s#168) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called) |
 | Optional at call time | the host's write seam and prefix (`d.set`, `d.path`, from 2), the host's `LibKa0s-Options-1.0` instance, handed to `BuildSettings` (`EnsureScroll`, `TextRow`, `InlineButtonPair`, `RenderRows`, all four checked before anything is drawn, and the `Ka0sMedia_Font` picker through its row; from 4, for the side layout, `Section` and `SideTabs` (Options' OptionsNav minor 7), each presence-checked), `LibKa0s-Media-1.0` (`Font`, `FONTS`, the bundled faces), `LibKa0s-Skin-1.0` (`IsOwner`, `For(owner).GetFont`, the "Skin font" choice), `LibKa0s-Widgets-1.0` (`DragHandle`, the strip over an unlocked frame; from 5 its `onClose` and `onSettings`, which minor 15 of its `WidgetsDragHandle.lua` reads), from `Callout.lua` 3 the skin facade's `GlowColor` (Use the skin's color) and `LibKa0s-Core-1.0`'s `ClassColor` (Use class color, `RAID_CLASS_COLORS`), `LibSharedMedia-3.0` (`Fetch`, `List`), `PlaySoundFile`, `C_VoiceChat.GetTtsVoices` and `C_VoiceChat.SpeakText`, each presence-checked |
 | Confirm in-game | `LibStub("LibKa0s-Callout-1.0").MODULES` → `{ Callout = 9, CalloutRoute = 1, CalloutSound = 1, CalloutSettings = 8 }` |
@@ -943,3 +943,7 @@ load-list change in the host.
 **Consumer census.** Not measured: the major is new at v1.96.0, after the v1.83.0 stamp of
 [`CONSUMERS.md`](../CONSUMERS.md). Ka0s Combat Trail is its one planned consumer (LibKa0s#85); every
 export's verdict is *zero — planned at v1.96.0* until the next re-run.
+
+## Moving to version 9.1.1.9
+
+Re-vendor. Nothing is owed in code; a host whose `L` translates `ALPHA_TIP`, `TAG_SCALE_TIP` or `FADE_TIP` drops the default typed there. A suite pinning `CalloutSettings` 8 re-pins 9. See [version 9.1.1.9](./version-9.1.1.9-docs.md).

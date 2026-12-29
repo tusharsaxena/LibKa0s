@@ -60,13 +60,75 @@ local function answers(lib, recipes)
   return table.concat(out, ";")
 end
 
-test("Recipes step: Recipes is at minor 4 with IndexStep, IndexReady and StartIndexing", function()
+test("Recipes step: Recipes is at minor 5 with IndexStep, IndexReady and StartIndexing", function()
   local lib = R()
-  assertEqual(lib.MINOR, 4)
-  assertEqual(lib.MODULES.Recipes, 4)
+  assertEqual(lib.MINOR, 5)
+  assertEqual(lib.MODULES.Recipes, 5)
   assertEqual(type(lib.IndexStep), "function")
   assertEqual(type(lib.IndexReady), "function")
   assertEqual(type(lib.StartIndexing), "function")
+end)
+
+-- red under: Recipes minor 4, which carried its own slice, tick and job.
+local Loader = T.loader
+local buildMocks = dofile("tests/wow_mock.lua")
+
+--- A fresh mock with `files` of the payload loaded; `spy` gets the Stepper once its Index is there.
+local function freshRecipes(files, spy)
+  local M = buildMocks()
+  Loader.makeEnv(M)
+  for _, name in ipairs(files) do
+    Loader.loadSource(Loader.readFile("LibKa0s/" .. name .. ".lua"), "@LibKa0s/" .. name .. ".lua", nil, M)
+    if name == "StepperIndex" and spy then spy(M.LibStub("LibKa0s-Stepper-1.0")) end
+  end
+  return M
+end
+
+test("Recipes step: the build runs on Stepper.Index", function()
+  local made = {}
+  freshRecipes({ "Core", "Compat", "Stepper", "StepperIndex", "Recipes" }, function(S)
+    local new = S.Index.New
+    S.Index.New = function(self, d) made[#made + 1] = d; return new(self, d) end
+  end)
+  assertEqual(#made, 1, "one index")
+  assertEqual(made[1].name, "LibKa0s-Recipes index")
+  assertEqual(made[1].announce, "recipes")
+  assertEqual(made[1].combat, "run")
+end)
+
+test("Recipes step: a payload whose Stepper has no Index registers no Recipes", function()
+  local M = freshRecipes({ "Core", "Compat", "Stepper", "Recipes" })
+  assertTrue(M.LibStub("LibKa0s-Stepper-1.0", true) ~= nil)
+  assertNil(M.LibStub("LibKa0s-Recipes-1.0", true))
+end)
+
+test("Recipes step: a step in combat still advances", function()
+  with(nil, function(lib, fake)
+    local combat = mocks.InCombatLockdown
+    mocks.InCombatLockdown = function() return true end
+    local ok, done, why = pcall(lib.IndexStep, TINY)
+    local counted = lib.Count()
+    mocks.InCombatLockdown = combat
+    assertTrue(ok); assertFalse(done); assertEqual(why, "pending", "pausing is the Stepper's")
+    assertEqual(fake.builds, 1); assertEqual(counted, 7, "and a lookup in combat finishes it")
+  end)
+end)
+
+test("Recipes step: clearing __built or __job from outside starts over", function()
+  with(nil, function(lib)
+    lib.IndexStep(TINY)
+    assertTrue(lib.__job ~= nil, "a job runs")
+    local steps = 1
+    while not lib.IndexStep(TINY) do steps = steps + 1 end
+    assertNil(lib.__job); assertEqual(lib.__built.steps, steps + 1)
+    local fake2 = MR.install(mocks)
+    lib.IndexStep(TINY)
+    lib.__job = nil
+    MR.install(mocks)
+    while not lib.IndexStep(TINY) do end
+    assertEqual(lib.__built.steps, steps + 1, "a whole build of its own")
+    fake2.restore()
+  end)
 end)
 
 test("Recipes step: IndexReady reads unbuilt, pending, then ready, and builds nothing", function()

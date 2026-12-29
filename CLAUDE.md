@@ -258,12 +258,12 @@ measured card, opened, scrolled and refreshed (LibKa0s#162; all the
 kit's `budget:` lines), and exits 1 on a row, byte-ceiling,
 step-budget, worn-item-call, widget-count, primitive-count, names-scanned, row/bind/frame/face/line-count or
 frame-budget breach. A
-change to `LibKa0s/ForeverDBCreatures.lua`, the shell's readers and name search, `VerdictScore.lua`, `VerdictGear.lua`, the
+change to `LibKa0s/ForeverDBCreatures.lua`, `ForeverDBStore.lua`, the shell's readers and name search, `VerdictScore.lua`, `VerdictGear.lua`, the
 `IconBrowser*.lua` files, `WidgetsSearchBox.lua`, `OptionsTabbed.lua`, the flow engine
 (`OptionsFlow.lua`), `Skin.lua`'s repaint, `FeedPreview.lua`, `WidgetsVirtualList.lua`, the reorder lists (`WidgetsReorder.lua`,
 `WidgetsReorderPool.lua`), `WidgetsVirtualBand.lua`, the font preload
 (`OptionsScroll.lua`), the skin picker (`OptionsSkinPicker.lua`, `OptionsSkinPickerQueue.lua`), the
-report's fill (`DebugLogDiagnostics.lua`), `Stepper.lua`'s idle queue, the Recipes index build (`Recipes.lua`) or the export job (`Export.lua`) runs it before its commit, and a
+report's fill (`DebugLogDiagnostics.lua`), `Stepper.lua`'s idle queue, `StepperIndex.lua`, the Recipes index build (`Recipes.lua`) or the export job (`Export.lua`) runs it before its commit, and a
 ceiling moves only with its reason beside it in that file.
 
 That `luacheck` figure is **scoped by `.luacheckrc`'s `exclude_files`**, not repo-wide: everything

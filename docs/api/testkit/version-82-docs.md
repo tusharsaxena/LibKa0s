@@ -10,9 +10,9 @@
 | Version | **82** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.144.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 81](version-81-docs.md) — the canonical `.gitattributes` bodies had no line for WebP, so a repo that added one failed the gate |
-| Superseded by | — |
+| Superseded by | [version 83](version-83-docs.md) — a loop whose header spans lines was lost to the complexity suite |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `82` |
 
@@ -45,3 +45,9 @@ older body is compliant (`line-endings-§5`, *When a line joins the body*), and 
 would fail revision 81's gate. A suite that pins `KIT_VERSION` at 81 re-pins it at 82.
 
 No `NEEDS_*` floor moves.
+
+## Moving to revision 83
+
+Copy the whole folder again and re-pin a suite that pins `KIT_VERSION` at 82. The complexity suite may
+now list functions it was blind to, so a release run can name a function above CCN 15 that no earlier
+run saw. See [version 83](version-83-docs.md).

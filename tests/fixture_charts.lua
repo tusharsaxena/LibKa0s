@@ -1,5 +1,6 @@
 -- tests/fixture_charts.lua — the frame recorder the Charts suites share (tests/test_charts.lua,
--- tests/test_charts_draw.lua and tests/test_charts_host.lua), and their environment.
+-- tests/test_charts_draw.lua, tests/test_charts_host.lua and tests/test_charts_heatmap.lua), and
+-- their environment.
 --
 -- The kit's frame answers `CreateTexture` and `CreateFontString` with the frame itself (its
 -- header's known divergence), and any capitalized method with the frame, so a bar's label, its value
@@ -80,6 +81,7 @@ function F.env(opts)
     if not opts.noPool then Loader.load("LibKa0s/Pool.lua", nil, m) end
     Loader.load("LibKa0s/Charts.lua", nil, m)
     Loader.load("LibKa0s/ChartsRender.lua", nil, m)
+    Loader.load("LibKa0s/ChartsHeatmap.lua", nil, m)
   end
   m.__frames = {}
   m.CreateFrame = function(kind, _, parent, template)

@@ -842,3 +842,74 @@ test("foreverdb lookups: ItemSourceCounts builds no row, sorts nothing and reads
     assertNil(next(reads), "no vendx, vp or vlim read")
   end)
 end)
+
+-- -- how many corpses or opens a chance rests on (minor 12, LK-21, SearchMaster#21) ----------------
+
+--- Every source row of `s` as `kind:id=chance/seen/looted`, `-` where a field is nil, and any key past
+--- those named.
+local function samples(s)
+  local out = {}
+  local function text(v) return v == nil and "-" or tostring(v) end
+  for _, kind in ipairs({ "creatures", "objects", "items" }) do
+    for _, r in ipairs(s[kind]) do
+      local extra = ""
+      for k in pairs(r) do
+        if k ~= "id" and k ~= "chance" and k ~= "seen" and k ~= "looted" then extra = extra .. "+" .. k end
+      end
+      out[#out + 1] = ("%s:%d=%s/%s/%s%s"):format(kind, r.id, text(r.chance), text(r.seen), text(r.looted), extra)
+    end
+  end
+  return table.concat(out, " ")
+end
+
+local function bladeSamples(gnoll, crate, coffer)
+  return ("creatures:%d=0.25/%s creatures:%d=-/-/- objects:%d=1/%s items:%d=0.05/%s"):format(
+    I.gnoll, gnoll, I.kobold, I.crate, crate, I.coffer, coffer)
+end
+
+test("foreverdb seen: ItemSources carries it on creatures, objects and items", function()
+  with({}, function()
+    local s = fdbLib.ItemSources(I.blade)
+    assertEqual(samples(s), bladeSamples("1/4", "3/3", "1/20"))
+    for _, v in ipairs(s.vendorInfo) do
+      assertNil(v.seen, "a vendor row has no sample"); assertNil(v.looted)
+    end
+    local part = fdbLib.ItemSources(I.blade, { kinds = { "objects" } })
+    assertEqual(part.objects[1].seen, 3); assertEqual(part.objects[1].looted, 3)
+  end)
+end)
+
+test("foreverdb seen: Full's rows still read the base's sample", function()
+  local F = FDB.fullFixture()
+  F.drop[I.blade] = { I.gnoll, 5000, I.wanderer, 100 }
+  with({ full = "present", fullLoaded = true, fullData = F }, function()
+    local s = fdbLib.ItemSources(I.blade)
+    assertEqual(s.origin, "full")
+    assertEqual(s.creatures[1].chance, 0.5, "the chance is Full's own")
+    assertEqual(s.creatures[1].seen, 1); assertEqual(s.creatures[1].looted, 4)
+    assertNil(s.creatures[2].seen, "a creature only Full names has no sample")
+    local rows, origin = fdbLib.DropsOf(I.gnoll)
+    assertEqual(origin, "full")
+    assertEqual(rows[1].id, I.blade); assertEqual(rows[1].seen, 1); assertEqual(rows[1].looted, 4)
+  end)
+end)
+
+test("foreverdb seen: without either table no row has the keys", function()
+  local D = FDB.fixture()
+  D.seen, D.seenq = nil, nil
+  with({ data = D }, function()
+    assertEqual(samples(fdbLib.ItemSources(I.blade)), bladeSamples("-/-", "-/-", "-/-"))
+    local rows, origin = fdbLib.DropsOf(I.gnoll)
+    assertEqual(origin, "base")
+    local want = {
+      { id = I.fang, chance = 0.3, name = "Invented Fang", quality = 1 },
+      { id = I.blade, chance = 0.25, name = "Fixture Blade", quality = 2 },
+      { id = I.ore, chance = 0.1, name = "Invented Ore", quality = 1 },
+    }
+    assertEqual(#rows, #want)
+    for i, w in ipairs(want) do
+      for k, v in pairs(w) do assertEqual(rows[i][k], v, "row " .. i .. ": " .. k) end
+      for k in pairs(rows[i]) do assertTrue(w[k] ~= nil, "row " .. i .. " has no " .. k) end
+    end
+  end)
+end)

@@ -133,7 +133,7 @@ test("browser: the Game icons tab warms its search text a step at a time; a clos
   m.__fireTimers()
   assertTrue(B:State().count > 0)
   assertEqual(reads, 5000, "the first search builds no text")
-  assertEqual(IB.MODULES.IconBrowser, 6)
+  assertEqual(IB.MODULES.IconBrowser, 7)
 end)
 
 test("browser: a host's SetSearch while a typed search is pending wins, and nothing stale lands later", function()

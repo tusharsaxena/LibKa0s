@@ -10,9 +10,9 @@
 | Major | `LibKa0s-DebugLog-1.0` |
 | Files and minors | `DebugLog.lua` minor **27** · `DebugLogDiagnostics.lua` minor **19** · `DebugLogGates.lua` minor **2** · `DebugLogWindow.lua` minor **6** · `DebugLogTiming.lua` minor **1** |
 | Shipped in | v1.138.0 (unreleased) |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 26.18.2.6.1](./version-26.18.2.6.1-docs.md) (v1.137.0) — `RunDiagnostics` wrote its whole report in the verb's frame even on a `stepReports` console |
-| Superseded by | — |
+| Superseded by | [version 28.19.2.7.1](./version-28.19.2.7.1-docs.md) — the console takes the tool window scale (LibKa0s#167) |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`) and `LibKa0s-Widgets-1.0` minor ≥ 7 (`NEEDS_WIDGETS = 7`) |
 | Confirm in-game | `LibStub("LibKa0s-DebugLog-1.0").MODULES` → `{ DebugLog = 27, DebugLogDiagnostics = 19, DebugLogGates = 2, DebugLogWindow = 6, DebugLogTiming = 1 }` |
 
@@ -1286,3 +1286,7 @@ does not permit. Re-vendor the whole folder and the floor is unobservable.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws the debug console its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to version 28.19.2.7.1
+
+Re-vendor; nothing is owed in code. A suite pinning `DebugLog` 27 and `DebugLogWindow` 6 re-pins 28 and 7. See [version 28.19.2.7.1](./version-28.19.2.7.1-docs.md).

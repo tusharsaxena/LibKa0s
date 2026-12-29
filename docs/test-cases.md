@@ -645,6 +645,31 @@ Total.
 - announce: a canceled stepper's job is dropped unprinted, and a stepper without announce says nothing
 - announce: a stepper whose shared job key another seam runs does not double it
 
+### test_stepper_index.lua (22)
+
+- stepper index: StepperIndex is at minor 1 and the major's key is 3.1
+- stepper index: New refuses a descriptor without name, sources or build
+- stepper index: unchanged sources do no work
+- stepper index: a source that changes mid-build restarts the build
+- stepper index: the old index answers until the new one is complete
+- stepper index: no step in combat
+- stepper index: same keeps the data and adopts the new sources
+- stepper index: a same that says no builds
+- stepper index: extend answers the new data, and nil falls back to a build
+- stepper index: with no source there is nothing to build
+- stepper index: Finish goes on from the steps; Finish(true) starts over
+- stepper index: a build that raises clears the job and raises from the step
+- stepper index: one slice is shared by two indexes
+- stepper index: with a clock, a step ends once its budget is spent, and true reads the clock at once
+- stepper index: a tick outside a step does nothing, and nil is the owner's budget
+- stepper index: the notice begins and ends once, and is dropped when a build raises
+- stepper index: New refuses a store without load or save
+- stepper index: saved data built from today's sources is done and nothing is built
+- stepper index: saved data from other sources answers while same or build works
+- stepper index: a load that answers nil builds, and SaveStep saves that once
+- stepper index: saving waits for combat and drops a half-saved index that was replaced
+- stepper index: a cycle that only loads begins no notice
+
 ### test_bus.lua (30)
 
 - bus: the major is registered and reports its file minor
@@ -838,7 +863,7 @@ Total.
 
 ### test_foreverdb.lua (36)
 
-- foreverdb: registers minor 11 with exactly its public members
+- foreverdb: registers minor 12 with exactly its public members
 - foreverdb: WorldToMap and Spots are ForeverDBSpots.lua's; the shell alone has neither (minor 11)
 - foreverdb: the Core floor keeps the major absent from a payload without Core
 - foreverdb: the source reads every global bare, and calls LoadAddOn once per addon
@@ -875,7 +900,7 @@ Total.
 - foreverdb: a client read that raises costs the report only the ForeverDB line
 - foreverdb: Status reads no Version for an addon the client does not know
 
-### test_foreverdb_lookups.lua (42)
+### test_foreverdb_lookups.lua (45)
 
 - foreverdb lookups: minor 2 and later register the five Item Search members
 - foreverdb lookups: missing, loadfails, reshaped and Retail answer {} or nil
@@ -919,6 +944,9 @@ Total.
 - foreverdb lookups: ItemSourceCounts counts each kind as ItemSources builds it
 - foreverdb lookups: ItemSourceCounts is nil with no source, a bad id or no database
 - foreverdb lookups: ItemSourceCounts builds no row, sorts nothing and reads no vendor entry
+- foreverdb seen: ItemSources carries it on creatures, objects and items
+- foreverdb seen: Full's rows still read the base's sample
+- foreverdb seen: without either table no row has the keys
 
 ### test_foreverdb_spots.lua (22)
 
@@ -955,14 +983,16 @@ Total.
 - foreverdb toys: a base with no toy table answers false until ForeverDB_Full is loaded
 - foreverdb toys: a toy table that is not a table is no table
 
-### test_foreverdb_creatures.lua (28)
+### test_foreverdb_creatures.lua (30)
 
-- foreverdb creatures: minor 4 pairs on the shell's minor and registers its members
+- foreverdb creatures: minor 5 pairs on the shell's minor and registers its members
 - foreverdb creatures: a shell without the seam gets no creature members
+- foreverdb creatures: a payload whose Stepper has no Index gets no creature members
 - foreverdb creatures: the file reads no ForeverDB global and never loads an addon
 - foreverdb creatures: missing, loadfails, reshaped and Retail answer empty
 - foreverdb creatures: absent or reshaped tables answer empty, and build nothing
 - foreverdb creatures: a bad id is no answer, and nothing raises
+- foreverdb creatures: a bad id loads nothing
 - foreverdb creatures: DropsOf maps the reversed drop table, most likely first
 - foreverdb creatures: SkinsInto maps the reversed skin table
 - foreverdb creatures: answers are fresh tables
@@ -986,7 +1016,7 @@ Total.
 - foreverdb creatures: SearchQuests searches quest titles
 - foreverdb creatures: a search too short to answer loads nothing
 
-### test_foreverdb_creatures_step.lua (19)
+### test_foreverdb_creatures_step.lua (26)
 
 - foreverdb step: PrepareIndexesStep is a member, and a step of one entry finishes over many calls
 - foreverdb step: the stepped answers are exactly the synchronous ones, base and Full
@@ -1000,6 +1030,13 @@ Total.
 - foreverdb step: a host that never steps keeps the build-on-first-use behavior
 - foreverdb step: PrepareIndexesStep never loads ForeverDB
 - foreverdb step: an unloaded ForeverDB answers before a combat lockdown, and combat before work
+- foreverdb step: Full with the same skins and vendors keeps both indexes
+- foreverdb step: a kept index answers origin full, as a rebuilt one does
+- foreverdb step: one changed cell rebuilds
+- foreverdb step: the same version with other rows still rebuilds
+- foreverdb step: the comparison is stepped
+- foreverdb step: the item to quests index is built once and is not listed
+- foreverdb step: a long item list is read whole and ticks inside itself
 - foreverdb step: a packed entry gives back the item, the rate and its origin exactly
 - foreverdb step: itemNames is a stepped index, and IndexReady is a member
 - foreverdb step: once a host steps, SearchItems waits for the stepped index; the id row answers
@@ -1007,6 +1044,44 @@ Total.
 - foreverdb step: PrepareIndexes builds itemNames, which SearchItems then reads, and the reverse
 - foreverdb step: once a host steps, a swapped item table answers from the last index until rebuilt
 - foreverdb step: IndexReady never loads, and names its reasons
+
+### test_foreverdb_store.lua (18)
+
+- foreverdb store: UseIndexStore is a member that answers nothing, loads nothing and takes anything
+- foreverdb store: a second session answers from the saved copy and builds nothing
+- foreverdb store: PrepareIndexes and a lookup's own build read the copy too
+- foreverdb store: a saved index never answers before its key is checked
+- foreverdb store: another version, hash, builder or format discards the whole copy
+- foreverdb store: no hash means no copy
+- foreverdb store: one bad part is dropped and the others are used
+- foreverdb store: the item to quests index is saved with the others
+- foreverdb store: an empty table, a string key and a store of rubbish raise nothing
+- foreverdb store: Full's drops are never saved
+- foreverdb store: Full arriving over a saved copy keeps skins and vendors
+- foreverdb store: nothing the shell writes on an index reaches the store
+- foreverdb store: saving is stepped and stops in combat
+- foreverdb store: with no store the steps end where they do today
+- foreverdb store: UseIndexStore(nil) stops writing, and a store handed over late is still filled
+- foreverdb store: a copy read from one store is not written to the next in that session
+- foreverdb store: an index that cannot be written exactly is not saved
+- foreverdb store: a part longer than a chunk is split and read back whole
+
+### test_foreverdb_sources.lua (14)
+
+- foreverdb sources: ChanceText writes one decimal from 1% and two below it
+- foreverdb sources: IsTestSource knows the whole word and the three marks
+- foreverdb sources: rows come most likely first, unknown last, then creature, object, container, then id
+- foreverdb sources: a creature carries level and rank; an unnamed one stays with named false and no name
+- foreverdb sources: a nameless object is dropped and counted
+- foreverdb sources: dropTest leaves out test creatures and objects, never a container
+- foreverdb sources: a canned reader is asked and the library is not
+- foreverdb sources: nil, a bad id and an unreadable ForeverDB answer {}, { unnamed = 0, test = 0 }
+- foreverdb sources: every row is new, never ItemSources' own
+- foreverdb sources: same-named objects become one row
+- foreverdb sources: a merged row keeps the sample of the part whose chance won
+- foreverdb sources: MergeNamedObjects merges objects alone, joins ids and sorts again
+- foreverdb sources: MergeNamedObjects changes none of its input
+- foreverdb sources: Readable says whether ForeverDB is loaded and readable, and never loads it
 
 ### test_foreverdb_search_topk.lua (6)
 
@@ -1017,7 +1092,7 @@ Total.
 - foreverdb search: a swapped database forgets the last query's hits
 - foreverdb search: a kept hit whose row is gone is refilled from the next hits (PL-LK-R2)
 
-### test_foreverdb_npc_rows.lua (14)
+### test_foreverdb_npc_rows.lua (18)
 
 - foreverdb npc rows: missing, loadfails, reshaped and Retail answer nil
 - foreverdb npc rows: absent or reshaped tables answer nil
@@ -1033,6 +1108,10 @@ Total.
 - foreverdb npc rows: Trains falls back to trn when trainer has no row
 - foreverdb npc rows: QuestInfo reads the quest, its qx objectives and its qrw rewards
 - foreverdb npc rows: QuestInfo names creature and object objectives and skips bad entries
+- foreverdb seen: a drop row carries its sample
+- foreverdb seen: seenq wins over seen
+- foreverdb seen: a bad entry gives no sample
+- foreverdb seen: SkinsInto never has them
 
 ### test_foreverdb_load.lua (34)
 
@@ -1081,13 +1160,18 @@ Total.
 - fdb large fixture: the shell's item -> quests index is built over several steps
 - fdb large fixture: a generated creature answers its drops from the index
 
-### test_recipes.lua (12)
+### test_recipes.lua (17)
 
 - Recipes: Get returns reagents and madeMin/madeMax
 - Recipes: ByMade reverse index
 - Recipes: ByReagent
 - Recipes: an empty answer survives a host's table.insert, rawset and assignment
 - Recipes: GatherNode by name
+- Recipes gather: the name says fishing or mining, the node says herbalism and the skill
+- Recipes gather: the item tells a pool from a quest's and a herb by its own name
+- Recipes gather: a node of another profession lends neither its kind nor its skill
+- Recipes gather: a colon call answers the same
+- Recipes gather: with no data file the name rules still answer, with no skill
 - Recipes: lazy: nothing built before first call
 - Recipes: Enchanting recipe with no made is absent from ByMade
 - Recipes: Count and the cycle are plain data
@@ -1096,9 +1180,13 @@ Total.
 - Recipes: the shipped table is in parts, and stepping it answers what one go does
 - Recipes: the shipped table does not register off WoW Forever
 
-### test_recipes_step.lua (13)
+### test_recipes_step.lua (17)
 
-- Recipes step: Recipes is at minor 4 with IndexStep, IndexReady and StartIndexing
+- Recipes step: Recipes is at minor 5 with IndexStep, IndexReady and StartIndexing
+- Recipes step: the build runs on Stepper.Index
+- Recipes step: a payload whose Stepper has no Index registers no Recipes
+- Recipes step: a step in combat still advances
+- Recipes step: clearing __built or __job from outside starts over
 - Recipes step: IndexReady reads unbuilt, pending, then ready, and builds nothing
 - Recipes step: a stepped build answers exactly what a build in one go does
 - Recipes step: a lookup mid-build is the sync fallback and goes on from where the steps were
@@ -1117,10 +1205,10 @@ Total.
 - announce seams: ForeverDBLoad is minor 3, and the idle base and Full loads print one end line
 - announce seams: a Full asked for by a window's open is not load-time work and says nothing
 - announce seams: a base another addon loaded first is not announced, and no host means no line
-- announce seams: Recipes is minor 4, and two hosts' steppers on the one job announce it once
+- announce seams: Recipes is minor 5, and two hosts' steppers on the one job announce it once
 - announce seams: the sync fallback announces the build it finishes, folded into one line
 - announce seams: a recipe job dropped for swapped data, or raising, prints nothing
-- announce seams: ForeverDBCreatures is minor 4; the stepped build is one job with its steps
+- announce seams: ForeverDBCreatures is minor 5; the stepped build is one job with its steps
 - announce seams: combat during the stepped build is noted paused for combat
 - announce seams: with no host the stepped build reads no stale list beyond its own
 
@@ -1267,7 +1355,7 @@ Total.
 - verdict reads: the talent tree is the group with the most points, none on a tie
 - verdict reads: Pawn is ready by PawnIsReady, else PawnIsInitialized; its error is never the host's
 
-### test_verdict_collect.lua (13)
+### test_verdict_collect.lua (16)
 
 - verdict collect: CategoryOf names each category
 - verdict collect: CategoryOf's precedence
@@ -1281,6 +1369,9 @@ Total.
 - verdict collect: Read tells a lockbox from Junk that does not open; a reagent's tooltip is never read
 - verdict collect: Read spends the probes only where they decide; a tier token probes nothing
 - verdict collect: Read answers its argument, survives no facts, and defaults to lib.Reads
+- verdict collect: a quest item that can be traded is questItem, only when asked, and only on the last rung
+- verdict collect: a host with questItems = true reads the kind, on both clients
+- verdict collect: a host without questItems gets the facts and the verdict it always did
 - verdict collect: a burst of collection events reads once, then tells the host
 
 ### test_verdict_facts.lua (21)
@@ -1377,7 +1468,7 @@ Total.
 - verdict gear: Retail rebuilds on your spec change alone; Forever on talents and levels
 - verdict gear: the first lazy read announces nothing; an item still loading is unknown, then rebuilt
 - verdict gear: stand-down drops pending refresh, and nothing fires until the stand-up
-- verdict gear: VerdictGear is at minor 4 and VerdictScore at 3 (the judge keeps its scorer, LibKa0s#152), the shell at 4
+- verdict gear: VerdictGear is at minor 4 and VerdictScore at 3 (the judge keeps its scorer, LibKa0s#152), the shell at 5
 - verdict gear: StandUp{ lazy = true } keeps the handlers and reads and announces nothing
 - verdict gear: after a lazy stand-up the first Judge reads your gear, quietly, once
 - verdict gear: after a lazy stand-up each first gear ask (Snapshot, Candidate, Signature) reads quietly
@@ -1392,7 +1483,7 @@ Total.
 - verdict instances: each instance's signature is its own snapshot's, and a cache is never shared
 - verdict instances: a newer copy of the shell keeps every instance's host and methods
 - verdict instances: a read the host hands over replaces the library's, looked up at each call
-- verdict instances: the shell is at minor 4 (the read seam, LibKa0s#111)
+- verdict instances: the shell is at minor 5 (host.questItems, LK-26)
 - verdict instances: a host that names one read gets its own for it and lib.Reads for the rest
 - verdict instances: an instance reads a newer lib.Reads, and a name added after New
 - verdict instances: a Sim-covered read answers the seam's provider while a session runs, with no host copy
@@ -1410,7 +1501,7 @@ Total.
 
 ### test_verdict_settings.lua (25)
 
-- verdict settings: VerdictSettings is at minor 3, paired on the Verdict shell's minor
+- verdict settings: VerdictSettings is at minor 4, paired on the Verdict shell's minor
 - verdict settings: the six defaults are Drop Watcher's (defaults/Profile.lua comparison)
 - verdict settings: Rows answers the six rows at the host's root, in Drop Watcher's order and shape
 - verdict settings: the rows' checks are Drop Watcher's
@@ -2014,7 +2105,7 @@ Total.
 
 ### test_callout_settings.lua (34)
 
-- callout settings: CalloutSettings is at minor 8, paired on the Callout shell's minor
+- callout settings: CalloutSettings is at minor 9, paired on the Callout shell's minor
 - callout settings: the rows are Look, Sound then Texts, each path-less and bound to the instance
 - callout settings: the Texts tab has a color per kind, and a text box and a mute per stock key
 - callout settings: text to speech rows are there only while the client lists a voice
@@ -2079,7 +2170,7 @@ Total.
 
 ### test_callout_layout.lua (18)
 
-- callout layout: CalloutSettings is at minor 8, and an instance carries SettingsTab
+- callout layout: CalloutSettings is at minor 9, and an instance carries SettingsTab
 - callout layout: SettingsTab answers one host tab, Callout, that draws the side layout
 - callout layout: a Preview heading over the preview block, then side tabs Look and Sound
 - callout layout: Look holds the face rows and the Colors section; no Sound rows, no stock texts
@@ -2132,7 +2223,7 @@ Total.
 
 ### test_callout_coverage.lua (16)
 
-- callout coverage: Callout is at minor 9 and CalloutSettings at minor 8
+- callout coverage: Callout is at minor 9 and CalloutSettings at minor 9
 - callout coverage: the three defaults are minor 8's literals
 - callout coverage: with nothing stored the call-out shows at full opacity and fades from 1
 - callout coverage: a stored opacity shows at it, and the end fade runs from it to 0
@@ -2300,7 +2391,7 @@ Total.
 
 ### test_waypoint_arrow_opacity.lua (10)
 
-- arrow opacity: WaypointArrow is at minor 6 and WaypointArrowSettings at minor 4
+- arrow opacity: WaypointArrow is at minor 6 and WaypointArrowSettings at minor 5
 - arrow opacity: alpha defaults to 1, today's draw, and is the setting after scale
 - arrow opacity: an opacity under 10% or over 100% reads as the default
 - arrow opacity: with no stored value the shown arrow is fully opaque
@@ -2313,8 +2404,8 @@ Total.
 
 ### test_charts.lua (15)
 
-- charts: the major loads and reports its two files
-- charts: no Core means no major, and ChartsRender loads to nothing without the shell
+- charts: the major loads and reports its three files
+- charts: no Core means no major, and the paired files load to nothing without the shell
 - charts: New needs a pool, and takes LibKa0s-Pool-1.0's when the host names none
 - charts: a host's own pool API is the one used
 - charts: truncate counts glyphs, stays inside the cap, and reports the cut
@@ -2379,6 +2470,27 @@ Total.
 - host: a host's heading color is not its cards' figure color, and `figure` is
 - skin: Reskin works for a host with no owner, and a card keeps its caller's color
 - skin: setCard puts the owner's face back on the figure
+
+### test_charts_heatmap.lua (18)
+
+- charts heatmap: the file is paired on the shell and publishes its constants
+- charts heatmap: HeatShade puts any count above zero at step 1 or more, the largest at the top
+- charts heatmap: HeatColor runs the ramp from its low color to its high one
+- charts heatmap: HeatCellWidth shares the width under the row labels' column, never under 3
+- charts heatmap: seven rows by 24 columns, evenly pitched, and the cursor under the axis
+- charts heatmap: an empty cell keeps the track, the largest takes the ramp's high color
+- charts heatmap: no rows or no columns hides the heading and leaves the cursor
+- charts heatmap: a largest count of 0 still draws the grid, every cell in the track color
+- charts heatmap: with no ramp the colors run through the palette, green to yellow to red
+- charts heatmap: a reskin repaints the cells with the new ramp, with no new render
+- charts heatmap: a smaller second render leaves no cell of the first shown, and builds none
+- charts heatmap: the caller's grid is only read
+- charts heatmap: it forgets the last bar section's columns, drawn or not
+- charts heatmap: a cell asks info once, with its row, column and count, and shows the answer
+- charts heatmap: with no info a cell's hover is its count
+- charts heatmap: a row label and a column label carry their own hover, read when pointed at
+- charts heatmap: row labels take rowColor, and the muted color without it
+- charts heatmap: the legend stands at the right end of the heading's line, and only when asked for
 
 ### test_media.lua (38)
 
@@ -2525,7 +2637,7 @@ Total.
 
 ### test_icon_browser_lease.lua (23)
 
-- icon browser lease: IconBrowser.lua is at minor 6 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
+- icon browser lease: IconBrowser.lua is at minor 7 and IconBrowserLease.lua at minor 1, with ValidFileId, Resolve and Lease
 - icon browser lease: the stored pick and the lease live in IconBrowserLease.lua, read at call time
 - icon browser lease: ValidFileId takes a positive whole number and nothing else
 - icon browser lease: Resolve answers a usable pick as it is, untinted
@@ -3788,6 +3900,40 @@ Total.
 - TestStrip dock: docking again replaces the dock, and hooks each frame once
 - TestStrip dock: the dock never shows or hides the strip
 
+### test_widgets_marker.lua (13)
+
+- widgets marker: the file is paired on the shell
+- widgets marker: no kind answers 0 and creates no frame
+- widgets marker: 'test' answers the strip's height with the text shown
+- widgets marker: a change of kind hides the one strip and shows the other, two frames ever
+- widgets marker: the kind gone hides the strip and answers 0
+- widgets marker: any other kind is no kind
+- widgets marker: the text of a shown strip can change, and a text that is none is empty
+- widgets marker: the strip has no menu, so it takes no mouse
+- widgets marker: WidgetsCopyWindow is at minor 10
+- widgets marker: a copy window shown with no marker is the window it was
+- widgets marker: a copy window's marker strip moves the text's top down, before the text is set
+- widgets marker: a copy window shown again with none hides the strip and moves back
+- widgets marker: a copy window under a payload with no TitleMarker shows its text alone
+
+### test_widgets_tool_scale.lua (15)
+
+- tool scale: the published range, and the file's minor
+- tool scale: no source, a nil key and an unusable value all read 1
+- tool scale: the value is clamped to 0.5 and 2
+- tool scale: a function source is read on every call
+- tool scale: an addon that has not opted in never sees SetScale
+- tool scale: an addon that has not opted in keeps a scale it set itself
+- tool scale: a refreshed window keeps its center, anchored to UIParent's BOTTOMLEFT
+- tool scale: the center holds under a UI scale that is not 1
+- tool scale: a window that cannot say where it is changes scale and keeps its points
+- tool scale: a second apply at the same scale moves nothing, at every step
+- tool scale: a refresh of one addon leaves another's windows alone
+- tool scale: a factor multiplies, is read again on a refresh, and is ignored when unusable
+- tool scale: going back to 1 is applied to a window that was scaled
+- tool scale: a refresh tells a window that asked, once its scale moved
+- tool scale: no frame answers the scale and records nothing
+
 ### test_widgets_footer.lua (32)
 
 - Footer: FOOTER publishes HEIGHT 24 and the slot's figures
@@ -4071,7 +4217,7 @@ Total.
 
 ### test_export_job.lua (12)
 
-- export job: Export is at minor 2 and ExportWindow at 4; the job's knobs are published
+- export job: Export is at minor 2 and ExportWindow at 5; the job's knobs are published
 - export job: stepped text is byte for byte Serialize's, every format, table and book layouts
 - export job: Step with no budget runs to the end in one call
 - export job: a step writes at most JOB_ROWS rows when the clock stands still
@@ -4103,7 +4249,7 @@ Total.
 
 ### test_export_window_step.lua (13)
 
-- exportwindow step: ExportWindow is at minor 4 (the build is minor 3's), with STEP_ROWS and the Preparing words
+- exportwindow step: ExportWindow is at minor 5 (the build is minor 3's), with STEP_ROWS and the Preparing words
 - exportwindow step: an export over STEP_ROWS rows is built a step a frame, then shown
 - exportwindow step: an export at or under STEP_ROWS is written in the click's frame
 - exportwindow step: the button starts the stepped build, and a second click cancels it
@@ -4171,6 +4317,23 @@ Total.
 - exportwindow chat: a host makeButton is handed the chat mark for Print to Chat
 - exportwindow chat: a skinned owner paints the whisper row, its caption, its box and the status line
 - exportwindow chat: a payload without ExportChat.lua keeps minor 3's modal whatever the host passes
+
+### test_export_window_marker.lua (14)
+
+- exportwindow marker: ExportWindow is at minor 5, with the library's two sentences
+- exportwindow marker: a descriptor with none never asks for a strip, and keeps its height
+- exportwindow marker: 'test' puts the strip under the title and every row 18 lower
+- exportwindow marker: a marker answering nil, or any other kind, leaves the dialog as it was
+- exportwindow marker: with no words of the host's, the library's sentence for the kind
+- exportwindow marker: the mode ended, Refresh hides the strip and takes the height back
+- exportwindow marker: Start and Export read the marker again
+- exportwindow marker: the chat rows, the whisper row, the status line and both buttons move too
+- exportwindow marker: the exported text is the same with and without a marker
+- exportwindow marker: a Widgets with no TitleMarker draws the dialog as it was, with no error
+- exportwindow marker: a dataset that is not there leaves the dialog alone
+- exportwindow marker: an export hands its marker to the copy window, and none when the rows are real
+- exportwindow marker: a stepped export keeps the marker it was started under
+- exportwindow marker: Refresh after an export changes the dialog and leaves the copy window
 
 ### test_widgets_reorder.lua (7)
 
@@ -4625,6 +4788,27 @@ Total.
 - tool windows scope: a grip without a registered owner is drawn as before
 - tool windows scope: every library window passes its owner to its grip
 - tool windows scope: icon.grip is the client's art in Ka0s Default and WoW Default, icon.tint elsewhere
+
+### test_tool_scale_windows.lua (18)
+
+- tool windows scale: the console opens where it did, at 1, 2 and 0.5
+- tool windows scale: a console shown again takes a scale changed with no refresh
+- tool windows scale: a console folded at 1.5 pins its top-left in its own units
+- tool windows scale: the copy window is scaled and stays centered on its opener
+- tool windows scale: the export dialog multiplies the host's scale by the tool scale
+- tool windows scale: the export dialog with no host scale leaves onShow the last word
+- tool windows scale: the export dialog stays anchored to its opener
+- tool windows scale: the performance panel opens where it did
+- tool windows scale: the step panel's first build and its float are the same place
+- tool windows scale: a docked step panel keeps the 8 px gap
+- tool windows scale: a docked step panel stays on its anchor at a scale no float holds
+- tool windows scale: the dock side is worked out in UIParent units
+- tool windows scale: a step panel dragged at 1 and shown at 2 is where it was dropped
+- tool windows scale: a dragged step panel remembers where a live change left it
+- tool windows scale: a live change to a docked step panel stores no point
+- tool windows scale: the icon browser is scaled, and its full-screen catcher is not
+- tool windows scale: the skin picker's center stays 75% of the way up the screen
+- tool windows scale: windows over a Widgets without the helper open as they did
 
 ### test_slash.lua (77)
 
@@ -5734,14 +5918,43 @@ Total.
 - appearance: a stored key LibSharedMedia lacks stays listed, and the skin's own names the worn face
 - appearance: the skins' heading does not repeat the tab's name (options-ui-§7)
 
-### test_options_fade_rows.lua (6)
+### test_options_fade_rows.lua (10)
 
 - fade rows: three rows on the host's base path, on the General page's Window tab
 - fade rows: the owner's words, defaults and slider range (C1, C2)
 - fade rows: page, group, subgroup, strings and onChange come from the spec
 - fade rows: with an owner the sliders are disabled while that owner's fade is off
 - fade rows: no base, no rows; an instance's FadeRows defaults the owner to its addonName
-- fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance is at minor 9
+- fade rows: toolScale adds the Tool window scale row, and only when asked (LibKa0s#167)
+- fade rows: the row's range is the Widgets major's
+- fade rows: FadeDefaults carries toolScale only when asked
+- fade rows: writing the tool scale resizes an open window, then tells the host
+- fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance is at minor 10
+
+### test_options_default_line.lua (22)
+
+- default line: the version and the published words
+- default line: each kind of row reads as the control shows it
+- default line: a row with no plain default says nothing
+- default line: it goes after the library's words and before any tail
+- default line: a body that already says it, or that the host replaced, is unchanged
+- default line: the legacy desc field is read too
+- default line: a values function that raises costs the sentence, never the words
+- default line: a secret body is handed back without being read
+- default line: a row changed after composing shows the new default at the next hover
+- default line: a row copied field by field still shows it
+- default line: a picker and a swatch follow their companion's default
+- default line: a companion the host declares itself answers for the swatch
+- default line: a tooltip function a host hands a composer is left alone and never raises
+- default line: a bound row says its default like a stored one
+- default line: Master controls: the host's note counts as words, and each row says it once
+- default line: the debug console row says off and still has no default to write
+- default line: the Window tab's rows
+- default line: the call-out's rows, path-less and as schema rows
+- default line: no call-out or arrow word types its default
+- default line: the arrow's rows say it once, composed by an Options instance or built alone
+- default line: the arrow's words in the host's language keep the sentence after them
+- default line: the verdict's rows, and its two maps say nothing
 
 ### test_options_appearance_overrides.lua (26)
 
@@ -5774,7 +5987,7 @@ Total.
 
 ### test_options_skin_picker.lua (43)
 
-- skin picker: OptionsSkinPicker is minor 15, paired on the shell, and attaches three members
+- skin picker: OptionsSkinPicker is minor 16, paired on the shell, and attaches three members
 - skin picker: a newer attach of the file adopts the queue already on the library table
 - skin picker: shows one small DIALOG, toplevel, clamped window naming the addon and the skin worn now
 - skin picker: the window's center sits 75% of the way up UIParent, re-anchored on every show
@@ -5867,7 +6080,7 @@ Total.
 
 ### test_options_skin_picker_preview.lua (23)
 
-- skin picker preview: OptionsSkinPicker is minor 15, with the eye's per-mode words
+- skin picker preview: OptionsSkinPicker is minor 16, with the eye's per-mode words
 - skin picker preview: a fresh show with the surface hidden and the mode off enters it, then raises
 - skin picker preview: a host with no isShown counts as hidden
 - skin picker preview: a shown surface, or a mode already on, is not entered and not undone
@@ -6677,7 +6890,7 @@ Total.
 
 ### test_options_compose_follow.lua (13)
 
-- compose follow: OptionsCompose is at minor 22
+- compose follow: OptionsCompose is at minor 23
 - compose follow: FontGroup with no fromSkin emits Use the skin's font, on and governing the picker
 - compose follow: FontGroup with no flagsFromSkin leads Font flags with From skin and defaults to it
 - compose follow: flagsFromSkin = false is minor 19's typed Font flags row
@@ -7534,6 +7747,17 @@ Total.
 - kit bindings: keybindThroughTab fails naming options-ui-§20 on a mock that is not a table
 - kit bindings: keybindThroughTab fails naming options-ui-§20 without a row or a slot
 
+### test_kit_degradation.lua (8)
+
+- kit degradation: the check is on the kit table and published by Kit.expose
+- kit degradation: a right stub passes
+- kit degradation: a wrong value, a wrong second value and an extra key are all in one message
+- kit degradation: a missing key, an argument read, a raise, a non-function and a constant are named too
+- kit degradation: a missing member is not reported
+- kit degradation: an unknown major and a stub that is no table raise
+- kit degradation: every public member of the two live majors is in the data
+- kit degradation: the live library with no ForeverDB answers the same for every plain read
+
 ### test_glyph_guard.lua (12)
 
 - glyph guard: the helpers are on the kit table and published by Kit.expose
@@ -7848,7 +8072,7 @@ Total.
 - kitsync: the kit revision is indexed in docs/api/README.md as the one Current revision
 - kitsync: the runner is mode 100755 in the git index, in BOTH copies
 - kitsync: testkit/ and tests/_kit/ hold the same set of files
-- kitsync: testkit/asserts.lua, inventory.lua, secrets.lua, latch.lua, bindings_xml.lua, glyphs.lua, prose_lists.lua, prose_coverage.lua and prose_selftests.lua exist in both testkit/ and tests/_kit/
+- kitsync: testkit/asserts.lua, inventory.lua, secrets.lua, latch.lua, bindings_xml.lua, glyphs.lua, degradation.lua, prose_lists.lua, prose_coverage.lua and prose_selftests.lua exist in both testkit/ and tests/_kit/
 - kitsync: every kit file is byte-identical in testkit/ and tests/_kit/, README included
 - kitsync: vendor_sync checks the runner's recorded mode, and this repo's copy passes
 - kitsync: the runner-mode case fails on a path the index records 100644
@@ -7903,7 +8127,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 82
+- the kit is revision 83
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -8008,7 +8232,7 @@ Total.
 - runner complexity: exit 124 is the bound note, numeric manifest, no per-file retry
 - runner complexity: a file lizard raises on is crashed, named, and never reported blind
 - runner complexity: a raise no single file reproduces is a whole-tree crash
-- runner complexity: the real 1.24.0 for-header crash is crashed, not blind
+- runner complexity: the real 1.24.0 for-header crash is measured through the shadow
 
 ### test_kit_vendor_sync.lua (59)
 
@@ -8261,12 +8485,13 @@ Total.
 - diagnostics contract: both forms run while the addon is disabled
 - diagnostics contract: no other name runs the report
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -8345,6 +8570,7 @@ Total.
 | test_stepper.lua | 19 |
 | test_stepper_idle.lua | 12 |
 | test_stepper_announce.lua | 26 |
+| test_stepper_index.lua | 22 |
 | test_bus.lua | 30 |
 | test_schema.lua | 34 |
 | test_schema_write.lua | 41 |
@@ -8352,17 +8578,19 @@ Total.
 | test_pool.lua | 23 |
 | test_item.lua | 23 |
 | test_foreverdb.lua | 36 |
-| test_foreverdb_lookups.lua | 42 |
+| test_foreverdb_lookups.lua | 45 |
 | test_foreverdb_spots.lua | 22 |
 | test_foreverdb_toys.lua | 7 |
-| test_foreverdb_creatures.lua | 28 |
-| test_foreverdb_creatures_step.lua | 19 |
+| test_foreverdb_creatures.lua | 30 |
+| test_foreverdb_creatures_step.lua | 26 |
+| test_foreverdb_store.lua | 18 |
+| test_foreverdb_sources.lua | 14 |
 | test_foreverdb_search_topk.lua | 6 |
-| test_foreverdb_npc_rows.lua | 14 |
+| test_foreverdb_npc_rows.lua | 18 |
 | test_foreverdb_load.lua | 34 |
 | test_fdb_large_fixture.lua | 7 |
-| test_recipes.lua | 12 |
-| test_recipes_step.lua | 13 |
+| test_recipes.lua | 17 |
+| test_recipes_step.lua | 17 |
 | test_announce_seams.lua | 9 |
 | test_forever_aggregate.lua | 5 |
 | test_verdict.lua | 8 |
@@ -8372,7 +8600,7 @@ Total.
 | test_verdict_forever.lua | 5 |
 | test_verdict_offspec.lua | 14 |
 | test_verdict_reads.lua | 6 |
-| test_verdict_collect.lua | 13 |
+| test_verdict_collect.lua | 16 |
 | test_verdict_facts.lua | 21 |
 | test_verdict_score.lua | 19 |
 | test_verdict_score_retry.lua | 10 |
@@ -8418,6 +8646,7 @@ Total.
 | test_charts.lua | 15 |
 | test_charts_draw.lua | 27 |
 | test_charts_host.lua | 18 |
+| test_charts_heatmap.lua | 18 |
 | test_media.lua | 38 |
 | test_media_fonts.lua | 11 |
 | test_icon_browser_sources.lua | 28 |
@@ -8473,6 +8702,8 @@ Total.
 | test_widgets_reorder_pool_ext.lua | 34 |
 | test_widgets_teststrip.lua | 21 |
 | test_widgets_teststrip_dock.lua | 22 |
+| test_widgets_marker.lua | 13 |
+| test_widgets_tool_scale.lua | 15 |
 | test_widgets_footer.lua | 32 |
 | test_widgets_bar.lua | 24 |
 | test_skin_follow_bars.lua | 15 |
@@ -8492,6 +8723,7 @@ Total.
 | test_export_window_pin.lua | 1 |
 | test_export_chat.lua | 21 |
 | test_export_window_chat.lua | 24 |
+| test_export_window_marker.lua | 14 |
 | test_widgets_reorder.lua | 7 |
 | test_widgets_skin.lua | 30 |
 | test_widgets_skin_scope.lua | 20 |
@@ -8513,6 +8745,7 @@ Total.
 | test_tool_windows_layering.lua | 8 |
 | test_tool_windows_skin.lua | 20 |
 | test_tool_windows_scope.lua | 10 |
+| test_tool_scale_windows.lua | 18 |
 | test_slash.lua | 77 |
 | test_slash_parse.lua | 33 |
 | test_slash_disabled.lua | 16 |
@@ -8554,7 +8787,8 @@ Total.
 | test_options_keybinds.lua | 30 |
 | test_options_keybinds_sync.lua | 14 |
 | test_options_appearance.lua | 37 |
-| test_options_fade_rows.lua | 6 |
+| test_options_fade_rows.lua | 10 |
+| test_options_default_line.lua | 22 |
 | test_options_appearance_overrides.lua | 26 |
 | test_options_skin_picker.lua | 43 |
 | test_options_skin_picker_shared.lua | 10 |
@@ -8638,6 +8872,7 @@ Total.
 | test_kit_flush_notes.lua | 5 |
 | test_kit_real_name.lua | 13 |
 | test_kit_bindings.lua | 20 |
+| test_kit_degradation.lua | 8 |
 | test_glyph_guard.lua | 12 |
 | test_mock_base.lua | 33 |
 | test_mock_ace.lua | 40 |
@@ -8672,10 +8907,10 @@ Total.
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_switch.lua | 19 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7224** |
+| **Total** | **7419** |

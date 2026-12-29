@@ -670,7 +670,9 @@ test("runner complexity: a raise no single file reproduces is a whole-tree crash
   assertTrue(ok, "valid JSON figures: " .. tostring(why) .. "\n" .. manifest)
 end)
 
-test("runner complexity: the real 1.24.0 for-header crash is crashed, not blind", function()
+test("runner complexity: the real 1.24.0 for-header crash is measured through the shadow", function()
+  -- red under: kit revision 82, whose shadow left the loop keyword first on its line, so lizard raised
+  -- on crash.lua and nothing was measured (LibKa0s#170). The crashed bucket keeps its own cases above.
   local lizard = firstLine("command -v lizard 2>/dev/null")
   if not lizard or lizard == "" then T.skip("lizard is not on PATH, so the complexity suite cannot run") end
   local out, code, read = runIn(addon{
@@ -678,8 +680,8 @@ test("runner complexity: the real 1.24.0 for-header crash is crashed, not blind"
     ["fine.lua"] = "local function one() return 1 end\nreturn one\n",
   }, "--suite complexity", { read = { "manifest" } })
   assertEqual(code, 0, out)
-  assertTrue(out:find("lizard raised on 1 file(s): crash.lua (", 1, true) ~= nil, "crash.lua is named: " .. out)
-  assertTrue(out:find("blind", 1, true) == nil, "not blind: " .. out)
+  assertTrue(out:find("complexity  pass", 1, true) ~= nil, "the suite passes: " .. out)
   local manifest = read.manifest or ""
-  assertTrue(manifest:find('"blindFiles": 0, "crashedFiles": 1,', 1, true) ~= nil, "manifest: " .. manifest)
+  assertTrue(manifest:find('"blindFiles": 0, "crashedFiles": 0,', 1, true) ~= nil, "manifest: " .. manifest)
+  assertTrue(manifest:find('"functions": 2,', 1, true) ~= nil, "both functions listed: " .. manifest)
 end)
