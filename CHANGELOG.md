@@ -10,11 +10,11 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.149.0 — unreleased
+## v1.149.0 — 2026-12-29
 
-Opened 2026-12-29 on `feat/2026-12-29-issue-batch-2`, of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`. This block is written ahead of the release (`docs/releasing.md` step 4). It also carries LibKa0s#180, docs and tooling only: the Consumers table brought up to date, and `tools/consumers_table.py`, which keeps it so.
+Opened 2026-12-29 on `feat/2026-12-29-issue-batch-2`, of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`. It also carries LibKa0s#180, docs and tooling only: the Consumers table brought up to date, and `tools/consumers_table.py`, which keeps it so.
 
-Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.3.4.4.4** (Verdict minor 6, VerdictFacts minor 3, VerdictScore minor 4), `LibKa0s-Options-1.0` key **43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2** (OptionsWindowTab minor 2), `LibKa0s-Charts-1.0` key **7.5.1** (Charts minor 7, ChartsRender minor 5), `LibKa0s-ForeverDB-1.0` key **12.5.3.1.1.2** (ForeverDBSources minor 2), `LibKa0s-Recipes-1.0` key **6.2.3** (Recipes minor 6, GatherNodes minor 3).
+Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.3.4.4.4** (Verdict minor 6, VerdictFacts minor 3, VerdictScore minor 4), `LibKa0s-Options-1.0` key **43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2** (OptionsWindowTab minor 2), `LibKa0s-Charts-1.0` key **7.5.1** (Charts minor 7, ChartsRender minor 5), `LibKa0s-ForeverDB-1.0` key **12.5.3.1.1.2** (ForeverDBSources minor 2), `LibKa0s-Recipes-1.0` key **6.2.3** (Recipes minor 6, GatherNodes minor 3); every file not named here at its v1.148.0 minor, and the test kit still at revision **83**.
 
 ### No verdict debug line is built while logging is off (LibKa0s#175)
 
