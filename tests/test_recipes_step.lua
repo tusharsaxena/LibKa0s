@@ -60,10 +60,10 @@ local function answers(lib, recipes)
   return table.concat(out, ";")
 end
 
-test("Recipes step: Recipes is at minor 5 with IndexStep, IndexReady and StartIndexing", function()
+test("Recipes step: Recipes is at minor 6 with IndexStep, IndexReady and StartIndexing", function()
   local lib = R()
-  assertEqual(lib.MINOR, 5)
-  assertEqual(lib.MODULES.Recipes, 5)
+  assertEqual(lib.MINOR, 6)
+  assertEqual(lib.MODULES.Recipes, 6)
   assertEqual(type(lib.IndexStep), "function")
   assertEqual(type(lib.IndexReady), "function")
   assertEqual(type(lib.StartIndexing), "function")

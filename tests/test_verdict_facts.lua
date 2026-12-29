@@ -131,6 +131,89 @@ test("verdict facts: a token naming classes is a tier token, its slot from its n
   assertNil(c.tokenSlot); assertFalse(c.isTierToken); assertTrue(c.classes.HUNTER)
 end)
 
+-- A quest-class item (12) with a class line, as `def` changes it: LK-27 (DropWatcher#27).
+local IDOL = "|cnIQ4:|Hitem:2005::::::::60:::::|h[Invented Idol]|h|r"
+
+local function idolWorld(client, def, more)
+  return FC.new{ client = client, host = { questItems = true }, seed = function(m)
+    local d = { name = "Invented Idol", quality = 4, ilvl = 65, equipLoc = "", classID = 12, subClassID = 0, bindType = 0 }
+    for k, val in pairs(def or {}) do d[k] = val end
+    m.addItem(IDOL, d)
+    m.tooltips.hyperlink[IDOL] = { lines = { { type = 21, leftText = "Classes: Warrior, Rogue" } } }
+    if more then more(m) end
+  end }
+end
+
+-- red under: VerdictFacts minor 2 (the class line alone made it a tier token, judged as an upgrade)
+test("verdict facts: a class-locked quest item that can be traded is no tier token", function()
+  for _, client in ipairs({ "retail", "forever" }) do
+    local W = idolWorld(client)
+    local f = W.v:Facts(IDOL)
+    assertFalse(f.isTierToken, client); assertNil(f.tokenSlot); assertNil(f.tokenSlotSource)
+    assertEqual(f.equipLoc, ""); assertEqual(f.category, "questItem", client)
+    assertTrue(f.classes.WARRIOR, "the class line is still read"); assertNil(f.classes.MAGE)
+    local mine = W.v:JudgeFacts(f)
+    assertEqual(mine.verdict, "questItem", client); assertEqual(#mine.reasons, 1)
+    for _, bind in ipairs({ 2, 3 }) do   -- on equip, on use: not a questItem kind, and no token either
+      f = idolWorld(client, { bindType = bind }).v:Facts(IDOL)
+      assertFalse(f.isTierToken, client .. ", bindType " .. bind); assertNil(f.category)
+      assertEqual(W.v:JudgeFacts(f).verdict, "item")
+    end
+  end
+end)
+
+test("verdict facts: a quest-class token that binds, and any other class with a class line, are still tokens", function()
+  for _, client in ipairs({ "retail", "forever" }) do
+    -- on pickup, the quest bind (which binds on pickup too), the account binds, and a bind type not read
+    for _, bind in ipairs({ 1, 4, 7, 8, 9, "none" }) do
+      local f = idolWorld(client, { bindType = bind, name = "Invented Bindings" }).v:Facts(IDOL)
+      assertTrue(f.isTierToken, client .. ", bindType " .. tostring(bind))
+      assertEqual(f.category, "tierToken"); assertEqual(f.tokenSlot, "any")
+    end
+    for _, class in ipairs({ 15, 5, 7, 0 }) do
+      assertTrue(idolWorld(client, { classID = class }).v:Facts(IDOL).isTierToken, client .. ", class " .. class)
+    end
+  end
+end)
+
+test("verdict facts: a tradeable quest item its Use text or the list names is still a token", function()
+  local USE = "Synthesize a soulbound Voidglass set hand item appropriate for your class."
+  local function spell(value)
+    return function(m) m.itemSpells[IDOL], m.spellTexts[77] = 77, value end
+  end
+  local f = idolWorld("forever", nil, spell(USE)).v:Facts(IDOL)
+  assertTrue(f.isTierToken); assertEqual(f.tokenSlot, "INVTYPE_HAND")
+  assertFalse(idolWorld("forever", nil, spell("Begins a quest.")).v:Facts(IDOL).isTierToken, "another Use text is no evidence")
+  local W = idolWorld("forever", nil, spell(""))
+  assertTrue(W.v:Facts(IDOL).isTierToken, "a Use text not read yet leaves it as it was")
+  W.v:StandUp()
+  W.m.spellTexts[77] = "Begins a quest."
+  W.fire("SPELL_TEXT_UPDATE", 77)
+  f = W.v:Facts(IDOL)
+  assertFalse(f.isTierToken, "judged once the text is read"); assertNil(f.tokenSlot)
+  assertEqual(f.equipLoc, ""); assertEqual(f.category, "questItem")
+  W = idolWorld("forever")
+  W.V.C.TIER_TOKENS[2005] = { slot = "INVTYPE_HEAD" }   -- this world's own copy of the major
+  f = W.v:Facts(IDOL)
+  assertTrue(f.isTierToken); assertEqual(f.tokenSlot, "INVTYPE_HEAD"); assertEqual(f.tokenSlotSource, "table")
+end)
+
+test("verdict facts: a Use text that never loads is no evidence for a tradeable quest item", function()
+  local function settled(def)
+    local W = idolWorld("forever", def, function(m) m.itemSpells[IDOL], m.spellTexts[77] = 77, "" end)
+    local got
+    local f, status = W.v:Request(IDOL, function(facts) got = facts end)
+    assertNil(f); assertEqual(status, "loading")
+    for _ = 1, 10 do W.timers() end
+    assertTrue(got ~= nil, "given up"); assertNil(got.useSpellLoading)
+    return got
+  end
+  local f = settled()
+  assertFalse(f.isTierToken); assertNil(f.tokenSlot); assertEqual(f.category, "questItem")
+  f = settled({ bindType = 1 })
+  assertTrue(f.isTierToken, "one that binds stays a token"); assertEqual(f.tokenSlot, "any")
+end)
+
 test("verdict facts: a tier token's use text names the slot it makes, read once; gear's never", function()
   local USE = "Synthesize a soulbound Voidglass set chest item appropriate for your class."
   local reads = { item = 0, gear = 0 }

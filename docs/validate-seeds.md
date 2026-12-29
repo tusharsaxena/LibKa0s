@@ -205,7 +205,9 @@ with it.
 `LibKa0s/GatherNodes.lua` lists 28 herbs, 15 veins and deposits and 6 "Ooze Covered" variants, each
 at the classic client's minimum skill, moved unchanged from Ka0s Item Search. No tool writes it: the
 client gives no static read of a node's required skill, and ForeverDB's rows are GPL-3.0, so none is
-copied (its `oskill` had 53 rows and its `gnode` 152 in build 2026-12-27; counts only). A
+copied (its `gnode` had 152 in build 2026-12-27, 120 of them with a skill; counts only).
+`GatherNode(name, id)` reads them at run time where ForeverDB is loaded, and this list fills what they
+lack (LibKa0s#176). A
 change is a hand edit that raises the file's `GATHER_MINOR`, checked in game (Search Master's smoke row
 IS-16) before it ships. When a recipe run moves the build, re-read the node names against the
 build's objects if a scratch check is at hand; nothing from ForeverDB is written into the file.

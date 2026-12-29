@@ -10,6 +10,61 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.149.0 — 2026-12-29
+
+Opened 2026-12-29 on `feat/2026-12-29-issue-batch-2`, of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`. It also carries LibKa0s#180, docs and tooling only: the Consumers table brought up to date, and `tools/consumers_table.py`, which keeps it so.
+
+Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.3.4.4.4** (Verdict minor 6, VerdictFacts minor 3, VerdictScore minor 4), `LibKa0s-Options-1.0` key **43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2** (OptionsWindowTab minor 2), `LibKa0s-Charts-1.0` key **7.5.1** (Charts minor 7, ChartsRender minor 5), `LibKa0s-ForeverDB-1.0` key **12.5.3.1.1.2** (ForeverDBSources minor 2), `LibKa0s-Recipes-1.0` key **6.2.3** (Recipes minor 6, GatherNodes minor 3); every file not named here at its v1.148.0 minor, and the test kit still at revision **83**.
+
+### No verdict debug line is built while logging is off (LibKa0s#175)
+
+- **Verdict minor 6** ([docs](docs/api/Verdict/version-6.2.1.1.1.1.2.3.4.4.4-docs.md)): a host may pass **`debugEnabled = function() -> boolean`** beside `debug`. It is asked before each line, and while it answers false nothing is formatted. A host without one gets every line, as before.
+- `DebugOnce` no longer counts a line as said while logging is off. **VerdictScore minor 4** follows it: "Pawn reads no stat on ..." is said at the first judgment made with logging on.
+- Tests first: four cases in `tests/test_verdict_instances.lua` and `tests/test_verdict_score_retry.lua`, three of them red without it.
+- **What a consumer owes:** nothing in code. A suite pinning `Verdict` 5 or `VerdictScore` 3 re-pins 6 and 4. **To adopt:** Search Master and Drop Watcher pass `debugEnabled`.
+
+### The scale tooltip names only the windows an addon has (LibKa0s#179)
+
+- **OptionsWindowTab minor 2** ([docs](docs/api/Options/version-43.5.49.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2-docs.md)): **`FadeRows{ base, toolScale = { windows = { "debugConsole", "copy" }, masterScale = true } }`** composes the *Tool window scale* tooltip from the windows the host names: `debugConsole`, `copy`, `export`, `simulator`, `performance`, `icon`, `skinPicker`. "Separate from Master scale." is there only with `masterScale`.
+- `toolScale = true` keeps working and names no window: "Scales the tool windows this addon opens, such as its debug console." A host's own `TOOL_SCALE_TIP` still wins, and `WINDOW_STRINGS` gains twelve words to translate.
+- Tests first: five cases in `tests/test_options_fade_rows.lua`, red under minor 1.
+- **What a consumer owes:** the table form at its re-vendor, naming its own windows, and a smoke row for the tooltip with a blank Result. A suite pinning `OptionsWindowTab` 1 re-pins 2. A host that passes its own `TOOL_SCALE_TIP` (Aura Master, Combat Trail, Multi Meters, Quick Comms, Trade Craft) drops it to take the composed one.
+
+### A bar section may ask for a wider value column (LibKa0s#178)
+
+- **ChartsRender minor 5** ([docs](docs/api/Charts/version-7.5.1-docs.md)): the bar, stacked bar and range sections take a last argument **`opts = { valueW = n }`**, how wide the value column may grow past `K.VALW` (92). The column still fits the section's own values, and the scale line and the legend follow it.
+- **Charts minor 7**: `K.TRACK_MIN` (80), the track such a section keeps. In a window too narrow for both, the section is the one it would be without the option.
+- With no `opts` nothing moves. Tests first: four cases in `tests/test_charts_draw.lua`, three of them red without it.
+- **What a consumer owes:** nothing in code. A suite pinning `Charts` 6 or `ChartsRender` 4 re-pins 7 and 5. **To adopt:** a host whose bars show long sums of gold (Loot History, Bank Ledger) passes it, with a smoke row whose Result is blank.
+
+### Same-named chests pool their samples (LibKa0s#177)
+
+- **ForeverDBSources minor 2** ([docs](docs/api/ForeverDB/version-12.5.3.1.1.2-docs.md)): `MergeNamedObjects`, and `DescribeSources` with `mergeObjects`, sum the parts' `seen` and `looted` and weight their chances by `looted`. One lucky chest no longer speaks for another recorded a hundred times as often.
+- A part without a sample counts only when no part has one; then the highest chance stands, as before.
+- Tests first: four cases in `tests/test_foreverdb_sources.lua` in place of one, red under minor 1.
+- **What a consumer owes:** nothing in code. A suite pinning `ForeverDBSources` 1 re-pins 2, and one pinning a merged row whose parts have samples takes the pooled figures. Search Master, which shows merged chests, owes a smoke row with a blank Result.
+
+### A gathering node is read from ForeverDB by its id (LibKa0s#176)
+
+- **Recipes minor 6** ([docs](docs/api/Recipes/version-6.2.3-docs.md)): **`GatherNode(name, id)`** takes the object's id, optional. With one, and with ForeverDB loaded, the profession and the skill are ForeverDB's own, read at that call through its public `GetGatherNode`. What it lacks comes from the curated list by name, field by field, and `skill` is nil when neither knows it.
+- Without an id, without ForeverDB, for an id it has no node for and for a fishing pool, the answer is the name's, as before. ForeverDB is never loaded by it, and no row of it is copied.
+- **GatherNodes minor 3**: its header says so; its rows are unchanged.
+- Tests first: three cases in `tests/test_recipes.lua`, two of them red under minor 5.
+- **What a consumer owes:** nothing in code. A suite pinning `Recipes` 5 or `GatherNodes` 2 re-pins 6 and 3. **To adopt:** Trade Craft passes the object's id where it has one, reads a nil `skill` as not known, and owes a smoke row with a blank Result.
+
+### A tradeable class-locked quest item is no tier token (DropWatcher#27)
+
+- **VerdictFacts minor 3** ([docs](docs/api/Verdict/version-6.2.1.1.1.1.2.3.4.4.4-docs.md)): an item of the Quest class that can be traded is no longer a tier token for its class line alone, so an idol or a class book no longer reads as an upgrade. It gets the kind it would have had, the opt-in `questItem` included.
+- A listed token, one whose Use text makes a piece for your class, one that binds on pickup and every other item class are judged as before.
+- Tests first: four cases in `tests/test_verdict_facts.lua`, three of them red under minor 2.
+- **What a consumer owes:** nothing in code. A suite pinning `VerdictFacts` 2 re-pins 3. Drop Watcher owes a smoke row with a blank Result.
+
+Release gate (`docs/automated-tests/20261229-213506/`): lint pass, 0/0 in 599 files;
+tests pass, 7441 passed, 0 failed, 4 skipped; perf pass, 12 scenarios, 58 of 58 budget checks within;
+complexity pass, 0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — the release moved none of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua`, which defines `W.TestStrip`.
+
 ## v1.148.0 — 2026-12-28
 
 Opened 2026-12-28 on `feat/2026-12-28-issue-batch`: LibKa0s#144, #167, #168, #169, #170 and #171, and Search Master's shared index work (SearchMaster#19), of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`.

@@ -1066,7 +1066,7 @@ Total.
 - foreverdb store: an index that cannot be written exactly is not saved
 - foreverdb store: a part longer than a chunk is split and read back whole
 
-### test_foreverdb_sources.lua (14)
+### test_foreverdb_sources.lua (17)
 
 - foreverdb sources: ChanceText writes one decimal from 1% and two below it
 - foreverdb sources: IsTestSource knows the whole word and the three marks
@@ -1078,7 +1078,10 @@ Total.
 - foreverdb sources: nil, a bad id and an unreadable ForeverDB answer {}, { unnamed = 0, test = 0 }
 - foreverdb sources: every row is new, never ItemSources' own
 - foreverdb sources: same-named objects become one row
-- foreverdb sources: a merged row keeps the sample of the part whose chance won
+- foreverdb sources: same-named objects pool their samples
+- foreverdb sources: a part without a sample counts only when no part has one
+- foreverdb sources: a pooled chance stays inside its parts' range
+- foreverdb sources: a pooled row takes the place its new chance gives it, and merges again
 - foreverdb sources: MergeNamedObjects merges objects alone, joins ids and sorts again
 - foreverdb sources: MergeNamedObjects changes none of its input
 - foreverdb sources: Readable says whether ForeverDB is loaded and readable, and never loads it
@@ -1160,13 +1163,16 @@ Total.
 - fdb large fixture: the shell's item -> quests index is built over several steps
 - fdb large fixture: a generated creature answers its drops from the index
 
-### test_recipes.lua (17)
+### test_recipes.lua (20)
 
 - Recipes: Get returns reagents and madeMin/madeMax
 - Recipes: ByMade reverse index
 - Recipes: ByReagent
 - Recipes: an empty answer survives a host's table.insert, rawset and assignment
 - Recipes: GatherNode by name
+- Recipes: GatherNode by object id asks ForeverDB first
+- Recipes: GatherNode fills what ForeverDB lacks from the list, field by field
+- Recipes: GatherNode with an id answers by name when ForeverDB cannot be asked, and never loads it
 - Recipes gather: the name says fishing or mining, the node says herbalism and the skill
 - Recipes gather: the item tells a pool from a quest's and a herb by its own name
 - Recipes gather: a node of another profession lends neither its kind nor its skill
@@ -1182,7 +1188,7 @@ Total.
 
 ### test_recipes_step.lua (17)
 
-- Recipes step: Recipes is at minor 5 with IndexStep, IndexReady and StartIndexing
+- Recipes step: Recipes is at minor 6 with IndexStep, IndexReady and StartIndexing
 - Recipes step: the build runs on Stepper.Index
 - Recipes step: a payload whose Stepper has no Index registers no Recipes
 - Recipes step: a step in combat still advances
@@ -1205,7 +1211,7 @@ Total.
 - announce seams: ForeverDBLoad is minor 3, and the idle base and Full loads print one end line
 - announce seams: a Full asked for by a window's open is not load-time work and says nothing
 - announce seams: a base another addon loaded first is not announced, and no host means no line
-- announce seams: Recipes is minor 5, and two hosts' steppers on the one job announce it once
+- announce seams: Recipes is minor 6, and two hosts' steppers on the one job announce it once
 - announce seams: the sync fallback announces the build it finishes, folded into one line
 - announce seams: a recipe job dropped for swapped data, or raising, prints nothing
 - announce seams: ForeverDBCreatures is minor 5; the stepped build is one job with its steps
@@ -1374,7 +1380,7 @@ Total.
 - verdict collect: a host without questItems gets the facts and the verdict it always did
 - verdict collect: a burst of collection events reads once, then tells the host
 
-### test_verdict_facts.lua (21)
+### test_verdict_facts.lua (25)
 
 - verdict facts: a cached ring reads every field
 - verdict facts: a chest reads its appearance on Retail alone, its account binds and no specs
@@ -1382,6 +1388,10 @@ Total.
 - verdict facts: the track tier, by string id first, then by enUS name, else unset; the tooltip line
 - verdict facts: an item unique on its own takes its item id as the category
 - verdict facts: a token naming classes is a tier token, its slot from its name; class gear is not
+- verdict facts: a class-locked quest item that can be traded is no tier token
+- verdict facts: a quest-class token that binds, and any other class with a class line, are still tokens
+- verdict facts: a tradeable quest item its Use text or the list names is still a token
+- verdict facts: a Use text that never loads is no evidence for a tradeable quest item
 - verdict facts: a tier token's use text names the slot it makes, read once; gear's never
 - verdict facts: a use spell not loaded yet is waited on, and SPELL_TEXT_UPDATE reads it again
 - verdict facts: a relic is gear on Forever, not gear on Retail
@@ -1420,12 +1430,13 @@ Total.
 - verdict score: Pawn absent, or loaded but not initialized, never errors and never waits
 - verdict score: a stand-down drops the score retry; no onChange until the stand-up
 
-### test_verdict_score_retry.lua (10)
+### test_verdict_score_retry.lua (11)
 
 - verdict score retry: a drop Pawn reads nothing on and the client shows no stat for settles at once (retail)
 - verdict score retry: a worn item Pawn reads nothing on, with no stat, settles the drop at once (retail)
 - verdict score retry: a drop Pawn reads nothing on and the client shows no stat for settles at once (forever)
 - verdict score retry: a worn item Pawn reads nothing on, with no stat, settles the drop at once (forever)
+- verdict score retry: the no-stat line is said once logging is on, though the scorer had already settled the item
 - verdict score retry: a drop with stats Pawn has not read yet still waits (Retail's late tooltip)
 - verdict score retry: a pass judges at most SCORE_PER_TICK links and resumes next tick
 - verdict score retry: a pass stops once its time budget is spent, one link at least
@@ -1468,7 +1479,7 @@ Total.
 - verdict gear: Retail rebuilds on your spec change alone; Forever on talents and levels
 - verdict gear: the first lazy read announces nothing; an item still loading is unknown, then rebuilt
 - verdict gear: stand-down drops pending refresh, and nothing fires until the stand-up
-- verdict gear: VerdictGear is at minor 4 and VerdictScore at 3 (the judge keeps its scorer, LibKa0s#152), the shell at 5
+- verdict gear: VerdictGear is at minor 4 and VerdictScore at 4 (the judge keeps its scorer, LibKa0s#152), the shell at 6
 - verdict gear: StandUp{ lazy = true } keeps the handlers and reads and announces nothing
 - verdict gear: after a lazy stand-up the first Judge reads your gear, quietly, once
 - verdict gear: after a lazy stand-up each first gear ask (Snapshot, Candidate, Signature) reads quietly
@@ -1476,14 +1487,14 @@ Total.
 - verdict gear: a lazy stand-up keeps a snapshot it holds; after a stand-down it defers again
 - verdict gear: StandUp(), StandUp{} and StandUp{ lazy = false } read and announce at once
 
-### test_verdict_instances.lua (20)
+### test_verdict_instances.lua (23)
 
 - verdict instances: the major reports its ten files, each secondary paired on the shell
 - verdict instances: two instances with different configs judge one item each their own way
 - verdict instances: each instance's signature is its own snapshot's, and a cache is never shared
 - verdict instances: a newer copy of the shell keeps every instance's host and methods
 - verdict instances: a read the host hands over replaces the library's, looked up at each call
-- verdict instances: the shell is at minor 5 (host.questItems, LK-26)
+- verdict instances: the shell is at minor 6 (host.debugEnabled, LK-175)
 - verdict instances: a host that names one read gets its own for it and lib.Reads for the rest
 - verdict instances: an instance reads a newer lib.Reads, and a name added after New
 - verdict instances: a Sim-covered read answers the seam's provider while a session runs, with no host copy
@@ -1495,6 +1506,9 @@ Total.
 - verdict instances: a newer copy that bumps one secondary alone re-runs every file after it
 - verdict instances: Events answers the client's event set, the one StandUp registers
 - verdict instances: a registration the host refuses costs that event alone
+- verdict instances: with the host's logging off no debug line is formatted (LibKa0s#175)
+- verdict instances: a line said once is still owed when its first call came with logging off
+- verdict instances: a host without debugEnabled gets its lines, and one without debug is asked nothing
 - verdict instances: a host with no config, or one that leaves a key out, judges on the defaults
 - verdict instances: a stood-down instance asks the client for no item
 - verdict instances: Judge twice on a loading item tells the host once
@@ -2420,7 +2434,7 @@ Total.
 - charts: paletteColor cycles, paletteMap keeps a key's color by position
 - charts: a palette function is read at every draw, and a bad answer takes the default
 
-### test_charts_draw.lua (27)
+### test_charts_draw.lua (31)
 
 - draw: a bar section scales to its longest row, leaves the rows alone, and moves the cursor
 - draw: an empty section hides its heading and leaves the cursor
@@ -2441,6 +2455,10 @@ Total.
 - columns: a section's columns are as wide as its widest label and value, on every bar
 - columns: a sublabel counts in the label column
 - columns: neither grows past its old fixed width
+- columns: a section that names a wider value column gets as much of it as its values need (LibKa0s#178)
+- columns: a value column that is no wider width is the default one
+- columns: a wide value column leaves the track K.TRACK_MIN, and is never narrower than the default
+- columns: the stacked and range sections take a wide value column, and the scale and the legend follow it
 - columns: a string the client cannot measure takes the old fixed width
 - columns: a secret text's width is never read, and takes the old fixed width
 - columns: the unbounded width is read where the client answers one
@@ -5918,7 +5936,7 @@ Total.
 - appearance: a stored key LibSharedMedia lacks stays listed, and the skin's own names the worn face
 - appearance: the skins' heading does not repeat the tab's name (options-ui-§7)
 
-### test_options_fade_rows.lua (10)
+### test_options_fade_rows.lua (15)
 
 - fade rows: three rows on the host's base path, on the General page's Window tab
 - fade rows: the owner's words, defaults and slider range (C1, C2)
@@ -5927,6 +5945,11 @@ Total.
 - fade rows: no base, no rows; an instance's FadeRows defaults the owner to its addonName
 - fade rows: toolScale adds the Tool window scale row, and only when asked (LibKa0s#167)
 - fade rows: the row's range is the Widgets major's
+- fade rows: toolScale = true names no window a host may not have (LibKa0s#179)
+- fade rows: the scale tooltip names the host's windows only, in the library's order
+- fade rows: Master scale is named only for a host that says it has one
+- fade rows: a window key the library does not know is ignored, and the host's tables are only read
+- fade rows: a host translates each word of the scale tooltip, and its own whole sentence wins
 - fade rows: FadeDefaults carries toolScale only when asked
 - fade rows: writing the tool scale resizes an open window, then tells the host
 - fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance is at minor 10
@@ -8584,12 +8607,12 @@ Total.
 | test_foreverdb_creatures.lua | 30 |
 | test_foreverdb_creatures_step.lua | 26 |
 | test_foreverdb_store.lua | 18 |
-| test_foreverdb_sources.lua | 14 |
+| test_foreverdb_sources.lua | 17 |
 | test_foreverdb_search_topk.lua | 6 |
 | test_foreverdb_npc_rows.lua | 18 |
 | test_foreverdb_load.lua | 34 |
 | test_fdb_large_fixture.lua | 7 |
-| test_recipes.lua | 17 |
+| test_recipes.lua | 20 |
 | test_recipes_step.lua | 17 |
 | test_announce_seams.lua | 9 |
 | test_forever_aggregate.lua | 5 |
@@ -8601,12 +8624,12 @@ Total.
 | test_verdict_offspec.lua | 14 |
 | test_verdict_reads.lua | 6 |
 | test_verdict_collect.lua | 16 |
-| test_verdict_facts.lua | 21 |
+| test_verdict_facts.lua | 25 |
 | test_verdict_score.lua | 19 |
-| test_verdict_score_retry.lua | 10 |
+| test_verdict_score_retry.lua | 11 |
 | test_verdict_judge_cache.lua | 12 |
 | test_verdict_gear.lua | 25 |
-| test_verdict_instances.lua | 20 |
+| test_verdict_instances.lua | 23 |
 | test_verdict_settings.lua | 25 |
 | test_verdict_golden.lua | 66 |
 | test_glow.lua | 15 |
@@ -8644,7 +8667,7 @@ Total.
 | test_waypoint_arrow_provider.lua | 25 |
 | test_waypoint_arrow_opacity.lua | 10 |
 | test_charts.lua | 15 |
-| test_charts_draw.lua | 27 |
+| test_charts_draw.lua | 31 |
 | test_charts_host.lua | 18 |
 | test_charts_heatmap.lua | 18 |
 | test_media.lua | 38 |
@@ -8787,7 +8810,7 @@ Total.
 | test_options_keybinds.lua | 30 |
 | test_options_keybinds_sync.lua | 14 |
 | test_options_appearance.lua | 37 |
-| test_options_fade_rows.lua | 10 |
+| test_options_fade_rows.lua | 15 |
 | test_options_default_line.lua | 22 |
 | test_options_appearance_overrides.lua | 26 |
 | test_options_skin_picker.lua | 43 |
@@ -8913,4 +8936,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7419** |
+| **Total** | **7442** |

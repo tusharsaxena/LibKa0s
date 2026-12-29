@@ -94,6 +94,84 @@ test("Recipes: GatherNode by name", function()
   end)
 end)
 
+-- -- GatherNode by object id (LK-176, LibKa0s#176) ----------------------------------------------------
+--
+-- ForeverDB's own API answers GetGatherNode(id); the stand-in here answers invented rows.
+
+local LIVE = {
+  [990701] = { kind = "m", skill = 77 },    -- both fields
+  [990702] = { kind = "m" },                -- no skill known
+  [990703] = { kind = "h" },
+  [990704] = { kind = "f" },                -- a fishing pool
+  [990705] = { skill = 88 },                -- no kind
+  [990706] = { kind = "z", skill = "x" },   -- neither reads
+  [990707] = { kind = "m", skill = 0 },
+  [990708] = "x",
+}
+
+--- `fn(lib)` with ForeverDB as `opts` says (mock_foreverdb.lua's options) and `api` as its public API.
+local function withLive(opts, api, fn)
+  local FDB = dofile("tests/_kit/mock_foreverdb.lua")
+  local fake, saved = FDB.install(mocks, opts), mocks.ForeverDBAPI
+  T.foreverdb.__reset()
+  mocks.ForeverDBAPI = api
+  local ok, err = pcall(with, nil, fn)
+  mocks.ForeverDBAPI = saved
+  fake.restore()
+  T.foreverdb.__reset()
+  if not ok then error(err, 0) end
+end
+
+local LOADED = { client = "forever", loaded = true }
+local function liveAPI() return { GetGatherNode = function(id) return LIVE[id] end } end
+local function node(n) return n and tostring(n.prof) .. "/" .. tostring(n.skill) or "nil" end
+
+-- red under: Recipes minor 5 (the id was not read)
+test("Recipes: GatherNode by object id asks ForeverDB first", function()
+  withLive(LOADED, liveAPI(), function(lib)
+    assertEqual(node(lib.GatherNode("Fixture Vein", 990701)), "mining/77", "ForeverDB's skill, not the list's 65")
+    assertEqual(node(lib.GatherNode("Nowhere Vein", 990701)), "mining/77", "a name the list lacks")
+    assertEqual(node(lib.GatherNode(nil, 990701)), "mining/77", "no name")
+    assertEqual(node(lib:GatherNode("Nowhere Vein", 990701)), "mining/77", "a colon call")
+    assertEqual(node(lib.GatherNode("Fixture Vein")), "mining/65", "no id: the list")
+    assertEqual(node(lib.GatherNode("Fixture Vein", 990799)), "mining/65", "an id ForeverDB lacks")
+    assertEqual(node(lib.GatherNode("Fixture Vein", "990701")), "mining/65", "a string is no id")
+    assertEqual(node(lib.GatherNode("Fixture Vein", 990708)), "mining/65", "an answer that is no table")
+    assertNil(lib.GatherNode("Nowhere Vein", 990799))
+  end)
+end)
+
+test("Recipes: GatherNode fills what ForeverDB lacks from the list, field by field", function()
+  withLive(LOADED, liveAPI(), function(lib)
+    assertEqual(node(lib.GatherNode("Fixture Vein", 990702)), "mining/65", "the skill is the list's")
+    assertEqual(node(lib.GatherNode("Nowhere Vein", 990702)), "mining/nil", "a kind and no skill anywhere")
+    assertEqual(node(lib.GatherNode("Fixture Vein", 990703)), "herbalism/nil", "a vein's skill is no herb's")
+    assertEqual(node(lib.GatherNode("Fixture Bloom", 990705)), "herbalism/88", "the kind is the list's")
+    assertNil(lib.GatherNode("Nowhere Vein", 990705), "a skill of no known kind")
+    assertEqual(node(lib.GatherNode("Fixture Vein", 990706)), "mining/65")
+    assertEqual(node(lib.GatherNode("Nowhere Vein", 990707)), "mining/nil", "0 is no skill")
+    assertNil(lib.GatherNode("Invented School", 990704), "a fishing pool answers as its name does")
+    assertEqual(node(lib.GatherNode("Fixture Vein", 990704)), "mining/65")
+    assertEqual(node(lib.GatherNode("Fixture Vein")), "mining/65", "the list itself is not written")
+  end)
+end)
+
+test("Recipes: GatherNode with an id answers by name when ForeverDB cannot be asked, and never loads it", function()
+  local cases = {
+    { "not loaded", { client = "forever" }, liveAPI() }, { "missing", { client = "forever", preset = "missing" }, liveAPI() },
+    { "reshaped", { client = "forever", preset = "reshaped", loaded = true }, liveAPI() },
+    { "Retail", { client = "retail", loaded = true }, liveAPI() },
+    { "no API", LOADED, nil }, { "older than GetGatherNode", LOADED, {} }, { "a reshaped API", LOADED, "x" },
+  }
+  for _, c in ipairs(cases) do
+    withLive(c[2], c[3], function(lib)
+      assertEqual(node(lib.GatherNode("Fixture Vein", 990701)), "mining/65", c[1])
+      assertNil(lib.GatherNode("Nowhere Vein", 990701), c[1])
+      assertEqual(T.foreverdb.IsLoaded(), c[2].loaded == true, c[1])
+    end)
+  end
+end)
+
 --- GatherKind's two answers as text, and that there are exactly two.
 local function kind(...)
   assertEqual(select("#", ...), 2, "two values")

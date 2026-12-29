@@ -117,12 +117,67 @@ test("fade rows: the row's range is the Widgets major's", function()
   assertEqual(r.default, range.DEFAULT)
 end)
 
+-- The scale row's tooltip for `toolScale`, with the host's own words `strings`.
+local function scaleTip(toolScale, strings)
+  local rows = O.FadeRows({ base = "w", toolScale = toolScale, strings = strings })
+  assertEqual(#rows, 4)
+  assertEqual(rows[4].defaultAfter, rows[4].desc, "the default sentence follows it")
+  return rows[4].desc
+end
+
+local GENERIC = "Scales the tool windows this addon opens, such as its debug console."
+
+test("fade rows: toolScale = true names no window a host may not have (LibKa0s#179)", function()
+  -- red under: OptionsWindowTab 1, which named seven windows and Master scale to every host
+  assertEqual(scaleTip(true), GENERIC)
+end)
+
+test("fade rows: the scale tooltip names the host's windows only, in the library's order", function()
+  assertEqual(scaleTip({ windows = { "debugConsole" } }), "Scales this addon's debug console window.")
+  assertEqual(scaleTip({ windows = { "copy", "debugConsole" } }), "Scales this addon's debug console and copy windows.")
+  assertEqual(scaleTip({ windows = { "skinPicker", "simulator", "debugConsole", "copy", "copy" } }),
+    "Scales this addon's debug console, copy, simulator and skin picker windows.")
+  assertEqual(scaleTip({ windows = { "debugConsole", "copy", "export", "simulator", "performance", "icon", "skinPicker" },
+    masterScale = true }), "Scales this addon's debug console, copy, export, simulator, performance, icon and " ..
+    "skin picker windows. Separate from Master scale.")
+end)
+
+test("fade rows: Master scale is named only for a host that says it has one", function()
+  assertEqual(scaleTip({ masterScale = true }), GENERIC .. " Separate from Master scale.")
+  assertEqual(scaleTip({ masterScale = false }), GENERIC)
+  assertEqual(scaleTip({ windows = { "copy" }, masterScale = 1 }), "Scales this addon's copy window.", "true, and nothing else")
+end)
+
+test("fade rows: a window key the library does not know is ignored, and the host's tables are only read", function()
+  local windows = { "nope", 7, "export", false }
+  local spec = { windows = windows }
+  assertEqual(scaleTip(spec), "Scales this addon's export window.")
+  assertEqual(scaleTip(spec), "Scales this addon's export window.")
+  assertEqual(#windows, 4)
+  assertEqual(scaleTip({ windows = { "nope" } }), GENERIC)
+  assertEqual(scaleTip({ windows = "copy" }), GENERIC)
+  assertEqual(scaleTip({}), GENERIC)
+end)
+
+test("fade rows: a host translates each word of the scale tooltip, and its own whole sentence wins", function()
+  local de = { TOOL_SCALE_NAMED = "Skaliert %s dieses Addons (100%).", TOOL_SCALE_ONE = "Nur %s.",
+    TOOL_SCALE_AND = " und ", TOOL_SCALE_COMMA = "; ", TOOL_SCALE_MASTER = "Nicht der Master.",
+    TOOL_WINDOW_COPY = "Kopie%1", TOOL_WINDOW_EXPORT = "Export", TOOL_WINDOW_ICON = "Icon" }
+  assertEqual(scaleTip({ windows = { "copy", "export", "icon" }, masterScale = true }, de),
+    "Skaliert Kopie%1; Export und Icon dieses Addons (100%). Nicht der Master.")
+  assertEqual(scaleTip({ windows = { "copy" } }, de), "Nur Kopie%1.")
+  -- red under: a composed sentence that overrode the one a host already passes
+  assertEqual(scaleTip({ windows = { "copy" }, masterScale = true }, { TOOL_SCALE_TIP = "Mine." }), "Mine.")
+  assertEqual(scaleTip(true, { TOOL_SCALE_TIP = "Mine." }), "Mine.")
+end)
+
 test("fade rows: FadeDefaults carries toolScale only when asked", function()
   local n = 0
   for _ in pairs(O.FadeDefaults()) do n = n + 1 end
   assertEqual(n, 3)
   local d = O.FadeDefaults({ toolScale = true })
   assertEqual(d.toolScale, 1)
+  assertEqual(O.FadeDefaults({ toolScale = { windows = { "copy" } } }).toolScale, 1)
   assertEqual(d.fade, true)
   assertEqual(d.fadeIn, 0.2)
 end)
@@ -156,5 +211,5 @@ test("fade rows: WINDOW_STRINGS carries the tab's words, and OptionsAppearance i
   assertEqual(O.WINDOW_STRINGS.FADE_IN, "Fade-in duration (s)")
   assertEqual(O.MODULES.OptionsAppearance, 10)
   assertEqual(O.WINDOW_STRINGS.TOOL_SCALE, "Tool window scale")
-  assertEqual(O.MODULES.OptionsWindowTab, 1, "the tab's rows have a file of their own")
+  assertEqual(O.MODULES.OptionsWindowTab, 2, "the tab's rows have a file of their own")
 end)

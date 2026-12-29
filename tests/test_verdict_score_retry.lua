@@ -78,6 +78,37 @@ for _, client in ipairs({ "retail", "forever" }) do
   end)
 end
 
+test("verdict score retry: the no-stat line is said once logging is on, though the scorer had already settled the item", function()
+  local W = world("forever", function(m, pawn)
+    helm(m, 3000, 60, { [AGI] = 80 })
+    m.inventory.player[HEAD] = FC.link(3000)
+    pawn.values.Dps[FC.link(3000)] = 100
+    helm(m, 3002, 65, {})
+    pawn.data[FC.link(3002)] = false
+  end)
+  local on, lines = false, {}
+  W.host.debug = function(_, msg) lines[#lines + 1] = msg end
+  W.host.debugEnabled = function() return on end
+  local function said()
+    local n = 0
+    for _, msg in ipairs(lines) do
+      if msg:find("Pawn reads no stat on", 1, true) then n = n + 1 end
+    end
+    return n
+  end
+  W.v:Judge(FC.link(3002))
+  assertEqual(said(), 0)
+  on = true
+  -- red under: VerdictScore 3, which reported a link only at the read that settled it
+  W.v:Judge(FC.link(3002))
+  assertEqual(said(), 1)
+  W.v:Judge(FC.link(3002))
+  W.v:StandDown()
+  W.v:StandUp{ lazy = true }
+  W.v:Judge(FC.link(3002))
+  assertEqual(said(), 1, "once per link for the instance's life")
+end)
+
 test("verdict score retry: a drop with stats Pawn has not read yet still waits (Retail's late tooltip)", function()
   local W = world("retail", function(m, pawn)
     helm(m, 3000, 60, { [AGI] = 80 })

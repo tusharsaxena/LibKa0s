@@ -309,6 +309,77 @@ test("columns: neither grows past its old fixed width", function()
   assertColumns(C.K, widePool.active[1], C.K.LABELW, C.K.VALW)
 end)
 
+-- A value of `n` glyphs, as a large sum of gold with its coins is.
+local function digits(n) return ("9"):rep(n) end
+
+-- red under: ChartsRender 4, which cut every value at K.VALW
+test("columns: a section that names a wider value column gets as much of it as its values need (LibKa0s#178)", function()
+  local ctx, _, C, header = bench()
+  local pool = ctx:Pool("bars")
+  local function draw(n, opts)
+    ctx:ReleaseAll()
+    ctx:renderBarSection(pool, header, { { label = "Ann", frac = 1, value = digits(n) },
+                                         { label = "Bo", frac = 1, value = "7" } }, 0, 500, 8, nil, opts)
+    return pool.active
+  end
+  for i = 1, 2 do assertColumns(C.K, draw(20, { valueW = 160 })[i], col(C.K, 3), col(C.K, 20)) end
+  assertColumns(C.K, draw(40, { valueW = 160 })[1], col(C.K, 3), 160)
+  assertColumns(C.K, draw(1, { valueW = 160 })[1], col(C.K, 3), col(C.K, 1))
+  assertColumns(C.K, draw(40)[1], col(C.K, 3), C.K.VALW)
+end)
+
+test("columns: a value column that is no wider width is the default one", function()
+  local ctx, m, C, header = bench()
+  m.issecretvalue = function(v) return v == 200 end
+  local pool = ctx:Pool("bars")
+  for _, valueW in ipairs({ 40, 0, -5, math.huge, 0 / 0, "160", 200 }) do
+    ctx:ReleaseAll()
+    ctx:renderBarSection(pool, header, { { label = "Ann", frac = 1, value = digits(40) } }, 0, 500, 8, nil, { valueW = valueW })
+    assertColumns(C.K, pool.active[1], col(C.K, 3), C.K.VALW)
+  end
+end)
+
+-- red under: a wide column taken whole, which left the track of a narrow window one pixel
+test("columns: a wide value column leaves the track K.TRACK_MIN, and is never narrower than the default", function()
+  local ctx, _, C, header = bench()
+  local K, pool = C.K, ctx:Pool("bars")
+  local function draw(w, opts)
+    ctx:ReleaseAll()
+    ctx:renderBarSection(pool, header, { { label = LONG, frac = 1, value = digits(60) } }, 0, w, 8, nil, opts)
+    return pool.active[1]
+  end
+  local rest = 16 + col(K, #LONG) + 2 * K.TRACK_GAP + K.TRACK_MIN   -- all but the value column
+  local bar = draw(rest + 120.5, { valueW = 300 })
+  assertEqual(bar.value.__w, 120, "the room there is, in whole units")
+  assertTrue(bar.track.__w >= K.TRACK_MIN)
+  for _, w in ipairs({ rest + 30, 200, 60 }) do
+    local plain = draw(w)
+    local valueW, trackW = plain.value.__w, plain.track.__w
+    local wide = draw(w, { valueW = 300 })
+    assertEqual(wide.value.__w, valueW, "as with no option at " .. w)
+    assertEqual(wide.track.__w, trackW)
+  end
+end)
+
+test("columns: the stacked and range sections take a wide value column, and the scale and the legend follow it", function()
+  local ctx, _, C, header = bench()
+  local K = C.K
+  local stack, range, scale, bars, legend = ctx:Pool("stack"), ctx:Pool("range"), ctx:Pool("scale"), ctx:Pool("bars"),
+    ctx:Pool("legend")
+  local opts, wide, labels = { valueW = 200 }, digits(30), col(K, 3)
+  ctx:renderStackedBarSection(stack, header, { { label = "Ann", value = wide, segments = { { frac = 1, color = RED } } } },
+    0, 500, 8, opts)
+  assertColumns(K, stack.active[1], labels, col(K, 30))
+  assertEqual(stack.active[1].segs[1].__w, stack.active[1].track.__w)
+  ctx:renderRangeSection(range, header, { { label = "Ann", lo = 1, hi = 2, value = wide } }, 0, 500, 8, scale, tostring, opts)
+  assertColumns(K, range.active[1], labels, col(K, 30))
+  assertEqual(F.xy(scale.active[1]), 8 + labels + K.TRACK_GAP)
+  assertEqual(scale.active[1].__w, range.active[1].track.__w, "the scale is as long as the track")
+  ctx:renderBarSection(bars, header, { { label = "Ann", frac = 1, value = wide } }, 0, 500, 8, legend, opts)
+  assertEqual(F.xy(legend.active[1]), 8 + labels + K.TRACK_GAP, "the legend starts at the track")
+  assertEqual(opts.valueW, 200, "the host's table is only read")
+end)
+
 -- A context whose strings all measure `answer`, through the getter called `getter`.
 local function measuring(getter, answer)
   return bench({ text = function(parent)
