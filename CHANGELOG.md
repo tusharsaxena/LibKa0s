@@ -10,6 +10,19 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.149.0 — unreleased
+
+Opened 2026-12-29 on `feat/2026-12-29-issue-batch-2`, of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`. This block is written ahead of the release (`docs/releasing.md` step 4). It also carries LibKa0s#180, docs and tooling only: the Consumers table brought up to date, and `tools/consumers_table.py`, which keeps it so.
+
+Versions in this block: `LibKa0s-Verdict-1.0` key **6.2.1.1.1.1.2.2.4.4.4** (Verdict minor 6, VerdictScore minor 4).
+
+### No verdict debug line is built while logging is off (LibKa0s#175)
+
+- **Verdict minor 6** ([docs](docs/api/Verdict/version-6.2.1.1.1.1.2.2.4.4.4-docs.md)): a host may pass **`debugEnabled = function() -> boolean`** beside `debug`. It is asked before each line, and while it answers false nothing is formatted. A host without one gets every line, as before.
+- `DebugOnce` no longer counts a line as said while logging is off. **VerdictScore minor 4** follows it: "Pawn reads no stat on ..." is said at the first judgment made with logging on.
+- Tests first: four cases in `tests/test_verdict_instances.lua` and `tests/test_verdict_score_retry.lua`, three of them red without it.
+- **What a consumer owes:** nothing in code. A suite pinning `Verdict` 5 or `VerdictScore` 3 re-pins 6 and 4. **To adopt:** Search Master and Drop Watcher pass `debugEnabled`.
+
 ## v1.148.0 — 2026-12-28
 
 Opened 2026-12-28 on `feat/2026-12-28-issue-batch`: LibKa0s#144, #167, #168, #169, #170 and #171, and Search Master's shared index work (SearchMaster#19), of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`.

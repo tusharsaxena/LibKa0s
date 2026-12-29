@@ -120,10 +120,10 @@ local function readNames(V)
   return out
 end
 
-test("verdict instances: the shell is at minor 5 (host.questItems, LK-26)", function()
+test("verdict instances: the shell is at minor 6 (host.debugEnabled, LK-175)", function()
   local W = FC.new{}
-  assertEqual(W.V.MINOR, 5)
-  assertEqual(W.V.MODULES.Verdict, 5)
+  assertEqual(W.V.MINOR, 6)
+  assertEqual(W.V.MODULES.Verdict, 6)
 end)
 
 test("verdict instances: a host that names one read gets its own for it and lib.Reads for the rest", function()
@@ -358,6 +358,52 @@ test("verdict instances: a registration the host refuses costs that event alone"
   assertEqual(W.count("gear"), 1, "the stand-up steps still ran")
   for _, event in ipairs(W.v.__registered) do assertTrue(event ~= "BAG_UPDATE_DELAYED", event) end
   assertTrue(table.concat(lines, "\n"):find("BAG_UPDATE_DELAYED", 1, true) ~= nil, "a debug line names it")
+end)
+
+-- An instance whose host counts what its debug function is handed; `on` is what debugEnabled answers.
+local function logged(on)
+  local state = { on = on, lines = {} }
+  local W = FC.new{ host = {
+    debug = function(tag, msg) state.lines[#state.lines + 1] = tag .. " " .. msg end,
+    debugEnabled = function() return state.on end,
+  } }
+  return W, state
+end
+
+-- An argument no line can be formatted from: `%d` of it raises.
+local function unformattable() return {} end
+
+test("verdict instances: with the host's logging off no debug line is formatted (LibKa0s#175)", function()
+  local W, log = logged(false)
+  -- red under: Verdict 5, which formatted every line and never asked
+  W.v:Debug("EVAL", "%d %d", unformattable(), unformattable())
+  W.v:DebugOnce("k", "EVAL", "%d", unformattable())
+  assertEqual(#log.lines, 0)
+  log.on = true
+  W.v:Debug("EVAL", "%d of %d", 1, 2)
+  assertEqual(log.lines[1], "EVAL 1 of 2", "asked at each line, so turning it on is enough")
+end)
+
+test("verdict instances: a line said once is still owed when its first call came with logging off", function()
+  local W, log = logged(false)
+  W.v:DebugOnce("k", "SCORE", "once %d", 1)
+  log.on = true
+  -- red under: a key marked said while nothing was written
+  W.v:DebugOnce("k", "SCORE", "once %d", 2)
+  W.v:DebugOnce("k", "SCORE", "once %d", 3)
+  assertEqual(table.concat(log.lines, ","), "SCORE once 2")
+end)
+
+test("verdict instances: a host without debugEnabled gets its lines, and one without debug is asked nothing", function()
+  local lines, asked = {}, 0
+  local W = FC.new{ host = { debug = function(_, msg) lines[#lines + 1] = msg end, debugEnabled = true } }
+  W.v:Debug("EVAL", "100%")
+  W.v:DebugOnce("k", "EVAL", "%s", "a")
+  W.v:DebugOnce("k", "EVAL", "%s", "b")
+  assertEqual(table.concat(lines, ","), "100%,a", "a debugEnabled that is no function is none")
+  local quiet = FC.new{ host = { debugEnabled = function() asked = asked + 1 return true end } }
+  quiet.v:Debug("EVAL", "%d", unformattable())
+  assertEqual(asked, 0)
 end)
 
 test("verdict instances: a host with no config, or one that leaves a key out, judges on the defaults", function()

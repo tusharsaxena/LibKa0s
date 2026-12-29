@@ -1420,12 +1420,13 @@ Total.
 - verdict score: Pawn absent, or loaded but not initialized, never errors and never waits
 - verdict score: a stand-down drops the score retry; no onChange until the stand-up
 
-### test_verdict_score_retry.lua (10)
+### test_verdict_score_retry.lua (11)
 
 - verdict score retry: a drop Pawn reads nothing on and the client shows no stat for settles at once (retail)
 - verdict score retry: a worn item Pawn reads nothing on, with no stat, settles the drop at once (retail)
 - verdict score retry: a drop Pawn reads nothing on and the client shows no stat for settles at once (forever)
 - verdict score retry: a worn item Pawn reads nothing on, with no stat, settles the drop at once (forever)
+- verdict score retry: the no-stat line is said once logging is on, though the scorer had already settled the item
 - verdict score retry: a drop with stats Pawn has not read yet still waits (Retail's late tooltip)
 - verdict score retry: a pass judges at most SCORE_PER_TICK links and resumes next tick
 - verdict score retry: a pass stops once its time budget is spent, one link at least
@@ -1468,7 +1469,7 @@ Total.
 - verdict gear: Retail rebuilds on your spec change alone; Forever on talents and levels
 - verdict gear: the first lazy read announces nothing; an item still loading is unknown, then rebuilt
 - verdict gear: stand-down drops pending refresh, and nothing fires until the stand-up
-- verdict gear: VerdictGear is at minor 4 and VerdictScore at 3 (the judge keeps its scorer, LibKa0s#152), the shell at 5
+- verdict gear: VerdictGear is at minor 4 and VerdictScore at 4 (the judge keeps its scorer, LibKa0s#152), the shell at 6
 - verdict gear: StandUp{ lazy = true } keeps the handlers and reads and announces nothing
 - verdict gear: after a lazy stand-up the first Judge reads your gear, quietly, once
 - verdict gear: after a lazy stand-up each first gear ask (Snapshot, Candidate, Signature) reads quietly
@@ -1476,14 +1477,14 @@ Total.
 - verdict gear: a lazy stand-up keeps a snapshot it holds; after a stand-down it defers again
 - verdict gear: StandUp(), StandUp{} and StandUp{ lazy = false } read and announce at once
 
-### test_verdict_instances.lua (20)
+### test_verdict_instances.lua (23)
 
 - verdict instances: the major reports its ten files, each secondary paired on the shell
 - verdict instances: two instances with different configs judge one item each their own way
 - verdict instances: each instance's signature is its own snapshot's, and a cache is never shared
 - verdict instances: a newer copy of the shell keeps every instance's host and methods
 - verdict instances: a read the host hands over replaces the library's, looked up at each call
-- verdict instances: the shell is at minor 5 (host.questItems, LK-26)
+- verdict instances: the shell is at minor 6 (host.debugEnabled, LK-175)
 - verdict instances: a host that names one read gets its own for it and lib.Reads for the rest
 - verdict instances: an instance reads a newer lib.Reads, and a name added after New
 - verdict instances: a Sim-covered read answers the seam's provider while a session runs, with no host copy
@@ -1495,6 +1496,9 @@ Total.
 - verdict instances: a newer copy that bumps one secondary alone re-runs every file after it
 - verdict instances: Events answers the client's event set, the one StandUp registers
 - verdict instances: a registration the host refuses costs that event alone
+- verdict instances: with the host's logging off no debug line is formatted (LibKa0s#175)
+- verdict instances: a line said once is still owed when its first call came with logging off
+- verdict instances: a host without debugEnabled gets its lines, and one without debug is asked nothing
 - verdict instances: a host with no config, or one that leaves a key out, judges on the defaults
 - verdict instances: a stood-down instance asks the client for no item
 - verdict instances: Judge twice on a loading item tells the host once
@@ -8603,10 +8607,10 @@ Total.
 | test_verdict_collect.lua | 16 |
 | test_verdict_facts.lua | 21 |
 | test_verdict_score.lua | 19 |
-| test_verdict_score_retry.lua | 10 |
+| test_verdict_score_retry.lua | 11 |
 | test_verdict_judge_cache.lua | 12 |
 | test_verdict_gear.lua | 25 |
-| test_verdict_instances.lua | 20 |
+| test_verdict_instances.lua | 23 |
 | test_verdict_settings.lua | 25 |
 | test_verdict_golden.lua | 66 |
 | test_glow.lua | 15 |
@@ -8913,4 +8917,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7419** |
+| **Total** | **7423** |
