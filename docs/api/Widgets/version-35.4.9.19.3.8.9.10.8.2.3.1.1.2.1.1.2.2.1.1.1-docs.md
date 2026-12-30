@@ -60,7 +60,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`. `WidgetsSaveBox.lua` **1**,
 
 | Member | Contract |
 |---|---|
-| `SaveBoxBind(box, key, stored)` | What the box is for, and what is stored for it. Another key leaves the old one's unsaved text in `drafts` and brings back the new one's. The same key only moves the stored text. Safe on every paint: it touches the text only when it is not what belongs there. A `nil` key keeps no unsaved text past the next bind to a key, and an unreadable (secret) one none past the next bind at all, as two of those cannot be told apart. An add box ignores `stored`. |
+| `SaveBoxBind(box, key, stored)` | What the box is for, and what is stored for it. Another key leaves the old one's unsaved text in `drafts`, brings back the new one's and lets go of the keys, so a host that focuses the box binds it first. The same key only moves the stored text. Safe on every paint: it touches the text only when it is not what belongs there. A `nil` key keeps no unsaved text past the next bind to a key, and an unreadable (secret) one none past the next bind at all, as two of those cannot be told apart. An add box ignores `stored`. |
 | `SaveBoxState(box)` | The state, or nil for any other frame. |
 | `SaveBoxSubmit(box)` | What Enter and the button do. `true` when stored. |
 | `SaveBoxRevert(box)` | What Escape does, keeping the keys. |

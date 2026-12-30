@@ -209,6 +209,7 @@ function M:bind(slot, stored)
     self.just = nil
   end
   self:sync()
+  if moved and self.a.blur then self.a.blur() end   -- what is typed next was meant for the last one
 end
 
 --- Start the green seconds. A client with no timer goes straight to "saved".
@@ -229,6 +230,12 @@ end
 function M:shown()
   if self.a.fresh then return plain(self.a.fresh()) end
   return self.bound and self.stored or nil
+end
+
+--- Did the host refuse a save it gave `answer` to, showing `now` as stored where it showed `before`?
+function M:refused(answer, now, before)
+  if type(answer) == "boolean" then return not answer end
+  return not self.a.add and now == before
 end
 
 --- Show an accepted save, `now` being what is stored.
@@ -255,8 +262,9 @@ function M:submit()
   local ok, answer = pcall(a.commit, text)
   self.saving = nil
   local here = not self.dead and sameSlot(slot, self.slot)
-  local now = ok and here and self:shown() or nil
-  if not ok or answer == false or (answer ~= true and not a.add and now == before) then
+  local now
+  if ok and here then now = self:shown() end
+  if not ok or self:refused(answer, now, before) then
     if slot.t[slot.k] == nil then slot.t[slot.k] = held end
     self:sync()
     if not ok then error(answer, 0) end
@@ -621,7 +629,8 @@ end
 local function machineOf(box) return type(box) == "table" and rawget(box, "__saveMachine") or nil end
 
 --- Say what `box` is for and what is stored. Another key leaves the old one's unsaved text in `drafts`
---- and brings back the new one's; the same key only moves the stored text, and unsaved text stays.
+--- and brings back the new one's, and lets go of the keys (so bind first, then focus); the same key only
+--- moves the stored text, and unsaved text stays.
 --- Safe on every paint. With no key (nil) unsaved text goes at the next bind to one; with an unreadable
 --- key it goes at the next bind, as two of those cannot be told apart. An add box ignores `stored`.
 --- @param box table  a box `lib.SaveBox` built

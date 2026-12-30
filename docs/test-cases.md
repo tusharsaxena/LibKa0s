@@ -3764,7 +3764,7 @@ Total.
 - SearchBox re-fire: a re-fire inside SetTextInsets never recurses, nor runs the typed change early
 - SearchBox re-fire: a host's SetText of the text onChange last had is inert; other text runs at once
 
-### test_widgets_savebox.lua (33)
+### test_widgets_savebox.lua (34)
 
 - save box: the four states, each heard once
 - save box: a bound stored text is saved, and none is empty
@@ -3799,6 +3799,7 @@ Total.
 - save box: an add box a host repaints while it adds still empties
 - save box: text typed for one unreadable key never shows for another
 - save box: a paint of the same key makes no table
+- save box: a box moved to another key lets go of the keys, so typing never runs on into it
 
 ### test_widgets_savebox_skin.lua (7)
 
@@ -8814,7 +8815,7 @@ Total.
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_searchbox_clear.lua | 11 |
 | test_widgets_searchbox_debounce.lua | 16 |
-| test_widgets_savebox.lua | 33 |
+| test_widgets_savebox.lua | 34 |
 | test_widgets_savebox_skin.lua | 7 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
@@ -9036,4 +9037,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7526** |
+| **Total** | **7527** |
