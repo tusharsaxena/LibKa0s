@@ -23,6 +23,12 @@ Versions in this block: `LibKa0s-ForeverDB-1.0` key **12.6.3.1.1.2** (ForeverDBC
 - Tests first: seven cases in `tests/test_foreverdb_npc_rows.lua`, red under minor 5.
 - **What a consumer owes:** the whole-folder copy of both payloads. A host whose ForeverDB stand-in is held to the surface adds `RecipeTaught`, answering nil. A suite pinning `ForeverDBCreatures` 5 or `KIT_VERSION` 83 re-pins 6 and 84. A host that saves its indexes (`UseIndexStore`, today Search Master) has them built again once, since the copy's key names the file's minor. **To adopt:** Trade Craft shows who teaches a recipe not learned yet, with a smoke row whose Result is blank.
 
+Release gate (`docs/automated-tests/20261230-104434/`): lint pass, 0/0 in 599 files;
+tests pass, 7448 passed, 0 failed, 4 skipped; perf pass, 12 scenarios, 58 of 58 budget checks within;
+complexity pass, 0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — the release moved none of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua`, which defines `W.TestStrip`.
+
 ## v1.149.0 — 2026-12-29
 
 Opened 2026-12-29 on `feat/2026-12-29-issue-batch-2`, of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`. It also carries LibKa0s#180, docs and tooling only: the Consumers table brought up to date, and `tools/consumers_table.py`, which keeps it so.
