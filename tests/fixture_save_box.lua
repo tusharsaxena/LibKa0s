@@ -80,6 +80,22 @@ end
 
 function X.press(box, key) fire(box, "On" .. key .. "Pressed") end
 
+--- Bytes `f` leaves behind a call, once it has settled. Collected before each, or a string made anew on
+--- every call would be found among the last one's garbage and cost nothing.
+function X.garbage(f)
+  for _ = 1, 3 do f() end
+  local grown = 0
+  for _ = 1, 3 do
+    collectgarbage()
+    collectgarbage("stop")
+    local before = collectgarbage("count")
+    f()
+    grown = grown + collectgarbage("count") - before
+    collectgarbage("restart")
+  end
+  return math.floor(grown * 1024 / 3 + 0.5)
+end
+
 --- Let every timer due run.
 function X.wait(m) m.__fireTimers() end
 

@@ -10,6 +10,30 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.151.1 — 2026-12-31
+
+On `feat/2026-12-31-save-boxes`, of Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`: four faults the first addons to take v1.151.0 found in the save box.
+
+Versions in this block: `LibKa0s-Widgets-1.0` key **35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.2** (WidgetsSaveBox minor 2), `LibKa0s-Options-1.0` key **45.5.51.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2.2** (Options minor 45, OptionsWidgets minor 51, OptionsSaveBox minor 2); every file not named here at its v1.151.0 minor, and the test kit still at revision **84**.
+
+### Fixed
+
+- **The green look lasts its two seconds** when the page or the window is drawn again after the save, not only inside it. **WidgetsSaveBox minor 2** ([docs](docs/api/Widgets/version-35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.2-docs.md)) keeps the time with the key instead of the box, so `W.SaveBox`, `O.SaveBox` and a row all have it. It goes to no other key, and to no other stored text.
+- **A page's Defaults forgets only what it reset.** `O.RestoreDefaults` (**Options minor 45**) drops the unsaved text of the rows it wrote, for the thing they were showing; `O.DropSaveDrafts(rows)` (**OptionsSaveBox minor 2**, [docs](docs/api/Options/version-45.5.51.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2.2-docs.md)) goes by place too. A text typed for another pad, and one in a row Defaults leaves alone, stay. `applyDefault` answering exactly `false` says a row was left alone.
+- **A refresh that changes nothing makes no garbage** in the library. Most of what was reported was a table and a closure made on each `O.SaveBox` call over a widget with no edit frame, the kit's AceGUI fake; in the client only a parent path or a trimmed text could be made again.
+- Found beside them: a box built inside its own save hears that the save was refused, and shows the text; a save that releases its box and refuses in silence keeps the text; and text typed after `O.DropSaveDrafts()` and before the next refresh is kept.
+
+### Added
+
+- **`row.saveBox = false`** (**OptionsWidgets minor 51**): AceGUI's plain box on a `dialogControl = "EditBox"` row, for a draft editor whose own Save stores everything, and for nothing else (options-ui-§36).
+
+### For consumers
+
+- Cases: `tests/test_widgets_savebox.lua`, `tests/test_options_savebox.lua` and `tests/test_options_savebox_host.lua`.
+- **What a consumer owes:** a suite pinning `Options` 44, `OptionsWidgets` 50, `OptionsSaveBox` 1 or `WidgetsSaveBox` 1 re-pins 45, 51, 2 and 2. A descriptor whose `applyDefault` skips a row answers `false` for it. No load list and no stand-in moves. **To adopt:** Quick Comms' callout popup takes `saveBox = false` in place of its hand-made Name box.
+
+Preview and simulation re-look: Not applicable — the release moved none of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua`, which defines `W.TestStrip`.
+
 ## v1.151.0 — 2026-12-31
 
 Opened 2026-12-31 on `feat/2026-12-31-save-boxes`, of Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`: a text box whose text is stored shows whether it is.

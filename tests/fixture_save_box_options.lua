@@ -26,7 +26,8 @@ local function files(noWidgets)
 end
 
 --- A host over settings table `db`, its owner on `skin`. `h.veto` refuses writes, `h.tidy(v)` rewrites
---- one, `h.after()` runs once after the next, `h.answer` is what `set` answers.
+--- one, `h.after()` runs once after the next, `h.answer` is what `set` answers. `h.get(path)` replaces the
+--- reads. A reset writes `row.default` where the row has one, and answers nothing unless `h.resets(row)` does.
 function B.host(db, skin, noWidgets)
   local h = { db = db, rows = {} }
   local m, Skin, lib, ace = A.env({ files = files(noWidgets) })
@@ -37,6 +38,7 @@ function B.host(db, skin, noWidgets)
     parentTitle = "Save Host", mainPanelName = "SaveHostMain", addonName = A.OWNER,
     print = function() end,
     get = function(path)
+      if h.get then return h.get(path) end
       local t, k = walk(h.db, path)
       return type(t) == "table" and t[k] or nil
     end,
@@ -49,7 +51,12 @@ function B.host(db, skin, noWidgets)
       if after then after() end
       return h.answer
     end,
-    applyDefault = function() end,
+    applyDefault = function(row)
+      if h.resets then return h.resets(row) end
+      if row.default == nil then return end
+      local t, k = walk(h.db, row.path)
+      t[k] = row.default
+    end,
     rowsForPage = function() return h.rows end,
     allRows = function() return h.rows end,
   })

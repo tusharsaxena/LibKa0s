@@ -247,7 +247,7 @@ test("save box: a host that moves the box on while it stores leaves the next key
   assertEqual(box:GetText(), "b")
   state(W, box, "saved")
   W.SaveBoxBind(box, "ann", "new")
-  state(W, box, "saved", "ann's draft went with the save")
+  state(W, box, "justSaved", "ann's draft went with the save, and hers is the green")
 end)
 
 test("save box: a stored text longer than the box's letters is not a change", function()
@@ -410,4 +410,75 @@ test("save box: a box moved to another key lets go of the keys, so typing never 
   X.type(box, "new")
   X.press(box, "Enter")
   assertFalse(box:HasFocus(), "nor after a save that moved it")
+end)
+
+-- ── v1.151.1 ─────────────────────────────────────────────────────────────────────────────────
+
+test("save box: a window that builds its box again after a save shows the rest of the green, for that key", function()
+  local drafts = {}
+  local box, W, m = make({ drafts = drafts }, "old", "ann")
+  X.type(box, "new"); X.press(box, "Enter")
+  local again = W.SaveBox(m.UIParent, 100, { drafts = drafts })
+  W.SaveBoxBind(again, "bob", "new")
+  state(W, again, "saved", "another key of the same text")
+  W.SaveBoxBind(again, "ann", "new")
+  state(W, again, "justSaved")
+  assertEqual(#m.__timers, 1, "one save, one two seconds")
+  X.wait(m)
+  state(W, again, "saved"); state(W, box, "saved")
+  local third = W.SaveBox(m.UIParent, 100, { drafts = drafts })
+  W.SaveBoxBind(third, "ann", "new")
+  state(W, third, "saved")
+end)
+
+test("save box: a box built inside the save it is for is green, or holds the refused text", function()
+  for _, refuse in ipairs({ false, true }) do
+    local drafts, made, W, m = {}, nil, nil, nil
+    local box
+    box, W, m = make({ drafts = drafts, onSave = function(text)
+      made = W.SaveBox(m.UIParent, 100, { drafts = drafts })
+      W.SaveBoxBind(made, "ann", refuse and "old" or text)
+      if refuse then return false end
+    end }, "old", "ann")
+    X.type(box, "new"); X.press(box, "Enter")
+    assertEqual(made:GetText(), "new")
+    state(W, made, refuse and "unsaved" or "justSaved")
+    X.wait(m)
+    state(W, made, refuse and "unsaved" or "saved")
+  end
+end)
+
+test("save box: a key left and come back to inside the green seconds is still green; other text is not", function()
+  local box, W, m = make({ drafts = {} }, "old", "ann")
+  X.type(box, "new"); X.press(box, "Enter")
+  W.SaveBoxBind(box, "bob", "b")
+  state(W, box, "saved")
+  W.SaveBoxBind(box, "ann", "new")
+  state(W, box, "justSaved")
+  W.SaveBoxBind(box, "bob", "b")
+  W.SaveBoxBind(box, "ann", "moved elsewhere")
+  state(W, box, "saved")
+  X.wait(m)
+  state(W, box, "saved")
+end)
+
+test("save box: a second save starts its own two seconds, and the first one's end does not cut it", function()
+  local box, W, m = make({ drafts = {} }, "old", "ann")
+  X.type(box, "one"); X.press(box, "Enter")
+  local first = table.remove(m.__timers, 1)
+  X.type(box, "two"); X.press(box, "Enter")
+  first.fn()
+  state(W, box, "justSaved")
+  X.wait(m)
+  state(W, box, "saved")
+end)
+
+test("save box: a repaint that changes nothing makes no garbage, saved or unsaved, with a key or none", function()
+  for _, key in ipairs({ false, "ann" }) do
+    local box, W = make({ drafts = {} }, " old ", key or nil)
+    local function paint() W.SaveBoxBind(box, key or nil, " old ") end
+    assertEqual(X.garbage(paint), 0, "saved")
+    X.type(box, "a draft ")
+    assertEqual(X.garbage(paint), 0, "unsaved")
+  end
 end)

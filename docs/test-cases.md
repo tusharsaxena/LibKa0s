@@ -3764,7 +3764,7 @@ Total.
 - SearchBox re-fire: a re-fire inside SetTextInsets never recurses, nor runs the typed change early
 - SearchBox re-fire: a host's SetText of the text onChange last had is inert; other text runs at once
 
-### test_widgets_savebox.lua (34)
+### test_widgets_savebox.lua (39)
 
 - save box: the four states, each heard once
 - save box: a bound stored text is saved, and none is empty
@@ -3800,6 +3800,11 @@ Total.
 - save box: text typed for one unreadable key never shows for another
 - save box: a paint of the same key makes no table
 - save box: a box moved to another key lets go of the keys, so typing never runs on into it
+- save box: a window that builds its box again after a save shows the rest of the green, for that key
+- save box: a box built inside the save it is for is green, or holds the refused text
+- save box: a key left and come back to inside the green seconds is still green; other text is not
+- save box: a second save starts its own two seconds, and the first one's end does not cut it
+- save box: a repaint that changes nothing makes no garbage, saved or unsaved, with a key or none
 
 ### test_widgets_savebox_skin.lua (7)
 
@@ -6033,7 +6038,7 @@ Total.
 - default line: the arrow's words in the host's language keep the sentence after them
 - default line: the verdict's rows, and its two maps say nothing
 
-### test_options_savebox.lua (25)
+### test_options_savebox.lua (37)
 
 - save box row: Enter and the Save button store, and nothing else does
 - save box row: a refresh keeps unsaved text, and moves the stored one
@@ -6048,6 +6053,7 @@ Total.
 - save box row: a name dropped on the box is typed, not stored
 - save box row: our insets stand after each thing AceGUI resets them on
 - save box row: a disabled row's button is off
+- save box row: the button works on a widget whose last use was disabled
 - save box row: a release takes everything off, and the next owner's widget is AceGUI's
 - save box row: the page's Defaults and the full reset forget unsaved text
 - save box row: the state edge wins over the skin's focus paint and outlives a skin switch
@@ -6060,8 +6066,19 @@ Total.
 - save box row: a number, false, nil and a text cut by the box's letters all open as stored
 - save box row: the green seconds ending after a release touch nothing on the next owner's widget
 - save box row: refreshing a page repaints no box that did not change
+- save box row: a page drawn again on the frame after a save keeps the green for the time left
+- save box row: the green goes to no other subject, and to no other text
+- save box row: draftKey carries the green of a path-less row; with no place it goes
+- save box row: text typed or taken back after the save ends the green on the next draw too
+- save box row: Defaults forgets a row's text for the subject it reset and no other
+- save box row: Defaults keeps the text of a row it did not write
+- save box row: Defaults over a table the reset replaces forgets what was typed on the old one
+- O.DropSaveDrafts: with rows, only what was typed for the subject on screen; with none, everything
+- O.DropSaveDrafts: text typed after it is kept through the next refresh, and a green is forgotten
+- save box row: `saveBox = false` is AceGUI's plain box
+- save box row: a refresh that changes nothing makes no garbage, saved or unsaved
 
-### test_options_savebox_host.lua (12)
+### test_options_savebox_host.lua (16)
 
 - O.SaveBox: shows the stored text, stores it trimmed, and tells the host each state
 - O.SaveBox: called again on a refresh, it keeps unsaved text and moves the stored one
@@ -6075,6 +6092,10 @@ Total.
 - O.SaveBox: an add box whose save draws the page again is empty there, not holding what was added
 - O.SaveBox: an onSave that leaves the stored text alone refused it, unless it answers true
 - O.SaveBox: text typed with no draftKey does not come back after a spell with one
+- O.SaveBox: a box made again on the frame after a save keeps the green, for its draftKey alone
+- O.SaveBox: an add box made again on the frame after an add is empty and green
+- O.SaveBox: a save that lets the box go and refuses by leaving the text alone keeps it
+- O.SaveBox: called again with nothing changed it makes no garbage, saved, unsaved or on a fake
 
 ### test_options_appearance_overrides.lua (26)
 
@@ -8815,7 +8836,7 @@ Total.
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_searchbox_clear.lua | 11 |
 | test_widgets_searchbox_debounce.lua | 16 |
-| test_widgets_savebox.lua | 34 |
+| test_widgets_savebox.lua | 39 |
 | test_widgets_savebox_skin.lua | 7 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
@@ -8911,8 +8932,8 @@ Total.
 | test_options_appearance.lua | 37 |
 | test_options_fade_rows.lua | 15 |
 | test_options_default_line.lua | 22 |
-| test_options_savebox.lua | 25 |
-| test_options_savebox_host.lua | 12 |
+| test_options_savebox.lua | 37 |
+| test_options_savebox_host.lua | 16 |
 | test_options_appearance_overrides.lua | 26 |
 | test_options_skin_picker.lua | 43 |
 | test_options_skin_picker_shared.lua | 10 |
@@ -9037,4 +9058,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7527** |
+| **Total** | **7548** |

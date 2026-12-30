@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **35** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **9** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **9** · `WidgetsCopyWindow.lua` **10** · `WidgetsHeader.lua` **8** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **2** · `WidgetsLoading.lua` **1** · `WidgetsVirtualList.lua` **1** · `WidgetsReorderPool.lua` **2** · `WidgetsVirtualBand.lua` **2** · `WidgetsMarker.lua` **1** · `WidgetsToolScale.lua` **1** · `WidgetsSaveBox.lua` **1** |
 | Shipped in | v1.151.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1](./version-35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1-docs.md) (v1.148.0 – v1.150.0) — no text box that shows whether its text is stored |
-| Superseded by | — |
+| Superseded by | [version 35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.2](./version-35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.2-docs.md) — a box built again after a save keeps the green |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); a locked grip needs Core minor 22 (`isLocked`), resolved through the grip itself; the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 35, WidgetsDropdown = 4, WidgetsReorder = 9, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 9, WidgetsCopyWindow = 10, WidgetsHeader = 8, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 2, WidgetsLoading = 1, WidgetsVirtualList = 1, WidgetsReorderPool = 2, WidgetsVirtualBand = 2, WidgetsMarker = 1, WidgetsToolScale = 1, WidgetsSaveBox = 1 }` |
 
@@ -3453,3 +3453,7 @@ visual fidelity as unverified.
 **Consumer census, v1.83.0** ([`CONSUMERS.md`](../CONSUMERS.md)). No host calls or passes these, and each is kept:
 
 - `applySkin`: no consumer as of v1.83.0, kept because it remains the whole-job hook for a host that draws `CopyWindow` its own way; every host left it at the skinning rollout for the skin owner path.
+
+## Moving to version 35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.2
+
+No member moves. A box built or bound again for a key inside the two seconds after its save is `"justSaved"`, where it was `"saved"`. A suite pinning `WidgetsSaveBox` 1 re-pins 2.

@@ -40,6 +40,10 @@ test("O.SaveBox: called again on a refresh, it keeps unsaved text and moves the 
   h.value = "moved"
   h.O.SaveBox(w, opts)
   assertEqual(w:GetText(), "moved")
+  -- the opts of the last call are the ones that store
+  h.O.SaveBox(w, { stored = opts.stored, onSave = function(text) h.value = text .. "!" end })
+  X.type(w.editbox, "new"); X.press(w.editbox, "Enter")
+  assertEqual(w:GetText(), "new!")
 end)
 
 test("O.SaveBox: draftKey brings unsaved text back for that key alone; without one it is dropped", function()
@@ -176,4 +180,63 @@ test("O.SaveBox: text typed with no draftKey does not come back after a spell wi
   opts.draftKey = nil
   h.O.SaveBox(w, opts)
   assertEqual(w:GetText(), "old")
+end)
+
+-- ── v1.151.1 ─────────────────────────────────────────────────────────────────────────────────
+
+test("O.SaveBox: a box made again on the frame after a save keeps the green, for its draftKey alone", function()
+  local h = B.host({})
+  h.value = "old"
+  local w = box(h, { draftKey = "1" })
+  X.type(w.editbox, "new"); X.press(w.editbox, "Enter")
+  h.O.AceGUI:Release(w)
+  local other = box(h, { draftKey = "2" })
+  h.state(other, "saved")
+  h.O.AceGUI:Release(other)
+  w = box(h, { draftKey = "1" })
+  h.state(w, "justSaved")
+  X.wait(h.m)
+  h.state(w, "saved")
+end)
+
+test("O.SaveBox: an add box made again on the frame after an add is empty and green", function()
+  local h = B.host({})
+  local function add() return box(h, { add = true, draftKey = "add", onSave = function() end }) end
+  local w = add()
+  X.type(w.editbox, "tag"); X.press(w.editbox, "Enter")
+  h.O.AceGUI:Release(w)
+  w = add()
+  assertEqual(w:GetText(), "")
+  h.state(w, "justSaved")
+end)
+
+test("O.SaveBox: a save that lets the box go and refuses by leaving the text alone keeps it", function()
+  local h, w = B.host({}), nil
+  h.value = "old"
+  w = box(h, { draftKey = "1", onSave = function() h.O.AceGUI:Release(w) end })
+  X.type(w.editbox, "bad"); X.press(w.editbox, "Enter")
+  w = box(h, { draftKey = "1" })
+  assertEqual(w:GetText(), "bad")
+  h.state(w, "unsaved")
+end)
+
+test("O.SaveBox: called again with nothing changed it makes no garbage, saved, unsaved or on a fake", function()
+  local h = B.host({})
+  h.value = "stored"
+  local kept
+  local fake = { SetText = function(self, t) self.text = t end, SetCallback = function(_, _, fn) kept = fn end }
+  for _, key in ipairs({ false, "key" }) do
+    local w, opts = box(h, { draftKey = key or nil })
+    local function again() h.O.SaveBox(w, opts) end
+    assertEqual(X.garbage(again), 0, "saved")
+    X.type(w.editbox, "draft ")
+    assertEqual(X.garbage(again), 0, "unsaved")
+  end
+  local opts = { stored = function() return h.value end, onSave = function(t) h.value = t end }
+  h.O.SaveBox(fake, opts)
+  assertEqual(X.garbage(function() h.O.SaveBox(fake, opts) end), 0, "a widget with no edit frame")
+  -- the opts of the last call are the ones that count
+  h.O.SaveBox(fake, { onSave = function(t) h.other = t end })
+  kept(fake, "OnEnterPressed", "x")
+  assertEqual(h.other, "x"); assertEqual(h.value, "stored")
 end)
