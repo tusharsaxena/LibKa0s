@@ -339,9 +339,9 @@ end)
 
 -- ── the revision ───────────────────────────────────────────────────────────────────────────
 
-test("the kit is revision 83", function()
-  assertEqual(Kit.VERSION, 83, "v1.148.0 ships revision 83: lizard_sighted counts a loop whose header spans lines (LibKa0s#170)")
-  assertEqual(T.KIT_VERSION, 83, "and `Kit.expose` publishes it to every consumer")
+test("the kit is revision 84", function()
+  assertEqual(Kit.VERSION, 84, "v1.150.0 ships revision 84: assertDegradation knows RecipeTaught (LK-01)")
+  assertEqual(T.KIT_VERSION, 84, "and `Kit.expose` publishes it to every consumer")
 end)
 
 -- ── path spellings ──────────────────────────────────────────────────────────────────────────

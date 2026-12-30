@@ -10,6 +10,25 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.150.0 — 2026-12-30
+
+Opened 2026-12-30 on `feat/2026-12-30-matsbar-header-trainers`: the library half of Ka0s Trade Craft's "Taught by" (TradeCraft#8), of TradeCraft `docs/superpowers/plans/2026-12-30-matsbar-header-trainers.md`.
+
+Versions in this block: `LibKa0s-ForeverDB-1.0` key **12.6.3.1.1.2** (ForeverDBCreatures minor 6); every file not named here at its v1.149.0 minor, and the test kit at revision **84**.
+
+### Who teaches a recipe (TradeCraft#8)
+
+- **ForeverDBCreatures minor 6** ([docs](docs/api/ForeverDB/version-12.6.3.1.1.2-docs.md)): **`RecipeTaught(spellID)`** answers `{ skillLine, skill, trainers, items }`, or nil without ForeverDB, for a bad id and for a recipe it has no row for. `trainers` are `{ id, name, subname, faction }` and `items` are item ids, both in ForeverDB's order and each once. `Trains` still answers the other way round, what one trainer teaches.
+- **Kit revision 84** ([docs](docs/api/testkit/version-84-docs.md)): `assertDegradation` holds a ForeverDB stub's `RecipeTaught` to nil.
+- Tests first: seven cases in `tests/test_foreverdb_npc_rows.lua`, red under minor 5.
+- **What a consumer owes:** the whole-folder copy of both payloads. A host whose ForeverDB stand-in is held to the surface adds `RecipeTaught`, answering nil. A suite pinning `ForeverDBCreatures` 5 or `KIT_VERSION` 83 re-pins 6 and 84. A host that saves its indexes (`UseIndexStore`, today Search Master) has them built again once, since the copy's key names the file's minor. **To adopt:** Trade Craft shows who teaches a recipe not learned yet, with a smoke row whose Result is blank.
+
+Release gate (`docs/automated-tests/20261230-104434/`): lint pass, 0/0 in 599 files;
+tests pass, 7448 passed, 0 failed, 4 skipped; perf pass, 12 scenarios, 58 of 58 budget checks within;
+complexity pass, 0 over CCN 15.
+
+Preview and simulation re-look: Not applicable — the release moved none of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua`, which defines `W.TestStrip`.
+
 ## v1.149.0 — 2026-12-29
 
 Opened 2026-12-29 on `feat/2026-12-29-issue-batch-2`, of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`. It also carries LibKa0s#180, docs and tooling only: the Consumers table brought up to date, and `tools/consumers_table.py`, which keeps it so.

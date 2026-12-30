@@ -88,7 +88,7 @@ test("foreverdb: registers minor 12 with exactly its public members", function()
   assertEqual(fdbLib.MAJOR, "LibKa0s-ForeverDB-1.0")
   assertEqual(fdbLib.MINOR, 12)
   assertEqual(fdbLib.MODULES.ForeverDB, 12)
-  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 5)
+  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 6)
   assertEqual(fdbLib.MODULES.ForeverDBSpots, 1)
   assertEqual(fdbLib.MODULES.ForeverDBStore, 1)
   assertEqual(fdbLib.MODULES.ForeverDBSources, 2)
@@ -101,7 +101,7 @@ test("foreverdb: registers minor 12 with exactly its public members", function()
     .. "ItemSourceCounts:function,ItemSources:function,ItemVendors:function,LOAD_DELAY:number,LoadFull:function,LoadLine:function,"
     .. "LoadMoment:function,LoadStats:function,MergeNamedObjects:function,Meta:function,Money:function,NPC:function,"
     .. "Object:function,PrepareIndexes:function,PrepareIndexesStep:function,Quest:function,QuestInfo:function,QuestsForItem:function,"
-    .. "QuestsOf:function,QuestsSourcingItem:function,Rare:function,Readable:function,RequestLoad:function,RewardFrom:function,"
+    .. "QuestsOf:function,QuestsSourcingItem:function,Rare:function,Readable:function,RecipeTaught:function,RequestLoad:function,RewardFrom:function,"
     .. "ScheduleLoad:function,SearchItems:function,SearchNPCs:function,"
     .. "SearchQuests:function,Services:function,SkinnedFrom:function,SkinsInto:function,Spots:function,"
     .. "StartsQuest:function,Status:function,TrainerSpells:function,Trains:function,UseIndexStore:function,"
@@ -584,7 +584,7 @@ test("foreverdb: the diagnostics report prints the ForeverDB line and never load
     assertEqual(line, "ForeverDB: present=yes loaded=no version=" .. FDB.VERSION, "not loaded")
     assertEqual(fake.loads, 0, "the report loads nothing")
     assertTrue(lineWith(reportLines(), "ForeverDB 12") ~= nil, "the major among the running minors")
-    assertTrue(lineWith(reportLines(), "ForeverDBCreatures 5") ~= nil, "its creature lookups too")
+    assertTrue(lineWith(reportLines(), "ForeverDBCreatures 6") ~= nil, "its creature lookups too")
   end)
   with({ loaded = true }, function(fake)
     local line = lineWith(reportLines(), "ForeverDB: ")

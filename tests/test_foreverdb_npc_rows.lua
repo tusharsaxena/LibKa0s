@@ -1,6 +1,6 @@
 -- tests/test_foreverdb_npc_rows.lua -- LibKa0s-ForeverDB-1.0's creature lookups that read one row
 -- (ForeverDBCreatures.lua minor 1; NPC Search, ItemSearch#10): Services, Rare, Money, ItemPrice,
--- Trains and QuestInfo. The index-backed members are in tests/test_foreverdb_creatures.lua.
+-- Trains, RecipeTaught (minor 6) and QuestInfo. The index-backed members are in tests/test_foreverdb_creatures.lua.
 --
 -- The same conventions: the kit's fake (kit revision 77) with the client it means, and the
 -- adapter's session state reset before and after. Every row is INVENTED.
@@ -231,6 +231,95 @@ test("foreverdb npc rows: Trains falls back to trn when trainer has no row", fun
   with({ data = D }, function()
     local t = fdbLib.Trains(I.kobold)
     assertNil(t.kind, "an unknown kind"); assertNil(t.class); assertEqual(#t.spells, 0)
+  end)
+end)
+
+-- -- RecipeTaught -----------------------------------------------------------------------------------
+--
+-- Minor 6 (LK-01, TradeCraft#8). red under: minor 5, which has no such member.
+
+--- `spell`'s answer over the fixture with `recipe[I.brew]` replaced by `r`, and `edit(D)` applied.
+local function withRecipe(r, fn, edit)
+  local D = FDB.fixture()
+  D.recipe[I.brew] = r
+  if edit then edit(D) end
+  with({ data = D }, function(fake) fn(fdbLib.RecipeTaught(I.brew), fake) end)
+end
+
+test("foreverdb npc rows: RecipeTaught names a recipe's trainers, in ForeverDB's order", function()
+  withRecipe({ s = 990, l = 50, t = { I.trainer, I.artisan, I.vendor } }, function(r)
+    assertEqual(r.skillLine, 990); assertEqual(r.skill, 50)
+    assertEqual(ids(r.trainers), list(I.trainer, I.artisan, I.vendor))
+    local a = r.trainers[2]
+    assertEqual(a.name, "Fixture Artisan"); assertEqual(a.subname, "Invented Trade Trainer")
+    assertNil(a.faction, "nfac names none")
+    assertEqual(r.trainers[1].faction, "A"); assertEqual(r.trainers[3].faction, "AH")
+    local keys = {}
+    for k in pairs(r.trainers[1]) do keys[k] = true end
+    for _, k in ipairs({ "id", "name", "subname", "faction" }) do keys[k] = nil end
+    assertNil(next(keys), "a trainer row carries nothing else")
+    assertEqual(#r.items, 0, "no item teaches it")
+  end)
+end)
+
+test("foreverdb npc rows: RecipeTaught names the items that teach a recipe, once each", function()
+  withRecipe({ s = 990, l = 0, i = { I.pattern, "x", I.blade, 0, I.pattern } }, function(r)
+    assertEqual(#r.trainers, 0, "no trainer teaches it")
+    assertEqual(#r.items, 2)
+    assertEqual(r.items[1], I.pattern); assertEqual(r.items[2], I.blade)
+    assertNil(r.skill, "a skill of 0 is none"); assertEqual(r.skillLine, 990)
+  end)
+end)
+
+test("foreverdb npc rows: RecipeTaught answers both ways to learn a recipe, or two empty lists", function()
+  with({}, function()
+    local r = fdbLib.RecipeTaught(I.brew)
+    assertEqual(ids(r.trainers), list(I.artisan))
+    assertEqual(#r.items, 1); assertEqual(r.items[1], I.pattern)
+  end)
+  withRecipe({ s = 990, l = 50 }, function(r)
+    assertEqual(#r.trainers, 0); assertEqual(#r.items, 0); assertEqual(r.skill, 50)
+  end)
+end)
+
+test("foreverdb npc rows: RecipeTaught skips a repeat, a bad id and a creature with no name", function()
+  withRecipe({ s = 990, l = 50, t = { I.artisan, 990999, I.artisan, -1, "990008", I.kobold, I.trainer } }, function(r)
+    assertEqual(ids(r.trainers), list(I.artisan, I.trainer))
+  end, function(D) D.npc[I.kobold] = { "", "Invented Nobody" } end)
+end)
+
+test("foreverdb npc rows: RecipeTaught reads a scalar as ForeverDB's own list() does, as no entry", function()
+  withRecipe({ s = "x", l = "y", t = I.artisan, i = I.pattern }, function(r)
+    assertEqual(#r.trainers, 0); assertEqual(#r.items, 0)
+    assertNil(r.skillLine); assertNil(r.skill)
+  end)
+end)
+
+test("foreverdb npc rows: RecipeTaught answers nil for a bad id, no row, and no ForeverDB", function()
+  with({}, function(fake)
+    for _, bad in ipairs({ "990601", -1, 0, {}, true }) do assertNil(fdbLib.RecipeTaught(bad), tostring(bad)) end
+    assertNil(fdbLib.RecipeTaught(nil))
+    assertEqual(fake.loads, 0, "a bad id loads nothing")
+    assertNil(fdbLib.RecipeTaught(I.brewTwo), "no recipe row")
+    assertEqual(fake.loads, 1, "the first lookup is the one load, as Trains'")
+  end)
+  for _, opts in ipairs({ { preset = "missing" }, { preset = "loadfails" }, { preset = "reshaped" }, { client = "retail" } }) do
+    with(opts, function() assertNil(fdbLib.RecipeTaught(I.brew), opts.preset or opts.client) end)
+  end
+  local D = FDB.fixture()
+  D.recipe = nil
+  with({ data = D }, function() assertNil(fdbLib.RecipeTaught(I.brew), "no recipe table") end)
+end)
+
+test("foreverdb npc rows: RecipeTaught answers a fresh table", function()
+  with({}, function(fake)
+    local r = fdbLib.RecipeTaught(I.brew)
+    r.trainers[1].name, r.trainers[2], r.items[1] = "x", {}, 1
+    local again = fdbLib.RecipeTaught(I.brew)
+    assertTrue(again ~= r and again.trainers ~= r.trainers and again.items ~= r.items)
+    assertEqual(again.trainers[1].name, "Fixture Artisan")
+    assertEqual(#again.trainers, 1); assertEqual(again.items[1], I.pattern)
+    assertEqual(fake.data.recipe[I.brew].i[1], I.pattern, "the database itself is untouched")
   end)
 end)
 

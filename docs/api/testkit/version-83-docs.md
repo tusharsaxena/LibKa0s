@@ -10,9 +10,9 @@
 | Version | **83** (`Kit.VERSION`, top of `framework.lua`) |
 | Vendored to | `<Addon>/tests/_kit/` — **never** `libs/`, and never shipped |
 | First released in | v1.148.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 82](version-82-docs.md) — a loop whose header spans lines was lost to the complexity suite |
-| Superseded by | — |
+| Superseded by | [version 84](version-84-docs.md) — `assertDegradation` did not know `RecipeTaught` |
 | Sync gate | Byte-identity, enforced by `tests/test_kitsync.lua` |
 | Confirm in a consumer | `_G.<X>_TEST.KIT_VERSION` → `83` |
 
@@ -90,3 +90,8 @@ the old gate missed, not one this revision makes. An addon with a stub of `LibKa
 the two differ.
 
 No `NEEDS_*` floor moves.
+
+## Moving to revision 84
+
+Copy the whole folder again and re-pin a suite that pins `KIT_VERSION` at 83. A ForeverDB stub that has
+`RecipeTaught` is now held to answering nil. See [version 84](version-84-docs.md).
