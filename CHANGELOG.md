@@ -10,9 +10,9 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
-## v1.150.0 — unreleased
+## v1.150.0 — 2026-12-30
 
-Opened 2026-12-30 on `feat/2026-12-30-matsbar-header-trainers`: the library half of Ka0s Trade Craft's "Taught by" (TradeCraft#8), of TradeCraft `docs/superpowers/plans/2026-12-30-matsbar-header-trainers.md`. This block is written ahead of the release (`docs/releasing.md` step 4).
+Opened 2026-12-30 on `feat/2026-12-30-matsbar-header-trainers`: the library half of Ka0s Trade Craft's "Taught by" (TradeCraft#8), of TradeCraft `docs/superpowers/plans/2026-12-30-matsbar-header-trainers.md`.
 
 Versions in this block: `LibKa0s-ForeverDB-1.0` key **12.6.3.1.1.2** (ForeverDBCreatures minor 6); every file not named here at its v1.149.0 minor, and the test kit at revision **84**.
 
