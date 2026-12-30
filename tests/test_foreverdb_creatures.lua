@@ -77,12 +77,12 @@ end
 
 -- -- registration -------------------------------------------------------------------------------
 
-test("foreverdb creatures: minor 5 pairs on the shell's minor and registers its members", function()
-  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 5)
-  assertEqual(fdbLib.__creaturesMinor, 5)
+test("foreverdb creatures: minor 6 pairs on the shell's minor and registers its members", function()
+  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 6)
+  assertEqual(fdbLib.__creaturesMinor, 6)
   assertEqual(fdbLib.__creaturesShellMinor, fdbLib.MINOR, "built against the live shell")
   for _, name in ipairs({ "DropsOf", "QuestsOf", "SearchNPCs", "SearchQuests", "VendorItems", "Services",
-    "Rare", "Money", "ItemPrice", "Trains", "SkinsInto", "QuestInfo", "PrepareIndexes", "PrepareIndexesStep", "IndexStatus", "IndexReady" }) do
+    "Rare", "Money", "ItemPrice", "Trains", "RecipeTaught", "SkinsInto", "QuestInfo", "PrepareIndexes", "PrepareIndexesStep", "IndexStatus", "IndexReady" }) do
     assertEqual(type(fdbLib[name]), "function", name)
   end
 end)

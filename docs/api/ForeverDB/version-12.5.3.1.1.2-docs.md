@@ -10,9 +10,9 @@
 | Major | `LibKa0s-ForeverDB-1.0` |
 | Files and minors | `ForeverDB.lua` minor **12**, `ForeverDBCreatures.lua` minor **5**, `ForeverDBLoad.lua` minor **3**, `ForeverDBSpots.lua` minor **1**, `ForeverDBStore.lua` minor **1**, `ForeverDBSources.lua` minor **2** |
 | Shipped in | v1.149.0 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 12.5.3.1.1.1](./version-12.5.3.1.1.1-docs.md) (v1.148.0) — the same surface; a merged row kept the highest chance of its parts, with that part's sample |
-| Superseded by | — |
+| Superseded by | [version 12.6.3.1.1.2](./version-12.6.3.1.1.2-docs.md) — `RecipeTaught`, who and what teaches a recipe |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, no member called); `LibKa0s-Compat-1.0` at call time, with no floor; the ForeverDB addon at run time, optional; ForeverDB_Full at run time, optional, loaded only through `LoadFull()`; `LibKa0s-Stepper-1.0` at call time, with no floor, for the load scheduler and the notices (absent, nothing is held or skipped), and with `Index` (`StepperIndex.lua` 1) at load for the creature lookups |
 | Version key | `<ForeverDB>.<ForeverDBCreatures>.<ForeverDBLoad>.<ForeverDBSpots>.<ForeverDBStore>.<ForeverDBSources>` = `12.5.3.1.1.2` |
 | Confirm in-game | `LibStub("LibKa0s-ForeverDB-1.0").MODULES` → `{ ForeverDB = 12, ForeverDBCreatures = 5, ForeverDBLoad = 3, ForeverDBSpots = 1, ForeverDBStore = 1, ForeverDBSources = 2 }` |
@@ -1473,3 +1473,7 @@ a table:
 - **Events and timers.** ForeverDB is static data; nothing here watches anything, and nothing here
   schedules a frame. A host that loads ForeverDB_Full steps (or calls `PrepareIndexes()`) again
   itself; the library does not notice the load until the next call.
+
+## Moving to version 12.6.3.1.1.2
+
+**Take it.** `RecipeTaught(spellID)` arrives and every other member answers as before. A host whose stub is held to the surface adds `RecipeTaught`, answering nil, and a suite pinning `ForeverDBCreatures` 5 re-pins 6. See [version 12.6.3.1.1.2](./version-12.6.3.1.1.2-docs.md).

@@ -130,7 +130,7 @@ end)
 
 test("foreverdb store: a second session answers from the saved copy and builds nothing", function()
   local store, first = saved()
-  assertEqual(store.format, 1); assertEqual(store.key.builder, "12.5.1"); assertEqual(store.key.version, FDB.VERSION)
+  assertEqual(store.format, 1); assertEqual(store.key.builder, "12.6.1"); assertEqual(store.key.version, FDB.VERSION)
   local data, second = FDB.fixture(), nil
   assertTrue(countingWalks(data, function() with({ data = data }, function() stepAll() end) end) > 0, "the counter counts")
   local walks = countingWalks(data, function()
@@ -195,7 +195,7 @@ test("foreverdb store: another version, hash, builder or format discards the who
       fdbLib.UseIndexStore(old)
       stepAll()
       assertEqual(hows(), ALL_BUILT, what)
-      assertEqual(old.key.version, FDB.VERSION, what); assertEqual(old.key.builder, "12.5.1", what)
+      assertEqual(old.key.version, FDB.VERSION, what); assertEqual(old.key.builder, "12.6.1", what)
       assertEqual(old.format, 1, what); assertNil(old.stray, what)
       assertEqual(old.key.hash, store.key.hash, what)
     end)

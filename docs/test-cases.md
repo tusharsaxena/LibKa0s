@@ -985,7 +985,7 @@ Total.
 
 ### test_foreverdb_creatures.lua (30)
 
-- foreverdb creatures: minor 5 pairs on the shell's minor and registers its members
+- foreverdb creatures: minor 6 pairs on the shell's minor and registers its members
 - foreverdb creatures: a shell without the seam gets no creature members
 - foreverdb creatures: a payload whose Stepper has no Index gets no creature members
 - foreverdb creatures: the file reads no ForeverDB global and never loads an addon
@@ -1095,7 +1095,7 @@ Total.
 - foreverdb search: a swapped database forgets the last query's hits
 - foreverdb search: a kept hit whose row is gone is refilled from the next hits (PL-LK-R2)
 
-### test_foreverdb_npc_rows.lua (18)
+### test_foreverdb_npc_rows.lua (25)
 
 - foreverdb npc rows: missing, loadfails, reshaped and Retail answer nil
 - foreverdb npc rows: absent or reshaped tables answer nil
@@ -1109,6 +1109,13 @@ Total.
 - foreverdb npc rows: Trains reads a class trainer's row
 - foreverdb npc rows: Trains reads a profession trainer with its recipes
 - foreverdb npc rows: Trains falls back to trn when trainer has no row
+- foreverdb npc rows: RecipeTaught names a recipe's trainers, in ForeverDB's order
+- foreverdb npc rows: RecipeTaught names the items that teach a recipe, once each
+- foreverdb npc rows: RecipeTaught answers both ways to learn a recipe, or two empty lists
+- foreverdb npc rows: RecipeTaught skips a repeat, a bad id and a creature with no name
+- foreverdb npc rows: RecipeTaught reads a scalar as ForeverDB's own list() does, as no entry
+- foreverdb npc rows: RecipeTaught answers nil for a bad id, no row, and no ForeverDB
+- foreverdb npc rows: RecipeTaught answers a fresh table
 - foreverdb npc rows: QuestInfo reads the quest, its qx objectives and its qrw rewards
 - foreverdb npc rows: QuestInfo names creature and object objectives and skips bad entries
 - foreverdb seen: a drop row carries its sample
@@ -1214,7 +1221,7 @@ Total.
 - announce seams: Recipes is minor 6, and two hosts' steppers on the one job announce it once
 - announce seams: the sync fallback announces the build it finishes, folded into one line
 - announce seams: a recipe job dropped for swapped data, or raising, prints nothing
-- announce seams: ForeverDBCreatures is minor 5; the stepped build is one job with its steps
+- announce seams: ForeverDBCreatures is minor 6; the stepped build is one job with its steps
 - announce seams: combat during the stepped build is noted paused for combat
 - announce seams: with no host the stepped build reads no stale list beyond its own
 
@@ -8150,7 +8157,7 @@ Total.
 - a listed suite that is absent here but ships in the kit is told so
 - a `pending` entry with no file registers a skip carrying its reason
 - a `pending` entry whose file exists raises
-- the kit is revision 83
+- the kit is revision 84
 - a `tests/_kit/` declaration covers the kit against a runner dir of `./tests/`
 - a real shadow is still reported when the runner dir is spelled `./tests/`
 - a `./` segment inside the runner dir does not fork the pair key
@@ -8609,7 +8616,7 @@ Total.
 | test_foreverdb_store.lua | 18 |
 | test_foreverdb_sources.lua | 17 |
 | test_foreverdb_search_topk.lua | 6 |
-| test_foreverdb_npc_rows.lua | 18 |
+| test_foreverdb_npc_rows.lua | 25 |
 | test_foreverdb_load.lua | 34 |
 | test_fdb_large_fixture.lua | 7 |
 | test_recipes.lua | 20 |
@@ -8936,4 +8943,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7442** |
+| **Total** | **7449** |

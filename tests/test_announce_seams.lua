@@ -225,8 +225,8 @@ local function stepAll()
   error("the stepped build never finished")
 end
 
-test("announce seams: ForeverDBCreatures is minor 5; the stepped build is one job with its steps", function()
-  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 5)
+test("announce seams: ForeverDBCreatures is minor 6; the stepped build is one job with its steps", function()
+  assertEqual(fdbLib.MODULES.ForeverDBCreatures, 6)
   withFdb({ loaded = true, full = "present" }, function()
     mocks.debugprofilestop = nil
     local is, tc = host("IS"), host("TC")
