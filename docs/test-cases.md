@@ -3764,6 +3764,42 @@ Total.
 - SearchBox re-fire: a re-fire inside SetTextInsets never recurses, nor runs the typed change early
 - SearchBox re-fire: a host's SetText of the text onChange last had is inert; other text runs at once
 
+### test_widgets_savebox.lua (23)
+
+- save box: the four states, each heard once
+- save box: a bound stored text is saved, and none is empty
+- save box: a click on the button stores, and the text is trimmed
+- save box: letting go of the keys, hiding and repainting store nothing and keep the text
+- save box: a repaint never strips the space being typed
+- save box: another key never shows or stores the old key's draft, and brings its own back
+- save box: a draft with no key, and one typed for a key, never cross to an unkeyed box
+- save box: two boxes on one drafts table share a key's unsaved text
+- save box: the stored value moving under a draft leaves the draft; meeting it saves it
+- save box: a refused save stays, unsaved, with the keys
+- save box: a save that raises stays unsaved, and the error is not swallowed
+- save box: Escape puts the stored text back and lets go; Revert keeps the keys
+- save box: emptying a stored text is a change, and saves as empty
+- save box: Enter with nothing to save stores nothing and lets go
+- save box: typing in the green seconds is unsaved at once, and the old timer changes nothing
+- save box: the client's re-fire of the same text changes no state and sets no insets
+- save box: an add box is lit while it holds text, empties when stored, then is empty
+- save box: a host that repaints and tidies the text while it stores is shown what is stored
+- save box: a host that moves the box on while it stores leaves the next key alone
+- save box: a stored text longer than the box's letters is not a change
+- save box: a secret text is never compared or stored, and a secret stored text reads as none
+- save box: a client with no timer goes straight to saved
+- save box: the calls answer nothing for a frame that is no save box
+
+### test_widgets_savebox_skin.lua (7)
+
+- save box look: orange unsaved with and without the keys, green for the seconds, plain after
+- save box look: Save muted when empty, lit when unsaved, a check mark and Saved when stored
+- save box look: the host's own words
+- save box look: an owner's tokens, and the state outlives focus, blur and a skin switch
+- save box look: a settings page its owner leaves unskinned draws Ka0s Default
+- save box look: the hint shows over an empty box alone
+- save box look: the text clears the button and a tail, which moves the insets once
+
 ### test_widgets_loading.lua (7)
 
 - LoadingState: WidgetsLoading is at minor 1, paired on the shell
@@ -5985,6 +6021,38 @@ Total.
 - default line: the arrow's rows say it once, composed by an Options instance or built alone
 - default line: the arrow's words in the host's language keep the sentence after them
 - default line: the verdict's rows, and its two maps say nothing
+
+### test_options_savebox.lua (17)
+
+- save box row: Enter and the Save button store, and nothing else does
+- save box row: a refresh keeps unsaved text, and moves the stored one
+- save box row: unsaved text comes back on a redraw, and only for the instance it was typed for
+- save box row: where the instance cannot be told, a redraw drops the text
+- save box row: draftKey says what a path-less row is for
+- save box row: a path-less row whose stored value moved drops its text
+- save box row: a write the host refuses, or the combat lock does, stays unsaved
+- save box row: a value the host tidies is shown as stored, and text goes to it untrimmed
+- save box row: a save that redraws the page shows the green on the new box, and no draft
+- save box row: Escape puts the stored text back
+- save box row: a name dropped on the box is typed, not stored
+- save box row: our insets stand after each thing AceGUI resets them on
+- save box row: a disabled row's button is off
+- save box row: a release takes everything off, and the next owner's widget is AceGUI's
+- save box row: the page's Defaults and the full reset forget unsaved text
+- save box row: the state edge wins over the skin's focus paint and outlives a skin switch
+- save box row: without the Widgets major a row stores on Enter as it did
+
+### test_options_savebox_host.lua (9)
+
+- O.SaveBox: shows the stored text, stores it trimmed, and tells the host each state
+- O.SaveBox: called again on a refresh, it keeps unsaved text and moves the stored one
+- O.SaveBox: draftKey brings unsaved text back for that key alone; without one it is dropped
+- O.SaveBox: another draftKey on the same widget leaves the first one's text behind
+- O.SaveBox: an add box empties when stored; one refused keeps its text
+- O.SaveBox: the settings combat lock refuses; a box in the host's own window is not under it
+- O.SaveBox: a widget with no edit frame, a host's test fake, still stores on Enter
+- O.SaveBox: nothing without a widget or an onSave
+- O.DropSaveDrafts: puts the stored text back on screen and forgets the rest
 
 ### test_options_appearance_overrides.lua (26)
 
@@ -8725,6 +8793,8 @@ Total.
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_searchbox_clear.lua | 11 |
 | test_widgets_searchbox_debounce.lua | 16 |
+| test_widgets_savebox.lua | 23 |
+| test_widgets_savebox_skin.lua | 7 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
 | test_widgets_virtual_band.lua | 22 |
@@ -8819,6 +8889,8 @@ Total.
 | test_options_appearance.lua | 37 |
 | test_options_fade_rows.lua | 15 |
 | test_options_default_line.lua | 22 |
+| test_options_savebox.lua | 17 |
+| test_options_savebox_host.lua | 9 |
 | test_options_appearance_overrides.lua | 26 |
 | test_options_skin_picker.lua | 43 |
 | test_options_skin_picker_shared.lua | 10 |
@@ -8943,4 +9015,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7449** |
+| **Total** | **7505** |

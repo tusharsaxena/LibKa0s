@@ -1,0 +1,253 @@
+-- tests/test_options_savebox.lua — a `dialogControl = "EditBox"` row is a save box (OptionsSaveBox.lua,
+-- OptionsWidgets minor 50, v1.151.0; Ka0sAddonsCommonTasks docs/2026-12-31-SAVE_BOXES/00_SPEC.md):
+-- its states, what a refresh and a redraw do to unsaved text, where that text may come back, and what
+-- a release leaves on AceGUI's pooled widget. `O.SaveBox` is tests/test_options_savebox_host.lua's.
+
+local T = _G.LK_TEST
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+  T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
+local B = dofile("tests/fixture_save_box_options.lua")
+local X = B.X
+
+local NAME = { path = "container.name", type = "string", dialogControl = "EditBox", label = "Name" }
+
+test("save box row: Enter and the Save button store, and nothing else does", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  h.state(w, "saved")
+  X.type(w.editbox, "new")
+  h.state(w, "unsaved")
+  w.editbox:ClearFocus()
+  h.refresh()
+  assertEqual(h.db.container.name, "old")
+  X.press(w.editbox, "Enter")
+  assertEqual(h.db.container.name, "new")
+  h.state(w, "justSaved")
+  X.wait(h.m)
+  h.state(w, "saved")
+  X.type(w.editbox, "newer")
+  h.click(w)
+  assertEqual(h.db.container.name, "newer")
+end)
+
+test("save box row: a refresh keeps unsaved text, and moves the stored one", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  X.type(w.editbox, "draft")
+  h.db.container.name = "changed elsewhere"
+  h.refresh()
+  assertEqual(w:GetText(), "draft")
+  X.press(w.editbox, "Escape")
+  h.refresh()
+  assertEqual(w:GetText(), "changed elsewhere")
+  h.state(w, "saved")
+end)
+
+test("save box row: unsaved text comes back on a redraw, and only for the instance it was typed for", function()
+  local h = B.host({ container = { name = "one" } })
+  local one, two = h.db.container, { name = "two" }
+  X.type(h.draw(NAME).editbox, "draft")
+  local w = h.redraw(NAME)
+  assertEqual(w:GetText(), "draft")
+  h.state(w, "unsaved")
+  h.db.container = two
+  h.refresh()
+  assertEqual(w:GetText(), "two", "a refresh onto another container")
+  h.state(w, "saved")
+  w = h.redraw(NAME)
+  assertEqual(w:GetText(), "two", "and a redraw on it")
+  h.db.container = one
+  assertEqual(h.redraw(NAME):GetText(), "draft")
+end)
+
+test("save box row: where the instance cannot be told, a redraw drops the text", function()
+  local h = B.host({ top = "one" })
+  local row = { path = "top", type = "string", dialogControl = "EditBox", label = "Top" }
+  local w = h.draw(row)
+  X.type(w.editbox, "draft")
+  h.refresh()
+  assertEqual(w:GetText(), "draft", "a refresh keeps it")
+  assertEqual(h.redraw(row):GetText(), "one")
+end)
+
+test("save box row: draftKey says what a path-less row is for", function()
+  local h, band = B.host({}), "a"
+  local values = { a = "A", b = "B" }
+  local row = { type = "string", dialogControl = "EditBox", label = "Label",
+    draftKey = function() return band end,
+    get = function() return values[band] end, set = function(v) values[band] = v end }
+  X.type(h.draw(row).editbox, "draft")
+  band = "b"
+  assertEqual(h.redraw(row):GetText(), "B")
+  band = "a"
+  local w = h.redraw(row)
+  assertEqual(w:GetText(), "draft")
+  X.press(w.editbox, "Enter")
+  assertEqual(values.a, "draft"); assertEqual(values.b, "B")
+end)
+
+test("save box row: a path-less row whose stored value moved drops its text", function()
+  local h, value = B.host({}), "a"
+  local w = h.draw({ type = "string", dialogControl = "EditBox", label = "Label",
+    get = function() return value end, set = function(v) value = v end })
+  X.type(w.editbox, "draft")
+  value = "b"
+  h.refresh()
+  assertEqual(w:GetText(), "b")
+end)
+
+test("save box row: a write the host refuses, or the combat lock does, stays unsaved", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  h.veto = true
+  X.type(w.editbox, "bad")
+  X.press(w.editbox, "Enter")
+  h.state(w, "unsaved")
+  assertEqual(w:GetText(), "bad")
+  h.veto = false
+  h.O.__combatRefused = function() return true end
+  X.press(w.editbox, "Enter")
+  h.state(w, "unsaved")
+  assertEqual(h.db.container.name, "old")
+end)
+
+test("save box row: a value the host tidies is shown as stored, and text goes to it untrimmed", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  local got
+  h.tidy = function(v) got = v; return v:upper() end
+  X.type(w.editbox, " new ")
+  X.press(w.editbox, "Enter")
+  assertEqual(got, " new ")
+  assertEqual(w:GetText(), " NEW ")
+  h.state(w, "justSaved")
+end)
+
+test("save box row: a save that redraws the page shows the green on the new box, and no draft", function()
+  local h = B.host({ container = { name = "old" } })
+  local w, again = h.draw(NAME)
+  h.tidy = function(v)
+    h.after = function() again = h.redraw(NAME) end
+    return v .. "!"
+  end
+  X.type(w.editbox, "new")
+  X.press(w.editbox, "Enter")
+  assertEqual(again:GetText(), "new!")
+  h.state(again, "justSaved")
+  X.wait(h.m)
+  h.state(again, "saved")
+end)
+
+test("save box row: Escape puts the stored text back", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  X.type(w.editbox, "new")
+  X.press(w.editbox, "Escape")
+  assertEqual(w:GetText(), "old")
+  assertFalse(w.editbox:HasFocus())
+  h.state(w, "saved")
+end)
+
+test("save box row: a name dropped on the box is typed, not stored", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  h.m.GetCursorInfo = function() return "item", 1, "Linen Cloth" end
+  X.fire(w.editbox, "OnReceiveDrag")
+  assertEqual(h.db.container.name, "old")
+  assertEqual(w:GetText(), "Linen Cloth")
+  h.state(w, "unsaved")
+  h.m.GetCursorInfo = function() end
+  X.press(w.editbox, "Enter")
+  assertEqual(h.db.container.name, "Linen Cloth")
+end)
+
+test("save box row: our insets stand after each thing AceGUI resets them on", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  local want = w.editbox.__sbInsets[2]
+  assertTrue(want > 20)
+  w:SetText("host"); assertEqual(w.editbox.__sbInsets[2], want)
+  X.press(w.editbox, "Enter"); assertEqual(w.editbox.__sbInsets[2], want)
+  X.type(w.editbox, "x"); assertEqual(w.editbox.__sbInsets[2], want)
+  assertFalse(w.button:IsShown(), "AceGUI's Okay button stays away")
+  h.state(w, "unsaved")
+  w.editbox:__refire()
+  h.state(w, "unsaved")
+  assertFalse(w.editbox:__refire(), "a re-fire sets no insets of its own")
+end)
+
+test("save box row: a disabled row's button is off", function()
+  local h = B.host({ container = { name = "old", off = true } })
+  local row = { path = NAME.path, type = "string", dialogControl = "EditBox", label = "Name",
+                disabledIf = "container.off" }
+  local w = h.draw(row)
+  local face = h.face(w)
+  assertTrue(face.disabled)
+  X.type(w.editbox, "new")
+  h.click(w)
+  assertEqual(h.db.container.name, "old")
+  h.db.container.off = false
+  h.refresh()
+  assertNil(face.disabled)
+  h.click(w)
+  assertEqual(h.db.container.name, "new")
+end)
+
+test("save box row: a release takes everything off, and the next owner's widget is AceGUI's", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  X.type(w.editbox, "draft")
+  local face = h.face(w)
+  h.release()
+  assertFalse(face.save:IsShown()); assertFalse(face.edge:IsShown())
+  assertFalse(w.disablebutton)
+  local other = h.ace:Create("EditBox")
+  assertEqual(other, w, "the pooled widget")
+  local fired
+  other:SetCallback("OnEnterPressed", function(_, _, v) fired = v end)
+  X.type(other.editbox, "theirs")
+  assertTrue(other.button:IsShown(), "their Okay button works")
+  assertEqual(other.editbox.__sbInsets[2], 20)
+  X.press(other.editbox, "Escape")
+  assertEqual(other:GetText(), "theirs", "and Escape reverts nothing")
+  X.press(other.editbox, "Enter")
+  assertEqual(fired, "theirs")
+  assertNil(h.O.SaveBoxState(other))
+  assertFalse(face.edge:IsShown())
+  assertEqual(h.db.container.name, "old")
+end)
+
+test("save box row: the page's Defaults and the full reset forget unsaved text", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  X.type(w.editbox, "draft")
+  h.rows = { NAME }
+  h.O.RestoreDefaults("page", h.ctx)
+  assertEqual(w:GetText(), "old")
+  X.type(w.editbox, "draft")
+  h.release()
+  h.O.RestoreAllDefaults()
+  assertEqual(h.draw(NAME):GetText(), "old")
+end)
+
+test("save box row: the state edge wins over the skin's focus paint and outlives a skin switch", function()
+  local h = B.host({ container = { name = "old" } }, "obsidian")
+  local w = h.draw(NAME)
+  local face = h.face(w)
+  X.type(w.editbox, "draft")
+  assertTrue(face.edge:IsShown())
+  w.editbox:ClearFocus()
+  assertTrue(face.edge:IsShown())
+  h.Skin:SetChoice(B.OWNER, "ka0s", "ka0s")
+  assertTrue(face.edge:IsShown())
+  assertEqual(B.F.rgba({ face.lines[1]:GetVertexColor() }), B.F.rgba(B.F.tok(h.Skin, "ka0s", "sem.warn")))
+end)
+
+test("save box row: without the Widgets major a row stores on Enter as it did", function()
+  local h = B.host({ container = { name = "old" } }, nil, true)
+  local w = h.draw(NAME)
+  X.type(w.editbox, "new")
+  assertNil(h.O.SaveBoxState(w))
+  X.press(w.editbox, "Enter")
+  assertEqual(h.db.container.name, "new")
+end)

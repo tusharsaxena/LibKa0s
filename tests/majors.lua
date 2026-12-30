@@ -203,7 +203,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Widgets-1.0",
-    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade", "WidgetsSearchBox", "WidgetsLoading", "WidgetsVirtualList", "WidgetsReorderPool", "WidgetsVirtualBand", "WidgetsMarker", "WidgetsToolScale" },
+    files = { "Widgets", "WidgetsDropdown", "WidgetsReorder", "WidgetsDragHandle", "WidgetsDragHandleTip", "WidgetsLineChart", "WidgetsAutocomplete", "WidgetsCopyWindow", "WidgetsHeader", "WidgetsBar", "WidgetsDragPlace", "WidgetsFramePick", "WidgetsFade", "WidgetsSearchBox", "WidgetsLoading", "WidgetsVirtualList", "WidgetsReorderPool", "WidgetsVirtualBand", "WidgetsMarker", "WidgetsToolScale", "WidgetsSaveBox" },
     primary = "Widgets",
     paired = {
       { file = "WidgetsDropdown",   minorField = "__dropdownMinor", probeField = "__dropdownShellMinor" },
@@ -225,6 +225,7 @@ local MAJORS = {
       { file = "WidgetsVirtualBand", minorField = "__vbandMinor", probeField = "__vbandShellMinor" },
       { file = "WidgetsMarker", minorField = "__markerMinor", probeField = "__markerShellMinor" },
       { file = "WidgetsToolScale", minorField = "__toolScaleMinor", probeField = "__toolScaleShellMinor" },
+      { file = "WidgetsSaveBox", minorField = "__saveMinor", probeField = "__saveShellMinor" },
     },
   },
   {
@@ -260,7 +261,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Options-1.0",
-    files = { "Options", "OptionsRegistry", "OptionsWidgets", "OptionsFlow", "OptionsIds", "OptionsIdSuggest", "OptionsIdList", "OptionsTabs", "OptionsTabbed", "OptionsHeader", "OptionsCombat", "OptionsCompose", "OptionsComposeMaster", "OptionsScroll", "OptionsNav", "OptionsDrawer", "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSkinPickerQueue", "OptionsSkinPickerRows", "OptionsSwitch", "OptionsMedia", "OptionsIconChooser", "OptionsDefaultLine", "OptionsWindowTab" },
+    files = { "Options", "OptionsRegistry", "OptionsWidgets", "OptionsFlow", "OptionsIds", "OptionsIdSuggest", "OptionsIdList", "OptionsTabs", "OptionsTabbed", "OptionsHeader", "OptionsCombat", "OptionsCompose", "OptionsComposeMaster", "OptionsScroll", "OptionsNav", "OptionsDrawer", "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSkinPickerQueue", "OptionsSkinPickerRows", "OptionsSwitch", "OptionsMedia", "OptionsIconChooser", "OptionsDefaultLine", "OptionsWindowTab", "OptionsSaveBox" },
     primary = "Options",
     paired = {
       { file = "OptionsRegistry", minorField = "__registryMinor", probeField = "__registryShellMinor" },
@@ -288,6 +289,7 @@ local MAJORS = {
       { file = "OptionsIconChooser", minorField = "__chooserMinor", probeField = "__chooserShellMinor" },
       { file = "OptionsDefaultLine", minorField = "__defaultLineMinor", probeField = "__defaultLineShellMinor" },
       { file = "OptionsWindowTab", minorField = "__windowTabMinor", probeField = "__windowTabShellMinor" },
+      { file = "OptionsSaveBox", minorField = "__saveBoxMinor", probeField = "__saveBoxShellMinor" },
     },
   },
   {

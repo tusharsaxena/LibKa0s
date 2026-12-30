@@ -10,6 +10,24 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.151.0 — 2026-12-31
+
+Opened 2026-12-31 on `feat/2026-12-31-save-boxes`, of Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`: a text box whose text is stored shows whether it is.
+
+Versions in this block: `LibKa0s-Widgets-1.0` key **35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.1** (WidgetsSaveBox minor 1), `LibKa0s-Options-1.0` key **44.5.50.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2.1** (Options minor 44, OptionsWidgets minor 50, OptionsSaveBox minor 1); every file not named here at its v1.150.0 minor, and the test kit still at revision **84**.
+
+### The save box
+
+- **WidgetsSaveBox minor 1** ([docs](docs/api/Widgets/version-35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.1-docs.md)): **`SaveBox(parent, width, opts)`** with `SaveBoxBind`, `SaveBoxState`, `SaveBoxSubmit` and `SaveBoxRevert`. It stores on Enter or a click on the Save button inside its right end, and never on focus loss. The edge is orange while the text is not stored, and green for two seconds after a save; then a check mark and `Saved` stay. Unsaved text is kept for the key it was typed for, and Escape takes it back. `add = true` makes an add box, which empties when stored.
+- **OptionsSaveBox minor 1** ([docs](docs/api/Options/version-44.5.50.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2.1-docs.md)): the same on a settings page. **`O.SaveBox(widget, opts)`** for an AceGUI EditBox a host made, `O.SaveBoxState(widget)`, and **`O.DropSaveDrafts([rows])`**.
+- **OptionsWidgets minor 50**: every `dialogControl = "EditBox"` row is a save box. A refresh keeps unsaved text, which a refresh wiped before, and it survives the page being drawn again for the container, unit or profile it was typed for. Enter on unchanged text writes nothing, and a name dropped on the box is typed text, not a save. A row may carry `draftKey`.
+- **Options minor 44**: `O.RestoreDefaults` and `O.RestoreAllDefaults` forget the unsaved text of the rows they reset.
+- No new skin token and no new icon: `sem.warn`, `sem.good`, `btnPrimary.*`, `text.disabled`, `input.border`, and Media's `confirm`.
+- Cases: `tests/test_widgets_savebox.lua`, `tests/test_widgets_savebox_skin.lua`, `tests/test_options_savebox.lua` and `tests/test_options_savebox_host.lua`.
+- **What a consumer owes:** `O.DropSaveDrafts()` in its profile changed, copied and reset handler, and a smoke row for its text rows whose Result is blank. A suite pinning `Options` 43 or `OptionsWidgets` 49 re-pins 44 and 50. A harness that loads library files by name adds `WidgetsSaveBox.lua` after `WidgetsToolScale.lua` and `OptionsSaveBox.lua` after `OptionsWindowTab.lua`. A stand-in held to the surface adds the new members. **To adopt:** each addon's own one-line boxes that store text.
+
+Preview and simulation re-look: Not applicable — the release moved none of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua`, which defines `W.TestStrip`.
+
 ## v1.150.0 — 2026-12-30
 
 Opened 2026-12-30 on `feat/2026-12-30-matsbar-header-trainers`: the library half of Ka0s Trade Craft's "Taught by" (TradeCraft#8), of TradeCraft `docs/superpowers/plans/2026-12-30-matsbar-header-trainers.md`.
