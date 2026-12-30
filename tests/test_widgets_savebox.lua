@@ -193,6 +193,13 @@ test("save box: typing in the green seconds is unsaved at once, and the old time
   state(W, box, "unsaved")
 end)
 
+test("save box: typed away and back in the green seconds is saved, not green again", function()
+  local box, W = make()
+  X.type(box, "one"); X.press(box, "Enter")
+  X.type(box, "one more"); X.type(box, "one")
+  state(W, box, "saved")
+end)
+
 test("save box: the client's re-fire of the same text changes no state and sets no insets", function()
   local box, W, _, rec = make()
   X.type(box, "hi"); X.press(box, "Enter")

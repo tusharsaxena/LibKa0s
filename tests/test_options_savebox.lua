@@ -201,6 +201,7 @@ test("save box row: a release takes everything off, and the next owner's widget 
   h.release()
   assertFalse(face.save:IsShown()); assertFalse(face.edge:IsShown())
   assertFalse(w.disablebutton)
+  assertEqual(w.editbox.__sbInsets[2], 0, "AceGUI's own insets")
   local other = h.ace:Create("EditBox")
   assertEqual(other, w, "the pooled widget")
   local fired

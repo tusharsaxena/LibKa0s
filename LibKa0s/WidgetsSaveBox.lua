@@ -185,7 +185,6 @@ function M:bind(slot, stored)
     self.bound = true   -- the save that is running settles it
     return
   end
-  if moved then self.just = nil end
   if moved or self.stored ~= before then self.alias = nil end
   local want, text = self:draft() or self:base(), self:text()
   local have = text and self:norm(text)
