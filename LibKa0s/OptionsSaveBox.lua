@@ -73,8 +73,9 @@ end
 
 local function syncDisabled(rec)
   local off = rec.widget.disabled and true or nil
+  rec.face.save:EnableMouse(not off)   -- always: the button may come from a disabled box's last use
+  if rec.face.disabled == off then return end
   rec.face.disabled = off
-  rec.face.save:EnableMouse(not off)
   rec.W.__PaintSaveFace(rec.face)
 end
 
@@ -182,16 +183,18 @@ local function liveList(live)
 end
 
 --- Save `rec`'s text through `how` ("enter" or "submit"). A save that drew the page again released
---- this widget; the box now standing for the same setting shows the green seconds instead.
+--- this widget; the box now standing for the same setting shows the green seconds instead, or the text
+--- again when it was refused.
 local function save(rec, how)
   local m, live, W = rec.machine, rec.liveSet, rec.W
   local slot = m.slot
   local stored = m[how](m)
-  if not (stored and m.dead) then return stored end
+  if not m.dead then return stored end
   for _, other in ipairs(liveList(live)) do
-    if other.live and W.__sameSaveSlot(other.machine.slot, slot) then
-      other.machine:flash()
-      other.machine:sync()
+    local om = other.live and other.machine
+    if om and W.__sameSaveSlot(om.slot, slot) then
+      if stored then om:flash() end
+      om:bind(om.slot, om.stored)
     end
   end
   return stored
@@ -243,13 +246,15 @@ local function placeOf(d, row)
   return parentTable(d, row.path)
 end
 
---- A row's slot in `store`, or nil when its place cannot be told.
-local function slotOf(store, d, row)
+--- A row's slot in `store`, or nil when its place cannot be told. `was` is answered when it is that one.
+local function slotOf(store, d, row, was)
   local place = placeOf(d, row)
   if place == nil then return nil end
   local bag = type(place) == "table" and store.tables or store.names
   bag[place] = bag[place] or {}
-  return { t = bag[place], k = row.path or row.label or "" }
+  local t, k = bag[place], row.path or row.label or ""
+  if was and was.t == t and was.k == k then return was end
+  return { t = t, k = k }
 end
 
 local function newStore()
@@ -264,24 +269,23 @@ end
 
 -- ── a row ────────────────────────────────────────────────────────────────────────────────────
 
---- Did writing `text` take? `before` and `after` are the row's value around the write. A host refuses
---- by leaving it alone (its validate, the combat lock), and may store the text tidied up.
-local function took(W, text, before, after)
-  if after == nil then return true end
-  return after == text or after ~= before or W.__saveTrim(after) == W.__saveTrim(text)
+--- Did writing `text` take? `before` and `after` are the row's value around the write, `answer` what the
+--- host's set answered (LibKa0s-Schema-1.0's: true when stored, false when refused). A set that answers
+--- neither refuses by leaving the value alone, and may store the text tidied up.
+local function took(W, text, before, after, answer)
+  if answer == true or after == text then return true end
+  if answer == false then return false end
+  return after == nil or after ~= before or W.__saveTrim(after) == W.__saveTrim(text)
 end
 
---- Write a row, its draft out of the way meanwhile: a write that draws the page again builds a new box
---- for the same setting, which would show the text just stored as unsaved.
+--- Write a row. Answers whether it took; the combat lock's refusal is asked here too, as it answers
+--- nothing through `set`.
 local function commitRow(rec, row, h, text)
-  local W, slot = rec.W, rec.machine.slot
-  local held, before = slot.t[slot.k], W.__savePlain(h.read(row))
-  slot.t[slot.k] = nil
-  local ok, err = pcall(h.set, row, text)
-  if ok and took(W, text, before, W.__savePlain(h.read(row))) then return true end
-  slot.t[slot.k] = held
-  if not ok then error(err, 0) end
-  return false
+  if h.refused("write", row.path or row.label or "?") then return false end
+  local W = rec.W
+  local before = W.__savePlain(h.read(row))
+  local answer = h.set(row, text)
+  return took(W, text, before, W.__savePlain(h.read(row)), answer)
 end
 
 --- Bind `rec` to `row` as it is now. With no place to keep text by, a path-less row whose stored
@@ -289,7 +293,7 @@ end
 local function bindRow(rec, store, d, h)
   local row, m = rec.row, rec.machine
   local stored = rec.W.__savePlain(h.read(row)) or ""
-  local slot = slotOf(store, d, row)
+  local slot = slotOf(store, d, row, m.slot)
   if not slot then
     local kept = rec.own and m.slot == rec.own and (row.path ~= nil or stored == m.stored or m.saving)
     slot = kept and rec.own or rec.W.__SaveSlot()
@@ -322,7 +326,7 @@ function lib.__AttachSaveBox(O, d, h)
   local store = newStore()
   local live = setmetatable({}, { __mode = "k" })
 
-  --- Make AceGUI EditBox `widget`, which draws `row`, a save box: `rows` = { read, set }. Answers
+  --- Make AceGUI EditBox `widget`, which draws `row`, a save box: `rows` = { read, set, refused }. Answers
   --- { refresh = fn, disabled = fn }, or nil when the caller is to keep the plain one. Internal.
   function O.__saveRow(widget, row, rows)
     local rec = dress(widget, { owner = d.addonName, panel = true, liveSet = live, onClick = click })
@@ -344,7 +348,11 @@ function lib.__AttachSaveBox(O, d, h)
 
   --- What a host's box is for: its draftKey's slot, else one of its own that goes with the widget.
   local function hostSlot(rec, opts)
-    if type(opts.draftKey) == "string" then return { t = store.host, k = opts.draftKey } end
+    local key, was = opts.draftKey, rec.machine.slot
+    if type(key) == "string" then
+      rec.own = nil   -- text typed for nothing in particular does not wait for the key to go
+      return was.t == store.host and was.k == key and was or { t = store.host, k = key }
+    end
     rec.own = rec.own or rec.W.__SaveSlot()
     return rec.own
   end
@@ -369,7 +377,7 @@ function lib.__AttachSaveBox(O, d, h)
   ---
   --- @param widget table  an AceGUI "EditBox"
   --- @param opts table    onSave(text, widget), required: text is trimmed, false refuses it (and it stays,
-  ---                      unsaved); stored(), answering the stored text (default: the widget's text now);
+  ---                      unsaved), and so does leaving stored() as it was unless it answers true; stored(), answering the stored text (default: the widget's text now);
   ---                      add (an add box: it empties when stored); draftKey, a string naming what the
   ---                      box is for, which keeps its unsaved text when the page is drawn again; word,
   ---                      savedWord; onState(state, widget); panel, false in a window of the host's own
@@ -409,7 +417,7 @@ function lib.__AttachSaveBox(O, d, h)
     if type(rows) == "table" then
       only = {}
       for _, row in ipairs(rows) do
-        only[row] = true
+        only[row.path or row] = true   -- by path: a host may build its rows anew on each ask
         local slot = row.dialogControl == "EditBox" and slotOf(store, d, row)
         if slot then slot.t[slot.k] = nil end
       end
@@ -417,7 +425,7 @@ function lib.__AttachSaveBox(O, d, h)
       wipeAll(store)
     end
     for _, rec in ipairs(liveList(live)) do
-      if rec.live and (not only or (rec.row and only[rec.row])) then rec.machine:revert() end
+      if rec.live and (not only or (rec.row and only[rec.row.path or rec.row])) then rec.machine:revert() end
     end
   end
 end

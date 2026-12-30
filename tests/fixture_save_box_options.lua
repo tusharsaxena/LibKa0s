@@ -26,7 +26,7 @@ local function files(noWidgets)
 end
 
 --- A host over settings table `db`, its owner on `skin`. `h.veto` refuses writes, `h.tidy(v)` rewrites
---- one, `h.after()` runs once after the next.
+--- one, `h.after()` runs once after the next, `h.answer` is what `set` answers.
 function B.host(db, skin, noWidgets)
   local h = { db = db, rows = {} }
   local m, Skin, lib, ace = A.env({ files = files(noWidgets) })
@@ -41,12 +41,13 @@ function B.host(db, skin, noWidgets)
       return type(t) == "table" and t[k] or nil
     end,
     set = function(path, v)
-      if h.veto then return end
+      if h.veto then return h.answer end
       local t, k = walk(h.db, path)
       t[k] = h.tidy and h.tidy(v) or v
       local after = h.after
       h.after = nil
       if after then after() end
+      return h.answer
     end,
     applyDefault = function() end,
     rowsForPage = function() return h.rows end,

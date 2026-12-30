@@ -252,3 +252,102 @@ test("save box row: without the Widgets major a row stores on Enter as it did", 
   X.press(w.editbox, "Enter")
   assertEqual(h.db.container.name, "new")
 end)
+
+test("save box row: a write tidied to what was stored is saved when the host's set says it took", function()
+  local h = B.host({ container = { name = "12, 13" } })
+  local w = h.draw(NAME)
+  h.tidy = function() return "12, 13" end
+  X.type(w.editbox, "12,13,")
+  X.press(w.editbox, "Enter")
+  h.state(w, "unsaved", "a host that answers nothing: the value never moved")
+  h.answer = true
+  X.press(w.editbox, "Enter")
+  assertEqual(w:GetText(), "12, 13")
+  h.state(w, "justSaved")
+end)
+
+test("save box row: a change of spaces alone the combat lock or the host refuses is kept", function()
+  local h = B.host({ container = { name = "-" } })
+  local w = h.draw(NAME)
+  h.O.__combatRefused = function() return true end
+  X.type(w.editbox, " - ")
+  X.press(w.editbox, "Enter")
+  assertEqual(w:GetText(), " - ")
+  h.state(w, "unsaved")
+  h.O.__combatRefused = nil
+  h.veto, h.answer = true, false
+  X.press(w.editbox, "Enter")
+  assertEqual(w:GetText(), " - ")
+  h.state(w, "unsaved")
+end)
+
+test("save box row: a refused write that draws the page again keeps the text in the new box", function()
+  local h = B.host({ container = { name = "old" } })
+  local w, again = h.draw(NAME)
+  h.tidy = function()
+    again = h.redraw(NAME)
+    return "old"
+  end
+  X.type(w.editbox, "bad")
+  X.press(w.editbox, "Enter")
+  assertEqual(again:GetText(), "bad")
+  h.state(again, "unsaved")
+end)
+
+test("save box row: text typed just before the page is drawn again comes back", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  X.type(w.editbox, "ne")
+  w.editbox.__sbText = "new"   -- the client fires OnTextChanged later
+  assertEqual(h.redraw(NAME):GetText(), "new")
+end)
+
+test("save box row: Defaults forgets the text of a row the host rebuilds on each ask", function()
+  local h = B.host({ top = "old" })
+  local function build() return { path = "top", type = "string", dialogControl = "EditBox", label = "Top" } end
+  local w = h.draw(build())
+  X.type(w.editbox, "draft")
+  h.rows = { build() }
+  h.O.RestoreDefaults("page", h.ctx)
+  assertEqual(w:GetText(), "old")
+end)
+
+test("save box row: a number, false, nil and a text cut by the box's letters all open as stored", function()
+  local row = { path = "container.name", type = "string", dialogControl = "EditBox", label = "Name", maxLetters = 4 }
+  for _, case in ipairs({ { 12, "12", "saved" }, { false, "", "empty" }, { nil, "", "empty" },
+                          { "longer", "long", "saved" }, { "a  ", "a  ", "saved" } }) do
+    local h = B.host({ container = { name = case[1] } })
+    local w = h.draw(row)
+    X.fire(w.editbox, "OnTextChanged", false)
+    h.refresh()
+    assertEqual(w:GetText(), case[2])
+    h.state(w, case[3])
+    X.press(w.editbox, "Enter")
+    assertEqual(h.db.container.name, case[1], "and Enter writes nothing")
+  end
+end)
+
+test("save box row: the green seconds ending after a release touch nothing on the next owner's widget", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  X.type(w.editbox, "new"); X.press(w.editbox, "Enter")
+  h.release()
+  local other = h.ace:Create("EditBox")
+  assertEqual(other, w)
+  X.type(other.editbox, "theirs")
+  X.wait(h.m)
+  X.fire(other.editbox, "OnTextChanged", false)
+  assertEqual(other:GetText(), "theirs")
+  assertFalse(h.face(w).edge:IsShown()); assertFalse(h.face(w).save:IsShown())
+end)
+
+test("save box row: refreshing a page repaints no box that did not change", function()
+  local h = B.host({ container = { name = "old" } })
+  local w = h.draw(NAME)
+  X.type(w.editbox, "draft")
+  local paints, label = 0, h.face(w).label
+  local set = label.SetText
+  rawset(label, "SetText", function(...) paints = paints + 1; return set(...) end)
+  h.refresh(); h.refresh()
+  assertEqual(paints, 0)
+end)

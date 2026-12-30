@@ -24,8 +24,8 @@ Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`. `OptionsSaveBox.lua` **1**,
 - **Every `dialogControl = "EditBox"` row** shows a Save button inside its right end, always, and the state edge. It stores on Enter or that button. AceGUI's own Okay button is asked not to show while the row has the widget.
 - **A refresh no longer wipes what is being typed.** It moves the stored text under it.
 - **Unsaved text survives the page being drawn again**, kept by the row's path and the settings table that path sits in (`d.get` of the parent path). That table is the container, the unit or the profile the text was typed for, so the text never comes back on another. `d.get` has to answer a parent path with the table itself, quietly; where it does not, or the path has no parent, or the row has no path, the text is dropped at a redraw.
-- **`row.draftKey`** (a string, a table, or `function(row)` answering either) says what such a row is for, and its text then survives. A path-less row in an editor that shows one of several things wants one.
-- **What counts as stored** is read back after the write: a host refuses by leaving the value alone, and the combat lock refuses the same way. The text then stays, unsaved. A host may store the text tidied up; the box shows what is stored. A row's text reaches `set` as typed, not trimmed, as before.
+- **`row.draftKey`** (a string, a table, or `function(row)` answering either) says what such a row is for, and its text then survives. A path-less row in an editor that shows one of several things wants one: refreshed in place from one thing to another whose stored text is the same, a row without it cannot tell them apart and keeps the text.
+- **What counts as stored** is what the row's `set` (or the descriptor's) answers, `true` for stored and `false` for refused, as `LibKa0s-Schema-1.0`'s does. A `set` that answers neither is read back: it refuses by leaving the value alone. The combat lock refuses too. Refused text stays, unsaved. A host may store the text tidied up; the box shows what is stored. A row's text reaches `set` as typed, not trimmed, as before.
 - **Enter on unchanged text writes nothing.** It wrote the same value again before.
 - **A name dropped on the box** is typed text. AceGUI stored it.
 - **`O.RestoreDefaults` and `O.RestoreAllDefaults`** forget the unsaved text of the rows they reset.
@@ -42,8 +42,8 @@ Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`. `OptionsSaveBox.lua` **1**,
 
 | `opts` field | Meaning |
 |---|---|
-| `onSave(text, widget)` | Required. Store the text, trimmed; `false` refuses it. It replaces the widget's `OnEnterPressed`, which the host leaves alone. |
-| `stored()` | Answers the stored text. Without it, the widget's text at the first call. |
+| `onSave(text, widget)` | Required. Store the text, trimmed; `false` refuses it, and so does leaving `stored()` as it was, unless it answers `true`. It replaces the widget's `OnEnterPressed`, which the host leaves alone. |
+| `stored()` | Answers the stored text. Without it, the widget's text at the first call. Needed with a `draftKey` that changes. A letter limit goes on the widget before the first call. |
 | `add` | An add box: a save empties it. |
 | `draftKey` | A string naming what the box is for. Its unsaved text comes back for that key; without one it is dropped when the widget is released. |
 | `word`, `savedWord` | The button's words. |

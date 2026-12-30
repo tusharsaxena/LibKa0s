@@ -3764,7 +3764,7 @@ Total.
 - SearchBox re-fire: a re-fire inside SetTextInsets never recurses, nor runs the typed change early
 - SearchBox re-fire: a host's SetText of the text onChange last had is inert; other text runs at once
 
-### test_widgets_savebox.lua (24)
+### test_widgets_savebox.lua (33)
 
 - save box: the four states, each heard once
 - save box: a bound stored text is saved, and none is empty
@@ -3790,6 +3790,15 @@ Total.
 - save box: a secret text is never compared or stored, and a secret stored text reads as none
 - save box: a client with no timer goes straight to saved
 - save box: the calls answer nothing for a frame that is no save box
+- save box: text whose OnTextChanged has not come yet is not lost to a repaint or another key
+- save box: a late re-fire of old text never overwrites a newer draft another box holds
+- save box: a repaint in place writes nothing over a draft the box had to cut
+- save box: a cut stored text gives way to a draft typed in another box
+- save box: a box painted while the host stores a tidied text never shows the draft again
+- save box: a host that paints the old text back while it saves refused it, unless it answers true
+- save box: an add box a host repaints while it adds still empties
+- save box: text typed for one unreadable key never shows for another
+- save box: a paint of the same key makes no table
 
 ### test_widgets_savebox_skin.lua (7)
 
@@ -6023,7 +6032,7 @@ Total.
 - default line: the arrow's words in the host's language keep the sentence after them
 - default line: the verdict's rows, and its two maps say nothing
 
-### test_options_savebox.lua (17)
+### test_options_savebox.lua (25)
 
 - save box row: Enter and the Save button store, and nothing else does
 - save box row: a refresh keeps unsaved text, and moves the stored one
@@ -6042,8 +6051,16 @@ Total.
 - save box row: the page's Defaults and the full reset forget unsaved text
 - save box row: the state edge wins over the skin's focus paint and outlives a skin switch
 - save box row: without the Widgets major a row stores on Enter as it did
+- save box row: a write tidied to what was stored is saved when the host's set says it took
+- save box row: a change of spaces alone the combat lock or the host refuses is kept
+- save box row: a refused write that draws the page again keeps the text in the new box
+- save box row: text typed just before the page is drawn again comes back
+- save box row: Defaults forgets the text of a row the host rebuilds on each ask
+- save box row: a number, false, nil and a text cut by the box's letters all open as stored
+- save box row: the green seconds ending after a release touch nothing on the next owner's widget
+- save box row: refreshing a page repaints no box that did not change
 
-### test_options_savebox_host.lua (9)
+### test_options_savebox_host.lua (12)
 
 - O.SaveBox: shows the stored text, stores it trimmed, and tells the host each state
 - O.SaveBox: called again on a refresh, it keeps unsaved text and moves the stored one
@@ -6054,6 +6071,9 @@ Total.
 - O.SaveBox: a widget with no edit frame, a host's test fake, still stores on Enter
 - O.SaveBox: nothing without a widget or an onSave
 - O.DropSaveDrafts: puts the stored text back on screen and forgets the rest
+- O.SaveBox: an add box whose save draws the page again is empty there, not holding what was added
+- O.SaveBox: an onSave that leaves the stored text alone refused it, unless it answers true
+- O.SaveBox: text typed with no draftKey does not come back after a spell with one
 
 ### test_options_appearance_overrides.lua (26)
 
@@ -8794,7 +8814,7 @@ Total.
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_searchbox_clear.lua | 11 |
 | test_widgets_searchbox_debounce.lua | 16 |
-| test_widgets_savebox.lua | 24 |
+| test_widgets_savebox.lua | 33 |
 | test_widgets_savebox_skin.lua | 7 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
@@ -8890,8 +8910,8 @@ Total.
 | test_options_appearance.lua | 37 |
 | test_options_fade_rows.lua | 15 |
 | test_options_default_line.lua | 22 |
-| test_options_savebox.lua | 17 |
-| test_options_savebox_host.lua | 9 |
+| test_options_savebox.lua | 25 |
+| test_options_savebox_host.lua | 12 |
 | test_options_appearance_overrides.lua | 26 |
 | test_options_skin_picker.lua | 43 |
 | test_options_skin_picker_shared.lua | 10 |
@@ -9016,4 +9036,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7506** |
+| **Total** | **7526** |

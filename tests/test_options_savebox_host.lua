@@ -136,3 +136,44 @@ test("O.DropSaveDrafts: puts the stored text back on screen and forgets the rest
   assertTrue(h.O.SaveBoxState(shown) ~= "unsaved")
   assertFalse(h.face(shown).edge:IsShown())
 end)
+
+test("O.SaveBox: an add box whose save draws the page again is empty there, not holding what was added", function()
+  local h, w, again = B.host({}), nil, nil
+  local added = {}
+  local opts = { add = true, draftKey = "add" }
+  opts.onSave = function(text)
+    added[#added + 1] = text
+    h.O.AceGUI:Release(w)
+    again = box(h, { add = true, draftKey = "add", onSave = function() end })
+  end
+  w = box(h, opts)
+  X.type(w.editbox, "tag"); X.press(w.editbox, "Enter")
+  assertEqual(#added, 1)
+  assertEqual(again:GetText(), "")
+  h.state(again, "justSaved")
+end)
+
+test("O.SaveBox: an onSave that leaves the stored text alone refused it, unless it answers true", function()
+  local h, answer = B.host({}), nil
+  h.value = "old"
+  local w = box(h, { onSave = function() return answer end })
+  X.type(w.editbox, "bad"); X.press(w.editbox, "Enter")
+  assertEqual(w:GetText(), "bad")
+  h.state(w, "unsaved")
+  answer = true
+  X.press(w.editbox, "Enter")
+  assertEqual(w:GetText(), "old")
+  h.state(w, "justSaved")
+end)
+
+test("O.SaveBox: text typed with no draftKey does not come back after a spell with one", function()
+  local h = B.host({})
+  h.value = "old"
+  local w, opts = box(h, {})
+  X.type(w.editbox, "loose")
+  opts.draftKey = "1"
+  h.O.SaveBox(w, opts)
+  opts.draftKey = nil
+  h.O.SaveBox(w, opts)
+  assertEqual(w:GetText(), "old")
+end)

@@ -16,7 +16,8 @@
 --                until it is saved, taken back with Escape or the session ends. It is shown for the
 --                key it was typed for and no other.
 --   REFUSED      `opts.onSave` answering false leaves the text there, unsaved. So does a raise, which
---                still reaches the client's error handler.
+--                still reaches the client's error handler, and so does a host that shows the stored text
+--                unmoved (binds the old one while it saves) without answering true.
 --   ADD BOX      `opts.add`: nothing stored to compare with. Unsaved while it holds text; emptied by a
 --                save, "justSaved" for the two seconds, then "empty".
 --   UNREADABLE   A secret or unreadable text is never compared and never stored.
@@ -32,8 +33,9 @@
 -- focus and blur, and a skin switch repaints it, so a state painted into that border would be lost.
 --
 -- THE CLIENT'S RE-FIRE (WidgetsSearchBox.lua): SetTextInsets fires OnTextChanged again a frame later.
--- The state is worked out from the text alone, so a re-fire of the same text changes nothing, and the
--- insets are set only when they move.
+-- The state is worked out from the text alone, and a draft is kept only when the text is not the text
+-- last seen, so a re-fire changes nothing. The insets are set only when they move. OnTextChanged itself
+-- may come a frame after the text: whatever moves the box on, or saves it, looks at the text first.
 --
 -- LOOK. Colors are the owner's `sem.warn` (unsaved), `sem.good` (saved), `btnPrimary.bg`,
 -- `btnPrimary.hoverBg` and `btnPrimary.text` (the lit button), `text.disabled` (the muted one) and
@@ -142,7 +144,16 @@ function M:sync()
   if self.a.onState then self.a.onState(state) end
 end
 
---- Put `text` in the box, without hearing of it.
+--- Keep the text as the slot's draft when it is not the text last seen: typed, or set by the host.
+function M:hear()
+  local text = self:text()
+  if text == nil or self.seen == nil or text == self.seen then return end
+  self.seen, self.wrote = text, nil
+  self.slot.t[self.slot.k] = not self:isStored(self:norm(text)) and text or nil
+end
+
+--- Put `text` in the box, without hearing of it. `wrote` is what was asked for and `seen` what the box
+--- made of it, which its letters may have cut.
 function M:put(text)
   local outer = self.writing
   self.writing = true
@@ -150,6 +161,7 @@ function M:put(text)
   self.writing = outer
   self.alias = nil
   local back = self:text()
+  self.wrote, self.seen = text, back or false
   if back and self:norm(text) == self:norm(self:base()) and self:norm(back) ~= self:norm(text) then
     self.alias = self:norm(back)
   end
@@ -158,10 +170,7 @@ end
 --- The box's text changed (typed, set by the host, or the client's re-fire).
 function M:changed()
   if self.dead or self.writing or self.saving then return end
-  local text = self:text()
-  if text ~= nil then
-    self.slot.t[self.slot.k] = not self:isStored(self:norm(text)) and text or nil
-  end
+  self:hear()
   self:sync()
 end
 
@@ -175,20 +184,27 @@ function M:draft()
   return draft
 end
 
+--- Is `want` what the box shows? The box's own cut of it counts.
+function M:shows(want)
+  local text = self:text()
+  if text == nil then return false end
+  return self:norm(text) == self:norm(want) or (text == self.seen and want == self.wrote)
+end
+
 --- What the box is for (`slot`, a { t = drafts, k = key } pair) and what is stored for it. The text on
 --- screen is touched only when it is not what belongs there, so a paint never moves the caret.
 function M:bind(slot, stored)
+  if not self.saving then self:hear() end
   local moved = not sameSlot(slot, self.slot)
   local before = self.stored
   self.slot, self.stored = slot, plain(stored) or ""
+  if moved or self.stored ~= before then self.alias = nil end
   if self.saving and not moved then
     self.bound = true   -- the save that is running settles it
     return
   end
-  if moved or self.stored ~= before then self.alias = nil end
-  local want, text = self:draft() or self:base(), self:text()
-  local have = text and self:norm(text)
-  if moved or have == nil or (have ~= self:norm(want) and have ~= self.alias) then
+  local want = self:draft() or self:base()
+  if moved or not self:shows(want) then
     self:put(want)
     self.just = nil
   end
@@ -208,15 +224,15 @@ function M:flash()
   end)
 end
 
---- Show an accepted save: what is stored now is the adapter's `fresh()`, else what the host bound
---- while it saved, else the text itself.
-function M:settle(text, before)
-  local now = text
-  if self.a.fresh then
-    now = plain(self.a.fresh()) or text
-  elseif self.bound and self.stored ~= before then
-    now = self.stored
-  end
+--- What the host shows as stored after a save: the adapter's `fresh()`, else what it bound while it
+--- saved; nil when it showed nothing.
+function M:shown()
+  if self.a.fresh then return plain(self.a.fresh()) end
+  return self.bound and self.stored or nil
+end
+
+--- Show an accepted save, `now` being what is stored.
+function M:settle(now)
   self.stored = now
   self:put(self:base())
   self:flash()
@@ -225,21 +241,28 @@ function M:settle(text, before)
 end
 
 --- Store the text: what Enter and the button do. True when it was stored; false when there was
---- nothing to store or the host refused it (`commit` answered false).
+--- nothing to store or the host refused it: `commit` answered false, or left what is stored as it was
+--- without answering true. The draft is out of its slot while the host stores, so a box it paints
+--- meanwhile for the same thing never shows the text being stored as unsaved.
 function M:submit()
   if self.dead or self.saving or self:derive() ~= "unsaved" then return false end
-  local text, slot, before = self:norm(self:text()), self.slot, self.stored
+  self:hear()
+  local text, slot, a = self:norm(self:text()), self.slot, self.a
+  local before = a.fresh and plain(a.fresh()) or self.stored
+  local held = slot.t[slot.k]
+  slot.t[slot.k] = nil
   self.saving, self.bound = true, nil
-  local ok, answer = pcall(self.a.commit, text)
+  local ok, answer = pcall(a.commit, text)
   self.saving = nil
-  if not ok or answer == false then
+  local here = not self.dead and sameSlot(slot, self.slot)
+  local now = ok and here and self:shown() or nil
+  if not ok or answer == false or (answer ~= true and not a.add and now == before) then
+    if slot.t[slot.k] == nil then slot.t[slot.k] = held end
     self:sync()
     if not ok then error(answer, 0) end
     return false
   end
-  slot.t[slot.k] = nil
-  if self.dead then return true end
-  if sameSlot(slot, self.slot) then self:settle(text, before) else self:sync() end
+  if here then self:settle(now or text) else self:sync() end
   return true
 end
 
@@ -260,10 +283,13 @@ function M:revert()
 end
 
 --- The box is gone: nothing here runs again. Its draft stays in its slot.
-function M:kill() self.dead, self.just = true, nil end
+function M:kill()
+  if not (self.dead or self.saving) then self:hear() end
+  self.dead, self.just = true, nil
+end
 
 --- A machine over adapter `a`, for what `slot` names, with `stored` stored. The caller binds it.
----   read() -> text, write(text), commit(text) -> false to refuse, look(state)
+---   read() -> text, write(text), commit(text) -> false to refuse and true to accept, look(state)
 ---   blur(), fresh() -> the stored text, onState(state)   optional
 ---   add, raw   an add box; compare and store the text untrimmed
 function lib.__SaveMachine(a, slot, stored)
@@ -552,7 +578,8 @@ end
 --- @param opts table|nil     owner (a registered skin owner), panel (true on its settings page), hint,
 ---                           maxLetters, add (an add box), word and savedWord (over SAVE_BOX_STRINGS),
 ---                           tail (a frame laid between the text and the button),
----                           onSave(text, box) (trimmed; false refuses), onState(state, box) (on a
+---                           onSave(text, box) (trimmed; false refuses, and so does binding the old
+---                           stored text back meanwhile unless it answers true), onState(state, box) (on a
 ---                           change only), onEscape(box) (after the text is put back), drafts (a table
 ---                           keeping unsaved text by key, shared by several boxes; never a saved one)
 --- @return table  the EditBox, with `box.save` (Button), `box.hint` (FontString) and `box.tail`
@@ -595,21 +622,25 @@ local function machineOf(box) return type(box) == "table" and rawget(box, "__sav
 
 --- Say what `box` is for and what is stored. Another key leaves the old one's unsaved text in `drafts`
 --- and brings back the new one's; the same key only moves the stored text, and unsaved text stays.
---- Safe on every paint. A nil (or unreadable) key keeps no draft past the next bind. An add box ignores
---- `stored`.
+--- Safe on every paint. With no key (nil) unsaved text goes at the next bind to one; with an unreadable
+--- key it goes at the next bind, as two of those cannot be told apart. An add box ignores `stored`.
 --- @param box table  a box `lib.SaveBox` built
 --- @param key any    what the text belongs to (a person, a container)
 --- @param stored string|nil
 function lib.SaveBoxBind(box, key, stored)
   local m = machineOf(box)
   if not m then return end
-  if type(issecretvalue) == "function" and issecretvalue(key) then key = nil end
+  if type(issecretvalue) == "function" and issecretvalue(key) then
+    return m:bind(lib.__SaveSlot(), stored)
+  end
+  local slot, drafts = m.slot, box.__saveDrafts
   if key == nil or key ~= key then
     -- No key: the box's own slot, a new one after a key, so nothing typed for that key follows it.
-    local own = m.slot.t ~= box.__saveDrafts and m.slot or lib.__SaveSlot()
-    return m:bind(own, stored)
+    if slot.t == drafts then slot = lib.__SaveSlot() end
+  elseif slot.t ~= drafts or slot.k ~= key then
+    slot = { t = drafts, k = key }
   end
-  m:bind({ t = box.__saveDrafts, k = key }, stored)
+  m:bind(slot, stored)
 end
 
 --- "empty", "unsaved", "justSaved" or "saved"; nil for anything but a save box.

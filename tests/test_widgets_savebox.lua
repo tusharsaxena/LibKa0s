@@ -286,3 +286,115 @@ test("save box: the calls answer nothing for a frame that is no save box", funct
   W.SaveBoxBind(nil, "a", "b")
   W.SaveBoxRevert(nil)
 end)
+
+-- ── what the client and a busy host do (SB-LK-03) ────────────────────────────────────────────
+
+test("save box: text whose OnTextChanged has not come yet is not lost to a repaint or another key", function()
+  local box, W = make({ drafts = {} }, "a", "ann")
+  X.type(box, "ab")
+  box.__sbText = "abc"   -- the client fires OnTextChanged later
+  W.SaveBoxBind(box, "ann", "a")
+  assertEqual(box:GetText(), "abc")
+  box.__sbText = "abcd"
+  W.SaveBoxBind(box, "bob", "b")
+  assertEqual(box:GetText(), "b")
+  W.SaveBoxBind(box, "ann", "a")
+  assertEqual(box:GetText(), "abcd")
+end)
+
+test("save box: a late re-fire of old text never overwrites a newer draft another box holds", function()
+  local drafts = {}
+  local box, W, m = make({ drafts = drafts }, "a", "ann")
+  local other = W.SaveBox(m.UIParent, 100, { drafts = drafts })
+  X.type(box, "one")
+  W.SaveBoxBind(other, "ann", "a")
+  X.type(box, "one two")
+  X.fire(other, "OnTextChanged", false)
+  assertEqual(drafts.ann, "one two")
+end)
+
+test("save box: a repaint in place writes nothing over a draft the box had to cut", function()
+  local drafts = {}
+  local box, W, m = make({ drafts = drafts }, "a", "ann")
+  X.type(box, "a long one")
+  local short = W.SaveBox(m.UIParent, 100, { drafts = drafts, maxLetters = 3 })
+  W.SaveBoxBind(short, "ann", "a")
+  assertEqual(short:GetText(), "a l")
+  local writes, set = 0, short.SetText
+  rawset(short, "SetText", function(...) writes = writes + 1; return set(...) end)
+  X.fire(short, "OnTextChanged", false)
+  W.SaveBoxBind(short, "ann", "a")
+  assertEqual(writes, 0, "the caret would jump on every paint")
+  assertEqual(drafts.ann, "a long one")
+end)
+
+test("save box: a cut stored text gives way to a draft typed in another box", function()
+  local drafts = {}
+  local box, W, m = make({ drafts = drafts, maxLetters = 3 }, "abcdef", "ann")
+  local other = W.SaveBox(m.UIParent, 100, { drafts = drafts })
+  W.SaveBoxBind(other, "ann", "abcdef")
+  X.type(other, "xyz")
+  W.SaveBoxBind(box, "ann", "abcdef")
+  assertEqual(box:GetText(), "xyz")
+end)
+
+test("save box: a box painted while the host stores a tidied text never shows the draft again", function()
+  local drafts, W, other = {}, nil, nil
+  local box, w, m = make({ drafts = drafts, onSave = function(text)
+    W.SaveBoxBind(other, "ann", text:upper())
+  end }, "old", "ann")
+  W = w
+  other = W.SaveBox(m.UIParent, 100, { drafts = drafts })
+  W.SaveBoxBind(other, "ann", "old")
+  X.type(box, "new")
+  assertTrue(W.SaveBoxSubmit(box))
+  assertEqual(other:GetText(), "NEW")
+  state(W, other, "saved")
+end)
+
+test("save box: a host that paints the old text back while it saves refused it, unless it answers true", function()
+  local box, W, answer
+  box, W = make({ drafts = {}, onSave = function()
+    W.SaveBoxBind(box, "ann", "old")
+    return answer
+  end }, "old", "ann")
+  X.type(box, "bad!")
+  assertFalse(W.SaveBoxSubmit(box))
+  assertEqual(box:GetText(), "bad!")
+  state(W, box, "unsaved")
+  W.SaveBoxBind(box, "ann", "old")
+  assertEqual(box:GetText(), "bad!", "and a repaint keeps it")
+  answer = true
+  assertTrue(W.SaveBoxSubmit(box), "tidied to what was stored")
+  assertEqual(box:GetText(), "old")
+  state(W, box, "justSaved")
+end)
+
+test("save box: an add box a host repaints while it adds still empties", function()
+  local box, W
+  box, W = make({ add = true, onSave = function() W.SaveBoxBind(box, "ann", nil) end }, nil, "ann")
+  X.type(box, "tag")
+  assertTrue(W.SaveBoxSubmit(box))
+  assertEqual(box:GetText(), "")
+end)
+
+test("save box: text typed for one unreadable key never shows for another", function()
+  local box, W, m = make({ drafts = {} })
+  m.issecretvalue = function(v) return v == "hidden one" or v == "hidden two" end
+  W.SaveBoxBind(box, "hidden one", "")
+  X.type(box, "for one")
+  W.SaveBoxBind(box, "hidden two", "")
+  assertEqual(box:GetText(), "")
+end)
+
+test("save box: a paint of the same key makes no table", function()
+  local box, W = make({ drafts = {} }, "a", "ann")
+  X.type(box, "draft")
+  collectgarbage(); collectgarbage("stop")
+  W.SaveBoxBind(box, "ann", "a")
+  local before = collectgarbage("count")
+  for _ = 1, 200 do W.SaveBoxBind(box, "ann", "a") end
+  local grew = collectgarbage("count") - before
+  collectgarbage("restart")
+  assertTrue(grew < 2, "200 paints left " .. grew .. " KB")
+end)

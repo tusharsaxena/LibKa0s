@@ -34,7 +34,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`. `WidgetsSaveBox.lua` **1**,
 
 - **Unsaved text stays** until it is saved, taken back with Escape, or the session ends, and is only ever shown for the key it was typed for.
 - **Escape** puts the stored text back and lets go of the keys.
-- **A refused save** (`onSave` answering `false`, or raising) leaves the text, unsaved. A raise still reaches the error handler.
+- **A refused save** leaves the text, unsaved: `onSave` answered `false`, or raised (which still reaches the error handler), or bound the old stored text back while it ran without answering `true`.
 - **Emptying a stored text** is a change, and saves as empty.
 - **An add box** (`add = true`) has nothing stored: it is unsaved while it holds text, and a save empties it.
 - **A secret or unreadable text** is never compared and never stored.
@@ -49,7 +49,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`. `WidgetsSaveBox.lua` **1**,
 | `add` | An add box. |
 | `word`, `savedWord` | The button's words, over `SAVE_BOX_STRINGS`. |
 | `tail` | A frame of the host's laid inside the box between the text and the button (a counter). It is parented to the box, and the text clears it as it is sized, shown and hidden. |
-| `onSave(text, box)` | Store the text, trimmed. `false` refuses it. |
+| `onSave(text, box)` | Store the text, trimmed. `false` refuses it. A host that repaints the box from here binds what it stored, which the box then shows; one that may tidy the text back to what was stored already answers `true`. The text is out of `drafts` while this runs, and back when refused. |
 | `onState(state, box)` | On a change only. |
 | `onEscape(box)` | After the text is put back. |
 | `drafts` | A table of the host's that keeps unsaved text by key; several boxes may share one. **Session memory: never put it in a SavedVariable.** Without one each box keeps its own. |
@@ -60,7 +60,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`. `WidgetsSaveBox.lua` **1**,
 
 | Member | Contract |
 |---|---|
-| `SaveBoxBind(box, key, stored)` | What the box is for, and what is stored for it. Another key leaves the old one's unsaved text in `drafts` and brings back the new one's. The same key only moves the stored text. Safe on every paint: it touches the text only when it is not what belongs there. A `nil` key keeps no unsaved text past the next bind to a key. An add box ignores `stored`. |
+| `SaveBoxBind(box, key, stored)` | What the box is for, and what is stored for it. Another key leaves the old one's unsaved text in `drafts` and brings back the new one's. The same key only moves the stored text. Safe on every paint: it touches the text only when it is not what belongs there. A `nil` key keeps no unsaved text past the next bind to a key, and an unreadable (secret) one none past the next bind at all, as two of those cannot be told apart. An add box ignores `stored`. |
 | `SaveBoxState(box)` | The state, or nil for any other frame. |
 | `SaveBoxSubmit(box)` | What Enter and the button do. `true` when stored. |
 | `SaveBoxRevert(box)` | What Escape does, keeping the keys. |

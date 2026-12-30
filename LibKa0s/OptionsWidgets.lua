@@ -526,8 +526,9 @@ function lib.__AttachWidgets(O, d)
   -- is exactly what the two-tier split exists to avoid. The same refresh puts a widget back when
   -- `write` refused it in combat.
   local function set(row, value)
-    write(row, value)
+    local answer = write(row, value)
     O.RefreshScalars()
+    return answer   -- minor 50: the save box reads a true or a false
   end
 
   -- Color storage is the HOST's shape, not the library's. AbsorbTracker stores {r=,g=,b=,a=};
@@ -934,7 +935,7 @@ function lib.__AttachWidgets(O, d)
     if row.maxLetters then eb:SetMaxLetters(row.maxLetters) end
     -- OnEnterPressed only, never OnTextChanged: committing per keystroke would fire the row's
     -- onChange on every letter typed. The save box (minor 50) sets its own, with its button's.
-    local box = O.__saveRow and O.__saveRow(eb, row, { read = read, set = set })
+    local box = O.__saveRow and O.__saveRow(eb, row, { read = read, set = set, refused = refused })
     if not box then
       eb:SetText(read(row) or "")
       eb:SetCallback("OnEnterPressed", function(_, _, text) set(row, text) end)
