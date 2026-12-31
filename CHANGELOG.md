@@ -29,6 +29,10 @@ Versions in this block: `LibKa0s-Widgets-1.0` key **35.4.9.19.3.8.9.10.8.2.3.1.1
 - Cases: `tests/test_widgets_savebox.lua`.
 - **What a consumer owes:** it takes every `O.SaveBox`, `O.SaveBoxState`, `O.DropSaveDrafts`, `saveBox` and `draftKey` out of its settings code, its stand-ins and its suites, and re-pins `Options` 46, `OptionsWidgets` 52 and `WidgetsSaveBox` 3. `W.SaveBox` in an addon's own window stays as it is.
 
+Release gate (`docs/automated-tests/20261231-153422/`): lint pass, 0/0 in 603 files;
+tests pass, 7497 passed, 0 failed, 4 skipped; perf pass, 12 scenarios, 58 of 58 budget checks within;
+complexity pass, 0 over CCN 15.
+
 Preview and simulation re-look: Not applicable — the release moved none of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua`, which defines `W.TestStrip`.
 
 ## v1.151.1 — 2026-12-31
