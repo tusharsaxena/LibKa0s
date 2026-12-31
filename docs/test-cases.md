@@ -3764,6 +3764,61 @@ Total.
 - SearchBox re-fire: a re-fire inside SetTextInsets never recurses, nor runs the typed change early
 - SearchBox re-fire: a host's SetText of the text onChange last had is inert; other text runs at once
 
+### test_widgets_savebox.lua (42)
+
+- save box: the four states, each heard once
+- save box: a bound stored text is saved, and none is empty
+- save box: a click on the button stores, and the text is trimmed
+- save box: letting go of the keys, hiding and repainting store nothing and keep the text
+- save box: a repaint never strips the space being typed
+- save box: another key never shows or stores the old key's draft, and brings its own back
+- save box: a draft with no key, and one typed for a key, never cross to an unkeyed box
+- save box: two boxes on one drafts table share a key's unsaved text
+- save box: the stored value moving under a draft leaves the draft; meeting it saves it
+- save box: a refused save stays, unsaved, with the keys
+- save box: a save that raises stays unsaved, and the error is not swallowed
+- save box: Escape puts the stored text back and lets go; Revert keeps the keys
+- save box: emptying a stored text is a change, and saves as empty
+- save box: Enter with nothing to save stores nothing and lets go
+- save box: typing in the green seconds is unsaved at once, and the old timer changes nothing
+- save box: typed away and back in the green seconds is saved, not green again
+- save box: the client's re-fire of the same text changes no state and sets no insets
+- save box: an add box is lit while it holds text, empties when stored, then is empty
+- save box: a host that repaints and tidies the text while it stores is shown what is stored
+- save box: a host that moves the box on while it stores leaves the next key alone
+- save box: a stored text longer than the box's letters is not a change
+- save box: a secret text is never compared or stored, and a secret stored text reads as none
+- save box: a client with no timer goes straight to saved
+- save box: the calls answer nothing for a frame that is no save box
+- save box: text whose OnTextChanged has not come yet is not lost to a repaint or another key
+- save box: a late re-fire of old text never overwrites a newer draft another box holds
+- save box: a repaint in place writes nothing over a draft the box had to cut
+- save box: a cut stored text gives way to a draft typed in another box
+- save box: a box painted while the host stores a tidied text never shows the draft again
+- save box: a host that paints the old text back while it saves refused it, unless it answers true
+- save box: an add box a host repaints while it adds still empties
+- save box: text typed for one unreadable key never shows for another
+- save box: a paint of the same key makes no table
+- save box: a box moved to another key lets go of the keys, so typing never runs on into it
+- save box: a window that builds its box again after a save shows the rest of the green, for that key
+- save box: a box built inside the save it is for is green, or holds the refused text
+- save box: a key left and come back to inside the green seconds is still green; other text is not
+- save box: a second save starts its own two seconds, and the first one's end does not cut it
+- save box: a repaint that changes nothing makes no garbage, saved or unsaved, with a key or none
+- save box: its height is whole pixels and a quarter, so its bottom line never rounds away
+- save box: a new scale lays the height again, a height the host set stays
+- save box: a client without PixelUtil keeps the plain height
+
+### test_widgets_savebox_skin.lua (7)
+
+- save box look: orange unsaved with and without the keys, green for the seconds, plain after
+- save box look: Save muted when empty, lit when unsaved, a check mark and Saved when stored
+- save box look: the host's own words
+- save box look: an owner's tokens, and the state outlives focus, blur and a skin switch
+- save box look: a settings page its owner leaves unskinned draws Ka0s Default
+- save box look: the hint shows over an empty box alone
+- save box look: the text clears the button and a tail, which moves the insets once
+
 ### test_widgets_loading.lua (7)
 
 - LoadingState: WidgetsLoading is at minor 1, paired on the shell
@@ -8725,6 +8780,8 @@ Total.
 | test_widgets_searchbox.lua | 16 |
 | test_widgets_searchbox_clear.lua | 11 |
 | test_widgets_searchbox_debounce.lua | 16 |
+| test_widgets_savebox.lua | 42 |
+| test_widgets_savebox_skin.lua | 7 |
 | test_widgets_loading.lua | 7 |
 | test_widgets_virtual_list.lua | 16 |
 | test_widgets_virtual_band.lua | 22 |
@@ -8943,4 +9000,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 3 |
-| **Total** | **7449** |
+| **Total** | **7498** |

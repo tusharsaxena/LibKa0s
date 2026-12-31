@@ -1,0 +1,81 @@
+budget: iconBrowser.firstOpen open ok ms=7.677/100 bytes=1523157/1670000 frames=107
+budget: iconBrowser.gameTab transition OVER ms=34.699/32 bytes=7527036/8270000 over=ms
+budget: iconBrowser.searchWarm step ok ms=6.460/10 bytes=3901768/4300000 steps=11/12
+budget: iconBrowser.searchBurst repaint ok ms=8.264/32 bytes=16273/18100 searches=1/=1
+budget: iconBrowser.searchPerKey repaint ok ms=26.390/32 bytes=1791108/1970000 searches=4/=4
+budget: options.tabBuild transition ok ms=13.982/32 bytes=4095755/4510000 widgets=428/=428
+budget: options.tabBuildKeep transition ok ms=5.917/32 bytes=4287784/4700000 widgets=428/=428
+budget: options.tabReshow transition ok ms=1.761/32 bytes=100640/111000 widgets=0/=0
+budget: options.sweepShown repaint ok ms=8.402/32 bytes=4815808/5300000 widgets=428/=428
+budget: options.sweepHidden repaint ok ms=0.034/32 bytes=0/2000 widgets=0/=0
+budget: options.tabFirstFold transition ok ms=2.474/32 bytes=466056/512000 widgets=46/=46
+budget: options.tabFirstSteps step ok ms=5.063/10 bytes=3569568/3930000 steps=2 widgets=382/=382
+budget: options.profileSwitch repaint ok ms=1.564/32 bytes=103864/115000 widgets=0/=0
+budget: options.railBack transition ok ms=1.867/32 bytes=99664/110000 widgets=0/=0
+budget: skin.repaintAll repaint ok ms=29.951/32 bytes=2160148/2380000 prims=372/=372
+budget: skin.repaintShown repaint ok ms=12.614/32 bytes=2048772/2240000 prims=75/=75
+budget: skin.repaintAgain repaint ok ms=11.997/32 bytes=224564/248000 prims=75/=75
+budget: skin.showPending transition ok ms=2.830/32 bytes=176260/194000 prims=27/=27
+budget: feed.previewRepaint repaint ok ms=0.279/32 bytes=5776/6400
+budget: fdbSearch.npcsFirst repaint ok ms=16.798/32 bytes=547328/602000 rows=50/=50 finds=20002/=20002
+budget: fdbSearch.npcsTyping repaint ok ms=3.466/32 bytes=547344/602000 rows=50/=50 finds=20002/=20002
+budget: fdbSearch.itemsFirst repaint ok ms=8.301/32 bytes=678336/746000 rows=50/=50 finds=40002/=40002
+budget: fdbSearch.itemsTyping repaint ok ms=4.515/32 bytes=285200/314000 rows=50/=50 finds=23279/=23279
+budget: fdbSources.whole frame ok ms=2.108/32 bytes=93920/103300 rows=300/=300
+budget: fdbSources.oneKind frame ok ms=0.892/32 bytes=43680/48100 rows=150/=150
+budget: fdbSources.counts frame ok ms=0.097/32 bytes=384/430 rows=0/=0
+budget: recipes.rows step ok ms=9.255/10 bytes=2354632/2600000 rows=2494/=2494
+budget: recipes.rows2x frame ok ms=20.157/32 bytes=4719608/5200000 rows=5000/=5000
+budget: recipes.indexOneGo frame ok ms=27.068/32 bytes=6017328/6620000 rows=5000/=5000
+budget: recipes.indexStep step ok ms=8.165/10 bytes=6021480/6620000 rows=5000/=5000 steps=5/8
+budget: export.start frame ok ms=2.778/32 bytes=6985/7700 rows=0/=0 calls=0/=0
+budget: export.csvStep step ok ms=6.076/10 bytes=37872549/41700000 rows=20000/=20000 steps=98/160
+budget: export.textStep step ok ms=8.212/10 bytes=30067000/33100000 rows=20000/=20000 steps=112/180
+budget: virtualList.open open ok ms=9.170/100 bytes=119072/131000 rows=20/=20 binds=20/=20 frames=23/=23
+budget: virtualList.scroll repaint ok ms=0.091/32 bytes=1056/1170 rows=0/=0 binds=20/=20 frames=0/=0
+budget: virtualList.resize transition ok ms=1.645/32 bytes=102208/112500 rows=20/=20 binds=40/=40 frames=20/=20
+budget: reorderPool.open open ok ms=25.619/100 bytes=2416278/2660000 rows=25/=25 binds=25/=25 frames=76/=76
+budget: reorderPool.repaint repaint ok ms=0.270/32 bytes=3848/4250 rows=0/=0 binds=25/=25 frames=0/=0
+budget: reorderPool.move repaint ok ms=0.291/32 bytes=5032/5550 rows=0/=0 binds=25/=25 frames=0/=0
+budget: reorderPool.mixedOpen open ok ms=22.583/100 bytes=2004005/2205000 rows=25/=25 binds=25/=25 frames=66/=66
+budget: reorderPool.mixedRepaint repaint ok ms=5.824/32 bytes=3328/3700 rows=0/=0 binds=25/=25 frames=0/=0
+budget: reorderPool.sectionMove repaint ok ms=3.710/32 bytes=5152/5700 rows=0/=0 binds=25/=25 frames=0/=0
+budget: reorderPool.stepFirst frame ok ms=6.024/32 bytes=786270/865000 rows=8/=8 binds=8/=8 frames=25/=25
+budget: reorderPool.stepRest step ok ms=4.943/10 bytes=3841472/4230000 rows=40/=40 steps=4/6 binds=40/=40 frames=120
+budget: virtualBand.open open ok ms=6.961/100 bytes=513960/565000 rows=22/=22 binds=22/=22 frames=22/=22 measures=1/=1
+budget: virtualBand.scroll repaint ok ms=0.315/32 bytes=9280/9500 rows=0/=0 binds=36/=36 frames=0/=0 measures=0/=0
+budget: virtualBand.refresh repaint ok ms=3.114/32 bytes=5976/6600 rows=0/=0 binds=22/=22 frames=0/=0 measures=1/=1
+budget: options.fontShow transition ok ms=0.064/32 bytes=4384/4600 faces=0/=0
+budget: options.fontPreload step ok ms=5.106/10 bytes=32480/36000 steps=6/9 faces=60/=60
+budget: skinPicker.firstOpen open ok ms=10.767/100 bytes=364425/400000 faces=1/=1 frames=14/=14
+budget: skinPicker.warm step ok ms=6.024/10 bytes=180668/199000 steps=2/3 faces=8/=8 frames=0
+budget: skinPicker.listOpen transition ok ms=3.227/32 bytes=154398/172000 faces=0/=0 frames=9/=9
+budget: skinPicker.reopen open ok ms=2.646/100 bytes=64706/71500 faces=0/=0 frames=0/=0
+budget: debuglog.reportLong frame ok ms=1.525/32 bytes=98592/108000 rows=394 lines=1/=1
+budget: debuglog.reportFill step ok ms=3.887/10 bytes=113208/125000 steps=8/8 lines=393/=393
+budget: fdbFull.arrive step ok ms=8.913/10 bytes=12807216/13060000 steps=56 kept=2/=2 keptBytes=1672/1710
+budget: store.save step ok ms=5.085/10 bytes=16607029/16970000 steps=27 parts=8/=8
+budget: store.load step ok ms=5.088/10 bytes=12098212/12350000 steps=17 loaded=7/=7
+LibKa0s — offline perf  (label 'offline'; fixture 185000 drop pairs, 308000 index rows)
+
+scenario                    iters      ms/iter  rows/iter     bytes/iter steps/iter  maxstep_ms
+prepareIndexes                  3      377.175     308000     32173072.0        1.0     322.064
+index.itemNames                 1       46.339      40000      5955616.0        1.0      46.339
+index.drops                     1      106.357     185000      7639512.0        1.0     106.357
+index.skins                     1        8.028      12000      1597696.0        1.0       8.028
+index.vendors                   1       19.442      18000      4631984.0        1.0      19.442
+index.quests                    1       60.651      24000      7898624.0        1.0      60.651
+index.npcNames                  1       28.126      20000      2534096.0        1.0      28.126
+index.questTitles               1       10.358       9000      1201664.0        1.0      10.358
+prepareIndexesStep              3      554.776     308000     29899592.0       90.7       9.748
+itemNamesStep                   3      103.044      40000      4219864.0       20.7       7.865
+verdict.judgeGear             200        0.458          1         7781.9        2.6       1.365
+verdict.judgeGear.noTree      200        1.245          1         8840.1        7.6       2.937
+
+step budget 5 ms; largest step 9.748 ms, the item-name index's alone 7.865 ms (fails past 10 ms)
+verdict.judgeGear: ms per judged item by perf note: evaluate 0.446, evaluate.kernel 0.020, evaluate.scorer.drop 0.335, evaluate.scorer.worn 0.091, gear.rebuild 0.013
+verdict.judgeGear.noTree: ms per judged item by perf note: evaluate 1.229, evaluate.kernel 0.028, evaluate.scorer.drop 1.106, evaluate.scorer.worn 0.096, gear.rebuild 0.018
+verdict.judgeGear: baseline Pawn calls per judged item after the first 0.531 (fails past 0.750)
+verdict.judgeGear.noTree: baseline Pawn calls per judged item after the first 0.531 (fails past 0.750)
+timings are for orientation only — compare scenarios within a run, never across machines
+budget: 58 checks, 1 over (factor 2)

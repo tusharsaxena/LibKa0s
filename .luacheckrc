@@ -37,6 +37,8 @@ read_globals = {
   -- coordinates, so callers divide by UIParent:GetEffectiveScale(); IsMouseButtonDown is polled
   -- to end a drag whose release was never delivered back to the handle.
   "GetCursorPosition", "IsMouseButtonDown",
+  -- A name dropped on a settings page's save box (OptionsSaveBox.lua) is typed text, not a save.
+  "GetCursorInfo",
   -- The frame under the cursor, for LibKa0s-Widgets-1.0's frame picker (WidgetsFramePick minor 1);
   -- both clients have it, read at call time and guarded.
   "GetMouseFoci",
