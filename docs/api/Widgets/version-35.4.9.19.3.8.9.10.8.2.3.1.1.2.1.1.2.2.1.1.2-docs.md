@@ -10,9 +10,9 @@
 | Major | `LibKa0s-Widgets-1.0` |
 | Files and minors | `Widgets.lua` **35** · `WidgetsDropdown.lua` **4** · `WidgetsReorder.lua` **9** · `WidgetsDragHandle.lua` **19** · `WidgetsDragHandleTip.lua` **3** · `WidgetsLineChart.lua` **8** · `WidgetsAutocomplete.lua` **9** · `WidgetsCopyWindow.lua` **10** · `WidgetsHeader.lua` **8** · `WidgetsBar.lua` **2** · `WidgetsDragPlace.lua` **3** · `WidgetsFramePick.lua` **1** · `WidgetsFade.lua` **1** · `WidgetsSearchBox.lua` **2** · `WidgetsLoading.lua` **1** · `WidgetsVirtualList.lua` **1** · `WidgetsReorderPool.lua` **2** · `WidgetsVirtualBand.lua` **2** · `WidgetsMarker.lua` **1** · `WidgetsToolScale.lua` **1** · `WidgetsSaveBox.lua` **2** |
 | Shipped in | v1.151.1 |
-| Status | **Current** |
+| Status | Superseded |
 | Supersedes | [version 35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.1](./version-35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.1-docs.md) (v1.151.0) — a box built again after a save lost the green |
-| Superseded by | — |
+| Superseded by | [version 35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.3](./version-35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.3-docs.md) — a save box could lose its bottom line |
 | Requires | `LibKa0s-Core-1.0` minor ≥ 1 (`NEEDS_CORE = 1`, unchanged); a locked grip needs Core minor 22 (`isLocked`), resolved through the grip itself; the pixel edges need Core minor 16 and `opts.pixelStopAt` CorePixel 3 (`PixelStop`), each resolved at call time; `LibKa0s-Skin-1.0` is resolved at call time and is optional |
 | Confirm in-game | `LibStub("LibKa0s-Widgets-1.0").MODULES` → `{ Widgets = 35, WidgetsDropdown = 4, WidgetsReorder = 9, WidgetsDragHandle = 19, WidgetsDragHandleTip = 3, WidgetsLineChart = 8, WidgetsAutocomplete = 9, WidgetsCopyWindow = 10, WidgetsHeader = 8, WidgetsBar = 2, WidgetsDragPlace = 3, WidgetsFramePick = 1, WidgetsFade = 1, WidgetsSearchBox = 2, WidgetsLoading = 1, WidgetsVirtualList = 1, WidgetsReorderPool = 2, WidgetsVirtualBand = 2, WidgetsMarker = 1, WidgetsToolScale = 1, WidgetsSaveBox = 2 }` |
 

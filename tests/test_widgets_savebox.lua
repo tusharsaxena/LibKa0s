@@ -482,3 +482,57 @@ test("save box: a repaint that changes nothing makes no garbage, saved or unsave
     assertEqual(X.garbage(paint), 0, "unsaved")
   end
 end)
+
+-- ── v1.151.2 ─────────────────────────────────────────────────────────────────────────────────
+
+--- `m`'s edit boxes answer the height laid on them; the fakes answer 0.
+local function measured(m)
+  local real = m.CreateFrame
+  m.CreateFrame = function(kind, ...)
+    local f = real(kind, ...)
+    if kind == "EditBox" then
+      local set, h = f.SetHeight, 0
+      rawset(f, "SetHeight", function(self, v) h = v; return set(self, v) end)
+      rawset(f, "GetHeight", function() return h end)
+    end
+    return f
+  end
+  return m
+end
+
+--- A box under a window whose pixel is `px` UI units; `setPx` moves the scale and tells the library.
+local function scaled(px)
+  local m = measured(X.install((F.env({ files = FILES }))))
+  m.PixelUtil = { GetPixelToUIUnitFactor = function() return px end }
+  local W, core = m.LibStub("LibKa0s-Widgets-1.0"), m.LibStub("LibKa0s-Core-1.0")
+  local box = W.SaveBox(m.UIParent, 200, {})
+  rawset(box, "GetEffectiveScale", function() return 1 end)
+  core.RefreshPixels()
+  return box, function(v) px = v; core.RefreshPixels() end
+end
+
+test("save box: its height is whole pixels and a quarter, so its bottom line never rounds away", function()
+  -- red under: 20 units, 23.99999 pixels at the owner's scale of 0.64, whose bottom line the client dropped
+  for _, px in ipairs({ 1 / 1.2, 1 / 1.19999997, 1, 1 / 1.3125, 1 / 0.9875, 1 / 1.6 }) do
+    local box = scaled(px)
+    local pixels = box:GetHeight() / px
+    assertTrue(math.abs(pixels % 1 - 0.25) < 1e-6, "a quarter over at " .. px .. ": " .. pixels)
+    assertTrue(math.abs(pixels - 20 / px) <= 0.75, "and still about 20 units tall: " .. pixels)
+  end
+end)
+
+test("save box: a new scale lays the height again, a height the host set stays", function()
+  local box, setPx = scaled(1)
+  assertEqual(box:GetHeight(), 20.25)
+  setPx(0.5)
+  assertEqual(box:GetHeight(), 20.125)
+  box:SetHeight(30)
+  setPx(1)
+  box:Hide(); box:Show()
+  assertEqual(box:GetHeight(), 30)
+end)
+
+test("save box: a client without PixelUtil keeps the plain height", function()
+  local m = measured(X.install((F.env({ files = FILES }))))
+  assertEqual(m.LibStub("LibKa0s-Widgets-1.0").SaveBox(m.UIParent, 200, {}):GetHeight(), 20)
+end)

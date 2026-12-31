@@ -129,7 +129,7 @@ LibStub major, and thirty-two of them ship today:
   value parser.
 - `LibKa0s-Launcher-1.0` builds the minimap button and the broker plugin as ONE LibDataBroker
   object, registered twice. Neither broker library is a dependency.
-- `LibKa0s-Options-1.0` has the most files: twenty-seven, under one major. It holds the Blizzard
+- `LibKa0s-Options-1.0` has the most files: twenty-six, under one major. It holds the Blizzard
   settings-canvas shell, the translation from schema row to AceGUI widget, the page's chrome (the tab
   strip, the banner, the header block, the secondary strip and the nav rail), the two-column flow
   engine that lays a page out, the drawer that folds a row of choices under a header bar, the key binding model under a
@@ -159,7 +159,7 @@ modules and points you there. It does not restate them.
    registering anything when `Core.lua` is missing or older than the minor it needs. If `Options.lua`
    bails that way, `OptionsRegistry.lua`, `OptionsWidgets.lua`, `OptionsFlow.lua`, `OptionsIds.lua`, `OptionsIdSuggest.lua`, `OptionsIdList.lua`,
    `OptionsTabs.lua`, `OptionsTabbed.lua`, `OptionsHeader.lua`, `OptionsCombat.lua`, `OptionsCompose.lua`, `OptionsComposeMaster.lua`, `OptionsScroll.lua`, `OptionsNav.lua`,
-   `OptionsDrawer.lua`, `OptionsKeybinds.lua`, `OptionsAppearance.lua`, `OptionsSkinPicker.lua`, `OptionsSkinPickerQueue.lua`, `OptionsSkinPickerRows.lua`, `OptionsSwitch.lua`, `OptionsMedia.lua`, `OptionsIconChooser.lua`, `OptionsDefaultLine.lua`, `OptionsWindowTab.lua` and `OptionsSaveBox.lua` bail too, on their own `LibStub("LibKa0s-Options-1.0", true)` lookup, so the whole twenty-seven-file module
+   `OptionsDrawer.lua`, `OptionsKeybinds.lua`, `OptionsAppearance.lua`, `OptionsSkinPicker.lua`, `OptionsSkinPickerQueue.lua`, `OptionsSkinPickerRows.lua`, `OptionsSwitch.lua`, `OptionsMedia.lua`, `OptionsIconChooser.lua`, `OptionsDefaultLine.lua` and `OptionsWindowTab.lua` bail too, on their own `LibStub("LibKa0s-Options-1.0", true)` lookup, so the whole twenty-seven-file module
    is absent instead of half-attached. `WidgetsDropdown.lua`, `WidgetsReorder.lua`, `WidgetsDragHandle.lua`, `WidgetsDragHandleTip.lua`, `WidgetsLineChart.lua`, `WidgetsAutocomplete.lua`, `WidgetsCopyWindow.lua`, `WidgetsHeader.lua`, `WidgetsBar.lua`, `WidgetsDragPlace.lua`, `WidgetsFramePick.lua`, `WidgetsFade.lua`, `WidgetsSearchBox.lua`, `WidgetsLoading.lua`, `WidgetsVirtualList.lua`, `WidgetsReorderPool.lua`, `WidgetsVirtualBand.lua`, `WidgetsMarker.lua`, `WidgetsToolScale.lua` and `WidgetsSaveBox.lua` do the same
    behind `Widgets.lua`, `SkinOwnerTokens.lua`, `SkinDefs.lua`, `SkinDefsOthers.lua`, `SkinPaint.lua`, `SkinPaintExtras.lua`, `SkinPaintTitle.lua`, `SkinPaintHud.lua`, `SkinAceConfirm.lua`, `SkinPaintControls.lua`, `SkinPaintNav.lua`, `SkinEUI.lua` and `SkinAce.lua` behind `Skin.lua` (the extras, the header title's bound, the HUD looks, the confirmation box, the controls, the navigation and the AceGUI rows also behind `SkinPaint.lua`, whose painter helpers they use), `SlashParse.lua` behind `Slash.lua`, and `PerfSampler.lua`, `PerfCommands.lua` and
    `PerfPanel.lua` behind `Perf.lua`, `CorePixel.lua` and `CoreIcon.lua` behind `Core.lua`, `CalloutRoute.lua`, `CalloutSound.lua` and `CalloutSettings.lua` behind `Callout.lua`, `WaypointArrowSettings.lua` and `WaypointArrowProvider.lua` behind `WaypointArrow.lua`, `ExportWindow.lua` and `ExportChat.lua` behind `Export.lua`, `ChartsRender.lua` and `ChartsHeatmap.lua` behind `Charts.lua`, `StepperIndex.lua` behind `Stepper.lua`, and `SimTimeline.lua`, `SimPanel.lua` and `SimPanelRender.lua` behind `Sim.lua`, and `IconBrowserWindow.lua`, `IconBrowser.lua` and `IconBrowserLease.lua` behind
@@ -583,7 +583,6 @@ LibKa0s/            -- the only folder that ships; vendor this into <Addon>/libs
   OptionsIconChooser.lua -- O.IconChooser, the icon chooser row, same module, CHOOSER_MINOR
   OptionsDefaultLine.lua -- "Default: <value>." in a composed row's tooltip, same module, DEFAULT_LINE_MINOR
   OptionsWindowTab.lua -- the Window tab's rows (fade, tool window scale), same module, WINDOW_TAB_MINOR
-  OptionsSaveBox.lua -- the save box on AceGUI's EditBox: every text row, and O.SaveBox, same module, SAVEBOX_MINOR
   IconBrowserSources.lua -- LibKa0s-IconBrowser-1.0, MINOR at the top of the file; needs Core and Media
   IconBrowserWindow.lua -- the browser's window, same module, WINDOW_MINOR of its own
   IconBrowser.lua    -- the browser, IB:New(spec), same module, BROWSER_MINOR of its own

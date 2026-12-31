@@ -261,7 +261,7 @@ local MAJORS = {
   },
   {
     major = "LibKa0s-Options-1.0",
-    files = { "Options", "OptionsRegistry", "OptionsWidgets", "OptionsFlow", "OptionsIds", "OptionsIdSuggest", "OptionsIdList", "OptionsTabs", "OptionsTabbed", "OptionsHeader", "OptionsCombat", "OptionsCompose", "OptionsComposeMaster", "OptionsScroll", "OptionsNav", "OptionsDrawer", "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSkinPickerQueue", "OptionsSkinPickerRows", "OptionsSwitch", "OptionsMedia", "OptionsIconChooser", "OptionsDefaultLine", "OptionsWindowTab", "OptionsSaveBox" },
+    files = { "Options", "OptionsRegistry", "OptionsWidgets", "OptionsFlow", "OptionsIds", "OptionsIdSuggest", "OptionsIdList", "OptionsTabs", "OptionsTabbed", "OptionsHeader", "OptionsCombat", "OptionsCompose", "OptionsComposeMaster", "OptionsScroll", "OptionsNav", "OptionsDrawer", "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSkinPickerQueue", "OptionsSkinPickerRows", "OptionsSwitch", "OptionsMedia", "OptionsIconChooser", "OptionsDefaultLine", "OptionsWindowTab" },
     primary = "Options",
     paired = {
       { file = "OptionsRegistry", minorField = "__registryMinor", probeField = "__registryShellMinor" },
@@ -289,7 +289,6 @@ local MAJORS = {
       { file = "OptionsIconChooser", minorField = "__chooserMinor", probeField = "__chooserShellMinor" },
       { file = "OptionsDefaultLine", minorField = "__defaultLineMinor", probeField = "__defaultLineShellMinor" },
       { file = "OptionsWindowTab", minorField = "__windowTabMinor", probeField = "__windowTabShellMinor" },
-      { file = "OptionsSaveBox", minorField = "__saveBoxMinor", probeField = "__saveBoxShellMinor" },
     },
   },
   {

@@ -10,6 +10,27 @@ Every release therefore opens with a version block naming each file's live minor
 cannot drift. Release order is in
 [docs/releasing.md](docs/releasing.md).
 
+## v1.152.0 — 2026-12-31
+
+On `feat/2026-12-31-save-boxes`, of Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`: the owner's two findings on the save box in game. Neither v1.151.0 nor v1.151.1 was published.
+
+Versions in this block: `LibKa0s-Widgets-1.0` key **35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.3** (WidgetsSaveBox minor 3), `LibKa0s-Options-1.0` key **46.5.52.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2** (Options minor 46, OptionsWidgets minor 52); every file not named here at its v1.151.1 minor, and the test kit still at revision **84**.
+
+### Removed
+
+- **The save box on settings pages.** `OptionsSaveBox.lua` is out of the payload, with `O.SaveBox`, `O.SaveBoxState`, `O.DropSaveDrafts`, `row.saveBox` and `row.draftKey`. **Options minor 46** and **OptionsWidgets minor 52** ([docs](docs/api/Options/version-46.5.52.5.7.3.10.19.6.2.4.23.5.15.8.5.8.10.16.4.1.2.6.3.1.2-docs.md)) are the code of 43 and 49, so a text row is AceGUI's own box again. The save box did not suit the settings pages, and drew its look there with skinning turned off.
+
+### Fixed
+
+- **A save box keeps its bottom line** at every UI scale. **WidgetsSaveBox minor 3** ([docs](docs/api/Widgets/version-35.4.9.19.3.8.9.10.8.2.3.1.1.2.1.1.2.2.1.1.3-docs.md)) makes it whole pixels and a quarter tall. At 20 units its bottom could stand a hair off a whole pixel, and the client dropped the line there.
+
+### For consumers
+
+- Cases: `tests/test_widgets_savebox.lua`.
+- **What a consumer owes:** it takes every `O.SaveBox`, `O.SaveBoxState`, `O.DropSaveDrafts`, `saveBox` and `draftKey` out of its settings code, its stand-ins and its suites, and re-pins `Options` 46, `OptionsWidgets` 52 and `WidgetsSaveBox` 3. `W.SaveBox` in an addon's own window stays as it is.
+
+Preview and simulation re-look: Not applicable — the release moved none of `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` and `Widgets.lua`, which defines `W.TestStrip`.
+
 ## v1.151.1 — 2026-12-31
 
 On `feat/2026-12-31-save-boxes`, of Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`: four faults the first addons to take v1.151.0 found in the save box.
